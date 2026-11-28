@@ -1,7 +1,7 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-11-28 (fokus keyboard lima tombol halaman admin
-`/admin/psychometrics` selesai lewat PR #221; berikutnya: fokus keyboard +
+`/admin/psychometrics` selesai lewat PR #222; berikutnya: fokus keyboard +
 `type="button"` tujuh tombol halaman admin `/admin/states`)
 
 ## Tugas berikutnya
@@ -156,7 +156,7 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
     `/admin/concepts` selesai (PR #218), lalu fokus keyboard delapan tombol
     `/admin/learners` selesai (PR #219), lalu fokus keyboard tujuh tombol
     `/admin/prerequisites` selesai (PR #220), lalu fokus keyboard lima tombol
-    `/admin/psychometrics` selesai (PR #221). Kandidat berikutnya: fokus
+    `/admin/psychometrics` selesai (PR #222). Kandidat berikutnya: fokus
     keyboard + `type="button"` tujuh tombol `/admin/states` (lihat Tugas
     berikutnya), lalu surface pelajar/admin lain yang belum punya penanda
     (audit 2026-11-28: banyak tombol admin di
@@ -225,7 +225,7 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    tiga halaman auth `/sign-in`/`/forgot-password`/`/reset-password` (PR #216),
    serta fokus keyboard delapan tombol `/admin/concepts` (PR #218),
    `/admin/learners` (PR #219), tujuh tombol `/admin/prerequisites`
-   (PR #220), dan lima tombol `/admin/psychometrics` (PR #221).
+   (PR #220), dan lima tombol `/admin/psychometrics` (PR #222).
    Kandidat berikutnya: fokus keyboard + `type="button"` tujuh tombol
    `/admin/states` (lihat Tugas berikutnya), lalu `/profile`,
    `/japanese`, `src/routes/tests.tsx` (lihat audit di atas).
@@ -235,7 +235,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-11-28: PR #221 — **Fokus keyboard pada lima tombol halaman admin
+- 2026-11-28: PR #222 — **Fokus keyboard pada lima tombol halaman admin
   Psychometrics** — kelima tombol `src/routes/admin/psychometrics.tsx` (tutup
   banner galat, tutup banner sukses, **Compute Profiles**, **Save Scores**,
   header kategori domain) kini memakai pasangan `focus-visible:outline-2
