@@ -196,6 +196,34 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-11-29: PR #223 — **Fokus keyboard pada tujuh tombol halaman admin
+  Knowledge States** — ketujuh tombol `src/routes/admin/states.tsx` (tutup
+  banner galat, **Add Knowledge State** toolbar, tutup form, **Save**,
+  **Cancel**, **Add Knowledge State** empty state, **Delete** per baris) kini
+  memakai pasangan `focus-visible:outline-2 focus-visible:outline-primary` di
+  akhir kelas persis masing-masing, dan `type="button"` ditambahkan sebagai
+  atribut pertama pada lima tombol (Cancel sudah ada; submit tetap
+  `type="submit"`); handler `setError('')`/`setShowForm(true)`/
+  `setShowForm(false)`/`handleDelete`, ikon `X`/`Plus`/`Save`/`Trash2`, label
+  **Add Knowledge State**/**Save**/**Cancel**, `title="Delete"`, serta
+  `disabled={!canCreateState}`/`disabled={saving}`/`aria-busy={saving}` dan
+  `disabled={deleting !== null}`/`aria-busy={deleting ===
+  `${state.userId}:${state.conceptId}`}` tetap utuh; kedua tombol Add dan
+  Cancel tanpa `aria-busy` baru. Hitungan file: `focus-visible` 14,
+  `<button` 7, `type="button"` 6, `type="submit"` 1, `aria-busy` 2,
+  `aria-live` 2, `role=` 19, `className="sr-only"` 2, `disabled=` 4,
+  `aria-label=` 0. Test baru `tests/admin-states-button-focus.test.ts`
+  (penjaga statis); `tests/knowledge-state-save-status.test.ts` hanya
+  menyesuaikan literal kelas submit **Save** dan **Cancel**,
+  `tests/knowledge-state-delete-status.test.ts` hanya literal kelas
+  **Delete**. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (`TMPDIR=/tmp/opencode`). Catatan lingkungan: sesi sebelumnya
+  terputus setelah membuat commit lokal `d2691ce` (branch
+  `feat/admin-states-button-focus-2` di worktree lama, belum ter-push, tanpa
+  uncommitted); siklus ini melanjutkan commit itu tanpa mengubah isi sebagai
+  branch `feat/admin-states-button-focus-3`.
+
 - 2026-11-28: PR #222 — **Fokus keyboard pada lima tombol halaman admin
   Psychometrics** — kelima tombol `src/routes/admin/psychometrics.tsx` (tutup
   banner galat, tutup banner sukses, **Compute Profiles**, **Save Scores**,
