@@ -1,102 +1,62 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-28 (fokus keyboard lima tombol halaman admin
-`/admin/psychometrics` selesai lewat PR #222; berikutnya: fokus keyboard +
-`type="button"` tujuh tombol halaman admin `/admin/states`)
+Terakhir diperbarui: 2026-11-29 (fokus keyboard tujuh tombol halaman admin
+`/admin/states` selesai lewat PR #223; berikutnya: fokus keyboard +
+`type="button"` dua tombol halaman `/tests`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard + `type="button"` pada
-tujuh tombol halaman admin Knowledge States** — `src/routes/admin/states.tsx`
-(halaman pelacak knowledge state learner). Ketujuh `<button>` sumber di berkas
-ini **tidak punya** kelas `:focus-visible` sama sekali; submit dan **Cancel**
-sudah punya `type`, tetapi lima tombol lain (tutup banner galat, **Add
-Knowledge State** toolbar, tutup form, **Add Knowledge State** empty state,
-**Delete** per baris) belum punya `type` sehingga bisa ikut men-submit bila
-kelak dipindah ke dalam `<form>`. `src/styles.css` tidak punya aturan
-`:focus-visible` global, jadi pengguna keyboard tidak melihat indikator fokus
-di halaman ini.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type="button"` pada
+dua tombol halaman Functional Tests `/tests`** — `src/routes/tests.tsx`
+(halaman internal "Run and verify database operations across all phases").
+Halaman ini memuat tepat **dua** tombol dan **tidak satu pun** punya kelas
+`:focus-visible`; `src/styles.css` tidak punya aturan `:focus-visible` global,
+jadi pengguna keyboard tidak melihat indikator fokus. Keduanya juga tanpa
+`type` sehingga bisa ikut men-submit bila kelak dipindah ke dalam `<form>`.
 
-Semua tombol memakai pasangan `focus-visible:outline-2
-focus-visible:outline-primary` di **akhir** kelas; **jangan** mengubah kelas
-lain, handler, ikon, atau urutan atribut selain menambahkan `type="button"`
-sebagai atribut **pertama** pada lima tombol yang belum punya `type`. Tujuh
-tombol dan perilaku yang dikunci:
+1. **Run All Tests** (`<motion.button>`, baris ~1311–1326): tambahkan
+   `type="button"` sebagai atribut **pertama** (sebelum `whileHover`), dan
+   tambahkan baris string `'focus-visible:outline-2 focus-visible:outline-primary',`
+   sebagai argumen **terakhir** di dalam `cn(...)` sesudah ekspresi kondisional
+   `isRunning ? 'bg-muted …' : 'bg-emerald-600 …'`. Jangan ubah
+   `whileHover={{ scale: 1.02 }}`, `whileTap={{ scale: 0.98 }}`,
+   `onClick={runAllTests}`, `disabled={isRunning}`, `aria-busy={isRunning}`,
+   kelas dasar `'flex items-center gap-2 px-6 py-3 rounded-xl font-medium
+   shadow-lg transition-all'`, kedua cabang kelas, ikon
+   `<Play size={20} className={isRunning ? 'animate-pulse' : ''} aria-hidden="true" />`,
+   atau label `{isRunning ? 'Running Tests...' : 'Run All Tests'}`.
+2. **Header grup tes** (`<button>`, baris ~1384): tambahkan `type="button"`
+   sebagai atribut **pertama**, kelas menjadi persis `w-full px-5 py-4 flex
+   items-center justify-between hover:bg-secondary/30 transition-colors
+   focus-visible:outline-2 focus-visible:outline-primary`; handler
+   `onClick={() => toggleGroup(groupIndex)}`, `aria-expanded={isExpanded}`,
+   `aria-controls={`tests-group-${groupIndex}`}`, ikon `ChevronRight`
+   `aria-hidden`, judul/deskripsi grup, badge **passed**/**failed**, dan
+   `motion.div` chevron tetap. Kedua tombol sinkron/toggle, jadi **tanpa**
+   `aria-busy`/live region baru (status **Running your tests…** sudah ada dari
+   PR #189 dan tidak berubah).
 
-1. **Tutup banner galat** (baris ~231–236): `type="button"` baru,
-   `onClick={() => setError('')}`, kelas menjadi
-   `ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2
-   focus-visible:outline-primary`, ikon `<X className="w-4 h-4" />` utuh.
-2. **Add Knowledge State** toolbar (baris ~265–272): `type="button"` baru,
-   `onClick={() => setShowForm(true)}`, `disabled={!canCreateState}` tetap,
-   kelas menjadi `btn btn-primary flex items-center gap-2 disabled:opacity-50
-   disabled:cursor-not-allowed focus-visible:outline-2
-   focus-visible:outline-primary`, ikon `<Plus className="w-4 h-4" />` dan
-   label **Add Knowledge State** utuh.
-3. **Tutup form** (baris ~322–327): `type="button"` baru,
-   `onClick={() => setShowForm(false)}`, kelas menjadi `p-2 rounded-lg
-   hover:bg-muted transition-colors focus-visible:outline-2
-   focus-visible:outline-primary`, ikon `<X className="w-5 h-5
-   text-muted-foreground" />` utuh.
-4. **Save** submit (baris ~413–420): `type="submit"` **tetap** atribut
-   pertama, `disabled={saving}` lalu `aria-busy={saving}` tetap, kelas menjadi
-   `btn btn-success flex items-center gap-2 focus-visible:outline-2
-   focus-visible:outline-primary`, ikon `<Save className="w-4 h-4" />` dan
-   label **Save** utuh.
-5. **Cancel** (baris ~422–428): `type="button"` **tetap**, `disabled={saving}`
-   tetap, kelas menjadi `btn btn-secondary focus-visible:outline-2
-   focus-visible:outline-primary`, label **Cancel** utuh.
-6. **Add Knowledge State** empty state (baris ~463): `type="button"` baru,
-   `onClick={() => setShowForm(true)}` (tetap satu baris),
-   `className="btn btn-primary focus-visible:outline-2
-   focus-visible:outline-primary"`, ikon `<Plus className="w-4 h-4 mr-2" />`
-   dan label **Add Knowledge State** utuh.
-7. **Delete** per baris (baris ~548–556): `type="button"` baru sebagai
-   atribut pertama, `onClick={(e) => handleDelete(state.userId,
-   state.conceptId, e.currentTarget)}`, kelas menjadi `p-2 rounded-lg
-   hover:bg-destructive/10 text-destructive transition-colors
-   focus-visible:outline-2 focus-visible:outline-primary`, lalu
-   `disabled={deleting !== null}`, `aria-busy={deleting ===
-   `${state.userId}:${state.conceptId}`}`, `title="Delete"` tetap,
-   ikon `<Trash2 className="w-4 h-4" />` utuh.
-
-Banner peringatan **You need at least 1 learner and 1 concept…**, filter
-learner/konsep, form **Track Knowledge State** dengan slider mastery dan
-select Bloom, kedua baris status `sr-only` **Saving the knowledge state…**
-(PR #193)/**Deleting the knowledge state…** (PR #205), tabel semantik,
-`handleSubmit`/`handleDelete`, `canCreateState`, dan copy lain tetap.
-Hitungan berkas saat ini: `<button` 7, `focus-visible` 0, `type="button"` 1,
-`type="submit"` 1, `aria-busy` 2, `aria-live` 2, `role=` 19,
-`className="sr-only"` 2, `disabled=` 4, `aria-label=` 0. Sesudah:
-`focus-visible` 14 (tujuh elemen × dua kelas), `type="button"` 6. UI bahasa
-Inggris (D2). Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 4 (dua elemen × dua kelas), `<button` 1,
+`<motion.button` 1, `type="button"` 2, `type="submit"` 0, `aria-busy` 1,
+`aria-live` 1, `role=` 1, `className="sr-only"` 2, `disabled=` 1,
+`aria-label=` 0, `aria-expanded` 1, `aria-controls` 1. UI bahasa Inggris (D2).
+Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah ketujuh pembuka `<button>` sesuai daftar di atas; tambahkan
-   `type="button"` sebagai atribut pertama pada lima tombol yang belum punya
-   `type`.
-2. **Test** — buat `tests/admin-states-button-focus.test.ts` (penjaga statis,
-   pola `tests/admin-prerequisites-button-focus.test.ts`): tujuh elemen memuat
-   kelas persis dengan pasangan fokus di akhir, masing-masing tepat satu kali;
-   `type` di ketujuh tombol (`type` sebelum `onClick`/`className`/`disabled`/
-   `aria-busy`); handler `setError('')`/`setShowForm(true)`/
-   `setShowForm(false)`/`handleDelete`, label **Add Knowledge State**/**Save**/
-   **Cancel**, ikon `X`/`Plus`/`Save`/`Trash2`,
-   `disabled={!canCreateState}`, `disabled={saving}`,
-   `disabled={deleting !== null}`, `aria-busy={saving}`,
-   `aria-busy={deleting === `${state.userId}:${state.conceptId}`}`, dan kedua
-   status **Saving the knowledge state…**/**Deleting the knowledge state…**;
-   hitungan berkas (`focus-visible` 14, `<button` 7, `type="button"` 6,
-   `type="submit"` 1, `aria-busy` 2, `aria-live` 2, `role=` 19,
-   `className="sr-only"` 2, `disabled=` 4); tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru. Sesuaikan hanya
-   literal kelas yang memang dikunci:
-   `tests/knowledge-state-save-status.test.ts` (kelas submit **Save** dan
-   **Cancel**) dan `tests/knowledge-state-delete-status.test.ts` (kelas
-   **Delete**).
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/states` dan
-   tidak menekan Tab); penjaga baris smoke 2748 tetap.
+1. Ubah kedua pembuka tombol sesuai daftar di atas; `type="button"` di
+   keduanya sebagai atribut pertama, pasangan fokus di akhir kelas.
+2. **Test** — buat `tests/tests-page-button-focus.test.ts` (penjaga statis,
+   pola `tests/admin-states-button-focus.test.ts`): kedua elemen memuat kelas
+   persis dengan pasangan fokus di akhir, masing-masing tepat satu kali;
+   `type="button"` sebelum `whileHover`/`onClick`/`className`; handler, label,
+   ikon, `disabled`/`aria-busy`, `aria-expanded`/`aria-controls` utuh; hitungan
+   berkas seperti di atas; tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi. `tests/tests-run-status.test.ts` dan `tests/tests-page-a11y.test.ts`
+   **tidak diubah** (keduanya tidak mengunci ketiadaan kelas fokus); pastikan
+   tetap hijau.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/tests` dan tidak
+   menekan Tab); penjaga baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -155,10 +115,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
     `/reset-password` selesai (PR #216), lalu fokus keyboard delapan tombol
     `/admin/concepts` selesai (PR #218), lalu fokus keyboard delapan tombol
     `/admin/learners` selesai (PR #219), lalu fokus keyboard tujuh tombol
-    `/admin/prerequisites` selesai (PR #220), lalu fokus keyboard lima tombol
-    `/admin/psychometrics` selesai (PR #222). Kandidat berikutnya: fokus
-    keyboard + `type="button"` tujuh tombol `/admin/states` (lihat Tugas
-    berikutnya), lalu surface pelajar/admin lain yang belum punya penanda
+    `/admin/prerequisites` selesai (PR #220), fokus keyboard lima tombol
+    `/admin/psychometrics` selesai (PR #222), dan fokus keyboard tujuh tombol
+    `/admin/states` selesai (PR #223). Kandidat berikutnya: fokus keyboard +
+    `type="button"` dua tombol `/tests` (lihat Tugas berikutnya), lalu surface
+    pelajar/admin lain yang belum punya penanda
     (audit 2026-11-28: banyak tombol admin di
     `src/routes/admin/{psychometrics,states}.tsx`,
     `src/routes/profile.tsx`, `src/routes/japanese.tsx`, dan tombol
@@ -226,14 +187,42 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    serta fokus keyboard delapan tombol `/admin/concepts` (PR #218),
    `/admin/learners` (PR #219), tujuh tombol `/admin/prerequisites`
    (PR #220), dan lima tombol `/admin/psychometrics` (PR #222).
-   Kandidat berikutnya: fokus keyboard + `type="button"` tujuh tombol
-   `/admin/states` (lihat Tugas berikutnya), lalu `/profile`,
-   `/japanese`, `src/routes/tests.tsx` (lihat audit di atas).
+   Kandidat berikutnya: fokus keyboard + `type="button"` dua tombol `/tests`
+   (lihat Tugas berikutnya), lalu `/profile` dan `/japanese` (lihat audit di
+   atas).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-29: PR #223 — **Fokus keyboard pada tujuh tombol halaman admin
+  Knowledge States** — ketujuh tombol `src/routes/admin/states.tsx` (tutup
+  banner galat, **Add Knowledge State** toolbar, tutup form, **Save**,
+  **Cancel**, **Add Knowledge State** empty state, **Delete** per baris) kini
+  memakai pasangan `focus-visible:outline-2 focus-visible:outline-primary` di
+  akhir kelas persis masing-masing, dan `type="button"` ditambahkan sebagai
+  atribut pertama pada lima tombol (Cancel sudah ada; submit tetap
+  `type="submit"`); handler `setError('')`/`setShowForm(true)`/
+  `setShowForm(false)`/`handleDelete`, ikon `X`/`Plus`/`Save`/`Trash2`, label
+  **Add Knowledge State**/**Save**/**Cancel**, `title="Delete"`, serta
+  `disabled={!canCreateState}`/`disabled={saving}`/`aria-busy={saving}` dan
+  `disabled={deleting !== null}`/`aria-busy={deleting ===
+  `${state.userId}:${state.conceptId}`}` tetap utuh; kedua tombol Add dan
+  Cancel tanpa `aria-busy` baru. Hitungan file: `focus-visible` 14,
+  `<button` 7, `type="button"` 6, `type="submit"` 1, `aria-busy` 2,
+  `aria-live` 2, `role=` 19, `className="sr-only"` 2, `disabled=` 4,
+  `aria-label=` 0. Test baru `tests/admin-states-button-focus.test.ts`
+  (penjaga statis); `tests/knowledge-state-save-status.test.ts` hanya
+  menyesuaikan literal kelas submit **Save** dan **Cancel**,
+  `tests/knowledge-state-delete-status.test.ts` hanya literal kelas
+  **Delete**. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (`TMPDIR=/tmp/opencode`). Catatan lingkungan: sesi sebelumnya
+  terputus setelah membuat commit lokal `d2691ce` (branch
+  `feat/admin-states-button-focus-2` di worktree lama, belum ter-push, tanpa
+  uncommitted); siklus ini melanjutkan commit itu tanpa mengubah isi sebagai
+  branch `feat/admin-states-button-focus-3`.
 
 - 2026-11-28: PR #222 — **Fokus keyboard pada lima tombol halaman admin
   Psychometrics** — kelima tombol `src/routes/admin/psychometrics.tsx` (tutup

@@ -229,8 +229,9 @@ function StatesPage() {
                 <AlertCircle className="w-5 h-5 text-destructive" />
                 <span className="text-destructive">{error}</span>
                 <button
+                  type="button"
                   onClick={() => setError('')}
-                  className="ml-auto text-destructive/70 hover:text-destructive"
+                  className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -263,9 +264,10 @@ function StatesPage() {
             className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6"
           >
             <button
+              type="button"
               onClick={() => setShowForm(true)}
               disabled={!canCreateState}
-              className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Plus className="w-4 h-4" />
               Add Knowledge State
@@ -320,8 +322,9 @@ function StatesPage() {
                     Track Knowledge State
                   </h2>
                   <button
+                    type="button"
                     onClick={() => setShowForm(false)}
-                    className="p-2 rounded-lg hover:bg-muted transition-colors"
+                    className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <X className="w-5 h-5 text-muted-foreground" />
                   </button>
@@ -412,7 +415,7 @@ function StatesPage() {
                   <div className="flex gap-3 pt-2">
                     <button
                       type="submit"
-                      className="btn btn-success flex items-center gap-2"
+                      className="btn btn-success flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={saving}
                       aria-busy={saving}
                     >
@@ -422,7 +425,7 @@ function StatesPage() {
                     <button
                       type="button"
                       onClick={() => setShowForm(false)}
-                      className="btn btn-secondary"
+                      className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={saving}
                     >
                       Cancel
@@ -460,7 +463,7 @@ function StatesPage() {
                 Click &quot;Add Knowledge State&quot; to start tracking learner progress
               </p>
               {canCreateState && (
-                <button onClick={() => setShowForm(true)} className="btn btn-primary">
+                <button type="button" onClick={() => setShowForm(true)} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Knowledge State
                 </button>
@@ -546,8 +549,9 @@ function StatesPage() {
                         </td>
                         <td role="cell" className="px-6 py-4 whitespace-nowrap text-right">
                           <button
+                            type="button"
                             onClick={(e) => handleDelete(state.userId, state.conceptId, e.currentTarget)}
-                            className="p-2 rounded-lg hover:bg-destructive/10 text-destructive transition-colors"
+                            className="p-2 rounded-lg hover:bg-destructive/10 text-destructive transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                             disabled={deleting !== null}
                             aria-busy={deleting === `${state.userId}:${state.conceptId}`}
                             title="Delete"
