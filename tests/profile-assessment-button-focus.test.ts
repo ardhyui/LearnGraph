@@ -10,8 +10,9 @@
  *
  * This file locks `type="button"` as the first attribute, the focus pair at the
  * end of every literal class or as the last `cn(...)` argument, the preserved
- * handlers/aria/data/ref wiring, the four out-of-scope buttons, the exact page
- * counts, and that no server function, RPC schema or migration was added.
+ * handlers/aria/data/ref wiring, the four later-polished buttons (see
+ * `profile-remaining-button-focus.test.ts`), the exact page counts, and that no
+ * server function, RPC schema or migration was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -97,17 +98,16 @@ const TYPE_KEPT = [
 ];
 
 describe('/profile assessment flow: type="button" comes first', () => {
-  it('renders twenty button openings, nineteen of them typed', () => {
+  it('renders twenty button openings, all twenty typed', () => {
     assert.equal(tags.length, 20);
-    assert.equal(count(page, /type="button"/g), 19);
+    assert.equal(count(page, /type="button"/g), 20);
     assert.equal(count(page, /type="submit"/g), 0);
   });
 
-  it('keeps the Quick quiz link untyped and out of scope', () => {
+  it('types the Quick quiz link opened by the later polish', () => {
     const quickQuiz = tagOf('startAssessment(domain.id)');
-    assert.match(quickQuiz, /^<button onClick=/);
-    assert.equal(quickQuiz.includes('type='), false);
-    assert.equal(quickQuiz.includes('focus-visible'), false);
+    assert.match(quickQuiz, /^<button type="button" /);
+    assert.ok(quickQuiz.includes('focus-visible:outline-2 focus-visible:outline-primary'));
   });
 
   it('starts each of the thirteen changed buttons with type="button"', () => {
@@ -125,9 +125,9 @@ describe('/profile assessment flow: type="button" comes first', () => {
 });
 
 describe('/profile assessment flow: every button ends in the focus pair', () => {
-  it('adds exactly two focus utilities to each of the sixteen buttons', () => {
-    assert.equal(count(page, /focus-visible/g), 35, 'one summary with three + sixteen buttons with two');
-    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 16, 'one pair per assessment button');
+  it('adds exactly two focus utilities to each of the twenty buttons', () => {
+    assert.equal(count(page, /focus-visible/g), 43, 'one summary with three + twenty buttons with two');
+    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 20, 'one pair per button');
   });
 
   it('ends the nine literal-class buttons with the pair before the closing quote', () => {
@@ -261,16 +261,15 @@ describe('/profile assessment flow: handlers, state and labels are untouched', (
   });
 });
 
-describe('/profile assessment flow: the four out-of-scope buttons are untouched', () => {
-  it('keeps the category accordion and summary as they were', () => {
+describe('/profile assessment flow: the four later-polished buttons stay aligned', () => {
+  it('keeps the category accordion and summary in place', () => {
     const category = tagOf('toggleCategory(category.id)');
     assert.match(category, /^<button type="button" /);
     assert.ok(category.includes('aria-expanded={isExpanded}'));
     assert.ok(
-      category.includes('className="w-full p-5 flex items-center gap-4 text-left hover:bg-secondary/30 transition-colors"'),
-      'the category header keeps its original class',
+      category.includes('className="w-full p-5 flex items-center gap-4 text-left hover:bg-secondary/30 transition-colors focus-visible:outline-2 focus-visible:outline-primary"'),
+      'the category header keeps its original class plus the focus pair',
     );
-    assert.equal(category.includes('focus-visible'), false);
 
     once(
       page,
@@ -279,12 +278,12 @@ describe('/profile assessment flow: the four out-of-scope buttons are untouched'
     );
   });
 
-  it('keeps both topic consent buttons without the focus pair', () => {
+  it('keeps both topic consent buttons disabled and focused', () => {
     for (const needle of ['setMoreTopicsConsent(!moreTopicsConsent)', 'removeMoreTopicAnswers()']) {
       const tag = tagOf(needle);
       assert.match(tag, /^<button type="button" /);
       assert.ok(tag.includes('disabled={saving}'));
-      assert.equal(tag.includes('focus-visible'), false, `${needle} stayed out of scope`);
+      assert.ok(tag.includes('focus-visible:outline-2 focus-visible:outline-primary'), `${needle} has the focus pair`);
     }
   });
 });

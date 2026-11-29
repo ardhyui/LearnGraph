@@ -1765,7 +1765,7 @@ function ProfilePage() {
                     type="button"
                     onClick={() => toggleCategory(category.id)}
                     aria-expanded={isExpanded}
-                    className="w-full p-5 flex items-center gap-4 text-left hover:bg-secondary/30 transition-colors"
+                    className="w-full p-5 flex items-center gap-4 text-left hover:bg-secondary/30 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className={cn('p-2 rounded-xl bg-gradient-to-br', category.color)}>
                       <Icon className="w-5 h-5 text-white" aria-hidden="true" />
@@ -1810,8 +1810,9 @@ function ProfilePage() {
                                       <h4 className="font-medium text-foreground">{domain.name}</h4>
                                       {activeMode === 'assessment' && hasAssessment && (
                                         <button
+                                          type="button"
                                           onClick={() => startAssessment(domain.id)}
-                                          className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-1 hover:bg-amber-500/30 transition-colors"
+                                          className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-1 hover:bg-amber-500/30 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                                         >
                                           <Play className="w-3 h-3" />
                                           {assessmentType === 'quick' ? 'Quick quiz' : 'Full quiz'}
@@ -2154,7 +2155,7 @@ function ProfilePage() {
                               type="button"
                               disabled={saving}
                               onClick={() => void setMoreTopicsConsent(!moreTopicsConsent)}
-                              className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 font-medium text-foreground hover:bg-primary/10 disabled:opacity-60"
+                              className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 font-medium text-foreground hover:bg-primary/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
                             >
                               {moreTopicsConsent ? 'Hide these topics again' : 'I agree — show these optional topics'}
                             </button>
@@ -2163,7 +2164,7 @@ function ProfilePage() {
                                 type="button"
                                 disabled={saving}
                                 onClick={() => void removeMoreTopicAnswers()}
-                                className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 font-medium text-red-700 hover:bg-red-500/10 disabled:opacity-60 dark:text-red-400"
+                                className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 font-medium text-red-700 hover:bg-red-500/10 disabled:opacity-60 dark:text-red-400 focus-visible:outline-2 focus-visible:outline-primary"
                               >
                                 Remove my answers to these topics
                               </button>
