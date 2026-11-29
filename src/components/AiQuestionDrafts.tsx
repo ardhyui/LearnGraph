@@ -149,13 +149,13 @@ export function AiQuestionDrafts({
               </p>
               {d.explanation && <p className="mt-1 text-xs text-muted-foreground">{d.explanation}</p>}
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => void decide(d, 'approved')} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700" disabled={deciding !== null} aria-busy={deciding === d}>
+                <button type="button" onClick={() => void decide(d, 'approved')} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-primary" disabled={deciding !== null} aria-busy={deciding === d}>
                   <Check className="h-3.5 w-3.5" aria-hidden="true" /> Approve
                 </button>
-                <button type="button" onClick={() => edit(d)} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10">
+                <button type="button" onClick={() => edit(d)} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit first
                 </button>
-                <button type="button" onClick={() => void decide(d, 'discarded')} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-700" disabled={deciding !== null} aria-busy={deciding === d}>
+                <button type="button" onClick={() => void decide(d, 'discarded')} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-primary" disabled={deciding !== null} aria-busy={deciding === d}>
                   <X className="h-3.5 w-3.5" aria-hidden="true" /> Discard
                 </button>
               </div>
