@@ -17,8 +17,10 @@ export const Route = createFileRoute('/japanese')({
 type Dashboard = Awaited<ReturnType<typeof japaneseDashboard>>;
 type Quiz = Awaited<ReturnType<typeof startJapaneseQuiz>>;
 type Result = Awaited<ReturnType<typeof submitJapaneseQuiz>>;
-const button = 'rounded-xl bg-primary px-4 py-2.5 text-primary-foreground disabled:opacity-50';
-const outline = 'rounded-xl border border-border px-4 py-2.5 hover:bg-muted disabled:opacity-50';
+const button =
+  'rounded-xl bg-primary px-4 py-2.5 text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary';
+const outline =
+  'rounded-xl border border-border px-4 py-2.5 hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary';
 function JapanesePage() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [level, setLevel] = useState('N5');
@@ -87,7 +89,7 @@ function JapanesePage() {
         {error ? (
           <div role="alert" className="rounded-xl border border-red-500 p-4">
             {error}
-            <button className={outline + ' ml-3'} onClick={() => void run(refresh)}>
+            <button type="button" className={outline + ' ml-3'} onClick={() => void run(refresh)}>
               Coba lagi
             </button>
           </div>
@@ -142,6 +144,7 @@ function JapanesePage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 {next?.mode === 'quiz' ? (
                   <button
+                    type="button"
                     disabled={busy}
                     aria-busy={startingQuiz}
                     className={button}
@@ -165,6 +168,7 @@ function JapanesePage() {
                   Materi Irodori
                 </a>
                 <button
+                  type="button"
                   className={outline}
                   disabled={busy}
                   aria-busy={refreshing}
@@ -218,6 +222,7 @@ function JapanesePage() {
                       </article>
                     ))}
                     <button
+                      type="button"
                       className={button}
                       onClick={() => {
                         setQuiz(null);
@@ -270,6 +275,7 @@ function JapanesePage() {
                     ))}
                     <div className="flex gap-3">
                       <button
+                        type="submit"
                         className={button}
                         disabled={busy || Object.keys(answers).length !== quiz.questions.length}
                         aria-busy={gradingQuiz}
@@ -295,6 +301,7 @@ function JapanesePage() {
                 {['N5', 'N4', 'N3', 'N2', 'N1'].map((l) => (
                   <button
                     key={l}
+                    type="button"
                     className={level === l ? button : outline}
                     aria-pressed={level === l}
                     onClick={() => setLevel(l)}
@@ -333,6 +340,7 @@ function JapanesePage() {
                       <div className="mt-3 flex flex-wrap gap-2">
                         {m.mode === 'quiz' ? (
                           <button
+                            type="button"
                             className={outline}
                             disabled={busy}
                             aria-busy={startingQuiz && topic === m.id}
@@ -347,6 +355,7 @@ function JapanesePage() {
                         )}
                         {m.mode === 'external' ? (
                           <button
+                            type="button"
                             className={outline}
                             onClick={() => {
                               setPractice(m.id);
@@ -409,7 +418,12 @@ function JapanesePage() {
                       onChange={(e) => setNote(e.target.value)}
                     />
                   </label>
-                  <button className={button + ' mt-3'} disabled={busy} aria-busy={savingPractice}>
+                  <button
+                    type="submit"
+                    className={button + ' mt-3'}
+                    disabled={busy}
+                    aria-busy={savingPractice}
+                  >
                     Simpan praktik
                   </button>
                   <p role="status" aria-live="polite" className="sr-only">
