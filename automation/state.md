@@ -1,62 +1,72 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-29 (fokus keyboard tujuh tombol halaman admin
-`/admin/states` selesai lewat PR #223; berikutnya: fokus keyboard +
-`type="button"` dua tombol halaman `/tests`)
+Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` dua tombol halaman
+`/tests` selesai lewat PR #225; berikutnya: fokus keyboard sepuluh tombol +
+tiga tautan `/japanese` lewat dua konstanta kelas dan `type` eksplisit)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type="button"` pada
-dua tombol halaman Functional Tests `/tests`** — `src/routes/tests.tsx`
-(halaman internal "Run and verify database operations across all phases").
-Halaman ini memuat tepat **dua** tombol dan **tidak satu pun** punya kelas
-`:focus-visible`; `src/styles.css` tidak punya aturan `:focus-visible` global,
-jadi pengguna keyboard tidak melihat indikator fokus. Keduanya juga tanpa
-`type` sehingga bisa ikut men-submit bila kelak dipindah ke dalam `<form>`.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada sepuluh tombol dan
+tiga tautan halaman `/japanese`** — `src/routes/japanese.tsx` (halaman jalur
+belajar bahasa Jepang, UI bahasa Indonesia sesuai D2). Halaman ini memakai dua
+konstanta kelas di awal berkas (baris ~20–21):
 
-1. **Run All Tests** (`<motion.button>`, baris ~1311–1326): tambahkan
-   `type="button"` sebagai atribut **pertama** (sebelum `whileHover`), dan
-   tambahkan baris string `'focus-visible:outline-2 focus-visible:outline-primary',`
-   sebagai argumen **terakhir** di dalam `cn(...)` sesudah ekspresi kondisional
-   `isRunning ? 'bg-muted …' : 'bg-emerald-600 …'`. Jangan ubah
-   `whileHover={{ scale: 1.02 }}`, `whileTap={{ scale: 0.98 }}`,
-   `onClick={runAllTests}`, `disabled={isRunning}`, `aria-busy={isRunning}`,
-   kelas dasar `'flex items-center gap-2 px-6 py-3 rounded-xl font-medium
-   shadow-lg transition-all'`, kedua cabang kelas, ikon
-   `<Play size={20} className={isRunning ? 'animate-pulse' : ''} aria-hidden="true" />`,
-   atau label `{isRunning ? 'Running Tests...' : 'Run All Tests'}`.
-2. **Header grup tes** (`<button>`, baris ~1384): tambahkan `type="button"`
-   sebagai atribut **pertama**, kelas menjadi persis `w-full px-5 py-4 flex
-   items-center justify-between hover:bg-secondary/30 transition-colors
-   focus-visible:outline-2 focus-visible:outline-primary`; handler
-   `onClick={() => toggleGroup(groupIndex)}`, `aria-expanded={isExpanded}`,
-   `aria-controls={`tests-group-${groupIndex}`}`, ikon `ChevronRight`
-   `aria-hidden`, judul/deskripsi grup, badge **passed**/**failed**, dan
-   `motion.div` chevron tetap. Kedua tombol sinkron/toggle, jadi **tanpa**
-   `aria-busy`/live region baru (status **Running your tests…** sudah ada dari
-   PR #189 dan tidak berubah).
+```ts
+const button = 'rounded-xl bg-primary px-4 py-2.5 text-primary-foreground disabled:opacity-50';
+const outline = 'rounded-xl border border-border px-4 py-2.5 hover:bg-muted disabled:opacity-50';
+```
 
-Setelah: `focus-visible` 4 (dua elemen × dua kelas), `<button` 1,
-`<motion.button` 1, `type="button"` 2, `type="submit"` 0, `aria-busy` 1,
-`aria-live` 1, `role=` 1, `className="sr-only"` 2, `disabled=` 1,
-`aria-label=` 0, `aria-expanded` 1, `aria-controls` 1. UI bahasa Inggris (D2).
+Sepuluh pembuka `<button>` (satu di antaranya map lima level N5–N1) dan tiga
+`<a>` memakai keduanya, dan **tidak satu pun** punya kelas `:focus-visible`;
+`src/styles.css` tidak punya aturan `:focus-visible` global, jadi pengguna
+keyboard tidak melihat indikator fokus.
+
+1. Tambahkan pasangan `focus-visible:outline-2 focus-visible:outline-primary`
+   di **akhir** kedua konstanta (bukan per elemen):
+   - `const button = 'rounded-xl bg-primary px-4 py-2.5 text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary';`
+   - `const outline = 'rounded-xl border border-border px-4 py-2.5 hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary';`
+2. Tambahkan `type` eksplisit sebagai atribut **pertama** pada sepuluh
+   pembuka tombol:
+   - `type="button"` pada delapan tombol non-submit — **Coba lagi** (baris
+     ~90), **Mulai kuis yang disarankan** (~144), **Perbarui** (~167),
+     **Selesai membahas** (~220), **Tutup tanpa menilai** (~279, sudah ada),
+     tombol level N5–N1 (~296), **Latihan kuis** (~335), dan **Catat praktik**
+     (~349);
+   - `type="submit"` pada dua tombol submit di dalam `<form>` — **Nilai
+     jawaban** (~272, form kuis) dan **Simpan praktik** (~412, form praktik).
+     **Jangan** memberi `type="button"` pada keduanya: itu mematikan submit.
+3. Jangan ubah handler (`run(refresh)`/`begin(...)`/`setQuiz(null)`/
+   `setResult(null)`/`setLevel(l)`/`setPractice(m.id)`/`setNote('')`),
+   `disabled={busy}`/`disabled={busy || …}`, `aria-busy={startingQuiz}`/
+   `{refreshing}`/`{startingQuiz && topic === m.id}`/`{gradingQuiz}`/
+   `{savingPractice}`, `aria-pressed={level === l}`, label Indonesia, ketiga
+   `<a>` (`Buka Michi`, `Materi Irodori`, sumber modul) beserta `href`/
+   `target`/`rel`, `role=`/`aria-live`/`sr-only` yang sudah ada, maupun
+   pemakaian `MichiSkillEvidence`. Jangan menyentuh `src/components/michi/`
+   (kontrak Michi).
+
+Setelah: `focus-visible` 4 (dua konstanta × dua kelas), `<button` 10,
+`type="button"` 8, `type="submit"` 2, `<a` 3, `aria-busy` 5, `aria-live` 4,
+`role=` 9, `aria-pressed` 1, `disabled=` 5. UI bahasa Indonesia (D2).
 Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah kedua pembuka tombol sesuai daftar di atas; `type="button"` di
-   keduanya sebagai atribut pertama, pasangan fokus di akhir kelas.
-2. **Test** — buat `tests/tests-page-button-focus.test.ts` (penjaga statis,
-   pola `tests/admin-states-button-focus.test.ts`): kedua elemen memuat kelas
-   persis dengan pasangan fokus di akhir, masing-masing tepat satu kali;
-   `type="button"` sebelum `whileHover`/`onClick`/`className`; handler, label,
-   ikon, `disabled`/`aria-busy`, `aria-expanded`/`aria-controls` utuh; hitungan
-   berkas seperti di atas; tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi. `tests/tests-run-status.test.ts` dan `tests/tests-page-a11y.test.ts`
-   **tidak diubah** (keduanya tidak mengunci ketiadaan kelas fokus); pastikan
-   tetap hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/tests` dan tidak
-   menekan Tab); penjaga baris smoke 2748 tetap.
+1. Ubah kedua konstanta; tambahkan `type` pada sembilan pembuka tombol (satu
+   sudah punya `type="button"`).
+2. **Test** — buat `tests/japanese-button-focus.test.ts` (penjaga statis):
+   kedua konstanta memuat pasangan fokus tepat di akhir dan sekali; setiap
+   `<button>` memakai salah satu dari `className={button}`,
+   `className={outline}`, `className={button + ' mt-3'}`, atau ternary
+   `level === l ? button : outline`; setiap pembuka tombol diawali
+   `type="button"` atau `type="submit"` sesuai daftar di atas (dua submit
+   adalah **Nilai jawaban**/**Simpan praktik**); hitungan berkas di atas;
+   handler/aria/label serta ketiga `<a>` utuh; `MichiSkillEvidence` tetap;
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Test lama
+   `tests/japanese-*.test.ts` tidak boleh diubah kecuali literal yang memang
+   bergeser; pastikan semuanya tetap hijau.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
+   smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -117,13 +127,13 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
     `/admin/learners` selesai (PR #219), lalu fokus keyboard tujuh tombol
     `/admin/prerequisites` selesai (PR #220), fokus keyboard lima tombol
     `/admin/psychometrics` selesai (PR #222), dan fokus keyboard tujuh tombol
-    `/admin/states` selesai (PR #223). Kandidat berikutnya: fokus keyboard +
-    `type="button"` dua tombol `/tests` (lihat Tugas berikutnya), lalu surface
-    pelajar/admin lain yang belum punya penanda
-    (audit 2026-11-28: banyak tombol admin di
-    `src/routes/admin/{psychometrics,states}.tsx`,
-    `src/routes/profile.tsx`, `src/routes/japanese.tsx`, dan tombol
-    **Run All Tests** `src/routes/tests.tsx` masih tanpa kelas fokus).
+    `/admin/states` selesai (PR #223), dan fokus keyboard + `type` dua tombol
+    `/tests` selesai (PR #225). Kandidat berikutnya: fokus keyboard sepuluh
+    tombol + tiga tautan `/japanese` lewat dua konstanta kelas dan `type`
+    eksplisit (lihat Tugas berikutnya), lalu surface pelajar lain yang belum
+    punya penanda (audit 2026-11-28: banyak tombol di
+    `src/routes/profile.tsx` masih tanpa kelas fokus; `/japanese` dikerjakan
+    lebih dulu karena learner-facing dan cukup dua konstanta).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -195,6 +205,35 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-29: PR #225 — **Fokus keyboard pada kedua tombol halaman Functional
+  Tests `/tests`** — tombol **Run All Tests** (`<motion.button>`) kini memakai
+  `type="button"` sebagai atribut pertama sebelum `whileHover`/`whileTap`/
+  `onClick`, dan baris string `'focus-visible:outline-2
+  focus-visible:outline-primary',` sebagai argumen terakhir di dalam `cn(...)`
+  sesudah ekspresi kondisional `isRunning ? 'bg-muted …' : 'bg-emerald-600 …'`
+  (cabang idle kini diakhiri koma), serta header grup tes (`<button>`) memakai
+  `type="button"` sebagai atribut pertama dan kelas persis `w-full px-5 py-4
+  flex items-center justify-between hover:bg-secondary/30 transition-colors
+  focus-visible:outline-2 focus-visible:outline-primary`; handler
+  `runAllTests`/`toggleGroup(groupIndex)`, animasi `whileHover`/`whileTap`,
+  ikon `Play`/`ChevronRight`, label, `disabled={isRunning}`/
+  `aria-busy={isRunning}`, `aria-expanded={isExpanded}`/
+  ``aria-controls={`tests-group-${groupIndex}`}``, badge passed/failed, dan
+  status **Running your tests…** tetap. Hitungan file: `focus-visible` 4,
+  `<button` 1, `<motion.button` 1, `type="button"` 2, `type="submit"` 0,
+  `aria-busy` 1, `aria-live` 1, `role=` 1, `className="sr-only"` 2,
+  `disabled=` 1, `aria-label=` 0, `aria-expanded` 1, `aria-controls` 1. Test
+  baru `tests/tests-page-button-focus.test.ts` (penjaga statis);
+  `tests/tests-run-status.test.ts` dan `tests/tests-page-a11y.test.ts` tidak
+  diubah. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=/tmp/opencode`, `CI_PORT=9551 CI_PREVIEW_PORT=9553`). Catatan
+  lingkungan: sesi sebelumnya terputus setelah menyelesaikan kode + test +
+  dokumentasi sebagai perubahan belum ter-commit di worktree `tidy-sailor`;
+  siklus ini memakai ulang isi itu tanpa perubahan logika (hanya memperbaiki
+  atribusi `aria-expanded`/`aria-controls` di entri roadmap) lalu menjalankan
+  gerbang penuh.
 
 - 2026-11-29: PR #223 — **Fokus keyboard pada tujuh tombol halaman admin
   Knowledge States** — ketujuh tombol `src/routes/admin/states.tsx` (tutup

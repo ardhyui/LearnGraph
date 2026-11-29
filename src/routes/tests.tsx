@@ -1309,6 +1309,7 @@ function TestsPage() {
             className="mb-6"
           >
             <motion.button
+              type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={runAllTests}
@@ -1318,7 +1319,8 @@ function TestsPage() {
                 'flex items-center gap-2 px-6 py-3 rounded-xl font-medium shadow-lg transition-all',
                 isRunning
                   ? 'bg-muted text-muted-foreground cursor-not-allowed'
-                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/30'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-600/25 hover:shadow-xl hover:shadow-emerald-600/30',
+                'focus-visible:outline-2 focus-visible:outline-primary',
               )}
             >
               <Play size={20} className={isRunning ? 'animate-pulse' : ''} aria-hidden="true" />
@@ -1382,10 +1384,11 @@ function TestsPage() {
                 >
                   {/* Group Header */}
                   <button
+                    type="button"
                     onClick={() => toggleGroup(groupIndex)}
                     aria-expanded={isExpanded}
                     aria-controls={`tests-group-${groupIndex}`}
-                    className="w-full px-5 py-4 flex items-center justify-between hover:bg-secondary/30 transition-colors"
+                    className="w-full px-5 py-4 flex items-center justify-between hover:bg-secondary/30 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-3">
                       <motion.div
