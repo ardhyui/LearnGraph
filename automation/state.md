@@ -1,78 +1,118 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` sembilan tombol
-`/data-entry` selesai lewat PR #229; berikutnya: fokus keyboard lima tombol
-`/status`, `DownloadWorkspace`, dan `RefreshExampleData`)
+Terakhir diperbarui: 2026-11-29 (fokus keyboard lima tombol
+`/status`/`DownloadWorkspace`/`RefreshExampleData` selesai lewat PR #230;
+berikutnya: fokus keyboard + `type` delapan `<motion.button>` toolbar
+`/graph`, `/domains`, `/combined-graph`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar/admin: **fokus keyboard lima tombol**
-yang tersisa tanpa `focus-visible` — audit 2026-11-29 atas seluruh
-`src/**/*.tsx` ber-`<button` menemukan tinggal tiga berkas ini (berkas
-`src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
-disentuh):
+Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type` pada
+delapan `<motion.button>` toolbar tiga halaman grafik** — audit
+2026-11-29 (PR #230): seluruh `<button>` biasa di `src/**/*.tsx` kini
+sudah punya gaya fokus (kelas `btn` dari `src/styles.css` memberi
+`focus:ring`, atau pasangan `focus-visible:` eksplisit) kecuali kontrak
+Michi `src/components/michi/SkillEvidence.tsx` yang jangan disentuh; yang
+tersisa tanpa fokus adalah `<motion.button>` yang tidak memakai kelas
+`btn`, semuanya di toolbar halaman grafik:
 
-1. `src/routes/status.tsx` (~372) — tombol **Refresh** status sistem:
-   sudah `type="button"`, `onClick={fetchStatus}`, `disabled={loading}`,
-   `aria-busy={loading}`; kelas literal persis
-   `flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50`.
-2. `src/components/DownloadWorkspace.tsx` (~68) — tombol **Download**:
-   sudah `type="button"`, `onClick={() => void download()}`,
-   `disabled={!isReady || busy}`, `aria-busy={busy}`,
-   `data-testid="download-workspace"`; kelas literal persis
-   `btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2`.
-3. `src/components/RefreshExampleData.tsx` — tiga tombol, semuanya sudah
-   `type="button"`:
-   - pemicu **Refresh example data** (~100) dengan `ref={triggerRef}`,
-     `onClick` inline yang membersihkan notice/error lalu
-     `setConfirming(true)`, `disabled={busy || confirming}`,
-     `aria-busy={busy}`, `data-testid="refresh-example-dates"`; kelas literal
-     persis `btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60`;
-   - konfirmasi **Refresh dates** (~132) dengan `ref={confirmRef}`,
-     `onClick={() => void refresh()}`, `disabled={busy}`; kelas literal
-     persis `btn btn-primary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60`;
-   - **Cancel** (~142) dengan `onClick={cancel}`, `disabled={busy}`; kelas
-     literal persis `btn btn-secondary inline-flex min-h-10 items-center justify-center disabled:opacity-60`.
+1. `src/routes/graph.tsx` (~531) — tombol **Refresh**: sudah
+   `type="button"` sebagai atribut pertama, `whileHover={{ scale: 1.02
+   }}`, `whileTap={{ scale: 0.98 }}`, `onClick={buildGraph}`,
+   `disabled={loading}`, `aria-busy={loading}`; kelas literal persis
+   `flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary
+   text-primary-foreground font-medium shadow-lg shadow-primary/25
+   hover:shadow-xl hover:shadow-primary/30 transition-all`.
+2. `src/routes/domains.tsx` — tiga tombol:
+   - **Refresh** (~561): `whileHover`/`whileTap`, `onClick={buildGraph}`,
+     `type="button"` (perhatikan: di berkas ini `type` datang **sesudah**
+     `onClick` — biarkan urutan itu), `disabled={loading}`,
+     `aria-busy={loading}`; kelas literal persis `flex items-center
+     gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground
+     font-medium shadow-lg shadow-primary/25 hover:shadow-xl
+     transition-all`;
+   - toggle **Correlations** (~574) dengan `aria-pressed={showCorrelations}`,
+     `onClick={() => setShowCorrelations(!showCorrelations)}`, `className={cn('flex
+     items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-all',
+     showCorrelations ? 'bg-emerald-500/20 text-emerald-700
+     dark:text-emerald-300 border border-emerald-500/50' : 'bg-secondary
+     text-muted-foreground border border-transparent')}` — belum `type`;
+   - toggle **Subscales** (~590) dengan `aria-pressed={showSubscales}`,
+     `onClick={() => setShowSubscales(!showSubscales)}`, pola `cn(...)`
+     sama dengan cabang ungu `bg-purple-500/20 …` — belum `type`.
+3. `src/routes/combined-graph.tsx` — empat tombol:
+   - **Refresh** (~497): sudah `type="button"` sebagai atribut pertama,
+     `whileHover`/`whileTap`, `onClick={buildGraph}`,
+     `disabled={loading}`, `aria-busy={loading}`; kelas literal persis
+     `flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary
+     text-primary-foreground font-medium shadow-lg shadow-primary/25`
+     (tanpa `hover:shadow-xl transition-all` — jangan diseragamkan);
+   - toggle **Domains (Graph A)** (~543) / **Concepts (Graph B)** (~560) /
+     **Knowledge States (Bridge)** (~577): `onClick={() =>
+     setShowDomains(!showDomains)}` / `setShowConcepts` / `setShowBridges`,
+     `aria-pressed={showDomains}` / `{showConcepts}` / `{showBridges}`,
+     `className={cn('flex items-center gap-2 px-3 py-2 rounded-lg text-sm
+     font-medium transition-all', …)}` — belum `type`.
 
 Aturan:
 
-1. Tambahkan pasangan `focus-visible:outline-2 focus-visible:outline-primary`
-   di **akhir** kelas literal kelima tombol. Tidak ada penambahan `type`
-   (kelimanya sudah `type="button"`), `aria-busy`, live region, atau
-   `aria-expanded`.
-2. Jangan ubah handler, `ref`, `disabled`, `aria-busy`, `data-testid`, ikon
-   (`Loader2`/`CalendarClock`), label kondisional
-   (`{busy ? 'Refreshing example data…' : 'Refresh example data'}`,
-   `{busy ? 'Refreshing…' : 'Refresh dates'}`, `Cancel`), `role="group"`/
-   `aria-label`, `tabIndex={-1}`, atau copy mana pun.
+1. Tambahkan `type="button"` sebagai atribut pertama (tepat sesudah
+   `<motion.button`) pada **lima toggle** yang belum punya `type`; jangan
+   menambah `type` baru pada tiga tombol Refresh (sudah ada) dan jangan
+   menyeragamkan urutan atribut Refresh `domains.tsx` (`onClick` sebelum
+   `type` di sana tetap).
+2. Tambahkan pasangan `focus-visible:outline-2
+   focus-visible:outline-primary` di **akhir** kelas literal tiga tombol
+   Refresh, dan sebagai baris string `'focus-visible:outline-2
+   focus-visible:outline-primary',` argumen **terakhir** `cn(...)` sesudah
+   ekspresi kondisional untuk lima toggle (cabang terakhir diberi koma
+   penutup). Tidak ada penambahan `aria-busy`, live region,
+   `aria-expanded`, atau `aria-pressed` baru.
+3. Jangan ubah handler, `whileHover`/`whileTap`, `disabled`, `aria-busy`,
+   `aria-pressed`, ikon (`RefreshCw` spin kondisional `loading ?
+   'animate-spin' : ''`, `Eye`/`EyeOff` ukuran 16/18, `Brain`/`Network`/
+   `ArrowRight` ukuran 14), label (**Refresh**, **Correlations**,
+   **Subscales**, **Domains (Graph A)**, **Concepts (Graph B)**,
+   **Knowledge States (Bridge)**), pemilih learner + pasangan
+   `htmlFor`/`id` (`learnerSelectId`, `domains-overlay-learner`,
+   `combined-graph-learner`), atau copy mana pun.
 
-Setelah (per berkas): `status.tsx` `focus-visible` 2, `<button` 1,
-`type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 1;
-`DownloadWorkspace.tsx` `focus-visible` 2, `<button` 1, `type="button"` 1,
-`aria-busy` 1, `aria-live` 1, `disabled=` 1; `RefreshExampleData.tsx`
-`focus-visible` 6, `<button` 3, `type="button"` 3, `aria-busy` 1,
-`aria-live` 1, `disabled=` 3, `aria-label=` 1. Tanpa
+Setelah (per berkas): `graph.tsx` `focus-visible` 11, `<motion.button` 1,
+`<button` 0, `type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=`
+1, `aria-pressed` 0; `domains.tsx` `focus-visible` 6, `<motion.button` 3,
+`<button` 0, `type="button"` 3, `aria-busy` 1, `aria-live` 1, `disabled=`
+1, `aria-pressed` 2; `combined-graph.tsx` `focus-visible` 8,
+`<motion.button` 4, `<button` 0, `type="button"` 4, `aria-busy` 1,
+`aria-live` 1, `disabled=` 1, `aria-pressed` 3. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah lima kelas literal.
-2. **Test** — buat `tests/status-refresh-focus.test.ts`,
-   `tests/workspace-download-focus.test.ts`, dan
-   `tests/refresh-example-data-focus.test.ts` (penjaga statis per berkas:
-   tombol diawali `type="button"`, kelas persis berakhir pasangan fokus,
-   handler/ref/disabled/aria/ikon/label utuh, hitungan berkas, serta tanpa
+1. Ubah delapan tombol.
+2. **Test** — buat `tests/graph-toolbar-button-focus.test.ts`,
+   `tests/domains-toolbar-button-focus.test.ts`, dan
+   `tests/combined-graph-toolbar-button-focus.test.ts` (penjaga statis per
+   berkas: tombol memuat `type="button"` sebelum handler/kelas, kelas
+   literal Refresh berakhir pasangan fokus, `cn(...)` toggle memakai
+   pasangan fokus sebagai argumen terakhir sesudah kondisional,
+   handler/`aria-pressed`/`disabled`/`aria-busy`/ikon/label utuh,
+   hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama
-   `tests/status-refresh-status.test.ts` hanya boleh menyesuaikan literal
-   kelas **Refresh**; test Download/RefreshExampleData lain tidak diubah
-   kecuali ada literal yang bergeser.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
-   smoke 2748 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
-   menandai milestone.
+   `tests/graph-refresh-status.test.ts`,
+   `tests/domains-refresh-status.test.ts`, dan
+   `tests/combined-graph-refresh-status.test.ts` hanya menyesuaikan
+   literal kelas **Refresh**; `tests/domains-toolbar.test.ts` dan
+   `tests/combined-graph-toolbar.test.ts` dirancang tetap hijau tanpa
+   perubahan (tidak mengunci `type`/fokus) — sesuaikan hanya bila literal
+   yang dikunci memang bergeser.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab; smoke tetap
+   mengklik **Refresh** di halaman grafik — kelas tidak mengubah
+   perilaku); penjaga baris smoke 2748 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
+   tidak menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint 0
-warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint
+0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -133,11 +173,21 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
     dan fokus keyboard + `type` enam belas tombol alur asesmen `/profile`
     selesai (PR #227), lalu fokus keyboard + `type` empat tombol terakhir
     `/profile` selesai (PR #228), lalu fokus keyboard + `type` sembilan tombol
-    `/data-entry` selesai (PR #229). Kandidat berikutnya: lima tombol tersisa
-    di `src/routes/status.tsx`, `src/components/DownloadWorkspace.tsx`, dan
-    `src/components/RefreshExampleData.tsx` (lihat Tugas berikutnya); berkas
-    `src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
-    disentuh.
+     `/data-entry` selesai (PR #229), lalu fokus keyboard lima tombol
+     terakhir `/status`/`DownloadWorkspace`/`RefreshExampleData` selesai
+     (PR #230). Audit 2026-11-29 (PR #230): seluruh `<button>` biasa di
+     `src/**/*.tsx` kini sudah punya gaya fokus (kelas `btn` dari
+     `src/styles.css` memberi `focus:ring`, atau pasangan `focus-visible:`
+     eksplisit) kecuali kontrak Michi
+     `src/components/michi/SkillEvidence.tsx` — jangan disentuh. Sisa
+     kandidat fokus berikutnya: delapan `<motion.button>` toolbar
+     `/graph`, `/domains`, `/combined-graph` (lihat Tugas berikutnya),
+     tombol per-draf **Approve**/**Edit first**/**Discard**
+     `AiQuestionDrafts.tsx`, tombol **Copy**/**Revoke**/submit **Create
+     a read-only key** `ApiAccess.tsx`, sebagian tombol
+     `TutorContext.tsx`/`DeleteAccount`/`admin/content`/
+     `admin/questions`/`learn.$conceptId`/**Sign out** `Sidebar.tsx`,
+     dan **Try again** `LearningOverview.tsx`.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -204,14 +254,49 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/admin/states` (PR #223), dua tombol `/tests` (PR #225), sepuluh tombol
    dan tiga tautan `/japanese` (PR #226), serta enam belas tombol alur
    asesmen `/profile` (PR #227), lalu empat tombol terakhir `/profile`
-   (PR #228), lalu sembilan tombol `/data-entry` (PR #229).
-   Kandidat berikutnya: lima tombol `status`/`DownloadWorkspace`/
-   `RefreshExampleData` (lihat Tugas berikutnya).
+   (PR #228), lalu sembilan tombol `/data-entry` (PR #229), lalu lima
+   tombol `status`/`DownloadWorkspace`/`RefreshExampleData` (PR #230).
+   Kandidat berikutnya: delapan `<motion.button>` toolbar
+   `/graph`/`/domains`/`/combined-graph` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-29: PR #230 — **Fokus keyboard pada lima tombol terakhir tanpa
+  `focus-visible` (`/status`, `DownloadWorkspace`, `RefreshExampleData`)**
+  — tombol **Refresh** `src/routes/status.tsx` (~372), tombol **Download
+  workspace (JSON)** `src/components/DownloadWorkspace.tsx` (~68), dan
+  tiga tombol `src/components/RefreshExampleData.tsx` (pemicu **Refresh
+  example data** ~100, konfirmasi **Refresh dates** ~132, **Cancel**
+  ~142) kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-2 focus-visible:outline-primary`; kelima tombol
+  sudah `type="button"` — tanpa penambahan `type`/`aria-busy`/live
+  region/`aria-expanded`. Handler (`onClick={fetchStatus}`,
+  `onClick={() => void download()}`, onClick inline pemicu yang
+  membersihkan notice/error lalu `setConfirming(true)`,
+  `onClick={() => void refresh()}`, `onClick={cancel}`), `ref`
+  (`triggerRef`/`confirmRef`), `disabled` (`{loading}`/`{!isReady ||
+  busy}`/`{busy || confirming}`/`{busy}`), `aria-busy`, `data-testid`
+  (`download-workspace`/`refresh-example-dates`), ikon
+  (`RefreshCw`/`Loader2`/`Download`/`CalendarClock`), label kondisional,
+  `role="group"`/`aria-label`, alur fokus ref (confirming → confirm,
+  cancel → trigger, gagal/sukses → alert/status), `tabIndex={-1}`, dan
+  copy tetap. Hitungan file: `status.tsx` `focus-visible` 2, `<button` 1,
+  `type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 1;
+  `DownloadWorkspace.tsx` `focus-visible` 2, `<button` 1,
+  `type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 1;
+  `RefreshExampleData.tsx` `focus-visible` 6, `<button` 3,
+  `type="button"` 3, `aria-busy` 1, `aria-live` 1, `disabled=` 3,
+  `aria-label=` 1. Test baru `tests/status-refresh-focus.test.ts`,
+  `tests/workspace-download-focus.test.ts`, dan
+  `tests/refresh-example-data-focus.test.ts` (penjaga statis);
+  `tests/status-refresh-status.test.ts` hanya menyesuaikan literal kelas
+  **Refresh**. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge (`TMPDIR=/tmp/opencode`; `CI_PORT=9591
+  CI_PREVIEW_PORT=9593`).
 
 - 2026-11-29: PR #229 — **Fokus keyboard + `type` pada sembilan tombol
   `/data-entry`** — dua tautan empty state (**Add your first learner**,

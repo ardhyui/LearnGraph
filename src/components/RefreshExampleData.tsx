@@ -108,7 +108,7 @@ export function RefreshExampleData() {
           disabled={busy || confirming}
           aria-busy={busy}
           data-testid="refresh-example-dates"
-          className="btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60"
+          className="btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -134,7 +134,7 @@ export function RefreshExampleData() {
               type="button"
               onClick={() => void refresh()}
               disabled={busy}
-              className="btn btn-primary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60"
+              className="btn btn-primary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               {busy ? 'Refreshing…' : 'Refresh dates'}
@@ -143,7 +143,7 @@ export function RefreshExampleData() {
               type="button"
               onClick={cancel}
               disabled={busy}
-              className="btn btn-secondary inline-flex min-h-10 items-center justify-center disabled:opacity-60"
+              className="btn btn-secondary inline-flex min-h-10 items-center justify-center disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
             >
               Cancel
             </button>
