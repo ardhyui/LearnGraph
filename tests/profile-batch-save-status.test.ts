@@ -127,7 +127,7 @@ describe('/profile: the batch Save buttons announce their busy state', () => {
     }
     assert.ok(
       HEADER_SAVE.includes(
-        'className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-xl transition-all"',
+        'className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-xl transition-all focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the header button classes stay',
     );
@@ -137,7 +137,7 @@ describe('/profile: the batch Save buttons announce their busy state', () => {
     );
     assert.ok(
       CONFIRM_SAVE.includes(
-        'className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"',
+        'className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the confirmation button classes stay',
     );
@@ -147,7 +147,7 @@ describe('/profile: the batch Save buttons announce their busy state', () => {
     );
     assert.ok(
       STICKY_SAVE.includes(
-        'className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 hover:shadow-xl transition-all"',
+        'className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 hover:shadow-xl transition-all focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the floating button classes stay',
     );

@@ -948,8 +948,9 @@ function ProfilePage() {
                 </div>
                 {activeMode !== 'view' && !modeConfirmed && (
                   <button
+                    type="button"
                     onClick={handleConfirmMode}
-                    className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors flex items-center gap-2"
+                    className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <Lock className="w-4 h-4" aria-hidden="true" />
                     Use this option
@@ -1073,7 +1074,8 @@ function ProfilePage() {
                                 'w-10 h-10 rounded-lg border transition-all text-sm font-medium',
                                 assessmentAnswers[q.id] === val
                                   ? 'bg-primary text-white border-primary shadow-lg shadow-primary/25'
-                                  : 'bg-secondary/50 hover:bg-secondary border-border'
+                                  : 'bg-secondary/50 hover:bg-secondary border-border',
+                                'focus-visible:outline-2 focus-visible:outline-primary'
                               )}
                             >
                               {val}
@@ -1123,16 +1125,18 @@ function ProfilePage() {
                   {overwriteAtRisk.length > 0 ? (
                     <>
                       <button
+                        type="button"
                         onClick={() => setOverwriteAtRisk([])}
-                        className="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-secondary transition-colors"
+                        className="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-secondary transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         Go back
                       </button>
                       <button
+                        type="button"
                         onClick={() => submitAssessment(true)}
                         disabled={saving}
                         aria-busy={saving}
-                        className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         <CheckCircle className="w-4 h-4" aria-hidden="true" />
                         {saving ? 'Saving…' : 'Save quiz result'}
@@ -1141,16 +1145,18 @@ function ProfilePage() {
                   ) : (
                     <>
                       <button
+                        type="button"
                         onClick={() => setActiveAssessment(null)}
-                        className="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-secondary transition-colors"
+                        className="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-secondary transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         Cancel
                       </button>
                       <button
+                        type="button"
                         onClick={() => submitAssessment()}
                         disabled={saving || Object.keys(assessmentAnswers).length < activeAssessment.questions.length}
                         aria-busy={saving}
-                        className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         <CheckCircle className="w-4 h-4" aria-hidden="true" />
                         {saving ? 'Saving…' : 'Save my answers'}
@@ -1193,26 +1199,30 @@ function ProfilePage() {
                     className="flex items-center gap-2 bg-secondary/50 p-1 rounded-xl"
                   >
                     <button
+                      type="button"
                       onClick={() => setAssessmentType('quick')}
                       aria-pressed={assessmentType === 'quick'}
                       className={cn(
                         'px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2',
                         assessmentType === 'quick'
                           ? 'bg-primary text-white shadow-lg'
-                          : 'hover:bg-secondary text-muted-foreground'
+                          : 'hover:bg-secondary text-muted-foreground',
+                        'focus-visible:outline-2 focus-visible:outline-primary'
                       )}
                     >
                       <Zap className="w-4 h-4" aria-hidden="true" />
                       Quick
                     </button>
                     <button
+                      type="button"
                       onClick={() => setAssessmentType('full')}
                       aria-pressed={assessmentType === 'full'}
                       className={cn(
                         'px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2',
                         assessmentType === 'full'
                           ? 'bg-primary text-white shadow-lg'
-                          : 'hover:bg-secondary text-muted-foreground'
+                          : 'hover:bg-secondary text-muted-foreground',
+                        'focus-visible:outline-2 focus-visible:outline-primary'
                       )}
                     >
                       <FileText className="w-4 h-4" aria-hidden="true" />
@@ -1227,26 +1237,30 @@ function ProfilePage() {
                     className="flex items-center gap-2 bg-secondary/50 p-1 rounded-xl"
                   >
                     <button
+                      type="button"
                       onClick={() => setAssessmentViewMode('cards')}
                       aria-pressed={assessmentViewMode === 'cards'}
                       className={cn(
                         'px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2',
                         assessmentViewMode === 'cards'
                           ? 'bg-amber-500 text-white shadow-lg'
-                          : 'hover:bg-secondary text-muted-foreground'
+                          : 'hover:bg-secondary text-muted-foreground',
+                        'focus-visible:outline-2 focus-visible:outline-primary'
                       )}
                     >
                       <LayoutGrid className="w-4 h-4" aria-hidden="true" />
                       Cards
                     </button>
                     <button
+                      type="button"
                       onClick={() => setAssessmentViewMode('all')}
                       aria-pressed={assessmentViewMode === 'all'}
                       className={cn(
                         'px-3 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2',
                         assessmentViewMode === 'all'
                           ? 'bg-amber-500 text-white shadow-lg'
-                          : 'hover:bg-secondary text-muted-foreground'
+                          : 'hover:bg-secondary text-muted-foreground',
+                        'focus-visible:outline-2 focus-visible:outline-primary'
                       )}
                     >
                       <List className="w-4 h-4" aria-hidden="true" />
@@ -1327,7 +1341,8 @@ function ProfilePage() {
                             'p-4 rounded-xl border text-left transition-all hover:scale-[1.02]',
                             isCompleted
                               ? 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/15'
-                              : 'bg-secondary/50 hover:bg-secondary border-border'
+                              : 'bg-secondary/50 hover:bg-secondary border-border',
+                            'focus-visible:outline-2 focus-visible:outline-primary'
                           )}
                         >
                           <div className="flex items-start gap-3">
@@ -1399,11 +1414,12 @@ function ProfilePage() {
                         <div className="text-xs text-muted-foreground">questions answered</div>
                       </div>
                       <button
+                        type="button"
                         ref={batchSubmitRef}
                         onClick={() => submitBatchAssessments()}
                         disabled={saving || getBatchProgress().answered === 0}
                         aria-busy={saving}
-                        className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-xl transition-all"
+                        className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-xl transition-all focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         <Send className="w-5 h-5" aria-hidden="true" />
                         {saving ? 'Saving…' : 'Save answers'}
@@ -1436,16 +1452,18 @@ function ProfilePage() {
                     </p>
                     <div className="mt-3 flex gap-3">
                       <button
+                        type="button"
                         onClick={cancelBatchOverwrite}
-                        className="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-secondary transition-colors"
+                        className="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-secondary transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         Go back
                       </button>
                       <button
+                        type="button"
                         onClick={() => submitBatchAssessments(true)}
                         disabled={saving}
                         aria-busy={saving}
-                        className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         <CheckCircle className="w-4 h-4" aria-hidden="true" />
                         {saving ? 'Saving…' : 'Save quiz results'}
@@ -1547,7 +1565,8 @@ function ProfilePage() {
                                                 'w-10 h-10 rounded-lg border transition-all text-sm font-medium',
                                                 currentAnswer === val
                                                   ? 'bg-primary text-white border-primary shadow-lg shadow-primary/25'
-                                                  : 'bg-secondary/50 hover:bg-secondary border-border hover:border-primary/50'
+                                                  : 'bg-secondary/50 hover:bg-secondary border-border hover:border-primary/50',
+                                                'focus-visible:outline-2 focus-visible:outline-primary'
                                               )}
                                             >
                                               {val}
@@ -1588,10 +1607,11 @@ function ProfilePage() {
                         </span>
                       </div>
                       <button
+                        type="button"
                         onClick={() => submitBatchAssessments()}
                         disabled={saving}
                         aria-busy={saving}
-                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 hover:shadow-xl transition-all"
+                        className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium shadow-lg shadow-amber-500/25 flex items-center gap-2 hover:shadow-xl transition-all focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         <Send className="w-5 h-5" aria-hidden="true" />
                         {saving ? 'Saving…' : 'Save answers'}
