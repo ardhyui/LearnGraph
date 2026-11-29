@@ -1,46 +1,36 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` delapan
-`<motion.button>` toolbar `/graph`/`/domains`/`/combined-graph` selesai
-lewat PR #231; berikutnya: fokus keyboard tiga tombol per-draf **Approve**/
-**Edit first**/**Discard** `AiQuestionDrafts.tsx`)
+Terakhir diperbarui: 2026-11-30 (fokus keyboard tiga tombol per-draf
+**Approve**/**Edit first**/**Discard** `AiQuestionDrafts.tsx` selesai lewat
+PR #232; berikutnya: fokus keyboard tiga tombol panel **Connect an AI
+assistant** `ApiAccess.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tombol
-per-draf panel "Draft questions with Claude"**
-`src/components/AiQuestionDrafts.tsx` (dipakai halaman admin Quiz Questions
-`src/routes/admin/questions.tsx`) — kelanjutan audit 2026-11-29 (PR
-#230/#231): seluruh `<button>` biasa di `src/**/*.tsx` kini sudah bergaya
-fokus (kelas `btn` dari `src/styles.css` memberi `focus:ring`, atau
-pasangan `focus-visible:` eksplisit) kecuali kontrak Michi
-`src/components/michi/SkillEvidence.tsx` yang jangan disentuh, dan setelah
-delapan `<motion.button>` toolbar grafik selesai, sisa tombol tanpa fokus
-berikutnya adalah tombol per-draf yang tidak memakai kelas `btn`. Panel ini
-punya empat tombol; pemicu **Draft 4 questions** (~124) memakai kelas
-literal `btn btn-primary flex items-center justify-center gap-2
-disabled:opacity-60` (sudah dapat `focus:ring` dari kelas `btn` — jangan
-disentuh). Tiga tombol per-draf di dalam `drafts.map` (semuanya sudah
-`type="button"` sebagai atribut pertama — jangan menambah `type` baru):
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tombol panel
+"Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai di bagian
+bawah halaman `/profile`). Audit 2026-11-30 (setelah PR #232): seluruh
+`<button>` biasa di `src/**/*.tsx` kembali sudah bergaya fokus kecuali kontrak
+Michi `src/components/michi/SkillEvidence.tsx` (jangan disentuh), dan sisa
+berikutnya adalah tiga tombol literal panel API ini yang tidak memakai kelas
+`btn`. Ketiganya sudah punya `type` yang benar — jangan menambah `type` baru:
 
-1. **Approve** (~152): `onClick={() => void decide(d, 'approved')}`,
-   `disabled={deciding !== null}`, `aria-busy={deciding === d}`, kelas
-   literal persis `inline-flex items-center gap-1 rounded-lg bg-emerald-600
-   px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700`, ikon
-   `<Check className="h-3.5 w-3.5" aria-hidden="true" />` diikuti label
-   **Approve**.
-2. **Edit first** (~155): `onClick={() => edit(d)}`, tanpa `disabled`/
-   `aria-busy` (tombol sinkron — jangan menambah), kelas literal persis
-   `inline-flex items-center gap-1 rounded-lg border border-border px-2.5
-   py-1 text-xs font-medium hover:bg-primary/10`, ikon `<Pencil
-   className="h-3.5 w-3.5" aria-hidden="true" />` diikuti label **Edit
-   first**.
-3. **Discard** (~158): `onClick={() => void decide(d, 'discarded')}`,
-   `disabled={deciding !== null}`, `aria-busy={deciding === d}`, kelas
-   literal persis `inline-flex items-center gap-1 rounded-lg px-2.5 py-1
-   text-xs font-medium text-muted-foreground hover:bg-red-500/10
-   hover:text-red-700`, ikon `<X className="h-3.5 w-3.5" aria-hidden="true"
-   />` diikuti label **Discard**.
+1. **Create a read-only key** (~108), `type="submit"`, `disabled={busy}`,
+   `aria-busy={busy}`, kelas literal persis `inline-flex min-h-9 items-center
+   justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium
+   text-primary-foreground hover:bg-primary/90 disabled:opacity-60`, ikon
+   `{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}`
+   diikuti label **Create a read-only key**.
+2. **Copy** (~141), `type="button"`, `onClick={() => void copy()}`, kelas
+   literal persis `inline-flex items-center gap-1 rounded-lg border
+   border-border px-3 text-sm font-medium hover:bg-primary/10`, ikon
+   kondisional `{copied ? <Check … /> : <Copy … />}` diikuti label
+   `{copied ? 'Copied' : 'Copy'}`.
+3. **Revoke** (~169), `type="button"`, `onClick={() => void revoke(k)}`,
+   `disabled={revoking !== null}`, `aria-busy={revoking === k.id}`, kelas
+   literal persis `rounded-lg px-2 py-1 text-sm font-medium text-red-700
+   hover:bg-red-500/10 dark:text-red-400`, label `Revoke<span
+   className="sr-only"> {k.name}</span>`.
 
 Aturan:
 
@@ -48,32 +38,31 @@ Aturan:
    **akhir** kelas literal ketiga tombol (tanpa menghapus/mengurutkan ulang
    kelas lama).
 2. Jangan menambah `type`, `aria-busy`, live region, `disabled`, atau
-   `aria-pressed` baru (Approve/Discard sudah punya dari PR #199).
-3. Jangan ubah handler, `disabled`, `aria-busy`, ikon, label, tombol
-   **Draft 4 questions**, kedua status `sr-only` (`Drafting questions…`/
-   `Saving your decision…`), `data-testid="ai-question-drafts"`, daftar
-   `aria-live="polite"`, banner `role="alert"`, input key/kind beserta
-   pasangan `htmlFor`/`ids.key`/`ids.kind`, `Loader2` spin kondisional, atau
-   copy mana pun.
+   `aria-pressed` baru (Create/Revoke sudah punya penanda dari PR #166/#207).
+3. Jangan ubah handler (`create`/`copy`/`revoke(k)`), `disabled`/`aria-busy`,
+   ikon `Loader2`/`Check`/`Copy`, label kondisional, form `onSubmit={create}`,
+   input **Key name** beserta pasangan `htmlFor`/`useId`, blok `secret`
+   (`data-testid="new-api-key"`, input readOnly, perintah `curl`), daftar kunci
+   `aria-label="Your API keys"`, kedua status `sr-only` (**Creating your
+   key…**/**Revoking the key…**), banner `role="alert"`, atau copy mana pun.
 
-Setelah: `focus-visible` 8 (2 milik input API key lama + 6 baru), `<button`
-4, `type="button"` 4, `aria-busy` 3, `aria-live` 3, `disabled=` 3,
-`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 8 (2 milik input **Key name** lama + 6 baru),
+`<button` 3, `type="button"` 2, `type="submit"` 1, `aria-busy` 2, `aria-live`
+2, `disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
 1. Ubah tiga tombol.
-2. **Test** — buat `tests/ai-question-drafts-decide-focus.test.ts`
-   (penjaga statis: ketiga tombol memuat kelas persis yang berakhir
-   pasangan fokus dan masing-masing tepat satu kali, `type="button"`
-   sebelum handler/kelas, handler/`disabled`/`aria-busy`/ikon/label utuh,
-   tombol **Draft 4 questions** tetap `btn btn-primary …` tanpa pasangan
-   fokus eksplisit, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama
-   `tests/ai-question-drafts-decide-status.test.ts` hanya menyesuaikan
-   literal kelas ketiga tombol (kelas Approve/Discard dan Edit first);
-   `tests/ai-question-drafts-status.test.ts` tidak diubah (kelas `btn
-   btn-primary …` tidak berubah).
+2. **Test** — buat `tests/api-access-button-focus.test.ts` (penjaga statis:
+   ketiga tombol memuat kelas persis yang berakhir pasangan fokus dan
+   masing-masing tepat satu kali, `type` yang benar sebagai atribut pertama
+   serta sebelum handler/kelas, handler/`disabled`/`aria-busy`/ikon/label
+   utuh, form/input/blok secret/daftar kunci/kedua status tetap, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   Test lama `tests/api-access-create-status.test.ts` hanya menyesuaikan
+   literal kelas tombol **Create a read-only key**, dan
+   `tests/api-access-revoke-status.test.ts` hanya menyesuaikan literal kelas
+   tombol **Revoke**.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -149,11 +138,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      `src/**/*.tsx` kini sudah punya gaya fokus (kelas `btn` dari
      `src/styles.css` memberi `focus:ring`, atau pasangan `focus-visible:`
      eksplisit) kecuali kontrak Michi
-     `src/components/michi/SkillEvidence.tsx` — jangan disentuh. Sisa
-     kandidat fokus berikutnya: tombol per-draf **Approve**/**Edit
-     first**/**Discard** `AiQuestionDrafts.tsx` (lihat Tugas berikutnya),
-     tombol **Copy**/**Revoke**/submit **Create
-     a read-only key** `ApiAccess.tsx`, sebagian tombol
+     `src/components/michi/SkillEvidence.tsx` — jangan disentuh. Tombol
+     per-draf **Approve**/**Edit first**/**Discard**
+     `AiQuestionDrafts.tsx` selesai (PR #232). Kandidat fokus berikutnya:
+     tombol **Copy**/**Revoke**/submit **Create a read-only key**
+     `ApiAccess.tsx` (lihat Tugas berikutnya), lalu sebagian tombol
      `TutorContext.tsx`/`DeleteAccount`/`admin/content`/
      `admin/questions`/`learn.$conceptId`/**Sign out** `Sidebar.tsx`,
      dan **Try again** `LearningOverview.tsx`.
@@ -224,14 +213,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dan tiga tautan `/japanese` (PR #226), serta enam belas tombol alur
    asesmen `/profile` (PR #227), lalu empat tombol terakhir `/profile`
    (PR #228), lalu sembilan tombol `/data-entry` (PR #229), lalu lima
-   tombol `status`/`DownloadWorkspace`/`RefreshExampleData` (PR #230).
-   Kandidat berikutnya: tiga tombol per-draf **Approve**/**Edit first**/
-   **Discard** `AiQuestionDrafts.tsx` (lihat Tugas berikutnya).
+   tombol `status`/`DownloadWorkspace`/`RefreshExampleData` (PR #230), lalu
+   tiga tombol per-draf **Approve**/**Edit first**/**Discard**
+   `AiQuestionDrafts.tsx` (PR #232).
+   Kandidat berikutnya: tiga tombol panel **Connect an AI assistant**
+   `ApiAccess.tsx` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-30: PR #232 — **Fokus keyboard pada tiga tombol keputusan draf
+  panel "Draft questions with Claude"** — tombol per-draf **Approve**
+  (~152), **Edit first** (~155), dan **Discard** (~158) di
+  `src/components/AiQuestionDrafts.tsx` kini mengakhiri kelas literalnya
+  dengan `focus-visible:outline-2 focus-visible:outline-primary`, jadi
+  pengguna keyboard melihat indikator fokus saat menekan Tab ke tombol
+  keputusan (pemicu **Draft 4 questions** tetap memakai kelas `btn` dan tidak
+  disentuh). Ketiganya sudah `type="button"` sebagai atribut pertama — tanpa
+  penambahan `type`/`aria-busy`/live region/`aria-pressed` baru. Handler
+  (`decide(d, 'approved')`/`edit(d)`/`decide(d, 'discarded')`),
+  `disabled={deciding !== null}`/`aria-busy={deciding === d}` pada
+  Approve/Discard, ikon `Check`/`Pencil`/`X`, label, kedua status `sr-only`,
+  `data-testid="ai-question-drafts"`, daftar `aria-live="polite"`, banner
+  `role="alert"`, dan input key/kind tetap. Hitungan file: `focus-visible`
+  8 (2 input + 3 pasangan), `<button` 4, `type="button"` 4, `aria-busy` 3,
+  `aria-live` 3, `disabled=` 3, `aria-pressed` 0. Test baru
+  `tests/ai-question-drafts-decide-focus.test.ts` (penjaga statis kelas
+  persis + urutan atribut, perilaku, pemicu tanpa pasangan fokus, hitungan,
+  tanpa jalur data baru); `tests/ai-question-drafts-decide-status.test.ts`
+  hanya menyesuaikan literal kelas ketiga tombol; test status draf lain tidak
+  diubah. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu entri
+  log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge.
 
 - 2026-11-29: PR #231 — **Fokus keyboard + `type` pada delapan
   `<motion.button>` toolbar tiga halaman grafik** — tombol **Refresh**

@@ -92,8 +92,8 @@ describe('ai question drafts: the decision buttons announce they are working', (
       assert.ok(
         page.includes(
           name === 'Approve'
-            ? 'className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"'
-            : 'className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-700"',
+            ? 'className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-primary"'
+            : 'className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-primary"',
         ),
         `${name} keeps its classes`,
       );
@@ -110,7 +110,7 @@ describe('ai question drafts: the decision buttons announce they are working', (
     assert.ok(EDIT_FIRST.includes('onClick={() => edit(d)}'), 'Edit first keeps its handler');
     assert.ok(
       EDIT_FIRST.includes(
-        'className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10"',
+        'className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'Edit first keeps its classes',
     );
