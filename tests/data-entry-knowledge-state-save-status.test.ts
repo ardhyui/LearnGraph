@@ -58,7 +58,7 @@ describe('/data-entry: the knowledge-state submit button announces it is busy', 
     assert.ok(SUBMIT.includes('type="submit"'), 'the button stays a submit');
     assert.ok(
       SUBMIT.includes(
-        'className="btn w-full bg-cyan-600 text-white hover:bg-cyan-700 shadow-lg shadow-cyan-600/20"',
+        'className="btn w-full bg-cyan-600 text-white hover:bg-cyan-700 shadow-lg shadow-cyan-600/20 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the submit classes are untouched',
     );
@@ -69,7 +69,7 @@ describe('/data-entry: the knowledge-state submit button announces it is busy', 
     );
     const typeAt = SUBMIT.indexOf('type="submit"');
     const classAt = SUBMIT.indexOf(
-      'className="btn w-full bg-cyan-600 text-white hover:bg-cyan-700 shadow-lg shadow-cyan-600/20"',
+      'className="btn w-full bg-cyan-600 text-white hover:bg-cyan-700 shadow-lg shadow-cyan-600/20 focus-visible:outline-2 focus-visible:outline-primary"',
     );
     const disabledAt = SUBMIT.indexOf('disabled={savingKnowledgeState}');
     const busyAt = SUBMIT.indexOf('aria-busy={savingKnowledgeState}');

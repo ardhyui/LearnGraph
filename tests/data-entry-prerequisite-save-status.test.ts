@@ -57,7 +57,7 @@ describe('/data-entry: the prerequisite submit button announces it is busy', () 
     assert.ok(SUBMIT.includes('type="submit"'), 'the button stays a submit');
     assert.ok(
       SUBMIT.includes(
-        'className="btn w-full bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-600/20"',
+        'className="btn w-full bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-600/20 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the submit classes are untouched',
     );
@@ -68,7 +68,7 @@ describe('/data-entry: the prerequisite submit button announces it is busy', () 
     );
     const typeAt = SUBMIT.indexOf('type="submit"');
     const classAt = SUBMIT.indexOf(
-      'className="btn w-full bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-600/20"',
+      'className="btn w-full bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-600/20 focus-visible:outline-2 focus-visible:outline-primary"',
     );
     const disabledAt = SUBMIT.indexOf('disabled={savingPrerequisite}');
     const busyAt = SUBMIT.indexOf('aria-busy={savingPrerequisite}');

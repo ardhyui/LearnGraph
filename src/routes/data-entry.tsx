@@ -728,8 +728,9 @@ function DataEntryPage() {
                         <div className="text-center py-6 rounded-xl bg-accent/30">
                           <p className="text-muted-foreground text-sm mb-2">No learners yet</p>
                           <button
+                            type="button"
                             onClick={() => setActiveTab('learners')}
-                            className="text-emerald-500 text-sm hover:underline flex items-center gap-1 mx-auto"
+                            className="text-emerald-500 text-sm hover:underline flex items-center gap-1 mx-auto focus-visible:outline-2 focus-visible:outline-primary"
                           >
                             <Plus className="w-3 h-3" aria-hidden="true" />
                             Add your first learner
@@ -761,8 +762,9 @@ function DataEntryPage() {
                         <div className="text-center py-6 rounded-xl bg-accent/30">
                           <p className="text-muted-foreground text-sm mb-2">No concepts yet</p>
                           <button
+                            type="button"
                             onClick={() => setActiveTab('concepts')}
-                            className="text-purple-500 text-sm hover:underline flex items-center gap-1 mx-auto"
+                            className="text-purple-500 text-sm hover:underline flex items-center gap-1 mx-auto focus-visible:outline-2 focus-visible:outline-primary"
                           >
                             <Plus className="w-3 h-3" aria-hidden="true" />
                             Add your first concept
@@ -853,7 +855,8 @@ function DataEntryPage() {
                           'px-3 py-1.5 text-xs font-medium rounded-md transition-all',
                           learnerInputMode === 'form'
                             ? 'bg-primary text-primary-foreground shadow'
-                            : 'text-muted-foreground hover:text-foreground'
+                            : 'text-muted-foreground hover:text-foreground',
+                          'focus-visible:outline-2 focus-visible:outline-primary',
                         )}
                       >
                         <FileText className="w-3 h-3 inline mr-1" />
@@ -866,7 +869,8 @@ function DataEntryPage() {
                           'px-3 py-1.5 text-xs font-medium rounded-md transition-all',
                           learnerInputMode === 'json'
                             ? 'bg-primary text-primary-foreground shadow'
-                            : 'text-muted-foreground hover:text-foreground'
+                            : 'text-muted-foreground hover:text-foreground',
+                          'focus-visible:outline-2 focus-visible:outline-primary',
                         )}
                       >
                         <Code className="w-3 h-3 inline mr-1" />
@@ -1066,7 +1070,7 @@ function DataEntryPage() {
                                 <button
                                   type="button"
                                   onClick={() => toggleCategory(category)}
-                                  className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-accent transition-colors"
+                                  className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                                 >
                                   <span className="text-sm font-medium text-foreground">{category}</span>
                                   <span className="text-xs text-muted-foreground flex items-center gap-2">
@@ -1133,7 +1137,7 @@ function DataEntryPage() {
 
                     <button
                       type="submit"
-                      className="btn btn-success w-full"
+                      className="btn btn-success w-full focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={savingLearner}
                       aria-busy={savingLearner}
                     >
@@ -1358,7 +1362,7 @@ function DataEntryPage() {
 
                     <button
                       type="submit"
-                      className="btn w-full bg-purple-600 text-white hover:bg-purple-700 shadow-lg shadow-purple-600/20"
+                      className="btn w-full bg-purple-600 text-white hover:bg-purple-700 shadow-lg shadow-purple-600/20 focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={savingConcept}
                       aria-busy={savingConcept}
                     >
@@ -1564,7 +1568,7 @@ function DataEntryPage() {
 
                     <button
                       type="submit"
-                      className="btn w-full bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-600/20"
+                      className="btn w-full bg-amber-600 text-white hover:bg-amber-700 shadow-lg shadow-amber-600/20 focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={savingPrerequisite}
                       aria-busy={savingPrerequisite}
                     >
@@ -1769,7 +1773,7 @@ function DataEntryPage() {
 
                     <button
                       type="submit"
-                      className="btn w-full bg-cyan-600 text-white hover:bg-cyan-700 shadow-lg shadow-cyan-600/20"
+                      className="btn w-full bg-cyan-600 text-white hover:bg-cyan-700 shadow-lg shadow-cyan-600/20 focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={savingKnowledgeState}
                       aria-busy={savingKnowledgeState}
                     >

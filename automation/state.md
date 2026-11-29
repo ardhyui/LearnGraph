@@ -1,62 +1,73 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` empat tombol terakhir
-`/profile` selesai lewat PR #228; berikutnya: fokus keyboard + `type` sembilan
-tombol `/data-entry`)
+Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` sembilan tombol
+`/data-entry` selesai lewat PR #229; berikutnya: fokus keyboard lima tombol
+`/status`, `DownloadWorkspace`, dan `RefreshExampleData`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin/pelajar: **fokus keyboard + `type`
-sembilan tombol halaman `/data-entry`** — `src/routes/data-entry.tsx` (halaman
-input data admin, UI bahasa Inggris). Audit 2026-11-29: berkas memuat sembilan
-pembuka `<button>` dan **belum satu pun** punya `focus-visible`;
-`src/styles.css` tidak punya aturan `:focus-visible` global.
+Poles aksesibilitas terlihat pelajar/admin: **fokus keyboard lima tombol**
+yang tersisa tanpa `focus-visible` — audit 2026-11-29 atas seluruh
+`src/**/*.tsx` ber-`<button` menemukan tinggal tiga berkas ini (berkas
+`src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
+disentuh):
 
-Kerjakan **sembilan tombol** berikut (jangan sentuh komponen lain):
-
-1. **Add your first learner** di empty state (~730, `setActiveTab('learners')`)
-   — belum `type`; kelas literal `text-emerald-500 text-sm hover:underline flex items-center gap-1 mx-auto`.
-2. **Add your first concept** di empty state (~763, `setActiveTab('concepts')`)
-   — belum `type`; kelas literal `text-purple-500 text-sm hover:underline flex items-center gap-1 mx-auto`.
-3. Toggle **Form** (~849, `setLearnerInputMode('form')`) — sudah
-   `type="button"`; `className={cn('px-3 py-1.5 text-xs font-medium rounded-md transition-all', learnerInputMode === 'form' ? 'bg-primary text-primary-foreground shadow' : 'text-muted-foreground hover:text-foreground')}`.
-4. Toggle **JSON** (~862, `setLearnerInputMode('json')`) — pola yang sama
-   dengan #3.
-5. Header kategori skor psikometrik (~1066, `toggleCategory(category)`) —
-   sudah `type="button"`; kelas literal
-   `w-full px-3 py-2 flex items-center justify-between text-left hover:bg-accent transition-colors`.
-6. Empat tombol submit di dalam `<form>` (learner ~1134, konsep ~1359,
-   prasyarat ~1565, knowledge state ~1770) — semuanya `type="submit"`.
-   Baca dulu kelas literal persis tiap tombol; jangan menyalin kelas antarform.
+1. `src/routes/status.tsx` (~372) — tombol **Refresh** status sistem:
+   sudah `type="button"`, `onClick={fetchStatus}`, `disabled={loading}`,
+   `aria-busy={loading}`; kelas literal persis
+   `flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50`.
+2. `src/components/DownloadWorkspace.tsx` (~68) — tombol **Download**:
+   sudah `type="button"`, `onClick={() => void download()}`,
+   `disabled={!isReady || busy}`, `aria-busy={busy}`,
+   `data-testid="download-workspace"`; kelas literal persis
+   `btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2`.
+3. `src/components/RefreshExampleData.tsx` — tiga tombol, semuanya sudah
+   `type="button"`:
+   - pemicu **Refresh example data** (~100) dengan `ref={triggerRef}`,
+     `onClick` inline yang membersihkan notice/error lalu
+     `setConfirming(true)`, `disabled={busy || confirming}`,
+     `aria-busy={busy}`, `data-testid="refresh-example-dates"`; kelas literal
+     persis `btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60`;
+   - konfirmasi **Refresh dates** (~132) dengan `ref={confirmRef}`,
+     `onClick={() => void refresh()}`, `disabled={busy}`; kelas literal
+     persis `btn btn-primary inline-flex min-h-10 items-center justify-center gap-2 disabled:opacity-60`;
+   - **Cancel** (~142) dengan `onClick={cancel}`, `disabled={busy}`; kelas
+     literal persis `btn btn-secondary inline-flex min-h-10 items-center justify-center disabled:opacity-60`.
 
 Aturan:
 
-1. Tambahkan `type="button"` sebagai atribut **pertama** hanya pada #1–#2
-   (tujuh lainnya sudah punya `type`); tidak ada `<form>` yang membungkus #1–#5.
-2. Tambahkan pasangan `focus-visible:outline-2 focus-visible:outline-primary`
-   di **akhir** kelas literal #1, #2, #5, dan keempat submit; untuk #3–#4
-   tambahkan baris string `'focus-visible:outline-2 focus-visible:outline-primary',`
-   sebagai argumen **terakhir** `cn(...)` sesudah ekspresi kondisional (cabang
-   terakhir diberi koma penutup).
-3. Jangan ubah `type="submit"`, handler, `disabled`, `aria-busy`, label, ikon
-   (`Plus`/`FileText`/`Code`/`ChevronDown`/`ChevronRight`), `role="tabpanel"`/
-   `aria-labelledby`/`tabIndex`, struktur form, atau copy mana pun.
+1. Tambahkan pasangan `focus-visible:outline-2 focus-visible:outline-primary`
+   di **akhir** kelas literal kelima tombol. Tidak ada penambahan `type`
+   (kelimanya sudah `type="button"`), `aria-busy`, live region, atau
+   `aria-expanded`.
+2. Jangan ubah handler, `ref`, `disabled`, `aria-busy`, `data-testid`, ikon
+   (`Loader2`/`CalendarClock`), label kondisional
+   (`{busy ? 'Refreshing example data…' : 'Refresh example data'}`,
+   `{busy ? 'Refreshing…' : 'Refresh dates'}`, `Cancel`), `role="group"`/
+   `aria-label`, `tabIndex={-1}`, atau copy mana pun.
 
-Setelah (seluruh berkas): `focus-visible` 18 (9 tombol × 2), `<button` 9,
-`type="button"` 5, `type="submit"` 4, `aria-busy` 4, `aria-live` 5,
-`aria-expanded` 0, `disabled=` 4. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah (per berkas): `status.tsx` `focus-visible` 2, `<button` 1,
+`type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 1;
+`DownloadWorkspace.tsx` `focus-visible` 2, `<button` 1, `type="button"` 1,
+`aria-busy` 1, `aria-live` 1, `disabled=` 1; `RefreshExampleData.tsx`
+`focus-visible` 6, `<button` 3, `type="button"` 3, `aria-busy` 1,
+`aria-live` 1, `disabled=` 3, `aria-label=` 1. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah kelas + `type` sembilan tombol.
-2. **Test** — buat `tests/data-entry-button-focus.test.ts` (penjaga statis):
-   sembilan tombol diawali `type` yang sesuai dan kelas literal/argumen
-   `cn(...)` berakhir pasangan fokus, handler/disabled/aria/ikon/label utuh,
-   hitungan berkas di atas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi. Test lama `tests/data-entry-*.test.ts` hanya boleh
-   menyesuaikan literal kelas yang bergeser; pastikan semuanya hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/data-entry` dan tidak
-   menekan Tab); penjaga baris smoke 2748 tetap.
+1. Ubah lima kelas literal.
+2. **Test** — buat `tests/status-refresh-focus.test.ts`,
+   `tests/workspace-download-focus.test.ts`, dan
+   `tests/refresh-example-data-focus.test.ts` (penjaga statis per berkas:
+   tombol diawali `type="button"`, kelas persis berakhir pasangan fokus,
+   handler/ref/disabled/aria/ikon/label utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama
+   `tests/status-refresh-status.test.ts` hanya boleh menyesuaikan literal
+   kelas **Refresh**; test Download/RefreshExampleData lain tidak diubah
+   kecuali ada literal yang bergeser.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
+   smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -121,9 +132,12 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
     serta tiga tautan `/japanese` lewat dua konstanta kelas selesai (PR #226),
     dan fokus keyboard + `type` enam belas tombol alur asesmen `/profile`
     selesai (PR #227), lalu fokus keyboard + `type` empat tombol terakhir
-    `/profile` selesai (PR #228). Kandidat berikutnya: sembilan tombol
-    `/data-entry` (lihat Tugas berikutnya) — dua empty state, dua toggle
-    Form/JSON, akordeon kategori psikometrik, dan empat submit form.
+    `/profile` selesai (PR #228), lalu fokus keyboard + `type` sembilan tombol
+    `/data-entry` selesai (PR #229). Kandidat berikutnya: lima tombol tersisa
+    di `src/routes/status.tsx`, `src/components/DownloadWorkspace.tsx`, dan
+    `src/components/RefreshExampleData.tsx` (lihat Tugas berikutnya); berkas
+    `src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
+    disentuh.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -190,14 +204,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/admin/states` (PR #223), dua tombol `/tests` (PR #225), sepuluh tombol
    dan tiga tautan `/japanese` (PR #226), serta enam belas tombol alur
    asesmen `/profile` (PR #227), lalu empat tombol terakhir `/profile`
-   (PR #228).
-   Kandidat berikutnya: sembilan tombol `/data-entry` (lihat Tugas
-   berikutnya).
+   (PR #228), lalu sembilan tombol `/data-entry` (PR #229).
+   Kandidat berikutnya: lima tombol `status`/`DownloadWorkspace`/
+   `RefreshExampleData` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-29: PR #229 — **Fokus keyboard + `type` pada sembilan tombol
+  `/data-entry`** — dua tautan empty state (**Add your first learner**,
+  **Add your first concept**) kini `type="button"` sebagai atribut pertama dan
+  mengakhiri kelas literalnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary`; header akordeon kategori psikometrik
+  (`toggleCategory(category)`) dan keempat submit form (kelas
+  `btn btn-success w-full`, `bg-purple-600`, `bg-amber-600`, `bg-cyan-600`)
+  juga mengakhiri kelas literalnya dengan pasangan fokus; kedua toggle
+  **Form**/**JSON** memakai baris string `'focus-visible:outline-2
+  focus-visible:outline-primary',` sebagai argumen **terakhir** `cn(...)`
+  sesudah kondisional (cabang terakhir diberi koma). Handler
+  `setActiveTab`/`setLearnerInputMode`/`toggleCategory`, `type="submit"`
+  keempat form, `disabled`/`aria-busy` (`savingLearner`/`savingConcept`/
+  `savingPrerequisite`/`savingKnowledgeState`), label kondisional **Submit
+  JSON**/**Add Learner**, ikon `Plus`/`FileText`/`Code`/`ChevronDown`/
+  `ChevronRight`, `role="tabpanel"`/`aria-labelledby`/`tabIndex`, empat baris
+  status `sr-only`, struktur form, dan copy tetap; keempat kartu ringkasan
+  `<motion.button>` di luar lingkup. Hitungan file: `focus-visible` 18,
+  `<button` 9, `type="button"` 5, `type="submit"` 4, `aria-busy` 4,
+  `aria-live` 5, `aria-expanded` 0, `disabled=` 4. Test baru
+  `tests/data-entry-button-focus.test.ts` (penjaga statis); empat test
+  `tests/data-entry-*-save-status.test.ts` hanya menyesuaikan literal kelas
+  submit. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu entri
+  log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=/tmp/opencode`; `CI_PORT=9581 CI_PREVIEW_PORT=9583`).
 
 - 2026-11-29: PR #228 — **Fokus keyboard + `type` pada empat tombol terakhir
   `/profile`** — header akordeon kategori (`toggleCategory(category.id)`),
