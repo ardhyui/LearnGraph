@@ -54,13 +54,13 @@ describe('/data-entry: the learner submit button announces it is busy', () => {
   it('adds disabled and aria-busy right after the submit class', () => {
     assert.ok(SUBMIT.includes('type="submit"'), 'the button stays a submit');
     assert.ok(
-      SUBMIT.includes('className="btn btn-success w-full"'),
+      SUBMIT.includes('className="btn btn-success w-full focus-visible:outline-2 focus-visible:outline-primary"'),
       'the submit classes are untouched',
     );
     assert.ok(SUBMIT.includes('disabled={savingLearner}'), 'disabled is driven by savingLearner');
     assert.ok(SUBMIT.includes('aria-busy={savingLearner}'), 'aria-busy is driven by savingLearner');
     const typeAt = SUBMIT.indexOf('type="submit"');
-    const classAt = SUBMIT.indexOf('className="btn btn-success w-full"');
+    const classAt = SUBMIT.indexOf('className="btn btn-success w-full focus-visible:outline-2 focus-visible:outline-primary"');
     const disabledAt = SUBMIT.indexOf('disabled={savingLearner}');
     const busyAt = SUBMIT.indexOf('aria-busy={savingLearner}');
     assert.ok(

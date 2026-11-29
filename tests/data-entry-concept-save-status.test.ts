@@ -55,7 +55,7 @@ describe('/data-entry: the concept submit button announces it is busy', () => {
     assert.ok(SUBMIT.includes('type="submit"'), 'the button stays a submit');
     assert.ok(
       SUBMIT.includes(
-        'className="btn w-full bg-purple-600 text-white hover:bg-purple-700 shadow-lg shadow-purple-600/20"',
+        'className="btn w-full bg-purple-600 text-white hover:bg-purple-700 shadow-lg shadow-purple-600/20 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the submit classes are untouched',
     );
@@ -63,7 +63,7 @@ describe('/data-entry: the concept submit button announces it is busy', () => {
     assert.ok(SUBMIT.includes('aria-busy={savingConcept}'), 'aria-busy is driven by savingConcept');
     const typeAt = SUBMIT.indexOf('type="submit"');
     const classAt = SUBMIT.indexOf(
-      'className="btn w-full bg-purple-600 text-white hover:bg-purple-700 shadow-lg shadow-purple-600/20"',
+      'className="btn w-full bg-purple-600 text-white hover:bg-purple-700 shadow-lg shadow-purple-600/20 focus-visible:outline-2 focus-visible:outline-primary"',
     );
     const disabledAt = SUBMIT.indexOf('disabled={savingConcept}');
     const busyAt = SUBMIT.indexOf('aria-busy={savingConcept}');
