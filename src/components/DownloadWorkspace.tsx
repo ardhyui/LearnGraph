@@ -71,7 +71,7 @@ export function DownloadWorkspace() {
         disabled={!isReady || busy}
         aria-busy={busy}
         data-testid="download-workspace"
-        className="btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2"
+        className="btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
       >
         {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
