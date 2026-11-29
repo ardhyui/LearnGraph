@@ -501,7 +501,7 @@ function CombinedGraphPage() {
                 onClick={buildGraph}
                 disabled={loading}
                 aria-busy={loading}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25 focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <RefreshCw
                   size={18}
@@ -541,6 +541,7 @@ function CombinedGraphPage() {
               <span className="text-sm text-muted-foreground">Show:</span>
 
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowDomains(!showDomains)}
@@ -549,7 +550,8 @@ function CombinedGraphPage() {
                   'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all',
                   showDomains
                     ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/50'
-                    : 'bg-secondary text-muted-foreground border border-transparent'
+                    : 'bg-secondary text-muted-foreground border border-transparent',
+                  'focus-visible:outline-2 focus-visible:outline-primary',
                 )}
               >
                 {showDomains ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
@@ -558,6 +560,7 @@ function CombinedGraphPage() {
               </motion.button>
 
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowConcepts(!showConcepts)}
@@ -566,7 +569,8 @@ function CombinedGraphPage() {
                   'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all',
                   showConcepts
                     ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/50'
-                    : 'bg-secondary text-muted-foreground border border-transparent'
+                    : 'bg-secondary text-muted-foreground border border-transparent',
+                  'focus-visible:outline-2 focus-visible:outline-primary',
                 )}
               >
                 {showConcepts ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
@@ -575,6 +579,7 @@ function CombinedGraphPage() {
               </motion.button>
 
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowBridges(!showBridges)}
@@ -583,7 +588,8 @@ function CombinedGraphPage() {
                   'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all',
                   showBridges
                     ? 'bg-pink-500/20 text-pink-700 dark:text-pink-300 border border-pink-500/50'
-                    : 'bg-secondary text-muted-foreground border border-transparent'
+                    : 'bg-secondary text-muted-foreground border border-transparent',
+                  'focus-visible:outline-2 focus-visible:outline-primary',
                 )}
               >
                 {showBridges ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}

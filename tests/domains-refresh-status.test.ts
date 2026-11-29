@@ -87,9 +87,9 @@ describe('/domains: the Refresh button announces its busy state', () => {
     assert.ok(REFRESH.includes('whileTap={{ scale: 0.98 }}'), 'the tap animation stays');
     assert.ok(
       REFRESH.includes(
-        'className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25 hover:shadow-xl transition-all"',
+        'className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25 hover:shadow-xl transition-all focus-visible:outline-2 focus-visible:outline-primary"',
       ),
-      'the button classes stay',
+      'the button classes stay, now ending with the focus pair',
     );
     assert.ok(
       REFRESH.includes("<RefreshCw size={18} className={loading ? 'animate-spin' : ''} aria-hidden=\"true\" />"),

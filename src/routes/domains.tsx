@@ -565,13 +565,14 @@ function DomainsPage() {
                 type="button"
                 disabled={loading}
                 aria-busy={loading}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25 hover:shadow-xl transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg shadow-primary/25 hover:shadow-xl transition-all focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <RefreshCw size={18} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
                 Refresh
               </motion.button>
 
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 aria-pressed={showCorrelations}
@@ -580,7 +581,8 @@ function DomainsPage() {
                   'flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-all',
                   showCorrelations
                     ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/50'
-                    : 'bg-secondary text-muted-foreground border border-transparent'
+                    : 'bg-secondary text-muted-foreground border border-transparent',
+                  'focus-visible:outline-2 focus-visible:outline-primary',
                 )}
               >
                 {showCorrelations ? <Eye size={18} aria-hidden="true" /> : <EyeOff size={18} aria-hidden="true" />}
@@ -588,6 +590,7 @@ function DomainsPage() {
               </motion.button>
 
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 aria-pressed={showSubscales}
@@ -596,7 +599,8 @@ function DomainsPage() {
                   'flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-all',
                   showSubscales
                     ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/50'
-                    : 'bg-secondary text-muted-foreground border border-transparent'
+                    : 'bg-secondary text-muted-foreground border border-transparent',
+                  'focus-visible:outline-2 focus-visible:outline-primary',
                 )}
               >
                 {showSubscales ? <Eye size={18} aria-hidden="true" /> : <EyeOff size={18} aria-hidden="true" />}
