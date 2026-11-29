@@ -1,88 +1,68 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` sepuluh tombol dan
-tiga tautan `/japanese` selesai lewat PR #226; berikutnya: fokus keyboard +
-`type` enam belas tombol alur asesmen `/profile`)
+Terakhir diperbarui: 2026-11-29 (fokus keyboard + `type` enam belas tombol
+alur asesmen `/profile` selesai lewat PR #227; berikutnya: fokus keyboard +
+`type` empat tombol `/profile` yang tersisa)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type` eksplisit pada
-enam belas tombol alur asesmen `/profile`** — `src/routes/profile.tsx`
-(halaman profil & asesmen diri, UI bahasa Inggris). Audit 2026-11-29: berkas
-ini punya 20 pembuka `<button>` dan hanya `<summary>` akordeon (baris ~2111)
-yang punya `focus-visible`; `src/styles.css` tidak punya aturan
-`:focus-visible` global, jadi pengguna keyboard tidak melihat fokus pada
-tombol mana pun. Empat belas tombol juga belum punya `type`.
+empat tombol `/profile` yang tersisa** — `src/routes/profile.tsx` (halaman
+profil & asesmen diri, UI bahasa Inggris). Audit 2026-11-29: setelah PR #227
+(enam belas tombol alur asesmen), tinggal empat pembuka `<button>` yang belum
+punya `focus-visible`; `src/styles.css` tidak punya aturan `:focus-visible`
+global.
 
-Kerjakan **enam belas tombol alur asesmen** berikut (jangan sentuh empat
-tombol tersisa di luar lingkup: akordeon kategori `toggleCategory` (~1744),
-tombol inline `Quick quiz`/`Full quiz` (~1792), dan dua tombol consent
-topik (~2133/~2142) — simpan sebagai tugas berikutnya):
+Kerjakan **empat tombol** berikut (jangan sentuh tombol lain, `<summary>`, atau
+`src/components/Sidebar.tsx`):
 
-1. **Use this option** (~950, `handleConfirmMode`) — kelas literal.
-2. Tombol jawaban skala di modal asesmen (~1065, `scaleRange.map`, `key={val}`)
-   — sudah `type="button"`, kelas `cn(...)` dengan kondisional
-   `assessmentAnswers[q.id] === val ? ... : ...`.
-3. **Go back** saat overwrite (~1125, `setOverwriteAtRisk([])`) — literal.
-4. **Save quiz result** (~1131, `submitAssessment(true)`) — literal,
-   `disabled={saving}`/`aria-busy={saving}`.
-5. **Cancel** (~1143, `setActiveAssessment(null)`) — literal.
-6. **Save my answers** (~1149, `submitAssessment()`) — literal,
-   `disabled={saving || …}`/`aria-busy={saving}`.
-7. **Quick** (~1195, `setAssessmentType('quick')`, `aria-pressed`) — `cn(...)`.
-8. **Full** (~1208, `setAssessmentType('full')`, `aria-pressed`) — `cn(...)`.
-9. **Cards** (~1229, `setAssessmentViewMode('cards')`, `aria-pressed`) — `cn(...)`.
-10. **All questions** (~1242, `setAssessmentViewMode('all')`, `aria-pressed`) — `cn(...)`.
-11. Kartu kategori asesmen (~1320, `quiz-card-${domainId}`, `startAssessment(domainId)`)
-    — sudah `type="button"`, kelas `cn(...)`.
-12. **Save answers** tombol batch (~1401, `batchSubmitRef`, `submitBatchAssessments()`)
-    — literal, `disabled={saving || …}`/`aria-busy={saving}`.
-13. **Go back** saat overwrite batch (~1438, `cancelBatchOverwrite`) — literal.
-14. **Save quiz results** (~1449, `submitBatchAssessments(true)`) — literal.
-15. Tombol jawaban skala di tampilan all-questions (~1539, `currentAnswer`,
-    `handleBatchAnswer`) — sudah `type="button"`, `cn(...)`.
-16. **Save answers** di tampilan all-questions (~1590, `submitBatchAssessments()`)
-    — literal, `disabled={saving}`/`aria-busy={saving}`.
+1. Header akordeon kategori (~1744, `toggleCategory(category.id)`) —
+   sudah `type="button"` dan `aria-expanded={isExpanded}`; kelas literal
+   `w-full p-5 flex items-center gap-4 text-left hover:bg-secondary/30 transition-colors`.
+2. Tombol inline **Quick quiz**/**Full quiz** (~1792, `startAssessment(domain.id)`)
+   — satu tombol dengan label kondisional `{assessmentType === 'quick' ?
+   'Quick quiz' : 'Full quiz'}`, `key` tidak ada; kelas literal
+   `px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-1 hover:bg-amber-500/30 transition-colors`.
+3. Tombol consent topik **I agree — show these optional topics** /
+   **Hide these topics again** (~2153, `setMoreTopicsConsent(!moreTopicsConsent)`)
+   — sudah `type="button"`/`disabled={saving}`; kelas literal
+   `inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 font-medium text-foreground hover:bg-primary/10 disabled:opacity-60`.
+4. Tombol **Remove my answers to these topics** (~2162,
+   `removeMoreTopicAnswers()`) — sudah `type="button"`/`disabled={saving}`;
+   kelas literal
+   `inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 font-medium text-red-700 hover:bg-red-500/10 disabled:opacity-60 dark:text-red-400`.
 
 Aturan:
 
-1. Tambahkan `type="button"` sebagai atribut **pertama** pada empat belas
-   tombol yang belum punya `type`. Tidak ada `<form>` di blok ini, jadi
-   semuanya plain — **jangan** `type="submit"`.
-2. Tambahkan pasangan `focus-visible:outline-2 focus-visible:outline-primary`:
-   - di **akhir** kelas literal untuk tombol #1, #3–#6, #12–#14, #16;
-   - sebagai argumen **terakhir** `cn(...)` (sesudah ekspresi kondisional)
-     untuk #2, #7–#11, #15, dengan koma penutup pada cabang terakhir.
-3. Jangan ubah handler, `disabled`, `aria-busy`, `aria-pressed`, `aria-label`,
-   `title`, `data-testid`/`data-done`, `ref`, ikon, label, kelas kondisional
-   (aktif/tidak aktif), atau copy mana pun. Jangan menyentuh `<summary>`,
-   empat tombol di luar lingkup, `src/components/Sidebar.tsx`, atau
-   `src/lib/`/`src/server/`.
+1. Tambahkan `type="button"` sebagai atribut **pertama** hanya pada tombol #2
+   (tiga lainnya sudah punya); tidak ada `<form>` di blok ini.
+2. Tambahkan pasangan `focus-visible:outline-2 focus-visible:outline-primary`
+   di **akhir** kelas literal keempat tombol.
+3. Jangan ubah handler, `disabled`, `aria-expanded`, `aria-pressed`, label
+   kondisional, ikon (`ChevronRight`/`Play`/`X`), kelas kondisional, panel
+   kategori, atau copy mana pun.
 
-Setelah (seluruh berkas): `focus-visible` 35 (3 di `<summary>` + 16 tombol ×
-2), `<button` 20, `type="button"` 19 (hanya tombol `Quick quiz`/`Full quiz`
-~1792 yang belum), `aria-busy` 6, `aria-pressed` 7, `aria-expanded` 1,
-`aria-live` 3, `disabled=` 9. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah (seluruh berkas): `focus-visible` 43 (3 di `<summary>` + 20 tombol × 2),
+`<button` 20, `type="button"` 20, `aria-busy` 6, `aria-pressed` 7,
+`aria-expanded` 1, `aria-live` 3, `disabled=` 9. Tanpa query/RPC/migrasi/
+dependensi baru.
 
 Rancangan:
 
-1. Ubah kelas + `type` keenam belas tombol.
-2. **Test** — buat `tests/profile-assessment-button-focus.test.ts` (penjaga
-   statis): hitung 16 pembuka tombol dalam blok asesmen yang diawali `type`,
-   tiap kelas literal berakhir pasangan fokus, tiap `cn(...)` memuat baris
-   fokus sebagai argumen terakhir sesudah kondisional, handler/aria/data/
-   `ref`/ikon/label utuh, empat tombol di luar lingkup tidak berubah,
-   hitungan berkas di atas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi. Test lama `tests/profile-*.test.ts` hanya boleh
-   menyesuaikan literal kelas yang bergeser; pastikan semuanya hijau.
+1. Ubah kelas + `type` keempat tombol.
+2. **Test** — buat `tests/profile-remaining-button-focus.test.ts` (penjaga
+   statis): keempat tombol diawali `type="button"`/atribut lama dan kelas
+   literal berakhir pasangan fokus, handler/aria/ikon/label utuh, hitungan
+   berkas di atas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi. Test lama `tests/profile-*.test.ts` hanya boleh menyesuaikan
+   literal kelas yang bergeser; pastikan semuanya hijau.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint 0
-warning — jangan meninggalkan variabel tak terpakai di test baru); commit
-bahasa Indonesia `feat:`.
+warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -138,11 +118,12 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
     `/admin/prerequisites` selesai (PR #220), fokus keyboard lima tombol
     `/admin/psychometrics` selesai (PR #222), dan fokus keyboard tujuh tombol
     `/admin/states` selesai (PR #223), fokus keyboard + `type` dua tombol
-    `/tests` selesai (PR #225), dan fokus keyboard + `type` sepuluh tombol
-    serta tiga tautan `/japanese` lewat dua konstanta kelas selesai (PR #226).
-    Kandidat berikutnya: enam belas tombol alur asesmen `/profile` (lihat
-    Tugas berikutnya), lalu empat tombol `/profile` yang tersisa (akordeon
-    kategori, `Quick quiz`/`Full quiz`, dua tombol consent topik).
+    `/tests` selesai (PR #225), fokus keyboard + `type` sepuluh tombol
+    serta tiga tautan `/japanese` lewat dua konstanta kelas selesai (PR #226),
+    dan fokus keyboard + `type` enam belas tombol alur asesmen `/profile`
+    selesai (PR #227). Kandidat berikutnya: empat tombol `/profile` yang
+    tersisa (lihat Tugas berikutnya) — akordeon kategori, `Quick quiz`/`Full
+    quiz`, dua tombol consent topik.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -205,15 +186,46 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    tiga halaman auth `/sign-in`/`/forgot-password`/`/reset-password` (PR #216),
    serta fokus keyboard delapan tombol `/admin/concepts` (PR #218),
    `/admin/learners` (PR #219), tujuh tombol `/admin/prerequisites`
-   (PR #220), dan lima tombol `/admin/psychometrics` (PR #222).
-   Kandidat berikutnya: fokus keyboard + `type="button"` dua tombol `/tests`
-   (lihat Tugas berikutnya), lalu `/profile` dan `/japanese` (lihat audit di
-   atas).
+   (PR #220), lima tombol `/admin/psychometrics` (PR #222), tujuh tombol
+   `/admin/states` (PR #223), dua tombol `/tests` (PR #225), sepuluh tombol
+   dan tiga tautan `/japanese` (PR #226), serta enam belas tombol alur
+   asesmen `/profile` (PR #227).
+   Kandidat berikutnya: empat tombol `/profile` yang tersisa (lihat Tugas
+   berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-29: PR #227 — **Fokus keyboard + `type` pada enam belas tombol alur
+  asesmen `/profile`** — sembilan tombol kelas literal (**Use this option**,
+  kedua **Go back**, **Save quiz result**, **Cancel**, **Save my answers**,
+  **Save answers** batch, **Save quiz results**, **Save answers** mengambang)
+  kini mengakhiri kelasnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary`, dan tujuh tombol `cn(...)` (dua skala
+  jawaban, **Quick**, **Full**, **Cards**, **All questions**, kartu kategori)
+  memakai baris fokus sebagai argumen terakhir sesudah kondisional dengan koma
+  penutup; `type="button"` ditambahkan sebagai atribut pertama pada tiga belas
+  tombol (tiga skala/kartu sudah ada). Handler (`handleConfirmMode`/
+  `setAssessmentAnswers`/`setOverwriteAtRisk([])`/`submitAssessment(true)`/
+  `setActiveAssessment(null)`/`submitAssessment()`/`setAssessmentType`/
+  `setAssessmentViewMode`/`startAssessment(domainId)`/`submitBatchAssessments`/
+  `cancelBatchOverwrite`/`handleBatchAnswer`), `disabled`/`aria-busy`/
+  `aria-pressed`/`aria-label`/`title`, `data-testid`/`data-done`,
+  `ref={batchSubmitRef}`, ikon, label, dan kelas kondisional tetap. Empat
+  tombol luar lingkup (akordeon kategori, **Quick quiz** inline, dua consent
+  topik) dan `<summary>` tidak disentuh. Hitungan file: `focus-visible` 35,
+  `<button` 20, `type="button"` 19, `aria-busy` 6, `aria-pressed` 7,
+  `aria-expanded` 1, `aria-live` 3, `disabled=` 9. Test baru
+  `tests/profile-assessment-button-focus.test.ts` (penjaga statis);
+  `tests/profile-assessment-save-status.test.ts` dan
+  `tests/profile-batch-save-status.test.ts` hanya menyesuaikan literal kelas
+  tombol simpan, `tests/profile-quiz-toggles.test.ts` tidak diubah. Tanpa cek
+  smoke baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=/tmp/opencode`; install 20s, typecheck 42s, lint 0 warning, 397
+  test, build, bundle budget, CSP, smoke Playwright + PGlite).
 
 - 2026-11-29: PR #226 — **Fokus keyboard pada sepuluh tombol dan tiga tautan
   `/japanese`** — kedua konstanta kelas di awal `src/routes/japanese.tsx`

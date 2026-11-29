@@ -103,7 +103,7 @@ describe('/profile: the assessment Save buttons announce their busy state', () =
     ] as const) {
       assert.ok(
         button.includes(
-          'className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"',
+          'className="flex-1 px-4 py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"',
         ),
         'the button classes stay',
       );
