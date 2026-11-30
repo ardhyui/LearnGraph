@@ -356,7 +356,7 @@ function QuestionsPage() {
                               }
                               disabled={draft.options.length <= MIN_OPTIONS}
                               aria-label={`Remove option ${i + 1}`}
-                              className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
+                              className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-primary"
                             >
                               <X className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -367,7 +367,7 @@ function QuestionsPage() {
                         <button
                           type="button"
                           onClick={() => setDraft({ ...draft, options: [...draft.options, ''] })}
-                          className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                          className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add an option
                         </button>
@@ -428,7 +428,7 @@ function QuestionsPage() {
                               type="button"
                               onClick={() => edit(q)}
                               aria-label={`Edit question ${n + 1}`}
-                              className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                              className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                             >
                               <Pencil className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -436,7 +436,7 @@ function QuestionsPage() {
                               type="button"
                               onClick={(e) => remove(q, e.currentTarget)}
                               aria-label={`Delete question ${n + 1}`}
-                              className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                               disabled={deleting !== null}
                               aria-busy={deleting === q.id}
                             >
