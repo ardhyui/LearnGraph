@@ -82,13 +82,13 @@ describe('/learn self-report: both buttons announce they are busy', () => {
     assert.ok(STILL_LEARNING.includes('type="button"'), 'still-learning stays a plain button');
     assert.ok(
       GOT_IT.includes(
-        'className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"',
+        'className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'got-it classes untouched',
     );
     assert.ok(
       STILL_LEARNING.includes(
-        'className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60"',
+        'className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'still-learning classes untouched',
     );

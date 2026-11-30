@@ -200,7 +200,11 @@ function LessonPage() {
               {error ? (
                 <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
                   {error}{' '}
-                  <button type="button" onClick={() => void load()} className="font-medium underline">
+                  <button
+                    type="button"
+                    onClick={() => void load()}
+                    className="font-medium underline focus-visible:outline-2 focus-visible:outline-primary"
+                  >
                     Try again
                   </button>
                 </p>
@@ -435,7 +439,7 @@ function LessonPage() {
                         disabled={busy}
                         aria-busy={busy}
                         onClick={() => void selfReport('got-it')}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         I&apos;ve got it
                       </button>
@@ -444,7 +448,7 @@ function LessonPage() {
                         disabled={busy}
                         aria-busy={busy}
                         onClick={() => void selfReport('started')}
-                        className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60"
+                        className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         Still learning
                       </button>
