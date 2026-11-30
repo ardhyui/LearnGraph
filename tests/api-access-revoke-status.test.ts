@@ -68,7 +68,7 @@ describe('ApiAccess: the per-key Revoke button announces it is busy', () => {
     assert.ok(REVOKE.includes('onClick={() => void revoke(k)}'), 'the handler stays');
     assert.ok(
       REVOKE.includes(
-        'className="rounded-lg px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-500/10 dark:text-red-400"',
+        'className="rounded-lg px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-500/10 dark:text-red-400 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the classes stay exactly',
     );
