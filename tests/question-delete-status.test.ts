@@ -67,7 +67,9 @@ describe('Quiz Questions: the per-row Delete button announces it is busy', () =>
     );
     assert.ok(DELETE.includes('aria-label={`Delete question ${n + 1}`}'), 'the label stays');
     assert.ok(
-      DELETE.includes('className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"'),
+      DELETE.includes(
+        'className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"',
+      ),
       'the classes stay exactly',
     );
     assert.ok(DELETE.includes('disabled={deleting !== null}'), 'every row disables while deleting');
