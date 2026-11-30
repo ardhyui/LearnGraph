@@ -1,64 +1,60 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-30 (fokus keyboard empat tombol literal halaman
-admin Quiz Questions `src/routes/admin/questions.tsx` selesai lewat PR #237;
-berikutnya: fokus keyboard dua tombol literal per-baris halaman admin Lesson
-Content `src/routes/admin/content.tsx`)
+Terakhir diperbarui: 2026-11-30 (fokus keyboard dua tombol per-baris
+halaman admin Lesson Content `src/routes/admin/content.tsx` selesai lewat
+PR #238; berikutnya: fokus keyboard tombol **Keep my account** form
+konfirmasi hapus akun `src/components/DeleteAccount.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard pada dua tombol literal
-per-baris halaman admin Lesson Content** `src/routes/admin/content.tsx`.
-Audit 2026-11-30 (setelah PR #237): dua tombol literal di daftar konten per
-konsep belum punya `:focus-visible`, sementara tiga tombol lain di halaman
-yang sama (**Add item** toolbar ~259, submit **Save item** ~338, **Cancel**
-~342) memakai kelas `btn` yang sudah mendapat `focus:ring` dari
-`src/styles.css`, dan konstanta `field` (baris 38) memakai
-`focus-visible:ring-2 focus-visible:ring-primary`. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tombol Keep my
+account form konfirmasi hapus akun** `src/components/DeleteAccount.tsx`.
+Audit 2026-11-30 (setelah PR #238): satu tombol literal di form konfirmasi
+belum punya `:focus-visible` — **Keep my account** — sementara tombol
+**Delete my account…** (~62), submit **Delete my account and all data**
+(~102), serta kedua input (password dan kata konfirmasi) sudah memakai
+pasangan `focus:outline-none focus-visible:ring-2 …`, sehingga pengguna
+keyboard yang menekan Tab dari input konfirmasi ke tombol batal tidak
+melihat indikator fokus. Kontrak Michi (`src/components/michi/`) tetap
+jangan disentuh.
 
-1. **Edit ${c.title}** (~367), `type="button"`, `onClick={() => edit(c)}`,
-   ``aria-label={`Edit ${c.title}`}``, kelas literal persis
-   `rounded-lg p-2 text-muted-foreground hover:bg-primary/10
-   hover:text-primary`, ikon `<Pencil className="h-4 w-4"
-   aria-hidden="true" />`.
-2. **Delete ${c.title}** (~375), `type="button"`, `onClick={(e) =>
-   remove(c, e.currentTarget)}`, ``aria-label={`Delete ${c.title}`}``,
-   kelas literal persis `rounded-lg p-2 text-muted-foreground
-   hover:bg-destructive/10 hover:text-destructive`, plus
-   `disabled={deleting !== null}` dan `aria-busy={deleting === c.id}`
-   setelah kelas, ikon `<Trash2 className="h-4 w-4" aria-hidden="true" />`.
+1. **Keep my account** (~111), `type="button"`, handler `onClick={() => {
+   setOpen(false); setPassword(''); setConfirmText(''); setError(null); }}`,
+   `disabled={busy}`, tanpa `aria-busy`, kelas literal persis
+   `inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm
+   font-medium text-muted-foreground hover:bg-primary/10
+   hover:text-foreground disabled:opacity-60`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal kedua tombol (tanpa menghapus/mengurutkan ulang
+   **akhir** kelas literal tombol itu (tanpa menghapus/mengurutkan ulang
    kelas lama).
-2. Jangan menambah `type`, `aria-busy`, `disabled`, live region,
-   `tabIndex`, atau `aria-pressed` baru; jangan mengubah handler
-   (`edit(c)`/`remove(c, e.currentTarget)`).
-3. Jangan ubah ikon, `aria-label`, `disabled`/`aria-busy` lama, form draf
-   beserta konstanta `field` dan pemilih konsep, ketiga tombol kelas `btn`,
-   baris status `sr-only` **Saving the item…**/**Deleting the item…**,
-   `RichText` ringkas, `c.url`, copy, atau `data-testid` mana pun.
+2. Jangan menambah `type`, `aria-busy`, live region, `tabIndex`, atau
+   `aria-pressed` baru; tombol tetap tanpa `aria-busy`.
+3. Jangan ubah handler, `disabled={busy}`, label, tombol **Delete my
+   account…** dan submit **Delete my account and all data** beserta
+   `disabled={busy}`/`aria-busy={busy}`/spinner `Loader2`, kedua input
+   beserta `htmlFor`/`useId`, tautan **How your data is handled**, galat
+   `role="alert"`, baris status `sr-only` **Deleting your account…**,
+   `data-testid="delete-account"`, atau copy mana pun.
 
-Setelah: `focus-visible` 6 (2 milik `field` + 4 baru), `<button` 5,
-`type="button"` 4, `type="submit"` 1, `aria-busy` 2, `aria-live` 3,
-`disabled=` 4, `aria-pressed` 0, `aria-label=` 3. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 11 (9 lama + 2 baru), `<button` 3,
+`type="button"` 2, `type="submit"` 1, `aria-busy=` 1, `aria-live=` 1,
+`disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah dua tombol.
-2. **Test** — buat `tests/admin-content-button-focus.test.ts` (penjaga
-   statis: kedua tombol memuat kelas persis yang berakhir pasangan fokus
-   masing-masing tepat satu kali, `type="button"` sebagai atribut pertama
-   serta sebelum handler/aria/kelas, handler/`aria-label`/`disabled`/
-   `aria-busy`/ikon utuh, ketiga tombol kelas `btn` tanpa pasangan fokus
-   eksplisit, form draf dan daftar konten `aria-label` tetap, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). `tests/content-delete-status.test.ts` hanya menyesuaikan
-   literal kelas **Delete ${c.title}** (~baris 69).
+1. Ubah satu tombol.
+2. **Test** — buat `tests/delete-account-keep-focus.test.ts` (penjaga
+   statis: tombol memuat kelas persis yang berakhir pasangan fokus tepat
+   satu kali, `type="button"` sebagai atribut pertama serta sebelum
+   handler/kelas, handler/`disabled`/label utuh dan tetap tanpa
+   `aria-busy`, kedua tombol dan kedua input berfokus lama tidak berubah,
+   baris status `sr-only` dan galat `role="alert"` tetap, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/delete-account-pending-status.test.ts` hanya menyesuaikan
+   literal kelas **Keep my account** (~baris 88).
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -143,10 +139,16 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      pelajaran `learn.$conceptId` (PR #235), tombol **Try again** kartu
      **My learning** `LearningOverview.tsx` (PR #236), dan empat tombol
      literal halaman admin Quiz Questions `src/routes/admin/questions.tsx`
-     (PR #237). Kandidat fokus berikutnya: dua tombol per-item
-     **Edit**/**Delete** `src/routes/admin/content.tsx` (lihat Tugas
-     berikutnya); `DeleteAccount`, `DownloadMyData`, **Sign out**
-     `Sidebar.tsx`, dan `ErrorPages.tsx` sudah berfokus.
+     (PR #237), dan dua tombol per-item **Edit**/**Delete** halaman admin
+     Lesson Content `src/routes/admin/content.tsx` (PR #238). Audit
+     2026-11-30 (setelah PR #238): `DownloadMyData.tsx` (konstanta
+     `button`) dan `ErrorPages.tsx` (konstanta `btn`) memang sudah
+     berfokus, tetapi klaim lama "sudah berfokus" ternyata keliru untuk
+     dua tombol: **Keep my account** `src/components/DeleteAccount.tsx`
+     dan **Sign out** footer `src/components/Sidebar.tsx` — keduanya
+     kelas literal tanpa `:focus-visible` dan tanpa kelas `btn`. Kandidat
+     fokus berikutnya: tombol **Keep my account** `DeleteAccount.tsx`
+     (lihat Tugas berikutnya), lalu tombol **Sign out** `Sidebar.tsx`.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -219,15 +221,53 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `AiQuestionDrafts.tsx` (PR #232), serta tiga tombol panel **Connect an AI
    assistant** `ApiAccess.tsx` (PR #233), lima tombol panel **Ask an AI
    tutor** `TutorContext.tsx` (PR #234), tiga tombol halaman pelajaran
-   `learn.$conceptId` (PR #235), serta tombol **Try again** kartu
-   **My learning** `LearningOverview.tsx` (PR #236).
-   Kandidat berikutnya: empat tombol literal `admin/questions.tsx`
+   `learn.$conceptId` (PR #235), tombol **Try again** kartu
+   **My learning** `LearningOverview.tsx` (PR #236), empat tombol
+   literal `admin/questions.tsx` (PR #237), serta dua tombol per-item
+   **Edit**/**Delete** `admin/content.tsx` (PR #238).
+   Kandidat berikutnya: tombol **Keep my account** `DeleteAccount.tsx`
    (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-30: PR #238 — **Fokus keyboard pada dua tombol per-baris
+  halaman admin Lesson Content** — tombol **Edit ${c.title}** (~368) dan
+  **Delete ${c.title}** (~376) di daftar konten
+  `src/routes/admin/content.tsx` kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-2 focus-visible:outline-primary`, jadi pengguna
+  keyboard melihat indikator fokus saat menekan Tab ke tombol per-baris.
+  Keduanya mempertahankan `type="button"` sebagai atribut pertama —
+  tanpa penambahan `type`/`aria-busy`/`disabled`/live region/
+  `tabIndex`/`aria-pressed` baru. Handler (`edit(c)`/
+  `remove(c, e.currentTarget)`), `aria-label`
+  (`Edit ${c.title}`/`Delete ${c.title}`), `disabled={deleting !==
+  null}`/`aria-busy={deleting === c.id}` pada Delete, ikon
+  `Pencil`/`Trash2`, tiga tombol kelas `btn` (**Add item** toolbar,
+  **Save item**, **Cancel**), konstanta `field`, form draf, pemilih
+  konsep, tautan **Open the lesson page**, baris status `sr-only`
+  **Saving the item…**/**Deleting the item…**, pratinjau `RichText`
+  ringkas, `c.url`, alur fokus hapus
+  (`rememberRowFocus`/`restoreRowFocus`), dan copy tetap. Hitungan
+  berkas: `focus-visible` 6 (2 milik konstanta `field` + 4 baru),
+  `<button` 5, `type="button"` 4, `type="submit"` 1, `aria-busy` 2,
+  `aria-live` 3, `disabled=` 4, `aria-label=` 3, `aria-pressed` 0.
+  Test baru `tests/admin-content-button-focus.test.ts` (penjaga statis
+  kelas persis + urutan atribut, perilaku, struktur form dan daftar,
+  hitungan, tanpa jalur data baru); `tests/content-delete-status.test.ts`
+  hanya menyesuaikan literal kelas **Delete ${c.title}**. Tanpa cek smoke
+  baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge. Catatan
+  lingkungan: commit `feat` (kode + test + ROADMAP) dibuat sesi
+  sebelumnya di worktree `swift-panda` (branch
+  `feat/admin-content-button-focus-5`) sebelum sesi itu terputus —
+  belum ter-push, tanpa PR; beberapa siklus lanjutan (-6 s.d. -10)
+  juga terputus sebelum PR, jadi siklus ini melanjutkan commit
+  `e64db22` + pembaruan `state.md` itu tanpa mengubah isi sebagai
+  branch `feat/admin-content-button-focus-11`, lalu menjalankan
+  gerbang penuh.
 
 - 2026-11-30: PR #237 — **Fokus keyboard pada empat tombol literal halaman
   admin Quiz Questions** — tombol **Remove option {i + 1}** (~348) dan
