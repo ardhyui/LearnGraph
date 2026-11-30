@@ -66,7 +66,7 @@ describe('TutorContext: the submit button announces it is busy', () => {
   it('keeps the submit classes, label and spinner untouched', () => {
     assert.ok(
       PREPARE.includes(
-        'className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60"',
+        'className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'submit classes untouched',
     );
@@ -84,7 +84,7 @@ describe('TutorContext: the submit button announces it is busy', () => {
     assert.equal(ASK.includes('aria-busy={busy}'), false, 'Ask Claude never listens to the form busy flag');
     assert.ok(
       ASK.includes(
-        'className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"',
+        'className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'Ask Claude classes untouched',
     );

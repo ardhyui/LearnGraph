@@ -147,7 +147,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
           type="submit"
           disabled={busy}
           aria-busy={busy}
-          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           Prepare the context
@@ -178,7 +178,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
             <button
               type="button"
               onClick={() => void copy()}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary"
             >
               {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               Copy context for AI tutor
@@ -218,7 +218,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
             onClick={() => void ask()}
             disabled={asking}
             aria-busy={asking}
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
           >
             {asking && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             Ask Claude
@@ -263,12 +263,12 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
                       key={i}
                       type="button"
                       onClick={() => void rate(a.kind)}
-                      className="rounded-lg border border-border px-2 py-1 font-medium hover:bg-primary/10"
+                      className="rounded-lg border border-border px-2 py-1 font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       Answer {i + 1}
                     </button>
                   ))}
-                  <button type="button" onClick={() => void rate('same')} className="rounded-lg border border-border px-2 py-1 font-medium hover:bg-primary/10">
+                  <button type="button" onClick={() => void rate('same')} className="rounded-lg border border-border px-2 py-1 font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
                     About the same
                   </button>
                 </div>

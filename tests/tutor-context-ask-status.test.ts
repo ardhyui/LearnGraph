@@ -75,7 +75,7 @@ describe('TutorContext: the Ask Claude button announces it is busy', () => {
   it('keeps the Ask Claude classes, label and spinner untouched', () => {
     assert.ok(
       ASK.includes(
-        'className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"',
+        'className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'Ask Claude classes untouched',
     );
