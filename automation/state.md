@@ -263,10 +263,10 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   lingkungan: commit `feat` (kode + test + ROADMAP) dibuat sesi
   sebelumnya di worktree `swift-panda` (branch
   `feat/admin-content-button-focus-5`) sebelum sesi itu terputus —
-  belum ter-push, tanpa PR; beberapa siklus lanjutan (-6 s.d. -10)
+  belum ter-push, tanpa PR; beberapa siklus lanjutan (-6 s.d. -11)
   juga terputus sebelum PR, jadi siklus ini melanjutkan commit
   `e64db22` + pembaruan `state.md` itu tanpa mengubah isi sebagai
-  branch `feat/admin-content-button-focus-11`, lalu menjalankan
+  branch `feat/admin-content-button-focus-12`, lalu menjalankan
   gerbang penuh.
 
 - 2026-11-30: PR #237 — **Fokus keyboard pada empat tombol literal halaman
