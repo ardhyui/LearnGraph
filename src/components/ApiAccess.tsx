@@ -109,7 +109,7 @@ export function ApiAccess() {
           type="submit"
           disabled={busy}
           aria-busy={busy}
-          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           Create a read-only key
@@ -141,7 +141,7 @@ export function ApiAccess() {
             <button
               type="button"
               onClick={() => void copy()}
-              className="inline-flex items-center gap-1 rounded-lg border border-border px-3 text-sm font-medium hover:bg-primary/10"
+              className="inline-flex items-center gap-1 rounded-lg border border-border px-3 text-sm font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
             >
               {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy'}
@@ -169,7 +169,7 @@ export function ApiAccess() {
               <button
                 type="button"
                 onClick={() => void revoke(k)}
-                className="rounded-lg px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-500/10 dark:text-red-400"
+                className="rounded-lg px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-500/10 dark:text-red-400 focus-visible:outline-2 focus-visible:outline-primary"
                 disabled={revoking !== null}
                 aria-busy={revoking === k.id}
               >
