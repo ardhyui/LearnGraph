@@ -368,7 +368,7 @@ function ContentPage() {
                               type="button"
                               onClick={() => edit(c)}
                               aria-label={`Edit ${c.title}`}
-                              className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                              className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                             >
                               <Pencil className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -376,7 +376,7 @@ function ContentPage() {
                               type="button"
                               onClick={(e) => remove(c, e.currentTarget)}
                               aria-label={`Delete ${c.title}`}
-                              className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                               disabled={deleting !== null}
                               aria-busy={deleting === c.id}
                             >
