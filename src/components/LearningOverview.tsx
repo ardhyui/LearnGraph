@@ -167,7 +167,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
           <button
             type="button"
             onClick={() => void retry()}
-            className="font-medium underline"
+            className="font-medium underline focus-visible:outline-2 focus-visible:outline-primary"
             disabled={retrying}
             aria-busy={retrying}
           >

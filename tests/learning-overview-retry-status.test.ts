@@ -56,11 +56,14 @@ describe('LearningOverview: the Try again button announces its busy state', () =
   it('adds disabled={retrying} and aria-busy={retrying} after className', () => {
     assert.ok(RETRY.includes('type="button"'), 'the button stays a plain button');
     assert.ok(RETRY.includes('onClick={() => void retry()}'), 'the handler calls the guarded retry');
-    assert.ok(RETRY.includes('className="font-medium underline"'), 'the classes stay');
+    assert.ok(
+      RETRY.includes('className="font-medium underline focus-visible:outline-2 focus-visible:outline-primary"'),
+      'the classes stay',
+    );
     assert.ok(RETRY.includes('disabled={retrying}'), 'disabled is driven by retrying');
     assert.ok(RETRY.includes('aria-busy={retrying}'), 'aria-busy is driven by retrying');
     assert.ok(
-      RETRY.indexOf('className="font-medium underline"') < RETRY.indexOf('disabled={retrying}'),
+      RETRY.indexOf('className="font-medium underline focus-visible:outline-2 focus-visible:outline-primary"') < RETRY.indexOf('disabled={retrying}'),
       'disabled sits after className',
     );
     assert.ok(

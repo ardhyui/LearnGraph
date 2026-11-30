@@ -1,50 +1,70 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-30 (fokus keyboard tiga tombol halaman pelajaran
-`/learn/$conceptId` selesai lewat PR #235; berikutnya: fokus keyboard tombol
-**Try again** kartu **My learning** `LearningOverview.tsx`)
+Terakhir diperbarui: 2026-11-30 (fokus keyboard tombol **Try again** kartu
+**My learning** `LearningOverview.tsx` selesai lewat PR #236; berikutnya:
+fokus keyboard empat tombol literal halaman admin Quiz Questions
+`src/routes/admin/questions.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tombol "Try
-again" kartu "My learning"** `src/components/LearningOverview.tsx`. Audit
-2026-11-30 (setelah PR #235): tombol literal di dalam galat `role="alert"`
-belum punya `:focus-visible`, sementara dua kontrol lain di komponen yang sama
-(**Change subjects** ~133 dan **Choose subjects** ~248) sudah memakai
+Poles aksesibilitas terlihat admin: **fokus keyboard pada empat tombol
+literal halaman admin Quiz Questions** `src/routes/admin/questions.tsx`.
+Audit 2026-11-30 (setelah PR #236): empat tombol literal di dalam form
+draft dan daftar pertanyaan belum punya `:focus-visible`, sementara tiga
+tombol lain di halaman yang sama memakai kelas `btn` (**Add question**
+toolbar, submit **Save question**, **Cancel**) yang sudah mendapat
+`focus:ring` dari `src/styles.css`, dan konstanta `field` memakai
 `focus-visible:ring-2 focus-visible:ring-primary`. Kontrak Michi
 (`src/components/michi/`) tetap jangan disentuh.
 
-1. **Try again** (~167), `type="button"`, `onClick={() => void retry()}`,
-   `disabled={retrying}`, `aria-busy={retrying}`, kelas literal persis
-   `font-medium underline` (attribute `disabled`/`aria-busy` berada sesudah
-   `className` dan harus tetap di sana).
+1. **Remove option {i + 1}** (~348), `type="button"`,
+   `disabled={draft.options.length <= MIN_OPTIONS}`,
+   ``aria-label={`Remove option ${i + 1}`}``, kelas literal persis
+   `rounded-lg p-2 text-muted-foreground hover:bg-destructive/10
+   hover:text-destructive disabled:opacity-40`.
+2. **Add an option** (~367), `type="button"`, kelas literal persis
+   `mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary
+   hover:underline`.
+3. **Edit question {n + 1}** (~427), `type="button"`,
+   ``aria-label={`Edit question ${n + 1}`}``, kelas literal persis
+   `rounded-lg p-2 text-muted-foreground hover:bg-primary/10
+   hover:text-primary`.
+4. **Delete question {n + 1}** (~435), `type="button"`,
+   `disabled={deleting !== null}`, `aria-busy={deleting === q.id}`,
+   ``aria-label={`Delete question ${n + 1}`}``, kelas literal persis
+   `rounded-lg p-2 text-muted-foreground hover:bg-destructive/10
+   hover:text-destructive`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal tombol (tanpa menghapus/mengurutkan ulang kelas
-   lama).
-2. Jangan menambah `type`, `aria-busy`, `disabled`, live region, `tabIndex`,
-   atau `aria-pressed` baru; jangan mengubah handler `retry()`.
-3. Jangan ubah galat `role="alert"`, notice `role="status"`, baris
-   **Loading your progress…**, kedua tombol berfokus lama, `FocusEditor`,
-   blok progres, copy, atau `data-testid` mana pun.
+   **akhir** kelas literal keempat tombol (tanpa menghapus/mengurutkan
+   ulang kelas lama).
+2. Jangan menambah `type`, `aria-busy`, `disabled`, live region,
+   `tabIndex`, atau `aria-pressed` baru; jangan mengubah handler
+   (`setDraft(...)`/`edit(q)`/`remove(q, e.currentTarget)`).
+3. Jangan ubah ikon (`X`/`Plus`/`Pencil`/`Trash2`), `aria-label`,
+   `disabled`/`aria-busy` lama, form draft beserta `fieldset` opsi dan
+   pemilih jawaban benar, ketiga tombol kelas `btn`, baris status
+   `sr-only` **Saving the question…**/**Deleting the question…**,
+   `AiQuestionDrafts`, copy, atau `data-testid` mana pun.
 
-Setelah: `focus-visible` 7 (5 lama + 2 baru), `<button` 2, `type="button"` 2,
-`type="submit"` 0, `aria-busy` 1, `aria-live` 2, `role="status"` 3,
-`disabled=` 1, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 10 (2 milik `field` + 8 baru), `<button` 7,
+`type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 3,
+`disabled=` 5, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah tombol.
-2. **Test** — buat `tests/learning-overview-retry-focus.test.ts` (penjaga
-   statis: tombol memuat kelas persis yang berakhir pasangan fokus tepat satu
-   kali, `type="button"` sebagai atribut pertama serta sebelum handler, urutan
-   `className` → `disabled` → `aria-busy` tetap, handler/label utuh, galat dan
-   notice tetap, kedua tombol berfokus lama tidak berubah, hitungan berkas,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/learning-overview-retry-status.test.ts` hanya menyesuaikan literal
-   kelas **Try again**.
+1. Ubah empat tombol.
+2. **Test** — buat `tests/admin-questions-button-focus.test.ts` (penjaga
+   statis: keempat tombol memuat kelas persis yang berakhir pasangan fokus
+   masing-masing tepat satu kali, `type="button"` sebagai atribut pertama
+   serta sebelum handler/aria/kelas, handler/`aria-label`/`disabled`/
+   `aria-busy`/ikon/label utuh, ketiga tombol kelas `btn` tanpa pasangan
+   fokus eksplisit, form draft dan daftar pertanyaan tetap, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). `tests/question-delete-status.test.ts` hanya menyesuaikan
+   literal kelas **Delete question**.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -125,12 +145,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      `AiQuestionDrafts.tsx` selesai (PR #232), dan tiga tombol panel
      **Connect an AI assistant** (`Create a read-only key`/**Copy**/**Revoke**)
      `ApiAccess.tsx` selesai (PR #233), lalu fokus keyboard lima tombol panel
-     **Ask an AI tutor** `TutorContext.tsx` (PR #234) dan tiga tombol halaman
-     pelajaran `learn.$conceptId` (PR #235). Kandidat fokus berikutnya:
-     **Try again** `LearningOverview.tsx` (lihat Tugas berikutnya), lalu
-     sebagian tombol `DeleteAccount`/`DownloadMyData`/`admin/content`/
-     `admin/questions`/**Sign out** `Sidebar.tsx`; tombol `ErrorPages.tsx`
-     sudah berfokus.
+     **Ask an AI tutor** `TutorContext.tsx` (PR #234), tiga tombol halaman
+     pelajaran `learn.$conceptId` (PR #235), dan tombol **Try again** kartu
+     **My learning** `LearningOverview.tsx` (PR #236). Kandidat fokus
+     berikutnya: empat tombol literal halaman admin Quiz Questions
+     `src/routes/admin/questions.tsx` (lihat Tugas berikutnya), lalu dua
+     tombol per-item **Edit**/**Delete** `src/routes/admin/content.tsx`
+     (~367/~375); `DeleteAccount`, `DownloadMyData`, **Sign out**
+     `Sidebar.tsx`, dan `ErrorPages.tsx` sudah berfokus.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -202,15 +224,41 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    tiga tombol per-draf **Approve**/**Edit first**/**Discard**
    `AiQuestionDrafts.tsx` (PR #232), serta tiga tombol panel **Connect an AI
    assistant** `ApiAccess.tsx` (PR #233), lima tombol panel **Ask an AI
-   tutor** `TutorContext.tsx` (PR #234), serta tiga tombol halaman pelajaran
-   `learn.$conceptId` (PR #235).
-   Kandidat berikutnya: **Try again** `LearningOverview.tsx` (lihat Tugas
-   berikutnya).
+   tutor** `TutorContext.tsx` (PR #234), tiga tombol halaman pelajaran
+   `learn.$conceptId` (PR #235), serta tombol **Try again** kartu
+   **My learning** `LearningOverview.tsx` (PR #236).
+   Kandidat berikutnya: empat tombol literal `admin/questions.tsx`
+   (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-11-30: PR #236 — **Fokus keyboard pada tombol "Try again" kartu
+  "My learning"** — tombol **Try again** (~167) di dalam banner galat
+  `role="alert"` `src/components/LearningOverview.tsx` kini mengakhiri kelas
+  literalnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary`, jadi pengguna keyboard melihat indikator
+  fokus saat menekan Tab ke tombol itu setelah muat kartu gagal (toggle
+  **Change subjects**/**Choose subjects** dan tautan langkah berikutnya
+  sudah memakai `focus-visible:ring-2 focus-visible:ring-primary`).
+  `type="button"` tetap atribut pertama — tanpa penambahan `type`/
+  `aria-busy`/live region/`tabIndex`/`aria-pressed` baru. Handler
+  `onClick={() => void retry()}`, urutan atribut `className` →
+  `disabled={retrying}` → `aria-busy={retrying}` tetap. Galat
+  `role="alert"`, notice `role="status"`, baris **Loading your
+  progress…**, baris status `sr-only` **Retrying…** (PR #200),
+  `FocusEditor`, blok progres, `DownloadMyData`, dan copy lain tetap.
+  Hitungan berkas: `focus-visible` 7 (5 lama + 2 baru), `<button` 2,
+  `type="button"` 2, `type="submit"` 0, `aria-busy` 1, `aria-live` 2,
+  `role="status"` 3, `disabled=` 1, `aria-pressed` 0. Test baru
+  `tests/learning-overview-retry-focus.test.ts` (penjaga statis kelas
+  persis + urutan atribut, struktur sekitar, hitungan, tanpa jalur data
+  baru); `tests/learning-overview-retry-status.test.ts` hanya menyesuaikan
+  literal kelas **Try again**. Tanpa cek smoke baru; penjaga baris smoke
+  2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci`
+  utuh hijau sebelum merge.
 
 - 2026-11-30: PR #235 — **Fokus keyboard pada tiga tombol terakhir halaman
   pelajaran `/learn/$conceptId`** — tombol **Try again** (~203, banner galat
