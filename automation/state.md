@@ -1,71 +1,65 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (fokus keyboard tombol **Keep my account**
-form konfirmasi hapus akun `src/components/DeleteAccount.tsx` selesai lewat
-PR #239; berikutnya: fokus keyboard tombol **Sign out** footer sidebar
-`src/components/Sidebar.tsx`)
+Terakhir diperbarui: 2026-12-01 (fokus keyboard tombol **Sign out** footer
+sidebar `src/components/Sidebar.tsx` selesai lewat PR #240; berikutnya: fokus
+keyboard tujuh tautan halaman `/privacy` `src/routes/privacy.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tombol Sign out
-footer sidebar** `src/components/Sidebar.tsx`. Audit 2026-11-30 (setelah
-PR #238) menemukan dua tombol yang klaim lama "sudah berfokus" ternyata
-keliru — **Keep my account** `DeleteAccount.tsx` (selesai PR #239) dan
-**Sign out** footer sidebar. Tombol **Sign out** (~369) memakai kelas
-literal tanpa `:focus-visible` dan tanpa kelas `btn`, sementara tombol
-menu mobile (**Open menu** ~182), tombol tutup drawer (**Close menu**
-~254), dan header grup collapsible (`aria-expanded` ~274) sudah memakai
-pasangan `focus-visible:outline-2 focus-visible:outline-primary`, dan
-kedua `<Link>` (brand serta item nav) juga sudah (PR #211), sehingga
-pengguna keyboard yang menekan Tab ke tombol **Sign out** di footer tidak
-melihat indikator fokus. Kontrak Michi (`src/components/michi/`) tetap
-jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tujuh tautan
+halaman `/privacy`** `src/routes/privacy.tsx`. Audit 2026-12-01 (setelah
+PR #240): tombol **Sign out** sidebar selesai dan antrean tombol `<button>`
+tanpa fokus yang diketahui kosong, tetapi halaman publik `/privacy`
+("How your data is handled", dibaca sebelum sign-up) memuat tujuh tautan
+tanpa `:focus-visible` — tautan back `<Link to="/">` **← LearnGraph** (~26)
+dan enam tautan TOC `<a href="#privacy-…">` di dalam `<nav
+aria-labelledby="privacy-toc-title">` (~39–64) — semuanya memakai kelas
+literal persis `text-sm font-medium text-primary hover:underline`, tanpa
+kelas `btn`, sedangkan `src/styles.css` tidak punya aturan `:focus-visible`
+global, sehingga pengguna keyboard yang menekan Tab melalui halaman itu
+tidak melihat indikator fokus sama sekali. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-1. **Sign out** (~369), `type="button"`, handler `onClick={handleSignOut}`,
-   urutan atribut `type` → `onClick` → `className` → `disabled` →
-   `aria-busy` → `aria-label`, `disabled={signingOut}`,
-   `aria-busy={signingOut}`, `aria-label="Sign out"`, ikon `LogOut`
-   `h-3.5 w-3.5`, kelas literal persis `flex items-center gap-1 text-xs
-   text-muted-foreground hover:text-foreground`.
+1. **Back** (~26): `<Link to="/">` dengan kelas literal persis
+   `text-sm font-medium text-primary hover:underline` dan label
+   `← LearnGraph`.
+2. **Enam TOC** (~39–64): `<a href="#privacy-what-is-stored">`,
+   `#privacy-who-can-see-it`, `#privacy-cookies-and-tracking`,
+   `#privacy-ai-services`, `#privacy-personal-topics`,
+   `#privacy-deleting-your-data` (label **What is stored**, **Who can see
+   it**, **Cookies and tracking**, **AI services**, **Personal topics**,
+   **Deleting your data**), kelas literal yang sama.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal tombol itu (tanpa menghapus/mengurutkan ulang
-   kelas lama).
-2. Jangan menambah `type`, `aria-busy`, live region, `tabIndex`, atau
-   `aria-pressed` baru.
-3. Jangan ubah handler, `disabled`/`aria-busy`/`aria-label`, urutan
-   atribut, ikon `LogOut` + label **Sign out**, focus-trap drawer beserta
-   pemulihan fokusnya, tombol menu/tutup/header grup yang sudah berfokus,
-   kedua `<Link>`, baris status `sr-only` **Signing you out…** (PR #208),
-   ThemeToggle, atau copy mana pun.
+   **akhir** kelas literal ketujuh tautan (tanpa menghapus/mengurutkan
+   ulang kelas lama).
+2. Jangan menambah `tabIndex`, `role`, live region, `aria-label`,
+   `aria-current`, atau mengubah `to`/`href`, label, copy kebijakan,
+   struktur `<nav>`/`<ul>`/`<li>`/komponen `Section`, atau `pageHead`.
+3. `tests/privacy-toc.test.ts` ~baris 79 mengunci regex kelas enam tautan
+   TOC (`className="text-sm font-medium text-primary hover:underline"`) —
+   hanya sesuaikan regex itu agar menerima kelas yang berakhir pasangan
+   fokus; penjaga lainnya di berkas itu tidak berubah.
 
-Setelah: `focus-visible` 12 (10 lama + 2 baru), `<button` 4,
-`type="button"` 4, `type="submit"` 0, `aria-busy=` 1, `aria-live=` 1,
-`disabled=` 2 (satu `disabled={signingOut}` + satu substring
-`aria-disabled` milik header grup), `aria-pressed` 0. Tanpa
+Setelah: `focus-visible` 14 (7 pasang), `<a ` 6, `<Link` 1, `<nav` 1,
+`<li>` 6, `role=` 0, `aria-live` 0, `tabIndex` 0. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah satu tombol.
-2. **Test** — buat `tests/sidebar-sign-out-focus.test.ts` (penjaga statis:
-   tombol memuat kelas persis yang berakhir pasangan fokus tepat satu
-   kali, `type="button"` sebagai atribut pertama serta sebelum
-   handler/kelas, handler/`disabled`/`aria-busy`/`aria-label`/ikon/label
-   utuh dan urut, baris status `sr-only` dan footer tetap, tombol
-   menu/tutup/header grup serta kedua `<Link>` berfokus lama tidak
-   berubah, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/sidebar-sign-out-status.test.ts` hanya menyesuaikan literal
-   kelas **Sign out** (~baris 59); `tests/sidebar-nav-focus.test.ts` hanya
-   menyesuaikan hitungan `focus-visible` 10→12 beserta komentarnya
-   ("five focus pairs: three buttons and two links" → enam pasangan);
-   `tests/navigation-direct.test.ts` tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke mengklik **Sign out** tanpa
-   menekan Tab; kelas tidak mengubah perilaku); penjaga baris smoke 2748
-   tetap.
+1. Ubah tujuh tautan.
+2. **Test** — buat `tests/privacy-link-focus.test.ts` (penjaga statis:
+   ketujuh tautan memuat kelas persis yang berakhir pasangan fokus
+   masing-masing tepat satu kali, `to="/"`/`href`/label utuh, struktur
+   nav/ul/Section tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+   `tests/privacy-toc.test.ts` hanya menyesuaikan regex kelas enam tautan
+   TOC itu.
+3. **Smoke** — tidak ada cek baru (smoke membuka `/privacy` dan mengecek
+   TOC tanpa menekan Tab; kelas tidak mengubah perilaku); penjaga baris
+   smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -149,23 +143,28 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      **My learning** `LearningOverview.tsx` (PR #236), dan empat tombol
      literal halaman admin Quiz Questions `src/routes/admin/questions.tsx`
      (PR #237), dan dua tombol per-item **Edit**/**Delete** halaman admin
-     Lesson Content `src/routes/admin/content.tsx` (PR #238). Audit
+     Lesson Content `src/routes/admin/content.tsx` (PR #238), tombol
+     **Keep my account** `DeleteAccount.tsx` (PR #239), dan tombol
+     **Sign out** footer sidebar `Sidebar.tsx` (PR #240). Audit
      2026-11-30 (setelah PR #238): `DownloadMyData.tsx` (konstanta
      `button`) dan `ErrorPages.tsx` (konstanta `btn`) memang sudah
-     berfokus, tetapi klaim lama "sudah berfokus" ternyata keliru untuk
-     dua tombol: **Keep my account** `src/components/DeleteAccount.tsx`
-     dan **Sign out** footer `src/components/Sidebar.tsx` — keduanya
-     kelas literal tanpa `:focus-visible` dan tanpa kelas `btn`. Kandidat
-     fokus berikutnya: tombol **Sign out** `Sidebar.tsx` (lihat Tugas
-     berikutnya). Audit 2026-12-01 (setelah PR #239): antrean tombol
-     tanpa fokus yang diketahui tinggal **Sign out**. Kandidat fokus
-     sesudahnya: tujuh tautan halaman `/privacy`
-     `src/routes/privacy.tsx` — `<Link to="/">` back (~26) dan enam
-     tautan TOC `<a href="#privacy-…">` (~39–64), semuanya kelas literal
-     `text-sm font-medium text-primary hover:underline` tanpa
-     `:focus-visible` (regex `tests/privacy-toc.test.ts` ~baris 79 ikut
+     berfokus. Audit 2026-12-01 (setelah PR #239 + PR #240): antrean
+     tombol `<button>` tanpa fokus yang diketahui kosong. Kandidat fokus
+     berikutnya: tujuh tautan halaman `/privacy`
+     `src/routes/privacy.tsx` (lihat Tugas berikutnya) — kelas literal
+     `text-sm font-medium text-primary hover:underline` di tautan back
+     dan enam tautan TOC (regex `tests/privacy-toc.test.ts` ~baris 79 ikut
      mengunci kelas itu; smoke membuka `/privacy` dan mengecek TOC tanpa
-     menekan Tab).
+     menekan Tab). Kandidat sesudahnya: lima `<motion.button>`
+     `/data-entry` `src/routes/data-entry.tsx` (audit 2026-12-01: satu
+     template tab di `TAB_CONFIG.map` ~508 dengan `cn(...)` tanpa pasangan
+     fokus, serta empat kartu ringkasan ~627/646/665/684 dengan kelas
+     literal `glass-card p-5 text-left group`; PR #229 menyebut kartu itu
+     "di luar lingkup"; `tests/data-entry-tabs.test.ts` mengunci
+     role/`tabIndex`/handler tab tapi bukan kelas/`type`, sedangkan
+     `tests/data-entry-button-focus.test.ts` mengunci hitungan
+     `focus-visible` 18 dan `type="button"` 5 yang bergeser bila tab dan
+     kartu ditambah).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -250,7 +249,35 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-01: PR #239 — **Fokus keyboard pada tombol Keep my account form
+- 2026-12-01: PR #240 — **Fokus keyboard pada tombol Sign out footer
+  sidebar** — tombol **Sign out** (~369) di `src/components/Sidebar.tsx`
+  kini mengakhiri kelas literalnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary`, jadi pengguna keyboard yang menekan Tab
+  turun ke footer sidebar melihat indikator fokus; tombol menu mobile,
+  tutup drawer, header grup collapsible, dan kedua `<Link>` (brand/nav)
+  sudah lama memakai pasangan fokus. Urutan atribut `type` → `onClick` →
+  `className` → `disabled` → `aria-busy` → `aria-label` tetap; tanpa
+  penambahan `type`/`aria-busy`/live region/`tabIndex`/`aria-pressed`.
+  Handler `handleSignOut` (guard re-entry, tiga `await`, `finally` tanpa
+  `catch`), `disabled={signingOut}`, `aria-busy={signingOut}`,
+  `aria-label="Sign out"`, ikon `LogOut` `h-3.5 w-3.5`, label, baris
+  status `sr-only` **Signing you out…** (anak terakhir footer, PR #208),
+  focus-trap drawer Tab/Escape beserta pemulihan fokusnya, ThemeToggle
+  ganda, blok `{user && (…)}`, dan copy tetap. Hitungan berkas:
+  `focus-visible` 12, `<button` 4, `type="button"` 4, `type="submit"` 0,
+  `aria-busy=` 1, `aria-live=` 1, `disabled=` 2 (satu
+  `disabled={signingOut}` + satu substring `aria-disabled` milik header
+  grup), `aria-pressed` 0. Test baru `tests/sidebar-sign-out-focus.test.ts`
+  (penjaga statis kelas persis + urutan atribut, status `sr-only` anak
+  terakhir footer, tombol menu/tutup/header grup dan kedua `<Link>` berfokus
+  lama, hitungan, tanpa jalur data baru);
+  `tests/sidebar-sign-out-status.test.ts` hanya menyesuaikan literal kelas
+  tombol; `tests/sidebar-nav-focus.test.ts` hanya menyesuaikan hitungan
+  `focus-visible` 10→12 beserta komentarnya;
+  `tests/navigation-direct.test.ts` tidak diubah. Tanpa cek smoke baru;
+  penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
   konfirmasi hapus akun** — tombol batal **Keep my account** (~112) di
   `src/components/DeleteAccount.tsx` kini mengakhiri kelas literalnya
   dengan `focus-visible:outline-2 focus-visible:outline-primary`, jadi

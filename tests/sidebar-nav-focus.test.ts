@@ -159,7 +159,7 @@ describe('Sidebar: the three existing button focus rings stay', () => {
 
 describe('Sidebar: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(sidebar, /focus-visible/g), 10, 'five focus pairs: three buttons and two links');
+    assert.equal(count(sidebar, /focus-visible/g), 12, 'six focus pairs: four buttons and two links');
     assert.equal(count(sidebar, /<Link/g), 2, 'the two links stay');
     assert.equal(count(sidebar, /className=\{cn\(/g), 5, 'the five cn blocks stay');
     assert.equal(count(sidebar, /className="sr-only"/g), 1, 'only the sign-out line is sr-only');

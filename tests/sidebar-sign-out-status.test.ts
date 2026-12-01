@@ -56,7 +56,7 @@ describe('Sidebar: the Sign out button announces it is busy', () => {
     assert.ok(BUTTON.includes('onClick={handleSignOut}'), 'the handler stays');
     assert.ok(
       BUTTON.includes(
-        'className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"',
+        'className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the classes stay exactly',
     );
