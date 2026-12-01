@@ -1,69 +1,64 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (fokus keyboard + `type="button"` +
-`aria-hidden` ikon pada tiga `<motion.button>` `/profile`
-`src/routes/profile.tsx` selesai lewat PR #244; berikutnya: `aria-hidden="true"`
-pada sembilan ikon lucide dekoratif `/recommendations`
-`src/routes/recommendations.tsx`)
+Terakhir diperbarui: 2026-12-01 (ikon dekoratif `/recommendations`
+disembunyikan dari pembaca layar lewat PR #245; berikutnya:
+`aria-hidden="true"` pada enam ikon lucide dekoratif `/gaps`
+`src/routes/gaps.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada sembilan
-ikon lucide dekoratif halaman `/recommendations`**
-`src/routes/recommendations.tsx`. Audit 2026-12-01 (setelah PR #243 + PR
-#244): antrean tombol/`<motion.button>` tanpa fokus sudah kosong (selain
-kontrak Michi), sehingga kandidat poles berikutnya adalah ikon lucide
-dekoratif yang belum `aria-hidden` dan dibacakan pembaca layar sebagai nama
-di samping teks. Di `/recommendations` tersisa **sembilan** ikon seperti itu;
-empat ikon lain (`RefreshCw` ~348, `BookOpen` ~633/~718/~823), `tab.icon`
-~489, dan dua elemen non-lucide (`↓`, emoji scaffolding) sudah
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada enam ikon
+lucide dekoratif halaman `/gaps`** `src/routes/gaps.tsx`. Audit 2026-12-01
+(setelah PR #245): antrean tombol/`<motion.button>` tanpa fokus dan ikon
+`/recommendations` sudah selesai, sehingga kandidat poles berikutnya adalah
+ikon lucide dekoratif yang belum `aria-hidden` di berkas pelajar-facing
+terkecil. Di `/gaps` tersisa **enam** ikon seperti itu; empat belas ikon
+lain (termasuk `AlertTriangle`/`Brain` di `gapKindStyles` ~350–351,
+`AlertTriangle` ~677, `CheckCircle` ~688, dan `Brain` ~532) sudah
 `aria-hidden="true"` — jangan diubah. Kontrak Michi
 (`src/components/michi/`) dan berkas lain tidak disentuh.
 
-1. `<Sparkles className="w-6 h-6 text-white" />` (~309) — ikon header di
-   samping `<h1>What Should I Learn Next?</h1>`.
-2. `<Brain className="w-5 h-5 text-purple-500" />` (~409) — ikon heading
-   **Your Learning Profile**.
-3. `<CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto mb-4" />`
-   (~513) — ikon empty state **All caught up!**.
-4. `<Zap className={cn('w-4 h-4', getReadinessColor(rec.readinessScore))} />`
-   (~550) — metrik **Readiness**.
-5. `<Clock className="w-4 h-4 text-muted-foreground" />` (~554) — metrik
-   **Est. time**.
-6. `<Brain className="w-4 h-4 text-purple-500" />` (~558) — metrik
-   **Profile match**.
-7. `<CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />`
-   (~572) — butir **Why this concept?**.
-8. `<CheckCircle2 className="w-5 h-5" />` (~666) — heading zona **Mastered**.
-9. `<Target className="w-5 h-5" />` (~695) — heading zona **Ready to Learn**.
+1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~381) — ikon keadaan
+   galat basis data di samping teks **Database error:**.
+2. `<AlertTriangle className="w-6 h-6 text-white" />` (~401) — ikon header
+   **Gap Analysis** di dalam pembungkus gradien yang sudah `aria-hidden`.
+3. `<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />`
+   (~440) — ikon tombol **Refresh** yang sudah berlabel teks.
+4. `<RefreshCw size={48} className="mx-auto text-primary" />` (~468) — ikon
+   pemuat di samping status **Checking what needs attention…**.
+5. `<CheckCircle size={48} className="mx-auto text-emerald-500 mb-2" />`
+   (~542) — ikon empty state **No shaky spots right now — nice work!**.
+6. `<Brain size={64} className="mx-auto text-muted-foreground/30 mb-4" />`
+   (~881) — ikon empty state **No learner yet**.
 
 Aturan:
 
 1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada kesembilan elemen; jangan menghapus/mengubah `className`,
-   ekspresi `cn(...)`, ukuran ikon, atau nama komponen.
+   `/>` pada keenam elemen; jangan menghapus/mengubah `className`,
+   ekspresi kondisional, ukuran ikon, atau nama komponen.
 2. Jangan menambah `type`, `aria-busy`, live region, `aria-label`,
    `role`, atau handler baru; jangan menyentuh tombol, tab, select, teks,
    atau copy.
-3. Ikon yang sudah `aria-hidden` (empat lucide + `tab.icon` + dua elemen
-   non-lucide) tetap persis seperti sekarang.
+3. Keempat belas ikon yang sudah `aria-hidden` tetap persis seperti
+   sekarang; `AlertCircle`/`AlertTriangle` yang sudah tersembunyi jangan
+   diduplikasi atributnya.
 
-Setelah: `aria-hidden` 16 (7 lama + 9 baru), ikon lucide tanpa
-`aria-hidden` 0, `focus-visible` 11, `<button` 1, `<motion.button` 1,
-`type="button"` 2, `aria-busy=` 1, `aria-live` 1. Tanpa
+Setelah: `aria-hidden` 29 (23 lama + 6 baru), ikon lucide literal tanpa
+`aria-hidden` 0, `focus-visible` 28, `<button` 1, `<motion.button` 1,
+`type="button"` 1, `type="submit"` 0, `aria-busy` 1, `aria-live` 2. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah sembilan ikon.
-2. **Test** — buat `tests/recommendations-icon-aria-hidden.test.ts`
-   (penjaga statis: kesembilan elemen persis memuat `aria-hidden="true"`
-   sebelum `/>`, kelas/templat tetap, empat ikon lucide dan `tab.icon`
-   yang sudah tersembunyi tidak berubah, jumlah `aria-hidden` berkas 16,
-   jumlah ikon lucide ber-`aria-hidden` 13, hitungan lain tidak bergeser,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   Tidak ada test recommendations lama yang perlu diubah; bila ada yang
-   mengunci literal ikon, hanya sesuaikan atributnya.
+1. Ubah keenam ikon.
+2. **Test** — buat `tests/gaps-icon-aria-hidden.test.ts`
+   (penjaga statis: keenam elemen persis memuat `aria-hidden="true"`
+   sebelum `/>` masing-masing tepat satu kali, kelas/templat tetap,
+   ikon yang sudah tersembunyi tidak berubah, tidak ada ikon lucide
+   literal tanpa `aria-hidden`, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Bila ada test
+   gaps lama yang mengunci literal ikon atau hitungan `aria-hidden`,
+   hanya sesuaikan atribut/hitungannya.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -172,12 +167,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      (PR #231) dan **Run All Tests** `tests.tsx` (PR #225) sudah
      berfokus. Kandidat poles setelah antrean fokus habis (audit
      2026-12-01): ikon lucide dekoratif tanpa `aria-hidden="true"` —
-     paling banyak `about.tsx` (~54), `data-entry.tsx` (~27),
-     `profile.tsx` (~18), `recommendations.tsx` (~12), `graph.tsx`
-     (~11), dan lima di `Sidebar.tsx` (`Menu` ~189, `Brain` ~197 dan
-     ~236, `X` ~259, `LogOut` ~377 — semua host sudah bernama lewat
-     `aria-label`/teks, jadi aman); mulai dari berkas pelajar-facing
-     terkecil.
+     `recommendations.tsx` (~12) selesai lewat PR #245, sisanya
+     `about.tsx` (~52), `data-entry.tsx` (~27), `profile.tsx` (~15),
+     `graph.tsx` (~8), `gaps.tsx` (~6, lihat Tugas berikutnya), lima di
+     `Sidebar.tsx` (`Menu` ~189, `Brain` ~197 dan ~236, `X` ~259,
+     `LogOut` ~377 — semua host sudah bernama lewat `aria-label`/teks,
+     jadi aman), dan satu di `progress.tsx` (`BarChart3` ~135); mulai
+     dari berkas pelajar-facing terkecil. Jangan mengulang halaman
+     `/recommendations`.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -261,6 +258,32 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #245 — **Ikon dekoratif halaman `/recommendations`
+  disembunyikan dari pembaca layar** — dua belas ikon lucide di
+  `src/routes/recommendations.tsx` kini memuat `aria-hidden="true"` sebagai
+  atribut terakhir sebelum `/>`: ikon header **What Should I Learn Next?**,
+  heading **Your Learning Profile**, empty state **All caught up!**, ketiga
+  metrik (**Readiness**/**Est. time**/**Profile match**), butir **Why this
+  concept?**, kedua heading zona (**Mastered**/**Ready to Learn**), keadaan
+  galat basis data (`AlertCircle`), heading **Not yet** (`AlertTriangle`),
+  dan **Suggested Learning Path** (`RouteIcon`). Audit awal menyebut sembilan
+  ikon; tiga ikon dekoratif lain ditemukan di berkas yang sama agar tidak ada
+  ikon lucide literal tanpa `aria-hidden`. Ikon yang sudah tersembunyi
+  (`RefreshCw`, `tab.icon`, tiga `BookOpen`, emoji scaffolding, panah `↓`)
+  tetap; tanpa `type`/`aria-busy`/live region/`aria-label`/`role`/handler
+  baru, tombol/tab/teks/copy tidak berubah. Hitungan berkas: `aria-hidden`
+  19, ikon lucide literal tanpa `aria-hidden` 0, `focus-visible` 11,
+  `<button` 1, `<motion.button` 1, `type="button"` 2, `aria-busy` 1,
+  `aria-live` 1. Test baru `tests/recommendations-icon-aria-hidden.test.ts`;
+  `tests/recommendations-tab-focus.test.ts` hanya menyesuaikan hitungan
+  `aria-hidden` 7→19. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge. Catatan lingkungan: sesi sebelumnya terputus setelah
+  membuat commit lokal `e00dce6` (branch
+  `feat/recommendations-icon-aria-hidden` di worktree lain, belum ter-push,
+  tanpa PR); siklus ini memakai ulang commit itu tanpa perubahan isi sebagai
+  branch `feat/recommendations-icon-aria-hidden-2`.
 
 - 2026-12-01: PR #244 — **Fokus keyboard + `type="button"` + `aria-hidden`
   ikon pada tiga `<motion.button>` `/profile`** — kartu pemilih mode
