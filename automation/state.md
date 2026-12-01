@@ -1,76 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (fokus keyboard tujuh tautan halaman
-`/privacy` `src/routes/privacy.tsx` selesai lewat PR #241; berikutnya: fokus
-keyboard + `type="button"` lima `<motion.button>` `/data-entry`
-`src/routes/data-entry.tsx`)
+Terakhir diperbarui: 2026-12-01 (fokus keyboard + `type="button"` lima
+`<motion.button>` `/data-entry` `src/routes/data-entry.tsx` selesai lewat
+PR #242; berikutnya: fokus keyboard + `type="button"` + `aria-hidden` ikon
+pada template tab `/recommendations` `src/routes/recommendations.tsx`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type="button"`
-pada lima `<motion.button>` halaman `/data-entry`**
-`src/routes/data-entry.tsx`. Audit 2026-12-01 (setelah PR #241): antrean
-tombol `<button>` biasa tanpa fokus kosong dan tujuh tautan `/privacy`
-sudah berfokus, tetapi lima `<motion.button>` masih tanpa pasangan fokus —
-satu template tab di `TAB_CONFIG.map` (~508) memakai `cn(...)` tanpa
-pasangan fokus, serta empat kartu ringkasan (~627/646/665/684) dengan kelas
-literal persis `glass-card p-5 text-left group`; PR #229 menyebut kartu itu
-"di luar lingkup". `src/styles.css` tidak punya aturan `:focus-visible`
-global, sehingga pengguna keyboard yang menekan Tab melalui toolbar tab
-atau kartu ringkasan tidak melihat indikator fokus sama sekali. Kontrak
-Michi (`src/components/michi/`) tetap jangan disentuh.
++ `aria-hidden` ikon pada template tab `/recommendations`**
+`src/routes/recommendations.tsx`. Audit 2026-12-01 (setelah PR #242):
+antrean tombol `<button>` biasa tanpa fokus kosong dan lima
+`<motion.button>` `/data-entry` sudah berfokus, tetapi template tab di
+peta tab `/recommendations` (~464–489) masih memakai `cn(...)` tanpa
+pasangan fokus dan tanpa `type`, sementara `src/styles.css` tidak punya
+aturan `:focus-visible` global, sehingga pengguna keyboard yang menekan
+Tab melalui toolbar tab tidak melihat indikator fokus sama sekali; ikon
+tab `<tab.icon className="w-4 h-4" />` juga belum `aria-hidden` sehingga
+screen reader membaca nama ikon di samping label. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-1. **Template tab** (~508–534): `<motion.button key={tab.id}` diikuti
-   `ref`/`role="tab"`/`id`/`aria-selected`/`aria-controls`/`tabIndex`/
-   `onClick={() => setActiveTab(tab.id)}`/`onKeyDown`/`whileHover`/
-   `whileTap`/`initial`/`animate`/`transition`, lalu `className={cn('flex
-   items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm
-   transition-all duration-200', isActive ? 'bg-primary
-   text-primary-foreground shadow-lg' : 'text-muted-foreground
-   hover:text-foreground hover:bg-accent')}`.
-2. **Empat kartu ringkasan** (~627 **Learners**, ~646 **Concepts**, ~665
-   **Prerequisites**, ~684 **Knowledge States**): masing-masing
-   `<motion.button onClick={() => setActiveTab('learners'|'concepts'|
-   'prerequisites'|'knowledge-states')} whileHover={{ scale: 1.02, y: -2 }}
-   whileTap={{ scale: 0.98 }} className="glass-card p-5 text-left group">`
-   dengan isi kartu (ikon berwarna, judul, deskripsi, jumlah/`<Link
-   to="/graph">`, `ArrowRight` `group-hover`) tetap.
+1. **Template tab** (~464–489): `<motion.button key={tab.id}` diikuti
+   `ref`/`role="tab"`/`id={`rec-tab-${tab.id}`}`/`aria-selected`/
+   `aria-controls={selected ? `rec-panel-${tab.id}` : undefined}`/
+   `tabIndex={selected ? 0 : -1}`/`variants={tabVariants}`/
+   `animate={selected ? 'active' : 'inactive'}`/`whileHover`/`whileTap`/
+   `onClick={() => setActiveTab(tab.id)}`/`onKeyDown={(event) =>
+   handleTabKeyDown(event, index)}`, lalu `className={cn('px-4 py-2.5
+   rounded-xl font-medium transition-all duration-200 flex items-center
+   gap-2', selected ? 'bg-primary text-primary-foreground shadow-lg
+   shadow-primary/25' : 'bg-secondary hover:bg-secondary/80
+   text-secondary-foreground')}`, anak `<tab.icon className="w-4 h-4" />`
+   + `{tab.label}`.
 
 Aturan:
 
-1. Template tab: `type="button"` tepat sesudah `key={tab.id}` sebelum
-   `ref` (pola PR #214/#226), dan baris string `'focus-visible:outline-2
+1. `type="button"` tepat sesudah `key={tab.id}` sebelum `ref` (pola
+   PR #242), dan baris string `'focus-visible:outline-2
    focus-visible:outline-primary',` sebagai argumen **terakhir** `cn(...)`
    sesudah ekspresi kondisional — cabang terakhir diberi koma penutup
-   (pola PR #231).
-2. Empat kartu: `type="button"` sebagai atribut pertama sebelum
-   `onClick`, dan `focus-visible:outline-2
-   focus-visible:outline-primary` di **akhir** kelas literal (tanpa
-   menghapus/mengurutkan ulang kelas lama).
-3. Jangan mengubah handler (`setActiveTab`), `role`/`aria-*`/`tabIndex`
-   tab, `ref`/roving keyboard (`nextTabIndex`), `whileHover`/`whileTap`,
-   animasi `initial`/`animate`/`transition`, isi kartu, panel
-   `role="tabpanel"`, atau copy mana pun.
+   (pola PR #231/#242).
+2. `aria-hidden="true"` pada ikon: `<tab.icon className="w-4 h-4"
+   aria-hidden="true" />` (pola PR #214).
+3. Jangan mengubah handler (`setActiveTab`/`handleTabKeyDown`),
+   `role`/`aria-*`/`tabIndex` tab, `ref`/roving (`tabRefs`), `variants`/
+   `animate`, `whileHover`/`whileTap`, label, panel `role="tabpanel"`,
+   tombol **Refresh** (kelas `btn`, sudah berfokus), tautan pelajaran
+   (sudah `focus-visible:ring-2` violet), atau copy mana pun.
 
-Setelah: `focus-visible` 28 (18 lama + 10 baru), `<button` 9 tetap,
-`<motion.button` 5, `type="button"` 10 (5 lama + 1 template + 4 kartu),
-`type="submit"` 4, `aria-busy` 4, `aria-live` 5. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 11 (9 lama + 2 baru), `<button` 1,
+`<motion.button` 1, `type="button"` 2 (1 lama + 1 template),
+`type="submit"` 0, `aria-busy` 1, `aria-live` 1, `aria-hidden` 7
+(6 lama + 1 baru). Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah lima `<motion.button>`.
-2. **Test** — buat `tests/data-entry-motion-button-focus.test.ts`
-   (penjaga statis: template tab memuat `type="button"` sesudah `key` dan
-   pasangan fokus sebagai argumen terakhir `cn(...)`, empat kartu memuat
-   `type="button"` sebagai atribut pertama serta kelas persis yang
-   berakhir pasangan fokus masing-masing tepat satu kali, handler/role/
-   aria/roving/animasi/isi kartu utuh, hitungan berkas, serta tanpa
+1. Ubah template tab.
+2. **Test** — buat `tests/recommendations-tab-focus.test.ts` (penjaga
+   statis: template memuat `type="button"` sesudah `key` dan sebelum
+   `ref`, pasangan fokus sebagai argumen terakhir `cn(...)` dengan koma
+   penutup pada cabang terakhir, `aria-hidden` pada ikon, handler/role/
+   aria/roving/animasi/label utuh, tombol **Refresh** dan tautan
+   pelajaran tidak berubah, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/data-entry-button-focus.test.ts` hanya menyesuaikan hitungan
-   `focus-visible` 18→28 dan `type="button"` 5→10 beserta komentarnya;
-   `tests/data-entry-tabs.test.ts` tidak diubah (tidak mengunci kelas/
-   `type` tab).
+   `tests/recommendations-tabs.test.ts` tidak diubah (tidak mengunci
+   kelas/`type` tab); sembilan test recommendations lain tidak
+   terpengaruh.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -163,20 +158,12 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      2026-11-30 (setelah PR #238): `DownloadMyData.tsx` (konstanta
      `button`) dan `ErrorPages.tsx` (konstanta `btn`) memang sudah
      berfokus. Audit 2026-12-01 (setelah PR #239 + PR #240): antrean
-     tombol `<button>` tanpa fokus yang diketahui kosong. Kandidat fokus
-     berikutnya: lima `<motion.button>` `/data-entry`
-     `src/routes/data-entry.tsx` (lihat Tugas berikutnya) — audit
-     2026-12-01: satu template tab di `TAB_CONFIG.map` ~508 dengan
-     `cn(...)` tanpa pasangan
-     fokus, serta empat kartu ringkasan ~627/646/665/684 dengan kelas
-     literal `glass-card p-5 text-left group`; PR #229 menyebut kartu itu
-     "di luar lingkup"; `tests/data-entry-tabs.test.ts` mengunci
-     role/`tabIndex`/handler tab tapi bukan kelas/`type`, sedangkan
-     `tests/data-entry-button-focus.test.ts` mengunci hitungan
-     `focus-visible` 18 dan `type="button"` 5 yang bergeser bila tab dan
-     kartu ditambah. Kandidat sesudahnya (audit 2026-12-01 setelah
-     PR #241, semua `<motion.button>` tanpa pasangan fokus yang tersisa
-     selain kontrak Michi): template tab `/recommendations`
+     tombol `<button>` tanpa fokus yang diketahui kosong; lima
+     `<motion.button>` `/data-entry` (template tab `TAB_CONFIG.map` ~508
+     + empat kartu ringkasan ~627/646/665/684) selesai lewat PR #242.
+     Kandidat fokus berikutnya (audit 2026-12-01 setelah PR #242, semua
+     `<motion.button>` tanpa pasangan fokus yang tersisa selain kontrak
+     Michi): template tab `/recommendations`
      `src/routes/recommendations.tsx` (~464, `cn(...)` tanpa pasangan
      fokus, roving `role="tab"` seperti data-entry;
      `tests/recommendations-tabs.test.ts` tidak mengunci kelas/`type`
@@ -189,7 +176,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      (~432) memakai kelas `btn` sehingga sudah berfokus — jangan diulang;
      empat `<motion.button>` `combined-graph`/tiga `domains`/satu `graph`
      (PR #231) dan **Run All Tests** `tests.tsx` (PR #225) sudah
-     berfokus.
+     berfokus. Kandidat poles setelah antrean fokus habis (audit
+     2026-12-01): ikon lucide dekoratif tanpa `aria-hidden="true"` —
+     paling banyak `about.tsx` (~54), `data-entry.tsx` (~27),
+     `profile.tsx` (~18), `recommendations.tsx` (~12), `graph.tsx`
+     (~11), dan lima di `Sidebar.tsx` (`Menu` ~189, `Brain` ~197 dan
+     ~236, `X` ~259, `LogOut` ~377 — semua host sudah bernama lewat
+     `aria-label`/teks, jadi aman); mulai dari berkas pelajar-facing
+     terkecil.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -273,6 +267,44 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #242 — **Fokus keyboard + `type="button"` pada lima
+  `<motion.button>` `/data-entry`** — template tab `TAB_CONFIG.map`
+  (~508) kini membawa `type="button"` tepat sesudah `key={tab.id}`
+  sebelum `ref` (pola PR #214/#226) dan baris string
+  `'focus-visible:outline-2 focus-visible:outline-primary',` sebagai
+  argumen **terakhir** `cn(...)` sesudah ekspresi kondisional dengan koma
+  penutup pada cabang terakhir (pola PR #231), serta empat kartu
+  ringkasan **Learners** (~627), **Concepts** (~646), **Prerequisites**
+  (~665), **Knowledge States** (~684) kini membawa `type="button"`
+  sebagai atribut **pertama** sebelum `onClick` dan pasangan
+  `focus-visible:outline-2 focus-visible:outline-primary` di **akhir**
+  kelas literal `glass-card p-5 text-left group …` — jadi pengguna
+  keyboard yang menekan Tab melalui toolbar tab atau kartu ringkasan
+  melihat indikator fokus (sebelumnya tidak sama sekali; tanpa `type`,
+  kelimanya juga bisa ikut men-submit bila kelak dipindah ke dalam
+  `<form>`). Handler (`setActiveTab`), `ref` roving (`tabRefs`),
+  `role="tab"`/`aria-selected`/`aria-controls`/`tabIndex`, `onKeyDown`,
+  `whileHover`/`whileTap`, animasi `initial`/`animate`/`transition`,
+  isi kartu (ikon berwarna, judul, deskripsi, jumlah/tautan **View in
+  Graph**, `ArrowRight` `group-hover`), panel `role="tabpanel"`, dan
+  copy tetap. Hitungan berkas: `focus-visible` 28 (18 lama + 10 baru),
+  `<button` 9, `<motion.button` 5, `type="button"` 10 (5 lama + 1
+  template + 4 kartu), `type="submit"` 4, `aria-busy` 4, `aria-live` 5.
+  Test baru `tests/data-entry-motion-button-focus.test.ts` (penjaga
+  statis: kelas persis + urutan atribut, perilaku, hitungan, tanpa jalur
+  data baru); `tests/data-entry-button-focus.test.ts` hanya menyesuaikan
+  hitungan `focus-visible` 18→28 dan `type="button"` 5→10 beserta
+  komentarnya; `tests/data-entry-tabs.test.ts` tidak diubah. Tanpa cek
+  smoke baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal
+  di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=/tmp/opencode`, `CI_PORT=9615 CI_PREVIEW_PORT=9617`: install,
+  typecheck, lint 0 warning, 398 test, build, bundle budget, CSP, smoke
+  Playwright + PGlite). Catatan lingkungan: branch
+  `feat/data-entry-motion-button-focus` sudah ada dari sesi sebelumnya
+  yang terputus (menunjuk `origin/main` tanpa commit), jadi siklus ini
+  memakai branch `feat/data-entry-motion-button-focus-2` dari commit
+  yang sama.
 
 - 2026-12-01: PR #241 — **Fokus keyboard pada tujuh tautan halaman
   `/privacy`** — tautan back `<Link to="/">` **← LearnGraph** (~26) dan
