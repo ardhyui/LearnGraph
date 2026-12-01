@@ -1,52 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (ikon dekoratif `/graph` disembunyikan dari
-pembaca layar lewat PR #248; berikutnya: `aria-hidden="true"` pada ikon brand
-`Network` halaman `/sign-in` `src/routes/sign-in.tsx`)
+Terakhir diperbarui: 2026-12-01 (`aria-hidden="true"` pada ikon brand
+`Network` halaman `/sign-in` selesai lewat PR #249; berikutnya: lima ikon
+dekoratif `Sidebar.tsx` — **Menu**, dua **Brain**, **X**, **LogOut**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada ikon brand
-`Network` halaman `/sign-in`** `src/routes/sign-in.tsx`. Audit 2026-12-01
-(setelah PR #248): ikon lucide dekoratif tanpa `aria-hidden` di `/gaps`,
-`/recommendations`, `/domains`, dan `/graph` sudah habis. Berkas
-pelajar-facing terkecil yang tersisa adalah `/sign-in` (halaman publik sebelum
-masuk): satu ikon `Network` (~100) di samping `<h1>LearnGraph</h1>` yang belum
-`aria-hidden`, sehingga pembaca layar membacakan nama ikon brand itu berulang
-di samping judul. Satu ikon yang sudah tersembunyi (`Loader2` spinner submit
-~167) tetap persis. Kontrak Michi (`src/components/michi/`) dan berkas lain
-tidak disentuh.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada lima ikon
+lucide dekoratif `src/components/Sidebar.tsx`**. Audit 2026-12-01 (setelah
+`/sign-in`): ikon lucide dekoratif tanpa `aria-hidden` di `/recommendations`,
+`/gaps`, `/domains`, `/graph`, dan `/sign-in` sudah habis. Sidebar tampil di
+semua halaman pelajar, dan kelima ikon literalnya belum tersembunyi sehingga
+pembaca layar membacakan nama ikon (mis. "menu", "brain", "x", "log-out")
+berulang di samping label atau `aria-label` yang sudah menjelaskan tombolnya.
+Tiga `aria-hidden` lama (dua backdrop `div` + `<Icon size={18} ... />` item
+navigasi) tetap persis; kontrak Michi (`src/components/michi/`) dan
+`ThemeToggle` tidak disentuh.
 
-1. `<Network className="h-5 w-5" />` (~100) — ikon brand di atas
-   `<h1 className="text-xl font-semibold">LearnGraph</h1>`.
+1. `<Menu className="h-5 w-5" />` (~189) — ikon tombol **Open menu** yang sudah
+   `aria-label="Open menu"`/`aria-expanded={open}`/`aria-controls="app-sidebar"`.
+2. `<Brain className="h-4 w-4 text-white" />` (~197) — logo brand tautan
+   `<Link to="/">` top bar mobile, di samping teks **LearnGraph**.
+3. `<Brain className="w-5 h-5 text-white" />` (~236) — logo brand drawer,
+   di samping teks **LearnGraph**.
+4. `<X className="h-5 w-5" />` (~259) — ikon tombol **Close menu** yang sudah
+   `aria-label="Close menu"`.
+5. `<LogOut className="h-3.5 w-3.5" />` (~377) — ikon tombol **Sign out** yang
+   sudah berlabel teks dan `aria-label="Sign out"`.
 
 Aturan:
 
 1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada satu elemen itu; jangan menghapus/mengubah `className`,
+   `/>` pada kelima elemen itu; jangan menghapus/mengubah `className`,
    ukuran ikon, atau nama komponen.
 2. Jangan menambah `type`, `aria-busy`, live region, `aria-label`,
-   `role`, atau handler baru; jangan menyentuh tombol, tautan, input,
-   teks, atau copy.
-3. `Loader2` (~167) yang sudah `aria-hidden` tetap persis seperti
-   sekarang; jangan tertukar dengan ikon brand.
+   `role`, `tabIndex`, atau handler baru; jangan menyentuh tombol, tautan,
+   input, teks, focus-trap, atau copy.
+3. `<Icon size={18} aria-hidden="true" />` (~333) dan kedua backdrop
+   `aria-hidden="true"` (~210, ~283) tetap persis; jangan tertukar dengan
+   ikon **Menu**/**X**.
 
-Setelah: `aria-hidden` 2 (1 lama + 1 baru), ikon lucide literal tanpa
-`aria-hidden` 0 (2 literal: `Network` + `Loader2`), `focus-visible` 8,
-`<button` 2, `type="button"` 1, `type="submit"` 1, `aria-busy` 1,
-`aria-live` 1, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 8 (3 lama + 5 baru), ikon lucide literal tanpa
+`aria-hidden` 0 (5 literal: `Menu`, dua `Brain`, `X`, `LogOut`),
+`focus-visible` 12, `<button` 4, `type="button"` 4, `<Link` 2,
+`aria-busy` 1, `aria-live` 1, `aria-pressed` 0. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah satu ikon.
-2. **Test** — buat `tests/sign-in-brand-icon-aria-hidden.test.ts` (penjaga
-   statis: `<Network className="h-5 w-5" aria-hidden="true" />` tepat satu
-   kali, `Loader2` spinner submit tidak berubah, tidak ada ikon lucide
-   literal tanpa `aria-hidden`, judul **LearnGraph**/copy/kedua tombol/
-   tautan footer tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Verifikasi test
-   sign-in lama: `tests/auth-button-focus.test.ts` dan
-   `tests/sign-in-pending-status.test.ts` tidak diubah dan tetap hijau.
+1. Ubah lima ikon.
+2. **Test** — buat `tests/sidebar-icon-aria-hidden.test.ts` (penjaga statis:
+   kelima literal memuat `aria-hidden="true"` tepat satu kali dan versi tanpa
+   atribut hilang, tiga `aria-hidden` lama tidak berubah, tidak ada ikon lucide
+   literal tanpa `aria-hidden`, tombol/tautan/label/focus-trap/status
+   **Signing you out…** tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/sidebar-nav-focus.test.ts` hanya menyesuaikan literal ikon brand
+   **Brain** (~112); `tests/sidebar-sign-out-focus.test.ts` dan
+   `tests/sidebar-sign-out-status.test.ts` tidak diubah dan tetap hijau.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -159,14 +170,15 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      berfokus. Kandidat poles setelah antrean fokus habis (audit
      2026-12-01): ikon lucide dekoratif tanpa `aria-hidden="true"` —
      `recommendations.tsx` (~12) selesai lewat PR #245, `gaps.tsx` (~6)
-     lewat PR #246, dan `domains.tsx` (3) lewat PR #247; berikutnya
-     `graph.tsx` (9 — lihat Tugas berikutnya). Sisa lain: `about.tsx`
+     lewat PR #246, `domains.tsx` (3) lewat PR #247, dan `graph.tsx` (9)
+     lewat PR #248; berikutnya lima ikon `Sidebar.tsx` (lihat Tugas
+     berikutnya). Sisa lain: `about.tsx`
      (~52), `data-entry.tsx` (~27), `profile.tsx` (~15), lima di
      `Sidebar.tsx` (`Menu` ~189, `Brain` ~197 dan ~236, `X` ~259,
      `LogOut` ~377 — semua host sudah bernama lewat `aria-label`/teks,
      jadi aman), satu `AlertCircle` galat DB di masing-masing
-     `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178), serta
-     `Network` brand `/sign-in` (~100). Satu `progress.tsx` (`BarChart3`
+     `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178); `Network`
+     brand `/sign-in` (~100) selesai lewat PR #249. Satu `progress.tsx` (`BarChart3`
      ~135) berada di dalam pembungkus gradien yang sudah `aria-hidden` —
      tidak perlu diubah. Mulai dari berkas pelajar-facing terkecil.
      Jangan mengulang `/recommendations`, `/gaps`, dan `/domains`.
@@ -253,6 +265,24 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #249 — **Ikon brand `Network` `/sign-in` disembunyikan dari
+  pembaca layar** — `src/routes/sign-in.tsx` merender dua ikon lucide literal:
+  ikon brand `Network` di kotak gradien samping `<h1>LearnGraph</h1>` dan
+  spinner submit `Loader2` yang sudah `aria-hidden`. Ikon brand kini memuat
+  `aria-hidden="true"` sebagai atribut terakhir sebelum `/>` tanpa mengubah
+  kelas/ukuran, jadi pembaca layar tidak lagi membacakan "network" sebelum nama
+  produk. Heading/subjudul, tiga input beserta `htmlFor`, tombol submit/toggle,
+  kedua tautan footer, galat `role="alert"`, dan baris status `sr-only` tetap;
+  tanpa `type`/`aria-busy`/live region/`aria-label`/`role`/handler baru. Hitungan
+  berkas: `aria-hidden` 2 (1 lama + 1 baru), ikon lucide literal tanpa
+  `aria-hidden` 0, `focus-visible` 8, `<button` 2, `type="button"` 1,
+  `type="submit"` 1, `aria-busy` 1, `aria-live` 1, `aria-pressed` 0. Test baru
+  `tests/sign-in-brand-icon-aria-hidden.test.ts`; `tests/auth-button-focus.test.ts`
+  hanya menyesuaikan hitungan `aria-hidden` 1→2, `tests/sign-in-pending-status.test.ts`
+  tidak berubah. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (`TMPDIR=/tmp/opencode`; `CI_PORT=9711 CI_PREVIEW_PORT=9713`).
 
 - 2026-12-01: PR #248 — **Ikon dekoratif `/graph` disembunyikan dari pembaca
   layar** — sembilan ikon lucide `src/routes/graph.tsx` kini memuat
