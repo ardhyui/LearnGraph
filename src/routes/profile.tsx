@@ -907,6 +907,7 @@ function ProfilePage() {
                 return (
                   <motion.button
                     key={mode}
+                    type="button"
                     whileHover={!isLocked ? { scale: 1.02 } : {}}
                     whileTap={!isLocked ? { scale: 0.98 } : {}}
                     onClick={() => !isLocked && setActiveMode(mode)}
@@ -918,7 +919,8 @@ function ProfilePage() {
                         ? `bg-gradient-to-br ${config.color} text-white border-transparent shadow-lg`
                         : isLocked
                         ? 'bg-muted/50 border-border opacity-50 cursor-not-allowed'
-                        : 'bg-secondary/50 hover:bg-secondary border-border'
+                        : 'bg-secondary/50 hover:bg-secondary border-border',
+                      'focus-visible:outline-2 focus-visible:outline-primary',
                     )}
                   >
                     {isLocked && (
@@ -1653,23 +1655,25 @@ function ProfilePage() {
             className="mb-6 flex justify-between items-center gap-4 flex-wrap"
           >
             <motion.button
+              type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleSurpriseMe}
-              className="px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-medium shadow-lg shadow-pink-500/25 flex items-center gap-2"
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 text-white font-medium shadow-lg shadow-pink-500/25 flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <Shuffle className="w-5 h-5" />
+              <Shuffle className="w-5 h-5" aria-hidden="true" />
               Surprise Me!
             </motion.button>
             <motion.button
+              type="button"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={saveProfile}
               disabled={saving}
               aria-busy={saving}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-purple-500 text-white font-medium shadow-lg shadow-primary/25 flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-purple-500 text-white font-medium shadow-lg shadow-primary/25 flex items-center gap-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <Save className="w-5 h-5" />
+              <Save className="w-5 h-5" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save Profile'}
             </motion.button>
             <p role="status" aria-live="polite" className="sr-only">{saving ? 'Saving your profile…' : ''}</p>

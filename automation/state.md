@@ -1,91 +1,70 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-01 (fokus keyboard + `type="button"` +
-`aria-hidden` ikon pada template tab `/recommendations`
-`src/routes/recommendations.tsx` selesai lewat PR #243; berikutnya: fokus
-keyboard + `type="button"` + `aria-hidden` ikon pada tiga `<motion.button>`
-`/profile` `src/routes/profile.tsx`)
+`aria-hidden` ikon pada tiga `<motion.button>` `/profile`
+`src/routes/profile.tsx` selesai lewat PR #244; berikutnya: `aria-hidden="true"`
+pada sembilan ikon lucide dekoratif `/recommendations`
+`src/routes/recommendations.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type="button"`
-+ `aria-hidden` ikon pada tiga `<motion.button>` `/profile`**
-`src/routes/profile.tsx`. Audit 2026-12-01 (setelah PR #242 + PR #243):
-antrean tombol `<button>` biasa tanpa fokus kosong dan template tab
-`/recommendations` sudah berfokus, tetapi tiga `<motion.button>`
-`/profile` masih tanpa pasangan fokus dan tanpa `type`, sementara
-`src/styles.css` tidak punya aturan `:focus-visible` global, sehingga
-pengguna keyboard yang menekan Tab melalui kartu mode pengisian profil
-atau tombol simpan di footer tidak melihat indikator fokus sama sekali;
-ikon **Surprise Me!** dan **Save** (`Shuffle`/`Save` `w-5 h-5`) juga
-belum `aria-hidden` sehingga screen reader membaca nama ikon di samping
-label. Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada sembilan
+ikon lucide dekoratif halaman `/recommendations`**
+`src/routes/recommendations.tsx`. Audit 2026-12-01 (setelah PR #243 + PR
+#244): antrean tombol/`<motion.button>` tanpa fokus sudah kosong (selain
+kontrak Michi), sehingga kandidat poles berikutnya adalah ikon lucide
+dekoratif yang belum `aria-hidden` dan dibacakan pembaca layar sebagai nama
+di samping teks. Di `/recommendations` tersisa **sembilan** ikon seperti itu;
+empat ikon lain (`RefreshCw` ~348, `BookOpen` ~633/~718/~823), `tab.icon`
+~489, dan dua elemen non-lucide (`↓`, emoji scaffolding) sudah
+`aria-hidden="true"` — jangan diubah. Kontrak Michi
+(`src/components/michi/`) dan berkas lain tidak disentuh.
 
-1. **Kartu mode pengisian profil** (~908): `<motion.button key={mode}`
-   diikuti `whileHover={!isLocked ? { scale: 1.02 } : {}}`/
-   `whileTap={!isLocked ? { scale: 0.98 } : {}}`/
-   `onClick={() => !isLocked && setActiveMode(mode)}`/
-   `disabled={!!isLocked}`/`aria-pressed={isActive}`, lalu
-   `className={cn('p-4 rounded-xl border transition-all duration-200
-   text-left relative', isActive ? \`bg-gradient-to-br \${config.color}
-   text-white border-transparent shadow-lg\` : isLocked ?
-   'bg-muted/50 border-border opacity-50 cursor-not-allowed' :
-   'bg-secondary/50 hover:bg-secondary border-border')}`.
-2. **Surprise Me!** (~1655): `whileHover={{ scale: 1.02 }}`/
-   `whileTap={{ scale: 0.98 }}`/`onClick={handleSurpriseMe}`, kelas
-   literal persis `px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500
-   to-purple-500 text-white font-medium shadow-lg shadow-pink-500/25
-   flex items-center gap-2`, anak `<Shuffle className="w-5 h-5" />` +
-   `Surprise Me!` (tanpa `disabled`/`aria-busy` — jangan ditambah).
-3. **Save Profile** (~1664): `whileHover`/`whileTap`/
-   `onClick={saveProfile}`/`disabled={saving}`/`aria-busy={saving}`,
-   kelas literal persis `px-6 py-3 rounded-xl bg-gradient-to-r
-   from-primary to-purple-500 text-white font-medium shadow-lg
-   shadow-primary/25 flex items-center gap-2 disabled:opacity-50`, anak
-   `<Save className="w-5 h-5" />` + `{saving ? 'Saving...' : 'Save
-   Profile'}`.
+1. `<Sparkles className="w-6 h-6 text-white" />` (~309) — ikon header di
+   samping `<h1>What Should I Learn Next?</h1>`.
+2. `<Brain className="w-5 h-5 text-purple-500" />` (~409) — ikon heading
+   **Your Learning Profile**.
+3. `<CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto mb-4" />`
+   (~513) — ikon empty state **All caught up!**.
+4. `<Zap className={cn('w-4 h-4', getReadinessColor(rec.readinessScore))} />`
+   (~550) — metrik **Readiness**.
+5. `<Clock className="w-4 h-4 text-muted-foreground" />` (~554) — metrik
+   **Est. time**.
+6. `<Brain className="w-4 h-4 text-purple-500" />` (~558) — metrik
+   **Profile match**.
+7. `<CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />`
+   (~572) — butir **Why this concept?**.
+8. `<CheckCircle2 className="w-5 h-5" />` (~666) — heading zona **Mastered**.
+9. `<Target className="w-5 h-5" />` (~695) — heading zona **Ready to Learn**.
 
 Aturan:
 
-1. `type="button"` tepat sesudah `key={mode}` pada kartu mode (sebelum
-   `whileHover`) dan sebagai atribut pertama pada **Surprise Me!** dan
-   **Save** sebelum `whileHover` (pola PR #242).
-2. Kartu mode: baris string `'focus-visible:outline-2
-   focus-visible:outline-primary',` sebagai argumen **terakhir**
-   `cn(...)` sesudah ekspresi kondisional — cabang terakhir diberi koma
-   penutup (pola PR #231/#242). **Surprise Me!** dan **Save**: pasangan
-   `focus-visible:outline-2 focus-visible:outline-primary` di **akhir**
-   kelas literal tanpa menghapus/mengurutkan ulang kelas lama.
-3. `aria-hidden="true"` pada kedua ikon: `<Shuffle className="w-5 h-5"
-   aria-hidden="true" />` dan `<Save className="w-5 h-5"
-   aria-hidden="true" />` (pola PR #214).
-4. Jangan mengubah handler (`setActiveMode`/`handleSurpriseMe`/
-   `saveProfile`), `disabled`/`aria-busy`, label, `aria-pressed` kartu
-   mode, kartu yang dikunci (`isLocked`), alur fokus, atau copy mana
-   pun.
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
+   `/>` pada kesembilan elemen; jangan menghapus/mengubah `className`,
+   ekspresi `cn(...)`, ukuran ikon, atau nama komponen.
+2. Jangan menambah `type`, `aria-busy`, live region, `aria-label`,
+   `role`, atau handler baru; jangan menyentuh tombol, tab, select, teks,
+   atau copy.
+3. Ikon yang sudah `aria-hidden` (empat lucide + `tab.icon` + dua elemen
+   non-lucide) tetap persis seperti sekarang.
 
-Setelah: `focus-visible` 49 (43 lama + 6 baru), `<button` 20,
-`<motion.button` 3, `type="button"` 23 (20 lama + 3 baru),
-`type="submit"` 0, `aria-busy=` 6, `aria-hidden` 19 (17 lama + 2 baru),
-`aria-pressed` 7. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 16 (7 lama + 9 baru), ikon lucide tanpa
+`aria-hidden` 0, `focus-visible` 11, `<button` 1, `<motion.button` 1,
+`type="button"` 2, `aria-busy=` 1, `aria-live` 1. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah tiga tombol.
-2. **Test** — buat `tests/profile-motion-button-focus.test.ts` (penjaga
-   statis: ketiga tombol memuat `type="button"` sebelum `whileHover`
-   (kartu mode sesudah `key`), pasangan fokus sebagai argumen terakhir
-   `cn(...)` kartu mode dengan koma penutup pada cabang terakhir dan di
-   akhir kelas literal kedua tombol lain, `aria-hidden` pada kedua ikon,
-   handler/disabled/aria-busy/aria-pressed/label utuh, kartu terkunci
-   tetap, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi); `tests/profile-save-status.test.ts` hanya
-   menyesuaikan literal kelas **Save** dan ikon `<Save className="w-5
-   h-5" aria-hidden="true" />` yang memang berubah (penjaga lain —
-   **Surprise Me!** tanpa `disabled`/`aria-busy`, status `sr-only`,
-   hitungan `aria-busy=`/`aria-live`/`role` — tetap); test profile lain
-   tidak terpengaruh.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga
+1. Ubah sembilan ikon.
+2. **Test** — buat `tests/recommendations-icon-aria-hidden.test.ts`
+   (penjaga statis: kesembilan elemen persis memuat `aria-hidden="true"`
+   sebelum `/>`, kelas/templat tetap, empat ikon lucide dan `tab.icon`
+   yang sudah tersembunyi tidak berubah, jumlah `aria-hidden` berkas 16,
+   jumlah ikon lucide ber-`aria-hidden` 13, hitungan lain tidak bergeser,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   Tidak ada test recommendations lama yang perlu diubah; bila ada yang
+   mengunci literal ikon, hanya sesuaikan atributnya.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
    tidak menandai milestone.
@@ -184,12 +163,10 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      `<motion.button>` tanpa pasangan fokus yang tersisa selain kontrak
      Michi): template tab `/recommendations`
      `src/routes/recommendations.tsx` selesai lewat PR #243, lalu tiga
-     `<motion.button>` `/profile` `src/routes/profile.tsx`
-     (kartu mode ~908 `cn(...)` tanpa pasangan fokus, **Surprise Me!**
-     ~1655 dan submit **Save** ~1664 dengan kelas literal gradien;
-     `tests/profile-save-status.test.ts` mengunci kelas literal tombol
-     Save serta handler/label **Surprise Me!** — sesuaikan literal itu
-     saat kelasnya berubah), dan catatan: tombol **Refresh** `/gaps`
+     `<motion.button>` `/profile` `src/routes/profile.tsx` (kartu mode
+     ~908, **Surprise Me!** ~1655, submit **Save** ~1664) selesai lewat
+     PR #244 — tidak ada lagi tombol/`<motion.button>` tanpa pasangan
+     fokus di luar kontrak Michi, dan catatan: tombol **Refresh** `/gaps`
      (~432) memakai kelas `btn` sehingga sudah berfokus — jangan diulang;
      empat `<motion.button>` `combined-graph`/tiga `domains`/satu `graph`
      (PR #231) dan **Run All Tests** `tests.tsx` (PR #225) sudah
@@ -284,6 +261,36 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #244 — **Fokus keyboard + `type="button"` + `aria-hidden`
+  ikon pada tiga `<motion.button>` `/profile`** — kartu pemilih mode
+  pengisian profil (`modeOptions.map`, ~908), tombol **Surprise Me!**
+  (~1655), dan **Save Profile** (~1664) di `src/routes/profile.tsx` kini
+  membawa `type="button"` (kartu mode tepat sesudah `key={mode}`, kedua
+  tombol lain sebagai atribut pertama sebelum `whileHover`). Kartu mode
+  memakai baris string `'focus-visible:outline-2
+  focus-visible:outline-primary',` sebagai argumen terakhir `cn(...)`
+  sesudah kondisional (cabang `'bg-secondary/50 hover:bg-secondary
+  border-border'` diberi koma penutup); **Surprise Me!** dan **Save
+  Profile** mengakhiri kelas literal gradiennya dengan pasangan fokus
+  tanpa menghapus kelas lama. Kedua ikon kini
+  `<Shuffle className="w-5 h-5" aria-hidden="true" />` dan
+  `<Save className="w-5 h-5" aria-hidden="true" />`. Handler
+  (`setActiveMode(mode)` dengan guard `!isLocked`/`handleSurpriseMe`/
+  `saveProfile`), `whileHover`/`whileTap`, `disabled={!!isLocked}` kartu
+  terkunci, `aria-pressed={isActive}`, `disabled={saving}`/
+  `aria-busy={saving}` Save, label, penanda `Lock`, dan baris status
+  **Saving your profile…** tetap; **Surprise Me!** tanpa `disabled`/
+  `aria-busy` baru. Hitungan berkas: `focus-visible` 49, `<button` 20,
+  `<motion.button` 3, `type="button"` 23, `type="submit"` 0,
+  `aria-busy=` 6, `aria-hidden` 19, `aria-pressed` 7. Test baru
+  `tests/profile-motion-button-focus.test.ts` (penjaga statis urutan
+  `type`, pasangan fokus sebagai argumen terakhir `cn(...)`/akhir kelas
+  literal, `aria-hidden` ikon, handler/aria/label utuh, hitungan berkas,
+  tanpa jalur data baru); `tests/profile-save-status.test.ts` hanya
+  menyesuaikan literal kelas **Save Profile** dan ikonnya. Tanpa cek
+  smoke baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal
+  di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-01: PR #243 — **Fokus keyboard + `type="button"` + `aria-hidden`
   ikon pada template tab `/recommendations`** — satu template
