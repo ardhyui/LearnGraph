@@ -85,9 +85,9 @@ describe('DeleteAccount: the submit button announces it is busy', () => {
     assert.equal(cancel.includes('aria-busy'), false, 'cancel gets no aria-busy');
     assert.ok(
       cancel.includes(
-        'className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-foreground disabled:opacity-60"',
+        'className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
-      'cancel classes untouched',
+      'cancel classes keep the focus pair appended',
     );
     assert.equal(count(form, /Keep my account/g), 1, 'the cancel label stays once');
   });
