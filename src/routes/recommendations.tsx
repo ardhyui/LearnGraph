@@ -286,7 +286,7 @@ function RecommendationsPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -306,7 +306,7 @@ function RecommendationsPage() {
         >
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg shadow-pink-500/25">
-              <Sparkles className="w-6 h-6 text-white" />
+              <Sparkles className="w-6 h-6 text-white" aria-hidden="true" />
             </div>
             <h1 className="text-3xl font-bold text-foreground">
               What Should I Learn Next?
@@ -406,7 +406,7 @@ function RecommendationsPage() {
                 className="glass-card p-5 mb-6 bg-gradient-to-r from-primary/5 to-purple-500/5"
               >
                 <h2 className="font-semibold mb-4 flex items-center gap-2 text-foreground">
-                  <Brain className="w-5 h-5 text-purple-500" />
+                  <Brain className="w-5 h-5 text-purple-500" aria-hidden="true" />
                   Your Learning Profile
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4 text-sm">
@@ -510,7 +510,7 @@ function RecommendationsPage() {
                   >
                     {zpd.recommendations.length === 0 ? (
                       <motion.div variants={itemVariants} className="glass-card text-center py-16">
-                        <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto mb-4" />
+                        <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto mb-4" aria-hidden="true" />
                         <p className="text-lg font-medium text-foreground">All caught up!</p>
                         <p className="text-muted-foreground">No new concepts ready to learn right now.</p>
                       </motion.div>
@@ -547,15 +547,15 @@ function RecommendationsPage() {
                                 {/* Metrics */}
                                 <div className="flex flex-wrap gap-4 mb-4 text-sm">
                                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/50">
-                                    <Zap className={cn('w-4 h-4', getReadinessColor(rec.readinessScore))} />
+                                    <Zap className={cn('w-4 h-4', getReadinessColor(rec.readinessScore))} aria-hidden="true" />
                                     <span className="text-foreground">Readiness: {Math.round(rec.readinessScore * 100)}%</span>
                                   </div>
                                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/50">
-                                    <Clock className="w-4 h-4 text-muted-foreground" />
+                                    <Clock className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                                     <span className="text-foreground">Est. time: {formatDuration(rec.estimatedMasteryTime)}</span>
                                   </div>
                                   <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/50">
-                                    <Brain className="w-4 h-4 text-purple-500" />
+                                    <Brain className="w-4 h-4 text-purple-500" aria-hidden="true" />
                                     <span className="text-foreground">Profile match: {Math.round(rec.psychometricMatch * 100)}%</span>
                                   </div>
                                 </div>
@@ -569,7 +569,7 @@ function RecommendationsPage() {
                                     <ul className="mt-2 space-y-1.5">
                                       {rec.reasons.map((reason, i) => (
                                         <li key={i} className="text-sm flex items-start gap-2 text-foreground">
-                                          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
+                                          <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
                                           {reason}
                                         </li>
                                       ))}
@@ -663,7 +663,7 @@ function RecommendationsPage() {
                         id="rec-zone-mastered"
                         className="font-semibold mb-4 flex items-center gap-2 text-emerald-600 dark:text-emerald-400"
                       >
-                        <CheckCircle2 className="w-5 h-5" />
+                        <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                         Mastered ({zpd.tooEasy.length})
                       </h3>
                       <ul
@@ -692,7 +692,7 @@ function RecommendationsPage() {
                         id="rec-zone-ready"
                         className="font-semibold mb-4 flex items-center gap-2 text-purple-600 dark:text-purple-400"
                       >
-                        <Target className="w-5 h-5" />
+                        <Target className="w-5 h-5" aria-hidden="true" />
                         Ready to Learn ({zpd.zpd.length})
                       </h3>
                       <ul
@@ -733,7 +733,7 @@ function RecommendationsPage() {
                         id="rec-zone-notyet"
                         className="font-semibold mb-4 flex items-center gap-2 text-red-600 dark:text-red-400"
                       >
-                        <AlertTriangle className="w-5 h-5" />
+                        <AlertTriangle className="w-5 h-5" aria-hidden="true" />
                         Not yet ({zpd.tooHard.length})
                       </h3>
                       <ul
@@ -779,7 +779,7 @@ function RecommendationsPage() {
                   >
                     <motion.div variants={itemVariants} className="glass-card p-5">
                       <h3 className="font-semibold mb-6 flex items-center gap-2 text-foreground">
-                        <RouteIcon className="w-5 h-5 text-purple-500" />
+                        <RouteIcon className="w-5 h-5 text-purple-500" aria-hidden="true" />
                         Suggested Learning Path
                       </h3>
                       {zpd.suggestedPath.length === 0 ? (

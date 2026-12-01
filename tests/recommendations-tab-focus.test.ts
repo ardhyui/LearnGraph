@@ -173,7 +173,7 @@ describe('/recommendations: the file counts stay locked', () => {
     assert.equal(count(page, /type="submit"/g), 0, 'no submit buttons on this page');
     assert.equal(count(page, /aria-busy/g), 1, 'the Refresh busy marker stays');
     assert.equal(count(page, /aria-live/g), 1, 'the one status line stays');
-    assert.equal(count(page, /aria-hidden/g), 7, 'six icons plus the tab icon');
+    assert.equal(count(page, /aria-hidden/g), 19, 'seventeen icons plus the arrow and scaffolding');
   });
 
   it('adds no server function, RPC schema or migration', () => {
