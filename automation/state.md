@@ -1,64 +1,80 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (ikon dekoratif `/gaps` disembunyikan dari
-pembaca layar lewat PR #246; berikutnya: `aria-hidden="true"` pada tiga
-ikon lucide dekoratif `/domains` `src/routes/domains.tsx`)
+Terakhir diperbarui: 2026-12-01 (ikon dekoratif `/domains` disembunyikan dari
+pembaca layar lewat PR #247; berikutnya: `aria-hidden="true"` pada sembilan
+ikon lucide dekoratif `/graph` `src/routes/graph.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada tiga
-ikon lucide dekoratif halaman `/domains`** `src/routes/domains.tsx`.
-Audit 2026-12-01 (setelah PR #246): ikon lucide dekoratif yang belum
-`aria-hidden` di `/gaps` dan `/recommendations` sudah habis, dan
-`domains.tsx` masih menyimpan **tiga** ikon seperti itu (terlewat dari
-daftar kandidat lama); lima ikon literal lain di berkas itu (`RefreshCw`
-tombol Refresh ~570, `Eye`/`EyeOff` toggle ~588/~606, `Users` ~611) sudah
-`aria-hidden="true"` — jangan diubah. Kontrak Michi
-(`src/components/michi/`) dan berkas lain tidak disentuh.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada sembilan
+ikon lucide dekoratif halaman `/graph`** `src/routes/graph.tsx`. Audit
+2026-12-01 (setelah PR #247): ikon lucide dekoratif tanpa `aria-hidden` di
+`/gaps`, `/recommendations`, dan `/domains` sudah habis, dan `graph.tsx`
+masih menyimpan **sembilan** ikon seperti itu. Empat ikon yang sudah
+tersembunyi (`RefreshCw` tombol **Refresh** ~540 dan tiga `BookOpen` tautan
+pelajaran ~733/~816/~841) tetap persis. Komponen React Flow `Handle` (~162,
+~183), `Background` (~688), dan `Controls` (~689) bukan ikon lucide —
+jangan disentuh. Kontrak Michi (`src/components/michi/`) dan berkas lain
+tidak disentuh.
 
-1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~504) — ikon
-   keadaan galat basis data di samping teks **Database error:** (pola
-   sama seperti `/gaps` dan `/recommendations`).
-2. `<Brain className="w-6 h-6 text-white" />` (~540) — ikon header
-   **Psychometric Domain Graph** di dalam `motion.div` gradien yang
-   **belum** `aria-hidden` (berbeda dari `/gaps`/`/progress` yang
-   pembungkusnya sudah tersembunyi; jangan menambah `aria-hidden` ke
-   pembungkusnya, hanya ke ikon).
-3. `<RefreshCw className="w-8 h-8 text-muted-foreground animate-spin
-   mx-auto mb-4" />` (~670) — ikon pemuat di samping status **Building
-   domain graph...**.
+1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~474) — ikon
+   keadaan galat basis data di samping teks **Database error:**.
+2. `<Network className="w-6 h-6 text-white" />` (~510) — ikon header
+   **Knowledge Graph** di dalam `motion.div` gradien yang **belum**
+   `aria-hidden` (jangan menambah `aria-hidden` ke pembungkusnya, hanya
+   ke ikon).
+3. `<User size={18} className="text-muted-foreground" />` (~545) — ikon
+   di samping label **Show progress of**.
+4. `<Icon className="w-5 h-5" style={{ ... }} />` (~626) — ikon kartu
+   ringkasan (komponen dinamis dari `card.icon`; `style` ekspresi
+   kondisionalnya tetap).
+5. `<RefreshCw className="w-8 h-8 text-muted-foreground animate-spin
+   mx-auto mb-4" />` (~642) — ikon pemuat di samping **Loading graph...**.
+6. `<Layers className="w-12 h-12 text-muted-foreground mx-auto mb-4" />`
+   (~651) — ikon empty state **No concepts in the graph yet**.
+7. `<BookOpen size={16} className="text-muted-foreground" />` (~729) —
+   ikon baris **Domain:** panel detail grafik (berbeda dari tiga
+   `BookOpen className="h-3 w-3"` tautan pelajaran yang sudah tersembunyi).
+8. `<GitBranch size={16} className="text-muted-foreground" />` (~805) —
+   ikon heading **Prerequisites**.
+9. `<Clock size={16} className="text-muted-foreground" />` (~830) — ikon
+   heading **Unlocks**.
 
 Aturan:
 
 1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada ketiga elemen; jangan menghapus/mengubah `className`,
-   animasi, ukuran ikon, atau nama komponen.
+   `/>` pada kesembilan elemen; pada ikon kartu dinamis letakkan sesudah
+   `style`; jangan menghapus/mengubah `className`, `style`, animasi,
+   ukuran ikon, atau nama komponen.
 2. Jangan menambah `type`, `aria-busy`, live region, `aria-label`,
-   `role`, atau handler baru; jangan menyentuh tombol, toggle, select,
+   `role`, atau handler baru; jangan menyentuh tombol, select, tautan,
    teks, atau copy.
-3. Lima ikon literal yang sudah `aria-hidden` tetap persis seperti
-   sekarang; `RefreshCw` tombol Refresh (~570, literal
-   `<RefreshCw size={18} className={loading ? 'animate-spin' : ''}
-   aria-hidden="true" />`) jangan tertukar dengan ikon pemuat ~670.
+3. Empat ikon yang sudah `aria-hidden` tetap persis seperti sekarang;
+   `RefreshCw` tombol Refresh (~540) jangan tertukar dengan ikon pemuat
+   (~642), dan `BookOpen size={16}` (~729) jangan tertukar dengan
+   `BookOpen className="h-3 w-3"` (~733/~816/~841).
 
-Setelah: `aria-hidden` 9 (6 lama + 3 baru), ikon lucide literal tanpa
-`aria-hidden` 0 (8 literal, semuanya tersembunyi), `focus-visible` 6,
-`<button` 0, `<motion.button` 3, `type="button"` 3, `type="submit"` 0,
-`aria-busy` 1, `aria-live` 1. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 13 (4 lama + 9 baru), ikon lucide literal tanpa
+`aria-hidden` 0, `focus-visible` 11, `<button` 0, `<motion.button` 1,
+`type="button"` 1, `type="submit"` 0, `aria-busy` 1, `aria-live` 1,
+`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah tiga ikon.
-2. **Test** — buat `tests/domains-icon-aria-hidden.test.ts`
-   (penjaga statis: ketiga elemen persis memuat `aria-hidden="true"`
-   sebelum `/>` masing-masing tepat satu kali, kelas literal tetap,
-   lima ikon yang sudah tersembunyi tidak berubah (termasuk literal
-   Refresh 570 vs 670), tidak ada ikon lucide literal tanpa
-   `aria-hidden`, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Tidak ada test
-   domains lama yang mengunci literal ikon ini
-   (`domains-refresh-status.test.ts`, `domains-toolbar-button-focus.test.ts`,
-   `domains-toolbar.test.ts` — verifikasi lagi sebelum mulai).
+1. Ubah sembilan ikon.
+2. **Test** — buat `tests/graph-icon-aria-hidden.test.ts` (penjaga
+   statis: kesembilan elemen persis memuat `aria-hidden="true"` sebelum
+   `/>` masing-masing tepat satu kali, `Icon` dinamis tetap membawa
+   `style` kondisionalnya, empat ikon yang sudah tersembunyi tidak
+   berubah (termasuk pemisahan `RefreshCw` tombol 540 vs pemuat 642 dan
+   `BookOpen` 729 vs 733/816/841), tidak ada ikon lucide literal tanpa
+   `aria-hidden`, `Handle`/`Background`/`Controls` tidak diubah,
+   kelas/teks pendamping tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Verifikasi lagi
+   test graph lama yang mungkin mengunci literal ikon:
+   `graph-toolbar-button-focus.test.ts`, `graph-refresh-status.test.ts`,
+   `graph-detail-panel-close-focus.test.ts`,
+   `graph-detail-lesson-link.test.ts`, dan `navigation-direct.test.ts`.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -74,7 +90,10 @@ Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint
   sehingga seluruh test gagal `EACCES`. Percobaan 2026-11-25 dengan
   `TMPDIR=/home` gagal di tahap tests karena alasan ini, bukan kode.
 - Smoke memilih port bebas; `CI_PORT`/`CI_PREVIEW_PORT` eksplisit membantu bila
-  port default dipakai proses lain.
+  port default dipakai proses lain. Jangan memakai port yang mungkin dipakai
+  sesi paralel: percobaan 2026-12-01 dengan `CI_PORT=9641` gagal di smoke
+  (`Port 9641 is already in use`) padahal semua tahap lain hijau; ulang dengan
+  `CI_PORT=9701 CI_PREVIEW_PORT=9703` hijau utuh.
 - Bila tahap tests CI gagal dengan `errno: -122`/`errno: 28` (EDQUOT/ENOSPC)
   saat menulis DB sementara atau `copyfile` ke `os.tmpdir()`, itu tmpfs `/tmp`
   yang penuh oleh sisa sesi-sesi sebelumnya — bukan kode. Percobaan 2026-11-27:
@@ -167,17 +186,18 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      (PR #231) dan **Run All Tests** `tests.tsx` (PR #225) sudah
      berfokus. Kandidat poles setelah antrean fokus habis (audit
      2026-12-01): ikon lucide dekoratif tanpa `aria-hidden="true"` —
-     `recommendations.tsx` (~12) selesai lewat PR #245, sisanya
-     `about.tsx` (~52), `data-entry.tsx` (~27), `profile.tsx` (~15),
-     `graph.tsx` (~8), `domains.tsx` (3 — `AlertCircle` ~504, `Brain`
-     ~540, `RefreshCw` ~670; terlewat dari audit lama, lihat Tugas
-     berikutnya), lima di
+     `recommendations.tsx` (~12) selesai lewat PR #245, `gaps.tsx` (~6)
+     lewat PR #246, dan `domains.tsx` (3) lewat PR #247; berikutnya
+     `graph.tsx` (9 — lihat Tugas berikutnya). Sisa lain: `about.tsx`
+     (~52), `data-entry.tsx` (~27), `profile.tsx` (~15), lima di
      `Sidebar.tsx` (`Menu` ~189, `Brain` ~197 dan ~236, `X` ~259,
      `LogOut` ~377 — semua host sudah bernama lewat `aria-label`/teks,
-     jadi aman), dan satu di `progress.tsx` (`BarChart3` ~135, di dalam
-     pembungkus gradien yang sudah `aria-hidden` — pola sama seperti
-     `AlertTriangle` header `/gaps`); mulai dari berkas pelajar-facing
-     terkecil. Jangan mengulang halaman `/recommendations` dan `/gaps`.
+     jadi aman), satu `AlertCircle` galat DB di masing-masing
+     `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178), serta
+     `Network` brand `/sign-in` (~100). Satu `progress.tsx` (`BarChart3`
+     ~135) berada di dalam pembungkus gradien yang sudah `aria-hidden` —
+     tidak perlu diubah. Mulai dari berkas pelajar-facing terkecil.
+     Jangan mengulang `/recommendations`, `/gaps`, dan `/domains`.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -261,6 +281,47 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #247 — **Ikon dekoratif halaman `/domains` disembunyikan
+  dari pembaca layar** — tiga ikon lucide di `src/routes/domains.tsx` kini
+  memuat `aria-hidden="true"` sebagai atribut terakhir sebelum `/>` tanpa
+  mengubah `className`, animasi, ukuran ikon, atau nama komponen:
+  `AlertCircle` keadaan galat basis data (~504, di samping teks **Database
+  error:**), `Brain` header **Psychometric Domain Graph** (~540, di dalam
+  pembungkus gradien yang sendiri tidak `aria-hidden` — hanya ikonnya yang
+  disembunyikan, berbeda dari `/gaps`/`/progress`), dan `RefreshCw` spinner
+  keadaan memuat (~670, di samping **Building domain graph...**). Lima ikon
+  yang sudah tersembunyi (`RefreshCw` tombol **Refresh** ~570 dengan
+  `loading ? 'animate-spin' : ''`, dua `Eye`/dua `EyeOff` toggle, dan
+  `Users`) tetap persis; `RefreshCw` tombol Refresh tidak tertukar dengan
+  spinner pemuat. Tidak ada `type`/`aria-busy`/live region/`aria-label`/
+  `role`/handler baru, dan tombol, toggle, select, teks, serta copy tidak
+  berubah; kontrak Michi `src/components/michi/` tidak disentuh. Hitungan
+  berkas sesudah: `aria-hidden` 9 (6 lama + 3 baru), ikon lucide literal
+  tanpa `aria-hidden` 0 (9 literal, semuanya tersembunyi), `focus-visible`
+  6, `<button` 0, `<motion.button` 3, `type="button"` 3, `type="submit"` 0,
+  `aria-busy` 1, `aria-live` 1, `aria-pressed` 2. Test baru
+  `tests/domains-icon-aria-hidden.test.ts` (penjaga statis: ketiga elemen
+  memuat `aria-hidden="true"` sebelum `/>` masing-masing tepat satu kali,
+  lima ikon yang sudah tersembunyi tidak berubah termasuk pemisahan ikon
+  Refresh tombol vs pemuat, tidak ada ikon lucide literal tanpa
+  `aria-hidden`, kelas/teks pendamping tetap, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/domains-toolbar.test.ts` hanya menyesuaikan hitungan `aria-hidden`
+  seluruh halaman 6→9 beserta komentarnya;
+  `tests/domains-toolbar-button-focus.test.ts` dan
+  `tests/domains-refresh-status.test.ts` tidak berubah dan tetap hijau.
+  Tidak ada cek smoke baru (smoke tidak memeriksa ikon); penjaga baris smoke
+  2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`; `README.md`
+  dan `Roadmap.md` tidak diubah (tidak ada klaim/milestone berubah).
+  `npm run ci` utuh hijau sebelum merge (`TMPDIR=/tmp/opencode`;
+  `CI_PORT=9701 CI_PREVIEW_PORT=9703`). Catatan lingkungan: percobaan CI
+  pertama (`CI_PORT=9641`) gagal hanya di smoke karena `Port 9641 is
+  already in use` (sesi paralel) — seluruh tahap lain hijau; ulang dengan
+  `CI_PORT=9701` hijau utuh. Commit `edc8f86` dari branch lokal
+  `feat/domains-icon-aria-hidden-2` (sesi sebelumnya, belum di-push, tanpa
+  PR) dipakai ulang apa adanya sebagai branch `feat/domains-icon-aria-hidden-3`
+  lalu dilengkapi pembaruan state ini.
 
 - 2026-12-01: PR #246 — **Ikon dekoratif halaman `/gaps` disembunyikan dari
   pembaca layar** — enam ikon lucide di `src/routes/gaps.tsx` kini memuat
