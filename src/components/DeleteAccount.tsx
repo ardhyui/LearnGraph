@@ -117,7 +117,7 @@ export function DeleteAccount() {
                 setError(null);
               }}
               disabled={busy}
-              className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-foreground disabled:opacity-60"
+              className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
             >
               Keep my account
             </button>
