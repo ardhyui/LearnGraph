@@ -1,67 +1,80 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (fokus keyboard tombol **Sign out** footer
-sidebar `src/components/Sidebar.tsx` selesai lewat PR #240; berikutnya: fokus
-keyboard tujuh tautan halaman `/privacy` `src/routes/privacy.tsx`)
+Terakhir diperbarui: 2026-12-01 (fokus keyboard tujuh tautan halaman
+`/privacy` `src/routes/privacy.tsx` selesai lewat PR #241; berikutnya: fokus
+keyboard + `type="button"` lima `<motion.button>` `/data-entry`
+`src/routes/data-entry.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tujuh tautan
-halaman `/privacy`** `src/routes/privacy.tsx`. Audit 2026-12-01 (setelah
-PR #240): tombol **Sign out** sidebar selesai dan antrean tombol `<button>`
-tanpa fokus yang diketahui kosong, tetapi halaman publik `/privacy`
-("How your data is handled", dibaca sebelum sign-up) memuat tujuh tautan
-tanpa `:focus-visible` — tautan back `<Link to="/">` **← LearnGraph** (~26)
-dan enam tautan TOC `<a href="#privacy-…">` di dalam `<nav
-aria-labelledby="privacy-toc-title">` (~39–64) — semuanya memakai kelas
-literal persis `text-sm font-medium text-primary hover:underline`, tanpa
-kelas `btn`, sedangkan `src/styles.css` tidak punya aturan `:focus-visible`
-global, sehingga pengguna keyboard yang menekan Tab melalui halaman itu
-tidak melihat indikator fokus sama sekali. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type="button"`
+pada lima `<motion.button>` halaman `/data-entry`**
+`src/routes/data-entry.tsx`. Audit 2026-12-01 (setelah PR #241): antrean
+tombol `<button>` biasa tanpa fokus kosong dan tujuh tautan `/privacy`
+sudah berfokus, tetapi lima `<motion.button>` masih tanpa pasangan fokus —
+satu template tab di `TAB_CONFIG.map` (~508) memakai `cn(...)` tanpa
+pasangan fokus, serta empat kartu ringkasan (~627/646/665/684) dengan kelas
+literal persis `glass-card p-5 text-left group`; PR #229 menyebut kartu itu
+"di luar lingkup". `src/styles.css` tidak punya aturan `:focus-visible`
+global, sehingga pengguna keyboard yang menekan Tab melalui toolbar tab
+atau kartu ringkasan tidak melihat indikator fokus sama sekali. Kontrak
+Michi (`src/components/michi/`) tetap jangan disentuh.
 
-1. **Back** (~26): `<Link to="/">` dengan kelas literal persis
-   `text-sm font-medium text-primary hover:underline` dan label
-   `← LearnGraph`.
-2. **Enam TOC** (~39–64): `<a href="#privacy-what-is-stored">`,
-   `#privacy-who-can-see-it`, `#privacy-cookies-and-tracking`,
-   `#privacy-ai-services`, `#privacy-personal-topics`,
-   `#privacy-deleting-your-data` (label **What is stored**, **Who can see
-   it**, **Cookies and tracking**, **AI services**, **Personal topics**,
-   **Deleting your data**), kelas literal yang sama.
+1. **Template tab** (~508–534): `<motion.button key={tab.id}` diikuti
+   `ref`/`role="tab"`/`id`/`aria-selected`/`aria-controls`/`tabIndex`/
+   `onClick={() => setActiveTab(tab.id)}`/`onKeyDown`/`whileHover`/
+   `whileTap`/`initial`/`animate`/`transition`, lalu `className={cn('flex
+   items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm
+   transition-all duration-200', isActive ? 'bg-primary
+   text-primary-foreground shadow-lg' : 'text-muted-foreground
+   hover:text-foreground hover:bg-accent')}`.
+2. **Empat kartu ringkasan** (~627 **Learners**, ~646 **Concepts**, ~665
+   **Prerequisites**, ~684 **Knowledge States**): masing-masing
+   `<motion.button onClick={() => setActiveTab('learners'|'concepts'|
+   'prerequisites'|'knowledge-states')} whileHover={{ scale: 1.02, y: -2 }}
+   whileTap={{ scale: 0.98 }} className="glass-card p-5 text-left group">`
+   dengan isi kartu (ikon berwarna, judul, deskripsi, jumlah/`<Link
+   to="/graph">`, `ArrowRight` `group-hover`) tetap.
 
 Aturan:
 
-1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal ketujuh tautan (tanpa menghapus/mengurutkan
-   ulang kelas lama).
-2. Jangan menambah `tabIndex`, `role`, live region, `aria-label`,
-   `aria-current`, atau mengubah `to`/`href`, label, copy kebijakan,
-   struktur `<nav>`/`<ul>`/`<li>`/komponen `Section`, atau `pageHead`.
-3. `tests/privacy-toc.test.ts` ~baris 79 mengunci regex kelas enam tautan
-   TOC (`className="text-sm font-medium text-primary hover:underline"`) —
-   hanya sesuaikan regex itu agar menerima kelas yang berakhir pasangan
-   fokus; penjaga lainnya di berkas itu tidak berubah.
+1. Template tab: `type="button"` tepat sesudah `key={tab.id}` sebelum
+   `ref` (pola PR #214/#226), dan baris string `'focus-visible:outline-2
+   focus-visible:outline-primary',` sebagai argumen **terakhir** `cn(...)`
+   sesudah ekspresi kondisional — cabang terakhir diberi koma penutup
+   (pola PR #231).
+2. Empat kartu: `type="button"` sebagai atribut pertama sebelum
+   `onClick`, dan `focus-visible:outline-2
+   focus-visible:outline-primary` di **akhir** kelas literal (tanpa
+   menghapus/mengurutkan ulang kelas lama).
+3. Jangan mengubah handler (`setActiveTab`), `role`/`aria-*`/`tabIndex`
+   tab, `ref`/roving keyboard (`nextTabIndex`), `whileHover`/`whileTap`,
+   animasi `initial`/`animate`/`transition`, isi kartu, panel
+   `role="tabpanel"`, atau copy mana pun.
 
-Setelah: `focus-visible` 14 (7 pasang), `<a ` 6, `<Link` 1, `<nav` 1,
-`<li>` 6, `role=` 0, `aria-live` 0, `tabIndex` 0. Tanpa
+Setelah: `focus-visible` 28 (18 lama + 10 baru), `<button` 9 tetap,
+`<motion.button` 5, `type="button"` 10 (5 lama + 1 template + 4 kartu),
+`type="submit"` 4, `aria-busy` 4, `aria-live` 5. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah tujuh tautan.
-2. **Test** — buat `tests/privacy-link-focus.test.ts` (penjaga statis:
-   ketujuh tautan memuat kelas persis yang berakhir pasangan fokus
-   masing-masing tepat satu kali, `to="/"`/`href`/label utuh, struktur
-   nav/ul/Section tetap, hitungan berkas, serta tanpa
+1. Ubah lima `<motion.button>`.
+2. **Test** — buat `tests/data-entry-motion-button-focus.test.ts`
+   (penjaga statis: template tab memuat `type="button"` sesudah `key` dan
+   pasangan fokus sebagai argumen terakhir `cn(...)`, empat kartu memuat
+   `type="button"` sebagai atribut pertama serta kelas persis yang
+   berakhir pasangan fokus masing-masing tepat satu kali, handler/role/
+   aria/roving/animasi/isi kartu utuh, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/privacy-toc.test.ts` hanya menyesuaikan regex kelas enam tautan
-   TOC itu.
-3. **Smoke** — tidak ada cek baru (smoke membuka `/privacy` dan mengecek
-   TOC tanpa menekan Tab; kelas tidak mengubah perilaku); penjaga baris
-   smoke 2748 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
-   menandai milestone.
+   `tests/data-entry-button-focus.test.ts` hanya menyesuaikan hitungan
+   `focus-visible` 18→28 dan `type="button"` 5→10 beserta komentarnya;
+   `tests/data-entry-tabs.test.ts` tidak diubah (tidak mengunci kelas/
+   `type` tab).
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga
+   baris smoke 2748 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
+   tidak menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint
 0 warning); commit bahasa Indonesia `feat:`.
@@ -145,26 +158,38 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      (PR #237), dan dua tombol per-item **Edit**/**Delete** halaman admin
      Lesson Content `src/routes/admin/content.tsx` (PR #238), tombol
      **Keep my account** `DeleteAccount.tsx` (PR #239), dan tombol
-     **Sign out** footer sidebar `Sidebar.tsx` (PR #240). Audit
+     **Sign out** footer sidebar `Sidebar.tsx` (PR #240), dan tujuh tautan
+     halaman `/privacy` `src/routes/privacy.tsx` (PR #241). Audit
      2026-11-30 (setelah PR #238): `DownloadMyData.tsx` (konstanta
      `button`) dan `ErrorPages.tsx` (konstanta `btn`) memang sudah
      berfokus. Audit 2026-12-01 (setelah PR #239 + PR #240): antrean
      tombol `<button>` tanpa fokus yang diketahui kosong. Kandidat fokus
-     berikutnya: tujuh tautan halaman `/privacy`
-     `src/routes/privacy.tsx` (lihat Tugas berikutnya) — kelas literal
-     `text-sm font-medium text-primary hover:underline` di tautan back
-     dan enam tautan TOC (regex `tests/privacy-toc.test.ts` ~baris 79 ikut
-     mengunci kelas itu; smoke membuka `/privacy` dan mengecek TOC tanpa
-     menekan Tab). Kandidat sesudahnya: lima `<motion.button>`
-     `/data-entry` `src/routes/data-entry.tsx` (audit 2026-12-01: satu
-     template tab di `TAB_CONFIG.map` ~508 dengan `cn(...)` tanpa pasangan
+     berikutnya: lima `<motion.button>` `/data-entry`
+     `src/routes/data-entry.tsx` (lihat Tugas berikutnya) — audit
+     2026-12-01: satu template tab di `TAB_CONFIG.map` ~508 dengan
+     `cn(...)` tanpa pasangan
      fokus, serta empat kartu ringkasan ~627/646/665/684 dengan kelas
      literal `glass-card p-5 text-left group`; PR #229 menyebut kartu itu
      "di luar lingkup"; `tests/data-entry-tabs.test.ts` mengunci
      role/`tabIndex`/handler tab tapi bukan kelas/`type`, sedangkan
      `tests/data-entry-button-focus.test.ts` mengunci hitungan
      `focus-visible` 18 dan `type="button"` 5 yang bergeser bila tab dan
-     kartu ditambah).
+     kartu ditambah. Kandidat sesudahnya (audit 2026-12-01 setelah
+     PR #241, semua `<motion.button>` tanpa pasangan fokus yang tersisa
+     selain kontrak Michi): template tab `/recommendations`
+     `src/routes/recommendations.tsx` (~464, `cn(...)` tanpa pasangan
+     fokus, roving `role="tab"` seperti data-entry;
+     `tests/recommendations-tabs.test.ts` tidak mengunci kelas/`type`
+     tab), tiga `<motion.button>` `/profile` `src/routes/profile.tsx`
+     (kartu mode ~908 `cn(...)` tanpa pasangan fokus, **Surprise Me!**
+     ~1655 dan submit **Save** ~1664 dengan kelas literal gradien;
+     `tests/profile-save-status.test.ts` mengunci kelas literal tombol
+     Save serta handler/label **Surprise Me!** — sesuaikan literal itu
+     saat kelasnya berubah), dan catatan: tombol **Refresh** `/gaps`
+     (~432) memakai kelas `btn` sehingga sudah berfokus — jangan diulang;
+     empat `<motion.button>` `combined-graph`/tiga `domains`/satu `graph`
+     (PR #231) dan **Run All Tests** `tests.tsx` (PR #225) sudah
+     berfokus.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -248,6 +273,46 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #241 — **Fokus keyboard pada tujuh tautan halaman
+  `/privacy`** — tautan back `<Link to="/">` **← LearnGraph** (~26) dan
+  keenam tautan daftar isi `<a href="#privacy-what-is-stored">`,
+  `#privacy-who-can-see-it`, `#privacy-cookies-and-tracking`,
+  `#privacy-ai-services`, `#privacy-personal-topics`,
+  `#privacy-deleting-your-data` (label **What is stored**, **Who can see
+  it**, **Cookies and tracking**, **AI services**, **Personal topics**,
+  **Deleting your data**) di dalam `<nav
+  aria-labelledby="privacy-toc-title">` pada `src/routes/privacy.tsx`
+  kini mengakhiri kelas literalnya (`text-sm font-medium text-primary
+  hover:underline`) dengan `focus-visible:outline-2
+  focus-visible:outline-primary`, jadi pengguna keyboard yang menekan Tab
+  melalui halaman publik itu (dibaca sebelum sign-up) melihat indikator
+  fokus pada ketujuh tautan — sebelumnya tidak sama sekali (tanpa kelas
+  `:focus-visible`, tanpa kelas `btn`, dan `src/styles.css` tanpa aturan
+  global). Tanpa penambahan `tabIndex`/`role`/live region/`aria-label`/
+  `aria-current`; `to="/"` tetap sebelum `className`, `href` tetap sebelum
+  `className`, label, copy kebijakan, urutan bagian, struktur
+  `<nav>`/`<ul>`/`<li>`/komponen `Section`, dan `pageHead('/privacy')`
+  tetap. Hitungan berkas: `focus-visible` 14 (7 pasang), `<a ` 6,
+  `<Link` 1, `<nav` 1, `<li>` 6 dalam TOC, `role=` 0, `aria-live` 0,
+  `tabIndex` 0. Test baru `tests/privacy-link-focus.test.ts` (penjaga
+  statis: kelas persis + pasangan fokus tepat satu kali, `to`/`href`
+  sebelum kelas, label utuh, nav kartu/grid/template `Section` tetap,
+  kelas lama tanpa pasangan fokus hilang, hitungan berkas, tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/privacy-toc.test.ts` hanya menyesuaikan regex kelas enam tautan
+  TOC agar menerima kelas yang berakhir pasangan fokus. Tanpa cek smoke
+  baru (smoke membuka `/privacy` dan mengecek TOC tanpa menekan Tab);
+  penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=/tmp/opencode`, `CI_PORT=9611 CI_PREVIEW_PORT=9613`: install,
+  typecheck, lint 0 warning, 2540 test, build, bundle budget, CSP, smoke).
+  Catatan lingkungan: sesi sebelumnya terputus setelah membuat commit
+  lokal `4b71130` (branch `feat/privacy-link-focus` dipegang worktree
+  lain `swift-island`, belum ter-push, tanpa uncommitted; log CI
+  sesi itu berhenti di tengah smoke); siklus ini melanjutkan commit itu
+  tanpa mengubah isi sebagai branch `feat/privacy-link-focus-2`, lalu
+  menjalankan gerbang penuh dari awal.
 
 - 2026-12-01: PR #240 — **Fokus keyboard pada tombol Sign out footer
   sidebar** — tombol **Sign out** (~369) di `src/components/Sidebar.tsx`

@@ -23,7 +23,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function PrivacyPage() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl bg-background px-4 py-10 sm:px-8">
-      <Link to="/" className="text-sm font-medium text-primary hover:underline">
+      <Link to="/" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
         ← LearnGraph
       </Link>
       <h1 className="mt-4 text-3xl font-bold text-foreground">How your data is handled</h1>
@@ -36,32 +36,32 @@ function PrivacyPage() {
         <h2 id="privacy-toc-title" className="text-sm font-semibold text-foreground">On this page</h2>
         <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
           <li>
-            <a href="#privacy-what-is-stored" className="text-sm font-medium text-primary hover:underline">
+            <a href="#privacy-what-is-stored" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
               What is stored
             </a>
           </li>
           <li>
-            <a href="#privacy-who-can-see-it" className="text-sm font-medium text-primary hover:underline">
+            <a href="#privacy-who-can-see-it" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
               Who can see it
             </a>
           </li>
           <li>
-            <a href="#privacy-cookies-and-tracking" className="text-sm font-medium text-primary hover:underline">
+            <a href="#privacy-cookies-and-tracking" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
               Cookies and tracking
             </a>
           </li>
           <li>
-            <a href="#privacy-ai-services" className="text-sm font-medium text-primary hover:underline">
+            <a href="#privacy-ai-services" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
               AI services
             </a>
           </li>
           <li>
-            <a href="#privacy-personal-topics" className="text-sm font-medium text-primary hover:underline">
+            <a href="#privacy-personal-topics" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
               Personal topics
             </a>
           </li>
           <li>
-            <a href="#privacy-deleting-your-data" className="text-sm font-medium text-primary hover:underline">
+            <a href="#privacy-deleting-your-data" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
               Deleting your data
             </a>
           </li>
