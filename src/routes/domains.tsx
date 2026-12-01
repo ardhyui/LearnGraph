@@ -501,7 +501,7 @@ function DomainsPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -537,7 +537,7 @@ function DomainsPage() {
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="p-3 rounded-xl bg-gradient-to-br from-pink-500 to-purple-600 shadow-lg shadow-pink-500/25"
               >
-                <Brain className="w-6 h-6 text-white" />
+                <Brain className="w-6 h-6 text-white" aria-hidden="true" />
               </motion.div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-foreground">
@@ -667,7 +667,7 @@ function DomainsPage() {
               animate={{ opacity: 1 }}
               className="glass-card p-12 text-center"
             >
-              <RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto mb-4" />
+              <RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto mb-4" aria-hidden="true" />
               <p className="text-muted-foreground">Building domain graph...</p>
             </motion.div>
           ) : (
