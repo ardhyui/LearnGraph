@@ -76,7 +76,7 @@ describe('privacy table of contents: named navigation list', () => {
 
     const pairs = [
       ...toc.matchAll(
-        /<a href="#(privacy-[\w-]+)" className="text-sm font-medium text-primary hover:underline">\s*([^<]+?)\s*<\/a>/g,
+        /<a href="#(privacy-[\w-]+)" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">\s*([^<]+?)\s*<\/a>/g,
       ),
     ].map((match) => [match[1], match[2]] as [string, string]);
     assert.deepEqual(pairs, SECTIONS, 'label→destination pairs keep the section order');
