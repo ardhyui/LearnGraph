@@ -471,7 +471,7 @@ function GraphPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -507,7 +507,7 @@ function GraphPage() {
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="p-3 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 shadow-lg shadow-indigo-500/25"
               >
-                <Network className="w-6 h-6 text-white" />
+                <Network className="w-6 h-6 text-white" aria-hidden="true" />
               </motion.div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-foreground">
@@ -542,7 +542,7 @@ function GraphPage() {
               </motion.button>
 
               <div className="flex items-center gap-3 flex-1">
-                <User size={18} className="text-muted-foreground" />
+                <User size={18} className="text-muted-foreground" aria-hidden="true" />
                 <label htmlFor={learnerSelectId} className="text-sm text-muted-foreground">Show progress of</label>
                 <select
                   id={learnerSelectId}
@@ -623,7 +623,7 @@ function GraphPage() {
                   className="glass-card p-4 text-center"
                 >
                   <div className={cn('mx-auto w-10 h-10 rounded-xl flex items-center justify-center mb-2', card.bg)}>
-                    <Icon className="w-5 h-5" style={{ color: card.gradient.includes('blue') ? '#3b82f6' : card.gradient.includes('purple') ? '#a855f7' : card.gradient.includes('emerald') ? '#10b981' : '#f59e0b' }} />
+                    <Icon className="w-5 h-5" style={{ color: card.gradient.includes('blue') ? '#3b82f6' : card.gradient.includes('purple') ? '#a855f7' : card.gradient.includes('emerald') ? '#10b981' : '#f59e0b' }} aria-hidden="true" />
                   </div>
                   <div className="text-2xl font-bold text-foreground">{card.value}</div>
                   <div className="text-xs text-muted-foreground">{card.label}</div>
@@ -639,7 +639,7 @@ function GraphPage() {
               animate={{ opacity: 1 }}
               className="glass-card p-12 text-center"
             >
-              <RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto mb-4" />
+              <RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto mb-4" aria-hidden="true" />
               <p className="text-muted-foreground">Loading graph...</p>
             </motion.div>
           ) : nodes.length === 0 ? (
@@ -648,7 +648,7 @@ function GraphPage() {
               animate={{ opacity: 1 }}
               className="glass-card p-12 text-center"
             >
-              <Layers className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <Layers className="w-12 h-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
               <p className="text-muted-foreground">
                 No concepts in the graph yet. Add some concepts from the Concepts page.
               </p>
@@ -721,7 +721,7 @@ function GraphPage() {
                     <div className="space-y-4">
                       {/* Domain */}
                       <div className="flex items-center gap-2">
-                        <BookOpen size={16} className="text-muted-foreground" />
+                        <BookOpen size={16} className="text-muted-foreground" aria-hidden="true" />
                         <span className="text-sm text-muted-foreground">Domain:</span>
                         <span className="text-sm font-medium capitalize text-foreground">{selectedConcept.domain}</span>
                         {selectedConcept.subdomain && (
@@ -802,7 +802,7 @@ function GraphPage() {
                       {selectedConcept.prerequisites && selectedConcept.prerequisites.length > 0 && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <GitBranch size={16} className="text-muted-foreground" />
+                            <GitBranch size={16} className="text-muted-foreground" aria-hidden="true" />
                             <h4 className="text-sm font-semibold text-foreground">Prerequisites ({selectedConcept.prerequisites.length})</h4>
                           </div>
                           <ul aria-label="Prerequisites" className="flex flex-wrap gap-1.5">
@@ -827,7 +827,7 @@ function GraphPage() {
                       {selectedConcept.dependents && selectedConcept.dependents.length > 0 && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <Clock size={16} className="text-muted-foreground" />
+                            <Clock size={16} className="text-muted-foreground" aria-hidden="true" />
                             <h4 className="text-sm font-semibold text-foreground">Unlocks ({selectedConcept.dependents.length})</h4>
                           </div>
                           <ul aria-label="Unlocks" className="flex flex-wrap gap-1.5">

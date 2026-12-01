@@ -1,80 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (ikon dekoratif `/domains` disembunyikan dari
-pembaca layar lewat PR #247; berikutnya: `aria-hidden="true"` pada sembilan
-ikon lucide dekoratif `/graph` `src/routes/graph.tsx`)
+Terakhir diperbarui: 2026-12-01 (ikon dekoratif `/graph` disembunyikan dari
+pembaca layar lewat PR #248; berikutnya: `aria-hidden="true"` pada ikon brand
+`Network` halaman `/sign-in` `src/routes/sign-in.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada sembilan
-ikon lucide dekoratif halaman `/graph`** `src/routes/graph.tsx`. Audit
-2026-12-01 (setelah PR #247): ikon lucide dekoratif tanpa `aria-hidden` di
-`/gaps`, `/recommendations`, dan `/domains` sudah habis, dan `graph.tsx`
-masih menyimpan **sembilan** ikon seperti itu. Empat ikon yang sudah
-tersembunyi (`RefreshCw` tombol **Refresh** ~540 dan tiga `BookOpen` tautan
-pelajaran ~733/~816/~841) tetap persis. Komponen React Flow `Handle` (~162,
-~183), `Background` (~688), dan `Controls` (~689) bukan ikon lucide —
-jangan disentuh. Kontrak Michi (`src/components/michi/`) dan berkas lain
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada ikon brand
+`Network` halaman `/sign-in`** `src/routes/sign-in.tsx`. Audit 2026-12-01
+(setelah PR #248): ikon lucide dekoratif tanpa `aria-hidden` di `/gaps`,
+`/recommendations`, `/domains`, dan `/graph` sudah habis. Berkas
+pelajar-facing terkecil yang tersisa adalah `/sign-in` (halaman publik sebelum
+masuk): satu ikon `Network` (~100) di samping `<h1>LearnGraph</h1>` yang belum
+`aria-hidden`, sehingga pembaca layar membacakan nama ikon brand itu berulang
+di samping judul. Satu ikon yang sudah tersembunyi (`Loader2` spinner submit
+~167) tetap persis. Kontrak Michi (`src/components/michi/`) dan berkas lain
 tidak disentuh.
 
-1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~474) — ikon
-   keadaan galat basis data di samping teks **Database error:**.
-2. `<Network className="w-6 h-6 text-white" />` (~510) — ikon header
-   **Knowledge Graph** di dalam `motion.div` gradien yang **belum**
-   `aria-hidden` (jangan menambah `aria-hidden` ke pembungkusnya, hanya
-   ke ikon).
-3. `<User size={18} className="text-muted-foreground" />` (~545) — ikon
-   di samping label **Show progress of**.
-4. `<Icon className="w-5 h-5" style={{ ... }} />` (~626) — ikon kartu
-   ringkasan (komponen dinamis dari `card.icon`; `style` ekspresi
-   kondisionalnya tetap).
-5. `<RefreshCw className="w-8 h-8 text-muted-foreground animate-spin
-   mx-auto mb-4" />` (~642) — ikon pemuat di samping **Loading graph...**.
-6. `<Layers className="w-12 h-12 text-muted-foreground mx-auto mb-4" />`
-   (~651) — ikon empty state **No concepts in the graph yet**.
-7. `<BookOpen size={16} className="text-muted-foreground" />` (~729) —
-   ikon baris **Domain:** panel detail grafik (berbeda dari tiga
-   `BookOpen className="h-3 w-3"` tautan pelajaran yang sudah tersembunyi).
-8. `<GitBranch size={16} className="text-muted-foreground" />` (~805) —
-   ikon heading **Prerequisites**.
-9. `<Clock size={16} className="text-muted-foreground" />` (~830) — ikon
-   heading **Unlocks**.
+1. `<Network className="h-5 w-5" />` (~100) — ikon brand di atas
+   `<h1 className="text-xl font-semibold">LearnGraph</h1>`.
 
 Aturan:
 
 1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada kesembilan elemen; pada ikon kartu dinamis letakkan sesudah
-   `style`; jangan menghapus/mengubah `className`, `style`, animasi,
+   `/>` pada satu elemen itu; jangan menghapus/mengubah `className`,
    ukuran ikon, atau nama komponen.
 2. Jangan menambah `type`, `aria-busy`, live region, `aria-label`,
-   `role`, atau handler baru; jangan menyentuh tombol, select, tautan,
+   `role`, atau handler baru; jangan menyentuh tombol, tautan, input,
    teks, atau copy.
-3. Empat ikon yang sudah `aria-hidden` tetap persis seperti sekarang;
-   `RefreshCw` tombol Refresh (~540) jangan tertukar dengan ikon pemuat
-   (~642), dan `BookOpen size={16}` (~729) jangan tertukar dengan
-   `BookOpen className="h-3 w-3"` (~733/~816/~841).
+3. `Loader2` (~167) yang sudah `aria-hidden` tetap persis seperti
+   sekarang; jangan tertukar dengan ikon brand.
 
-Setelah: `aria-hidden` 13 (4 lama + 9 baru), ikon lucide literal tanpa
-`aria-hidden` 0, `focus-visible` 11, `<button` 0, `<motion.button` 1,
-`type="button"` 1, `type="submit"` 0, `aria-busy` 1, `aria-live` 1,
-`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 2 (1 lama + 1 baru), ikon lucide literal tanpa
+`aria-hidden` 0 (2 literal: `Network` + `Loader2`), `focus-visible` 8,
+`<button` 2, `type="button"` 1, `type="submit"` 1, `aria-busy` 1,
+`aria-live` 1, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah sembilan ikon.
-2. **Test** — buat `tests/graph-icon-aria-hidden.test.ts` (penjaga
-   statis: kesembilan elemen persis memuat `aria-hidden="true"` sebelum
-   `/>` masing-masing tepat satu kali, `Icon` dinamis tetap membawa
-   `style` kondisionalnya, empat ikon yang sudah tersembunyi tidak
-   berubah (termasuk pemisahan `RefreshCw` tombol 540 vs pemuat 642 dan
-   `BookOpen` 729 vs 733/816/841), tidak ada ikon lucide literal tanpa
-   `aria-hidden`, `Handle`/`Background`/`Controls` tidak diubah,
-   kelas/teks pendamping tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Verifikasi lagi
-   test graph lama yang mungkin mengunci literal ikon:
-   `graph-toolbar-button-focus.test.ts`, `graph-refresh-status.test.ts`,
-   `graph-detail-panel-close-focus.test.ts`,
-   `graph-detail-lesson-link.test.ts`, dan `navigation-direct.test.ts`.
+1. Ubah satu ikon.
+2. **Test** — buat `tests/sign-in-brand-icon-aria-hidden.test.ts` (penjaga
+   statis: `<Network className="h-5 w-5" aria-hidden="true" />` tepat satu
+   kali, `Loader2` spinner submit tidak berubah, tidak ada ikon lucide
+   literal tanpa `aria-hidden`, judul **LearnGraph**/copy/kedua tombol/
+   tautan footer tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Verifikasi test
+   sign-in lama: `tests/auth-button-focus.test.ts` dan
+   `tests/sign-in-pending-status.test.ts` tidak diubah dan tetap hijau.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -281,6 +253,27 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #248 — **Ikon dekoratif `/graph` disembunyikan dari pembaca
+  layar** — sembilan ikon lucide `src/routes/graph.tsx` kini memuat
+  `aria-hidden="true"` sebagai atribut terakhir sebelum `/>` tanpa mengubah
+  kelas/ukuran/animasi: `AlertCircle` galat DB (~474), `Network` header
+  **Knowledge Graph** (~510, pembungkus gradien tidak disentuh), `User` label
+  **Show progress of** (~545), `Icon` kartu ringkasan dinamis (~626,
+  `aria-hidden` sesudah `style`), `RefreshCw` pemuat (~642), `Layers` empty
+  state (~651), `BookOpen size={16}` baris **Domain:** (~724), `GitBranch`
+  heading **Prerequisites** (~805), dan `Clock` heading **Unlocks** (~830).
+  Empat ikon literal yang sudah tersembunyi (`RefreshCw` tombol Refresh ~540
+  dan tiga `BookOpen className="h-3 w-3"` ~733/~816/~841) tetap; komponen
+  React Flow `Handle`/`Background`/`Controls`/`MiniMap` tidak disentuh. Hitungan
+  berkas: `aria-hidden` 13 (4 lama + 9 baru), ikon lucide literal tanpa
+  `aria-hidden` 0 (12 literal), `focus-visible` 11, `<button` 0,
+  `<motion.button` 1, `type="button"` 1, `type="submit"` 0, `aria-busy` 1,
+  `aria-live` 1, `aria-pressed` 0. Test baru
+  `tests/graph-icon-aria-hidden.test.ts` (penjaga statis); test graph lama
+  tidak diubah dan tetap hijau. Tanpa cek smoke baru; penjaga baris smoke 2748
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-01: PR #247 — **Ikon dekoratif halaman `/domains` disembunyikan
   dari pembaca layar** — tiga ikon lucide di `src/routes/domains.tsx` kini
