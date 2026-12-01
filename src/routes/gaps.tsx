@@ -378,7 +378,7 @@ function GapsDashboard() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -398,7 +398,7 @@ function GapsDashboard() {
         >
           <div className="flex items-center gap-3 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg shadow-red-500/25" aria-hidden="true">
-              <AlertTriangle className="w-6 h-6 text-white" />
+              <AlertTriangle className="w-6 h-6 text-white" aria-hidden="true" />
             </div>
             <h1 className="text-3xl font-bold text-foreground">Gap Analysis</h1>
           </div>
@@ -437,7 +437,7 @@ function GapsDashboard() {
                 aria-busy={loading}
                 className="btn btn-primary flex items-center gap-2"
               >
-                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
                 Refresh
               </motion.button>
             )}
@@ -465,7 +465,7 @@ function GapsDashboard() {
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
               >
-                <RefreshCw size={48} className="mx-auto text-primary" />
+                <RefreshCw size={48} className="mx-auto text-primary" aria-hidden="true" />
               </motion.div>
               <p className="mt-4 text-muted-foreground" role="status">Checking what needs attention…</p>
             </motion.div>
@@ -539,7 +539,7 @@ function GapsDashboard() {
 
                   {gaps.summary.total === 0 ? (
                     <div className="text-center py-12">
-                      <CheckCircle size={48} className="mx-auto text-emerald-500 mb-2" />
+                      <CheckCircle size={48} className="mx-auto text-emerald-500 mb-2" aria-hidden="true" />
                       <p className="text-foreground font-medium">No shaky spots right now — nice work!</p>
                     </div>
                   ) : (
@@ -878,7 +878,7 @@ function GapsDashboard() {
               exit={{ opacity: 0 }}
               className="glass-card text-center py-16"
             >
-              <Brain size={64} className="mx-auto text-muted-foreground/30 mb-4" />
+              <Brain size={64} className="mx-auto text-muted-foreground/30 mb-4" aria-hidden="true" />
               <h3 className="text-xl font-medium text-foreground">No learner yet</h3>
               <p className="text-muted-foreground mt-2">
                 Create your learning plan on the dashboard, then come back to see what needs attention.

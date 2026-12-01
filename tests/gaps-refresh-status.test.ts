@@ -73,8 +73,8 @@ describe('/gaps: the Refresh button announces its busy state', () => {
       'the button classes stay',
     );
     assert.ok(
-      REFRESH.includes("<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />"),
-      'the spinner stays driven by loading',
+      REFRESH.includes("<RefreshCw size={16} className={loading ? 'animate-spin' : ''} aria-hidden=\"true\" />"),
+      'the spinner stays driven by loading and hidden from screen readers',
     );
     assert.equal(count(REFRESH, />\s*Refresh\s*</g), 1, 'the Refresh label stays once in the button');
   });
