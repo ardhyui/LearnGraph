@@ -189,7 +189,7 @@ describe('auth pages: the file counts stay locked', () => {
     assert.equal(count(signIn, /type="button"/g), 1, 'one plain toggle stays');
     assert.equal(count(signIn, /<Link/g), 2, 'the two footer links stay');
     assert.equal(count(signIn, /className=\{cn\(/g), 1, 'the submit button keeps its cn() class');
-    assert.equal(count(signIn, /aria-hidden/g), 1, 'the spinner stays the only hidden element');
+    assert.equal(count(signIn, /aria-hidden/g), 2, 'the spinner and the brand icon stay hidden');
     assert.equal(count(signIn, /aria-busy/g), 1, 'no busy state is added');
     assert.equal(count(signIn, /aria-live/g), 1, 'no live region is added');
     assert.equal(count(signIn, /role=/g), 2, 'the alert and status roles stay');
