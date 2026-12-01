@@ -1,71 +1,90 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (fokus keyboard + `type="button"` lima
-`<motion.button>` `/data-entry` `src/routes/data-entry.tsx` selesai lewat
-PR #242; berikutnya: fokus keyboard + `type="button"` + `aria-hidden` ikon
-pada template tab `/recommendations` `src/routes/recommendations.tsx`)
+Terakhir diperbarui: 2026-12-01 (fokus keyboard + `type="button"` +
+`aria-hidden` ikon pada template tab `/recommendations`
+`src/routes/recommendations.tsx` selesai lewat PR #243; berikutnya: fokus
+keyboard + `type="button"` + `aria-hidden` ikon pada tiga `<motion.button>`
+`/profile` `src/routes/profile.tsx`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **fokus keyboard + `type="button"`
-+ `aria-hidden` ikon pada template tab `/recommendations`**
-`src/routes/recommendations.tsx`. Audit 2026-12-01 (setelah PR #242):
-antrean tombol `<button>` biasa tanpa fokus kosong dan lima
-`<motion.button>` `/data-entry` sudah berfokus, tetapi template tab di
-peta tab `/recommendations` (~464–489) masih memakai `cn(...)` tanpa
-pasangan fokus dan tanpa `type`, sementara `src/styles.css` tidak punya
-aturan `:focus-visible` global, sehingga pengguna keyboard yang menekan
-Tab melalui toolbar tab tidak melihat indikator fokus sama sekali; ikon
-tab `<tab.icon className="w-4 h-4" />` juga belum `aria-hidden` sehingga
-screen reader membaca nama ikon di samping label. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
++ `aria-hidden` ikon pada tiga `<motion.button>` `/profile`**
+`src/routes/profile.tsx`. Audit 2026-12-01 (setelah PR #242 + PR #243):
+antrean tombol `<button>` biasa tanpa fokus kosong dan template tab
+`/recommendations` sudah berfokus, tetapi tiga `<motion.button>`
+`/profile` masih tanpa pasangan fokus dan tanpa `type`, sementara
+`src/styles.css` tidak punya aturan `:focus-visible` global, sehingga
+pengguna keyboard yang menekan Tab melalui kartu mode pengisian profil
+atau tombol simpan di footer tidak melihat indikator fokus sama sekali;
+ikon **Surprise Me!** dan **Save** (`Shuffle`/`Save` `w-5 h-5`) juga
+belum `aria-hidden` sehingga screen reader membaca nama ikon di samping
+label. Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
-1. **Template tab** (~464–489): `<motion.button key={tab.id}` diikuti
-   `ref`/`role="tab"`/`id={`rec-tab-${tab.id}`}`/`aria-selected`/
-   `aria-controls={selected ? `rec-panel-${tab.id}` : undefined}`/
-   `tabIndex={selected ? 0 : -1}`/`variants={tabVariants}`/
-   `animate={selected ? 'active' : 'inactive'}`/`whileHover`/`whileTap`/
-   `onClick={() => setActiveTab(tab.id)}`/`onKeyDown={(event) =>
-   handleTabKeyDown(event, index)}`, lalu `className={cn('px-4 py-2.5
-   rounded-xl font-medium transition-all duration-200 flex items-center
-   gap-2', selected ? 'bg-primary text-primary-foreground shadow-lg
-   shadow-primary/25' : 'bg-secondary hover:bg-secondary/80
-   text-secondary-foreground')}`, anak `<tab.icon className="w-4 h-4" />`
-   + `{tab.label}`.
+1. **Kartu mode pengisian profil** (~908): `<motion.button key={mode}`
+   diikuti `whileHover={!isLocked ? { scale: 1.02 } : {}}`/
+   `whileTap={!isLocked ? { scale: 0.98 } : {}}`/
+   `onClick={() => !isLocked && setActiveMode(mode)}`/
+   `disabled={!!isLocked}`/`aria-pressed={isActive}`, lalu
+   `className={cn('p-4 rounded-xl border transition-all duration-200
+   text-left relative', isActive ? \`bg-gradient-to-br \${config.color}
+   text-white border-transparent shadow-lg\` : isLocked ?
+   'bg-muted/50 border-border opacity-50 cursor-not-allowed' :
+   'bg-secondary/50 hover:bg-secondary border-border')}`.
+2. **Surprise Me!** (~1655): `whileHover={{ scale: 1.02 }}`/
+   `whileTap={{ scale: 0.98 }}`/`onClick={handleSurpriseMe}`, kelas
+   literal persis `px-5 py-3 rounded-xl bg-gradient-to-r from-pink-500
+   to-purple-500 text-white font-medium shadow-lg shadow-pink-500/25
+   flex items-center gap-2`, anak `<Shuffle className="w-5 h-5" />` +
+   `Surprise Me!` (tanpa `disabled`/`aria-busy` — jangan ditambah).
+3. **Save Profile** (~1664): `whileHover`/`whileTap`/
+   `onClick={saveProfile}`/`disabled={saving}`/`aria-busy={saving}`,
+   kelas literal persis `px-6 py-3 rounded-xl bg-gradient-to-r
+   from-primary to-purple-500 text-white font-medium shadow-lg
+   shadow-primary/25 flex items-center gap-2 disabled:opacity-50`, anak
+   `<Save className="w-5 h-5" />` + `{saving ? 'Saving...' : 'Save
+   Profile'}`.
 
 Aturan:
 
-1. `type="button"` tepat sesudah `key={tab.id}` sebelum `ref` (pola
-   PR #242), dan baris string `'focus-visible:outline-2
-   focus-visible:outline-primary',` sebagai argumen **terakhir** `cn(...)`
-   sesudah ekspresi kondisional — cabang terakhir diberi koma penutup
-   (pola PR #231/#242).
-2. `aria-hidden="true"` pada ikon: `<tab.icon className="w-4 h-4"
+1. `type="button"` tepat sesudah `key={mode}` pada kartu mode (sebelum
+   `whileHover`) dan sebagai atribut pertama pada **Surprise Me!** dan
+   **Save** sebelum `whileHover` (pola PR #242).
+2. Kartu mode: baris string `'focus-visible:outline-2
+   focus-visible:outline-primary',` sebagai argumen **terakhir**
+   `cn(...)` sesudah ekspresi kondisional — cabang terakhir diberi koma
+   penutup (pola PR #231/#242). **Surprise Me!** dan **Save**: pasangan
+   `focus-visible:outline-2 focus-visible:outline-primary` di **akhir**
+   kelas literal tanpa menghapus/mengurutkan ulang kelas lama.
+3. `aria-hidden="true"` pada kedua ikon: `<Shuffle className="w-5 h-5"
+   aria-hidden="true" />` dan `<Save className="w-5 h-5"
    aria-hidden="true" />` (pola PR #214).
-3. Jangan mengubah handler (`setActiveTab`/`handleTabKeyDown`),
-   `role`/`aria-*`/`tabIndex` tab, `ref`/roving (`tabRefs`), `variants`/
-   `animate`, `whileHover`/`whileTap`, label, panel `role="tabpanel"`,
-   tombol **Refresh** (kelas `btn`, sudah berfokus), tautan pelajaran
-   (sudah `focus-visible:ring-2` violet), atau copy mana pun.
+4. Jangan mengubah handler (`setActiveMode`/`handleSurpriseMe`/
+   `saveProfile`), `disabled`/`aria-busy`, label, `aria-pressed` kartu
+   mode, kartu yang dikunci (`isLocked`), alur fokus, atau copy mana
+   pun.
 
-Setelah: `focus-visible` 11 (9 lama + 2 baru), `<button` 1,
-`<motion.button` 1, `type="button"` 2 (1 lama + 1 template),
-`type="submit"` 0, `aria-busy` 1, `aria-live` 1, `aria-hidden` 7
-(6 lama + 1 baru). Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 49 (43 lama + 6 baru), `<button` 20,
+`<motion.button` 3, `type="button"` 23 (20 lama + 3 baru),
+`type="submit"` 0, `aria-busy=` 6, `aria-hidden` 19 (17 lama + 2 baru),
+`aria-pressed` 7. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah template tab.
-2. **Test** — buat `tests/recommendations-tab-focus.test.ts` (penjaga
-   statis: template memuat `type="button"` sesudah `key` dan sebelum
-   `ref`, pasangan fokus sebagai argumen terakhir `cn(...)` dengan koma
-   penutup pada cabang terakhir, `aria-hidden` pada ikon, handler/role/
-   aria/roving/animasi/label utuh, tombol **Refresh** dan tautan
-   pelajaran tidak berubah, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/recommendations-tabs.test.ts` tidak diubah (tidak mengunci
-   kelas/`type` tab); sembilan test recommendations lain tidak
-   terpengaruh.
+1. Ubah tiga tombol.
+2. **Test** — buat `tests/profile-motion-button-focus.test.ts` (penjaga
+   statis: ketiga tombol memuat `type="button"` sebelum `whileHover`
+   (kartu mode sesudah `key`), pasangan fokus sebagai argumen terakhir
+   `cn(...)` kartu mode dengan koma penutup pada cabang terakhir dan di
+   akhir kelas literal kedua tombol lain, `aria-hidden` pada kedua ikon,
+   handler/disabled/aria-busy/aria-pressed/label utuh, kartu terkunci
+   tetap, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi); `tests/profile-save-status.test.ts` hanya
+   menyesuaikan literal kelas **Save** dan ikon `<Save className="w-5
+   h-5" aria-hidden="true" />` yang memang berubah (penjaga lain —
+   **Surprise Me!** tanpa `disabled`/`aria-busy`, status `sr-only`,
+   hitungan `aria-busy=`/`aria-live`/`role` — tetap); test profile lain
+   tidak terpengaruh.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -164,10 +183,8 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      Kandidat fokus berikutnya (audit 2026-12-01 setelah PR #242, semua
      `<motion.button>` tanpa pasangan fokus yang tersisa selain kontrak
      Michi): template tab `/recommendations`
-     `src/routes/recommendations.tsx` (~464, `cn(...)` tanpa pasangan
-     fokus, roving `role="tab"` seperti data-entry;
-     `tests/recommendations-tabs.test.ts` tidak mengunci kelas/`type`
-     tab), tiga `<motion.button>` `/profile` `src/routes/profile.tsx`
+     `src/routes/recommendations.tsx` selesai lewat PR #243, lalu tiga
+     `<motion.button>` `/profile` `src/routes/profile.tsx`
      (kartu mode ~908 `cn(...)` tanpa pasangan fokus, **Surprise Me!**
      ~1655 dan submit **Save** ~1664 dengan kelas literal gradien;
      `tests/profile-save-status.test.ts` mengunci kelas literal tombol
@@ -267,6 +284,35 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #243 — **Fokus keyboard + `type="button"` + `aria-hidden`
+  ikon pada template tab `/recommendations`** — satu template
+  `<motion.button key={tab.id}>` di peta tab
+  `src/routes/recommendations.tsx` (~464–489, tiga tab
+  **Recommendations (n)**/**Ready / not yet**/**Learning Path**) kini
+  membawa `type="button"` tepat sesudah `key` sebelum `ref` serta baris
+  string `'focus-visible:outline-2 focus-visible:outline-primary',`
+  sebagai argumen terakhir `cn(...)` sesudah ekspresi kondisional dengan
+  koma penutup pada cabang terakhir, dan ikon
+  `<tab.icon className="w-4 h-4" aria-hidden="true" />` — pengguna
+  keyboard kini melihat indikator fokus saat menekan Tab melalui toolbar
+  tab, tombol tidak lagi berpotensi men-submit, dan screen reader tidak
+  membaca nama ikon di samping label. Handler
+  (`setActiveTab(tab.id)`/`handleTabKeyDown(event, index)`), `ref` roving
+  (`tabRefs`), `role="tab"`/`id`/`aria-selected`/`aria-controls`/
+  `tabIndex`, `variants`/`animate`, `whileHover`/`whileTap`, label, panel
+  `role="tabpanel"`, tombol **Refresh** (kelas `btn`), tiga tautan
+  pelajaran **Open the lesson** (ring violet), dan copy tetap. Hitungan
+  berkas: `focus-visible` 11, `<button` 1, `<motion.button` 1,
+  `type="button"` 2, `type="submit"` 0, `aria-busy` 1, `aria-live` 1,
+  `aria-hidden` 7. Test baru `tests/recommendations-tab-focus.test.ts`
+  (penjaga statis: urutan atribut, pasangan fokus argumen terakhir
+  `cn(...)`, `aria-hidden` ikon, handler/roving/animasi/label utuh,
+  Refresh dan tautan pelajaran tidak berubah, hitungan, tanpa jalur data
+  baru); `tests/recommendations-tabs.test.ts` dan sembilan test
+  recommendations lain tidak diubah. Tanpa cek smoke baru; penjaga baris
+  smoke 2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-01: PR #242 — **Fokus keyboard + `type="button"` pada lima
   `<motion.button>` `/data-entry`** — template tab `TAB_CONFIG.map`
