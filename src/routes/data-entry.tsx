@@ -507,6 +507,7 @@ function DataEntryPage() {
                 return (
                   <motion.button
                     key={tab.id}
+                    type="button"
                     ref={(node) => {
                       tabRefs.current[index] = node;
                     }}
@@ -526,7 +527,8 @@ function DataEntryPage() {
                       'flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all duration-200',
                       isActive
                         ? 'bg-primary text-primary-foreground shadow-lg'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-accent',
+                      'focus-visible:outline-2 focus-visible:outline-primary',
                     )}
                   >
                     <Icon className="w-4 h-4" aria-hidden="true" />
@@ -625,10 +627,11 @@ function DataEntryPage() {
                 {/* Data Type Summary Cards */}
                 <motion.div variants={itemVariants} className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <motion.button
+                    type="button"
                     onClick={() => setActiveTab('learners')}
                     whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
-                    className="glass-card p-5 text-left group"
+                    className="glass-card p-5 text-left group focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 transition-colors">
@@ -644,10 +647,11 @@ function DataEntryPage() {
                   </motion.button>
 
                   <motion.button
+                    type="button"
                     onClick={() => setActiveTab('concepts')}
                     whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
-                    className="glass-card p-5 text-left group"
+                    className="glass-card p-5 text-left group focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-purple-500/10 group-hover:bg-purple-500/20 transition-colors">
@@ -663,10 +667,11 @@ function DataEntryPage() {
                   </motion.button>
 
                   <motion.button
+                    type="button"
                     onClick={() => setActiveTab('prerequisites')}
                     whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
-                    className="glass-card p-5 text-left group"
+                    className="glass-card p-5 text-left group focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 transition-colors">
@@ -682,10 +687,11 @@ function DataEntryPage() {
                   </motion.button>
 
                   <motion.button
+                    type="button"
                     onClick={() => setActiveTab('knowledge-states')}
                     whileHover={{ scale: 1.02, y: -2 }}
                     whileTap={{ scale: 0.98 }}
-                    className="glass-card p-5 text-left group"
+                    className="glass-card p-5 text-left group focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-cyan-500/10 group-hover:bg-cyan-500/20 transition-colors">
