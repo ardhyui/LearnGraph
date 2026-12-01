@@ -463,6 +463,7 @@ function RecommendationsPage() {
                   return (
                     <motion.button
                       key={tab.id}
+                      type="button"
                       ref={(node) => {
                         tabRefs.current[index] = node;
                       }}
@@ -481,10 +482,11 @@ function RecommendationsPage() {
                         'px-4 py-2.5 rounded-xl font-medium transition-all duration-200 flex items-center gap-2',
                         selected
                           ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25'
-                          : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground'
+                          : 'bg-secondary hover:bg-secondary/80 text-secondary-foreground',
+                        'focus-visible:outline-2 focus-visible:outline-primary',
                       )}
                     >
-                      <tab.icon className="w-4 h-4" />
+                      <tab.icon className="w-4 h-4" aria-hidden="true" />
                       {tab.label}
                     </motion.button>
                   );
