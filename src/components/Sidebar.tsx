@@ -369,7 +369,7 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
                 disabled={signingOut}
                 aria-busy={signingOut}
                 aria-label="Sign out"
