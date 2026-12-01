@@ -1,63 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (`aria-hidden="true"` pada ikon brand
-`Network` halaman `/sign-in` selesai lewat PR #249; berikutnya: lima ikon
-dekoratif `Sidebar.tsx` — **Menu**, dua **Brain**, **X**, **LogOut**)
+Terakhir diperbarui: 2026-12-01 (`aria-hidden="true"` pada lima ikon
+dekoratif `Sidebar.tsx` selesai lewat PR #250; berikutnya: empat ikon dekoratif
+halaman `/edu-psychology`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada lima ikon
-lucide dekoratif `src/components/Sidebar.tsx`**. Audit 2026-12-01 (setelah
-`/sign-in`): ikon lucide dekoratif tanpa `aria-hidden` di `/recommendations`,
-`/gaps`, `/domains`, `/graph`, dan `/sign-in` sudah habis. Sidebar tampil di
-semua halaman pelajar, dan kelima ikon literalnya belum tersembunyi sehingga
-pembaca layar membacakan nama ikon (mis. "menu", "brain", "x", "log-out")
-berulang di samping label atau `aria-label` yang sudah menjelaskan tombolnya.
-Tiga `aria-hidden` lama (dua backdrop `div` + `<Icon size={18} ... />` item
-navigasi) tetap persis; kontrak Michi (`src/components/michi/`) dan
-`ThemeToggle` tidak disentuh.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada empat ikon
+lucide dekoratif `src/routes/edu-psychology.tsx`**. Audit 2026-12-01 (setelah
+PR #250): ikon lucide dekoratif tanpa `aria-hidden` di `/recommendations`,
+`/gaps`, `/domains`, `/graph`, `/sign-in`, dan `Sidebar.tsx` sudah habis.
+Halaman **Educational Psychology** yang terlihat pelajar masih menyisakan
+empat ikon literal tanpa `aria-hidden` — semuanya berada di samping teks yang
+sudah menjelaskan maknanya, sehingga pembaca layar membacakan nama ikon
+berulang. Ikon `Icon` prop `ExpandableSection` (~499) dan `ChevronDown` (~503)
+sudah `aria-hidden="true"` dan tidak boleh berubah; kontrak Michi
+(`src/components/michi/`) tidak disentuh.
 
-1. `<Menu className="h-5 w-5" />` (~189) — ikon tombol **Open menu** yang sudah
-   `aria-label="Open menu"`/`aria-expanded={open}`/`aria-controls="app-sidebar"`.
-2. `<Brain className="h-4 w-4 text-white" />` (~197) — logo brand tautan
-   `<Link to="/">` top bar mobile, di samping teks **LearnGraph**.
-3. `<Brain className="w-5 h-5 text-white" />` (~236) — logo brand drawer,
-   di samping teks **LearnGraph**.
-4. `<X className="h-5 w-5" />` (~259) — ikon tombol **Close menu** yang sudah
-   `aria-label="Close menu"`.
-5. `<LogOut className="h-3.5 w-3.5" />` (~377) — ikon tombol **Sign out** yang
-   sudah berlabel teks dan `aria-label="Sign out"`.
+1. `<ArrowRight className="rotate-[-90deg]" size={16} />` (~99) — panah di
+   dalam `BloomsPyramid`, di samping teks **Higher-order thinking**.
+2. `<Code size={16} className="text-green-400" />` (~452) — ikon di
+   `CodeLocation`, di samping teks **Where it lives in LearnGraph**.
+3. `<Brain className="w-8 h-8 text-purple-500" />` (~548) — ikon header di
+   samping `<h1>Educational Psychology</h1>`.
+4. `<RefreshCw size={16} />` (~711) — ikon di kotak hijau, di samping teks
+   **✓ Implemented in Phase 5**.
 
 Aturan:
 
 1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada kelima elemen itu; jangan menghapus/mengubah `className`,
-   ukuran ikon, atau nama komponen.
-2. Jangan menambah `type`, `aria-busy`, live region, `aria-label`,
-   `role`, `tabIndex`, atau handler baru; jangan menyentuh tombol, tautan,
-   input, teks, focus-trap, atau copy.
-3. `<Icon size={18} aria-hidden="true" />` (~333) dan kedua backdrop
-   `aria-hidden="true"` (~210, ~283) tetap persis; jangan tertukar dengan
-   ikon **Menu**/**X**.
+   `/>` pada keempat elemen; jangan menghapus/mengubah `className`, `size`,
+   atau nama komponen.
+2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
+   `tabIndex`/handler baru; jangan menyentuh tombol akordeon, tautan, emoji,
+   visual diagram, atau copy.
+3. Keenam `aria-hidden` lama (dua emoji span, dua titik warna `div`, `Icon`
+   prop, dan `ChevronDown`) tetap persis; jangan tertukar dengan `ArrowRight`/
+   `Code`/`Brain`/`RefreshCw`.
 
-Setelah: `aria-hidden` 8 (3 lama + 5 baru), ikon lucide literal tanpa
-`aria-hidden` 0 (5 literal: `Menu`, dua `Brain`, `X`, `LogOut`),
-`focus-visible` 12, `<button` 4, `type="button"` 4, `<Link` 2,
-`aria-busy` 1, `aria-live` 1, `aria-pressed` 0. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 10 (6 lama + 4 baru), ikon lucide literal tanpa
+`aria-hidden` 0 (6 literal: `ArrowRight`, `Code`, `Brain`, `RefreshCw`,
+`Icon`, `ChevronDown`), `focus-visible` 4, `<button` 2, `type="button"` 2,
+`aria-expanded` 2, `aria-controls` 2, `aria-busy` 0, `aria-live` 0, `role=` 0.
+Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah lima ikon.
-2. **Test** — buat `tests/sidebar-icon-aria-hidden.test.ts` (penjaga statis:
-   kelima literal memuat `aria-hidden="true"` tepat satu kali dan versi tanpa
-   atribut hilang, tiga `aria-hidden` lama tidak berubah, tidak ada ikon lucide
-   literal tanpa `aria-hidden`, tombol/tautan/label/focus-trap/status
-   **Signing you out…** tetap, hitungan berkas, serta tanpa
+1. Ubah empat ikon.
+2. **Test** — buat `tests/edu-psychology-icon-aria-hidden.test.ts` (penjaga
+   statis: keempat literal memuat `aria-hidden="true"` tepat satu kali dan
+   versi tanpa atribut hilang, keenam `aria-hidden` lama tidak berubah, tidak
+   ada ikon lucide literal tanpa `aria-hidden`, tombol akordeon +
+   `aria-expanded`/`aria-controls`, `PsychometricWheel`, tautan `/gaps`, dan
+   copy tetap, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/sidebar-nav-focus.test.ts` hanya menyesuaikan literal ikon brand
-   **Brain** (~112); `tests/sidebar-sign-out-focus.test.ts` dan
-   `tests/sidebar-sign-out-status.test.ts` tidak diubah dan tetap hijau.
+   `tests/edu-psychology-button-focus.test.ts` dan
+   `tests/edu-psychology-a11y.test.ts` tidak diubah dan tetap hijau.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -265,6 +263,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #250 — **Lima ikon dekoratif `Sidebar.tsx` disembunyikan dari
+  pembaca layar** — ikon **Menu** (~189) pada tombol **Open menu**, **Brain**
+  brand top bar mobile (~197), **Brain** brand drawer (~236), **X** (~259) pada
+  tombol **Close menu**, dan **LogOut** (~377) pada tombol **Sign out** kini
+  memuat `aria-hidden="true"` sebagai atribut terakhir sebelum `/>` tanpa
+  mengubah kelas/ukuran/nama komponen, jadi pembaca layar tidak lagi
+  membacakan "menu"/"brain"/"x"/"log-out" di samping label atau `aria-label`
+  yang sudah menjelaskan kontrolnya. Tiga `aria-hidden` lama (backdrop drawer,
+  `ChevronRight` header grup, `<Icon size={18}>` item navigasi) tetap persis;
+  tanpa `type`/`aria-busy`/live region/`aria-label`/`role`/`tabIndex`/handler
+  baru; focus-trap Tab + Escape, pengembalian fokus, status **Signing you
+  out…**, tombol/tautan, dan copy tetap. Hitungan berkas: `aria-hidden` 8
+  (3 lama + 5 baru), ikon lucide literal tanpa `aria-hidden` 0 (6 literal),
+  `focus-visible` 12, `<button` 4, `type="button"` 4, `<Link` 2, `aria-busy` 1,
+  `aria-live` 1, `aria-pressed` 0. Test baru
+  `tests/sidebar-icon-aria-hidden.test.ts`;
+  `tests/sidebar-nav-focus.test.ts`, `tests/sidebar-sign-out-focus.test.ts`,
+  dan `tests/sidebar-sign-out-status.test.ts` hanya menyesuaikan literal ikon
+  **Brain**/**LogOut**. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge (`TMPDIR=/tmp/opencode`).
 
 - 2026-12-01: PR #249 — **Ikon brand `Network` `/sign-in` disembunyikan dari
   pembaca layar** — `src/routes/sign-in.tsx` merender dua ikon lucide literal:
