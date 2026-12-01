@@ -109,7 +109,7 @@ describe('Sidebar: the links keep their behaviour', () => {
   it('keeps the brand link attributes, icon and label', () => {
     assert.ok(BRAND.includes('to="/"'), 'the brand link keeps its destination');
     assert.ok(BRAND.includes('activeOptions={{ exact: true }}'), 'the exact match stays');
-    assert.ok(BRAND.includes('<Brain className="h-4 w-4 text-white" />'), 'the brand icon stays');
+    assert.ok(BRAND.includes('<Brain className="h-4 w-4 text-white" aria-hidden="true" />'), 'the brand icon stays');
     assert.ok(BRAND.includes('LearnGraph'), 'the brand label stays');
   });
 

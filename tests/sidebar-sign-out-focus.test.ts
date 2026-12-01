@@ -119,7 +119,7 @@ describe('Sidebar: the Sign out button shows keyboard focus', () => {
   });
 
   it('keeps the icon and the visible label', () => {
-    assert.ok(BUTTON.includes('<LogOut className="h-3.5 w-3.5" />'), 'the icon stays');
+    assert.ok(BUTTON.includes('<LogOut className="h-3.5 w-3.5" aria-hidden="true" />'), 'the icon stays');
     assert.ok(BUTTON.includes('Sign out\n              </button>'), 'the label stays');
     assert.equal(count(sidebar, /aria-label="Sign out"/g), 1, 'the Sign out label stays once');
   });

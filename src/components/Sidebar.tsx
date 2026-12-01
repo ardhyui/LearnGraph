@@ -186,7 +186,7 @@ export function Sidebar() {
           aria-controls="app-sidebar"
           className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
         <Link
           to="/"
@@ -194,7 +194,7 @@ export function Sidebar() {
           className="flex min-w-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
-            <Brain className="h-4 w-4 text-white" />
+            <Brain className="h-4 w-4 text-white" aria-hidden="true" />
           </span>
           <span className="truncate font-bold text-sidebar-foreground">LearnGraph</span>
         </Link>
@@ -233,7 +233,7 @@ export function Sidebar() {
           >
             <div className="relative">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/25">
-                <Brain className="w-5 h-5 text-white" />
+                <Brain className="w-5 h-5 text-white" aria-hidden="true" />
               </div>
               <motion.div
                 className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400"
@@ -256,7 +256,7 @@ export function Sidebar() {
             aria-label="Close menu"
             className="lg:hidden -mr-2 -mt-1 inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -374,7 +374,7 @@ export function Sidebar() {
                 aria-busy={signingOut}
                 aria-label="Sign out"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Sign out
               </button>
             </div>
