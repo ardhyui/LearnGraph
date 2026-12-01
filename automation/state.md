@@ -1,29 +1,32 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-30 (fokus keyboard dua tombol per-baris
-halaman admin Lesson Content `src/routes/admin/content.tsx` selesai lewat
-PR #238; berikutnya: fokus keyboard tombol **Keep my account** form
-konfirmasi hapus akun `src/components/DeleteAccount.tsx`)
+Terakhir diperbarui: 2026-12-01 (fokus keyboard tombol **Keep my account**
+form konfirmasi hapus akun `src/components/DeleteAccount.tsx` selesai lewat
+PR #239; berikutnya: fokus keyboard tombol **Sign out** footer sidebar
+`src/components/Sidebar.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tombol Keep my
-account form konfirmasi hapus akun** `src/components/DeleteAccount.tsx`.
-Audit 2026-11-30 (setelah PR #238): satu tombol literal di form konfirmasi
-belum punya `:focus-visible` — **Keep my account** — sementara tombol
-**Delete my account…** (~62), submit **Delete my account and all data**
-(~102), serta kedua input (password dan kata konfirmasi) sudah memakai
-pasangan `focus:outline-none focus-visible:ring-2 …`, sehingga pengguna
-keyboard yang menekan Tab dari input konfirmasi ke tombol batal tidak
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tombol Sign out
+footer sidebar** `src/components/Sidebar.tsx`. Audit 2026-11-30 (setelah
+PR #238) menemukan dua tombol yang klaim lama "sudah berfokus" ternyata
+keliru — **Keep my account** `DeleteAccount.tsx` (selesai PR #239) dan
+**Sign out** footer sidebar. Tombol **Sign out** (~369) memakai kelas
+literal tanpa `:focus-visible` dan tanpa kelas `btn`, sementara tombol
+menu mobile (**Open menu** ~182), tombol tutup drawer (**Close menu**
+~254), dan header grup collapsible (`aria-expanded` ~274) sudah memakai
+pasangan `focus-visible:outline-2 focus-visible:outline-primary`, dan
+kedua `<Link>` (brand serta item nav) juga sudah (PR #211), sehingga
+pengguna keyboard yang menekan Tab ke tombol **Sign out** di footer tidak
 melihat indikator fokus. Kontrak Michi (`src/components/michi/`) tetap
 jangan disentuh.
 
-1. **Keep my account** (~111), `type="button"`, handler `onClick={() => {
-   setOpen(false); setPassword(''); setConfirmText(''); setError(null); }}`,
-   `disabled={busy}`, tanpa `aria-busy`, kelas literal persis
-   `inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm
-   font-medium text-muted-foreground hover:bg-primary/10
-   hover:text-foreground disabled:opacity-60`.
+1. **Sign out** (~369), `type="button"`, handler `onClick={handleSignOut}`,
+   urutan atribut `type` → `onClick` → `className` → `disabled` →
+   `aria-busy` → `aria-label`, `disabled={signingOut}`,
+   `aria-busy={signingOut}`, `aria-label="Sign out"`, ikon `LogOut`
+   `h-3.5 w-3.5`, kelas literal persis `flex items-center gap-1 text-xs
+   text-muted-foreground hover:text-foreground`.
 
 Aturan:
 
@@ -31,32 +34,38 @@ Aturan:
    **akhir** kelas literal tombol itu (tanpa menghapus/mengurutkan ulang
    kelas lama).
 2. Jangan menambah `type`, `aria-busy`, live region, `tabIndex`, atau
-   `aria-pressed` baru; tombol tetap tanpa `aria-busy`.
-3. Jangan ubah handler, `disabled={busy}`, label, tombol **Delete my
-   account…** dan submit **Delete my account and all data** beserta
-   `disabled={busy}`/`aria-busy={busy}`/spinner `Loader2`, kedua input
-   beserta `htmlFor`/`useId`, tautan **How your data is handled**, galat
-   `role="alert"`, baris status `sr-only` **Deleting your account…**,
-   `data-testid="delete-account"`, atau copy mana pun.
+   `aria-pressed` baru.
+3. Jangan ubah handler, `disabled`/`aria-busy`/`aria-label`, urutan
+   atribut, ikon `LogOut` + label **Sign out**, focus-trap drawer beserta
+   pemulihan fokusnya, tombol menu/tutup/header grup yang sudah berfokus,
+   kedua `<Link>`, baris status `sr-only` **Signing you out…** (PR #208),
+   ThemeToggle, atau copy mana pun.
 
-Setelah: `focus-visible` 11 (9 lama + 2 baru), `<button` 3,
-`type="button"` 2, `type="submit"` 1, `aria-busy=` 1, `aria-live=` 1,
-`disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 12 (10 lama + 2 baru), `<button` 4,
+`type="button"` 4, `type="submit"` 0, `aria-busy=` 1, `aria-live=` 1,
+`disabled=` 2 (satu `disabled={signingOut}` + satu substring
+`aria-disabled` milik header grup), `aria-pressed` 0. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
 1. Ubah satu tombol.
-2. **Test** — buat `tests/delete-account-keep-focus.test.ts` (penjaga
-   statis: tombol memuat kelas persis yang berakhir pasangan fokus tepat
-   satu kali, `type="button"` sebagai atribut pertama serta sebelum
-   handler/kelas, handler/`disabled`/label utuh dan tetap tanpa
-   `aria-busy`, kedua tombol dan kedua input berfokus lama tidak berubah,
-   baris status `sr-only` dan galat `role="alert"` tetap, hitungan berkas,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/delete-account-pending-status.test.ts` hanya menyesuaikan
-   literal kelas **Keep my account** (~baris 88).
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
-   smoke 2748 tetap.
+2. **Test** — buat `tests/sidebar-sign-out-focus.test.ts` (penjaga statis:
+   tombol memuat kelas persis yang berakhir pasangan fokus tepat satu
+   kali, `type="button"` sebagai atribut pertama serta sebelum
+   handler/kelas, handler/`disabled`/`aria-busy`/`aria-label`/ikon/label
+   utuh dan urut, baris status `sr-only` dan footer tetap, tombol
+   menu/tutup/header grup serta kedua `<Link>` berfokus lama tidak
+   berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/sidebar-sign-out-status.test.ts` hanya menyesuaikan literal
+   kelas **Sign out** (~baris 59); `tests/sidebar-nav-focus.test.ts` hanya
+   menyesuaikan hitungan `focus-visible` 10→12 beserta komentarnya
+   ("five focus pairs: three buttons and two links" → enam pasangan);
+   `tests/navigation-direct.test.ts` tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke mengklik **Sign out** tanpa
+   menekan Tab; kelas tidak mengubah perilaku); penjaga baris smoke 2748
+   tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -147,8 +156,16 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      dua tombol: **Keep my account** `src/components/DeleteAccount.tsx`
      dan **Sign out** footer `src/components/Sidebar.tsx` — keduanya
      kelas literal tanpa `:focus-visible` dan tanpa kelas `btn`. Kandidat
-     fokus berikutnya: tombol **Keep my account** `DeleteAccount.tsx`
-     (lihat Tugas berikutnya), lalu tombol **Sign out** `Sidebar.tsx`.
+     fokus berikutnya: tombol **Sign out** `Sidebar.tsx` (lihat Tugas
+     berikutnya). Audit 2026-12-01 (setelah PR #239): antrean tombol
+     tanpa fokus yang diketahui tinggal **Sign out**. Kandidat fokus
+     sesudahnya: tujuh tautan halaman `/privacy`
+     `src/routes/privacy.tsx` — `<Link to="/">` back (~26) dan enam
+     tautan TOC `<a href="#privacy-…">` (~39–64), semuanya kelas literal
+     `text-sm font-medium text-primary hover:underline` tanpa
+     `:focus-visible` (regex `tests/privacy-toc.test.ts` ~baris 79 ikut
+     mengunci kelas itu; smoke membuka `/privacy` dan mengecek TOC tanpa
+     menekan Tab).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -232,6 +249,38 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-01: PR #239 — **Fokus keyboard pada tombol Keep my account form
+  konfirmasi hapus akun** — tombol batal **Keep my account** (~112) di
+  `src/components/DeleteAccount.tsx` kini mengakhiri kelas literalnya
+  dengan `focus-visible:outline-2 focus-visible:outline-primary`, jadi
+  pengguna keyboard yang menekan Tab dari input konfirmasi kata DELETE ke
+  tombol batal melihat indikator fokus; pemicu **Delete my account…**,
+  submit **Delete my account and all data**, dan kedua input sudah lama
+  memakai `focus-visible:ring-2`. Tanpa penambahan `type`/`aria-busy`/
+  live region/`tabIndex`/`aria-pressed` — tombol tetap tanpa `aria-busy`.
+  Handler reset (`setOpen(false)`/`setPassword('')`/`setConfirmText('')`/
+  `setError(null)`), `disabled={busy}`, urutan atribut `type` → `onClick`
+  → `disabled` → `className`, label, spinner `Loader2`, kedua input
+  beserta `htmlFor`/`useId`, tautan **How your data is handled**, galat
+  `role="alert"`, baris status `sr-only` **Deleting your account…**, dan
+  `data-testid="delete-account"` tetap. Hitungan berkas: `focus-visible`
+  11, `<button` 3, `type="button"` 2, `type="submit"` 1, `aria-busy=` 1,
+  `aria-live=` 1, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/delete-account-keep-focus.test.ts` (penjaga statis kelas persis +
+  urutan atribut, perilaku, struktur, hitungan, tanpa jalur data baru);
+  `tests/delete-account-pending-status.test.ts` hanya menyesuaikan
+  literal kelas tombol. Tanpa cek smoke baru; penjaga baris smoke 2748
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci`
+  utuh hijau sebelum merge (`TMPDIR=/tmp/opencode`; `CI_PORT=9621
+  CI_PREVIEW_PORT=9623`; install 27s, typecheck 47s, lint 0 warning,
+  2522 test, build, bundle budget, CSP, smoke Playwright + PGlite 893s).
+  Catatan lingkungan: salinan `state.md` di worktree sesi ini tertinggal
+  di PR #234 saat sesi mulai (tugas "learn.$conceptId" sudah selesai lewat
+  PR #235–#238 di `origin/main`), jadi tugas diambil dari `state.md`
+  terbaru `origin/main` (tombol **Keep my account**) dan branch dibuat
+  dari sana sebagai `feat/delete-account-keep-focus-5` (varian -1 s/d -4
+  sudah dipegang worktree lain tanpa commit).
 
 - 2026-11-30: PR #238 — **Fokus keyboard pada dua tombol per-baris
   halaman admin Lesson Content** — tombol **Edit ${c.title}** (~368) dan
