@@ -83,7 +83,7 @@ const REMAINING = [
 describe('/profile remaining buttons: type="button" comes first', () => {
   it('renders twenty button openings, all twenty typed', () => {
     assert.equal(tags.length, 20);
-    assert.equal(count(page, /type="button"/g), 20);
+    assert.equal(count(page, /type="button"/g), 23);
     assert.equal(count(page, /type="submit"/g), 0);
   });
 
@@ -96,8 +96,8 @@ describe('/profile remaining buttons: type="button" comes first', () => {
 
 describe('/profile remaining buttons: every class ends in the focus pair', () => {
   it('adds exactly two focus utilities to each of the twenty buttons', () => {
-    assert.equal(count(page, /focus-visible/g), 43, 'one summary with three + twenty buttons with two');
-    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 20, 'one pair per button');
+    assert.equal(count(page, /focus-visible/g), 49, 'one summary with three + twenty buttons with two + three motion buttons');
+    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 23, 'one pair per button or motion button');
   });
 
   it('ends each of the four literal classes with the pair before the closing quote', () => {

@@ -81,11 +81,14 @@ describe('/profile: the Save Profile button announces its busy state', () => {
   it('keeps the classes, icon and label of Save Profile untouched', () => {
     assert.ok(
       SAVE_PROFILE.includes(
-        'className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-purple-500 text-white font-medium shadow-lg shadow-primary/25 flex items-center gap-2 disabled:opacity-50"',
+        'className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-purple-500 text-white font-medium shadow-lg shadow-primary/25 flex items-center gap-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary"',
       ),
       'the button classes stay',
     );
-    assert.ok(SAVE_PROFILE.includes('<Save className="w-5 h-5" />'), 'the button icon stays');
+    assert.ok(
+      SAVE_PROFILE.includes('<Save className="w-5 h-5" aria-hidden="true" />'),
+      'the button icon stays hidden from screen readers',
+    );
     assert.ok(SAVE_PROFILE.includes("{saving ? 'Saving...' : 'Save Profile'}"), 'the label stays');
   });
 
