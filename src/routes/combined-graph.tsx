@@ -132,7 +132,7 @@ function LearnerNode({ data }: { data: Record<string, unknown> }) {
     >
       <Handle type="source" position={Position.Right} className="w-3 h-3 !bg-indigo-500" />
       <div className="flex items-center gap-2 mb-1">
-        <User size={16} className="text-indigo-600 dark:text-indigo-400" />
+        <User size={16} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
         <span className="font-bold text-indigo-700 dark:text-indigo-300">{data.label as string}</span>
       </div>
       <div className="text-xs text-muted-foreground">Learner Profile</div>
@@ -437,7 +437,7 @@ function CombinedGraphPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -473,7 +473,7 @@ function CombinedGraphPage() {
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 shadow-lg shadow-purple-500/25"
               >
-                <Layers className="w-6 h-6 text-white" />
+                <Layers className="w-6 h-6 text-white" aria-hidden="true" />
               </motion.div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-foreground">
@@ -606,7 +606,7 @@ function CombinedGraphPage() {
               animate={{ opacity: 1 }}
               className="glass-card p-12 text-center"
             >
-              <User className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <User className="w-12 h-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
               <h3 className="text-lg font-semibold text-foreground mb-2">Select a Learner</h3>
               <p className="text-muted-foreground">
                 Choose a learner from the dropdown above to visualize their complete profile across both graphs.
@@ -618,7 +618,7 @@ function CombinedGraphPage() {
               animate={{ opacity: 1 }}
               className="glass-card p-12 text-center"
             >
-              <RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto mb-4" />
+              <RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto mb-4" aria-hidden="true" />
               <p className="text-muted-foreground">Loading combined graph...</p>
             </motion.div>
           ) : (
@@ -675,7 +675,7 @@ function CombinedGraphPage() {
                   {/* Graph A */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm font-medium text-purple-600 dark:text-purple-400">
-                      <Brain size={16} />
+                      <Brain size={16} aria-hidden="true" />
                       Graph A: Learner Model
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -694,7 +694,7 @@ function CombinedGraphPage() {
                   {/* Graph B */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400">
-                      <Network size={16} />
+                      <Network size={16} aria-hidden="true" />
                       Graph B: Knowledge Model
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -713,7 +713,7 @@ function CombinedGraphPage() {
                   {/* Bridge */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm font-medium text-pink-600 dark:text-pink-400">
-                      <ArrowRight size={16} />
+                      <ArrowRight size={16} aria-hidden="true" />
                       Knowledge State Bridge
                     </div>
                     <div className="text-xs text-muted-foreground">

@@ -157,7 +157,10 @@ describe('combined graph toolbar: decorative icons are hidden', () => {
       11,
     );
     assert.equal(count(toolbar, /aria-hidden="true"/g), 11);
-    assert.equal(count(page, /aria-hidden="true"/g), 11);
+    // Page-wide, the eight decorative icons outside the toolbar (learner
+    // node, database error, header, empty state, spinner and legend) are
+    // hidden too — see tests/combined-graph-icon-aria-hidden.test.ts.
+    assert.equal(count(page, /aria-hidden="true"/g), 19);
   });
 
   it('adds no pressed state to the Refresh button', () => {
