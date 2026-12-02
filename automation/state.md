@@ -1,94 +1,91 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (delapan ikon empat kartu ringkasan
-`/data-entry` disembunyikan lewat PR #267; berikutnya: delapan ikon
-heading empat seksi `/data-entry` — `FileText`/`Plus`)
+Terakhir diperbarui: 2026-12-03 (delapan ikon heading empat seksi
+`/data-entry` disembunyikan lewat PR #268; berikutnya: empat ikon intro,
+toggle Form/JSON, dan heading psikometrik `/data-entry` — `Sparkles`/
+`FileText w-3`/`Code w-3`/`Brain`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada delapan
-ikon lucide `<h2>` heading empat seksi `src/routes/data-entry.tsx`**
-(~803–~1687). Pecahan ketiga audit 2026-12-03: setelah empat ikon atas
-(PR #266) dan delapan ikon empat kartu ringkasan (PR #267) disembunyikan,
-15 ikon literal tanpa `aria-hidden` tersisa di berkas ini; pecahan ini
-mengambil kedelapan ikon heading seksi — empat `FileText` heading
-dokumentasi (**Learner Data Structure**/**Concept Data Structure**/
-**Prerequisite Edge Structure**/**Knowledge State Structure**) dan empat
-`Plus` heading formulir (**Add New Learner**/**Add New Concept**/**Add
-Prerequisite Edge**/**Add/Update Knowledge State**). Kedelapanannya
-dekoratif — duduk di dalam `<h2 className="text-lg font-bold
-text-foreground mb-4 flex items-center gap-2">` (varian `flex items-center
-gap-2` tanpa `mb-4` untuk **Add New Learner**, di dalam pembungkus
-`flex items-center justify-between mb-4` bersama toggle Form/JSON) di
-samping teks heading yang sudah menyampaikan maknanya, sehingga tanpa
-`aria-hidden` pembaca layar membacakan nama ikon ("file-text", "plus")
-sebelum heading.
+Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada empat
+ikon lucide tersisa yang dekoratif `src/routes/data-entry.tsx`** (~562,
+~868, ~882, ~1068). Pecahan keempat audit 2026-12-03: setelah empat ikon
+atas (PR #266), delapan ikon empat kartu ringkasan (PR #267), dan delapan
+ikon heading empat seksi (PR #268) disembunyikan, tujuh ikon literal tanpa
+`aria-hidden` tersisa di berkas ini; pecahan ini mengambil empat yang
+jelas dekoratif karena teks di sampingnya sudah menyampaikan maknanya:
+`Sparkles` di dalam pembungkus gradien intro di samping `<h2>` **Welcome
+to LearnGraph Data Entry**, `FileText w-3 h-3` dan `Code w-3 h-3` di dalam
+tombol toggle **Form**/**JSON** (mode input learner) di samping teks
+tombolnya, serta `Brain` pada heading `<h3>` **Psychometric Scores
+(Optional) — 39 Domains** — sehingga tanpa `aria-hidden` pembaca layar
+membacakan nama ikon ("sparkles", "file-text", "code", "brain") di samping
+teks pendampingnya.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada kedelapan tag literal; varian dibedakan hanya warna):
+`/>` pada empat tag literal):
 
-1. `<FileText className="w-5 h-5 text-emerald-500" />` (~803), heading
-   **Learner Data Structure** (kartu Documentation seksi learners).
-2. `<Plus className="w-5 h-5 text-emerald-500" />` (~852), heading
-   **Add New Learner** (kartu Form seksi learners).
-3. `<FileText className="w-5 h-5 text-purple-500" />` (~1196), heading
-   **Concept Data Structure**.
-4. `<Plus className="w-5 h-5 text-purple-500" />` (~1237), heading
-   **Add New Concept**.
-5. `<FileText className="w-5 h-5 text-amber-500" />` (~1421), heading
-   **Prerequisite Edge Structure**.
-6. `<Plus className="w-5 h-5 text-amber-500" />` (~1480), heading
-   **Add Prerequisite Edge**.
-7. `<FileText className="w-5 h-5 text-cyan-500" />` (~1634), heading
-   **Knowledge State Structure**.
-8. `<Plus className="w-5 h-5 text-cyan-500" />` (~1687), heading
-   **Add/Update Knowledge State**.
+1. `<Sparkles className="w-6 h-6 text-white" />` (~562), di dalam
+   pembungkus `p-3 rounded-xl bg-gradient-to-br from-indigo-500
+   to-purple-600 shadow-lg shadow-indigo-500/25` kartu Introduction,
+   sebelum `<h2>` **Welcome to LearnGraph Data Entry**.
+2. `<FileText className="w-3 h-3 inline mr-1" />` (~868), di dalam tombol
+   toggle **Form** (`onClick={() => setLearnerInputMode('form')}`), di
+   samping teks **Form**.
+3. `<Code className="w-3 h-3 inline mr-1" />` (~882), di dalam tombol
+   toggle **JSON** (`onClick={() => setLearnerInputMode('json')}`), di
+   samping teks **JSON**.
+4. `<Brain className="w-4 h-4" />` (~1068), heading `<h3>` **Psychometric
+   Scores (Optional) — 39 Domains** (kelas `text-sm font-semibold
+   text-emerald-500 dark:text-emerald-400 border-b border-border pb-1
+   flex items-center gap-2`).
 
 Aturan:
 
 1. Jangan menghapus/mengubah `className`, ukuran, warna, atau nama
-   komponen; jangan menyentuh kartu pembungkus (`<motion.div
-   variants={itemVariants} className="glass-card p-6">`), heading `<h2>`,
-   isi dokumentasi (Required Fields, blok `<code>`), form, tombol submit,
-   toggle Form/JSON, atau copy mana pun.
+   komponen; jangan menyentuh kartu intro `<motion.div
+   variants={itemVariants} className="glass-card p-6">`, pembungkus
+   gradien, `<h2>`/paragraf intro, tombol toggle (type/`onClick`/`cn(...)`
+   beserta pasangan fokusnya), heading `<h3>` psikometrik, isi skor, form,
+   atau copy mana pun.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
    `tabIndex`/handler baru.
-3. Ikon yang sudah tersembunyi tidak boleh berubah: 17 pemakaian
-   tersembunyi saat ini (`Check`/`AlertCircle w-5 h-5` banner,
-   `AlertCircle w-8 h-8` layar galat DB, `Database w-6 h-6` header,
-   `Info`/`Network` heading kartu overview, template `<Icon>` tab
-   kategori, dua `Plus w-3 h-3`, dan delapan ikon empat kartu ringkasan).
-   Ikon lain yang belum tersembunyi sengaja dibiarkan untuk pecahan
-   berikutnya dan dikunci test: `Sparkles` (~562, pembungkus gradien intro),
-   `FileText w-3 h-3 inline mr-1` (~868) dan `Code w-3 h-3 inline mr-1`
-   (~882) di dalam tombol toggle **Form**/**JSON**, `Brain w-4 h-4`
-   (~1068, heading **Psychometric Scores (Optional) — 39 Domains**),
-   `ChevronDown w-4 h-4` (~1085)/`ChevronRight w-4 h-4` (~1087) akordeon
-   kategori psikometrik, dan `ChevronDown w-6 h-6 animate-bounce` (~1510,
-   konektor "leads to" antar field prerequisite).
+3. Ikon yang sudah tersembunyi tidak boleh berubah: 25 pemakaian
+   tersembunyi saat ini (banner `Check`/`AlertCircle w-5 h-5`, layar galat
+   `AlertCircle w-8 h-8`, `Database w-6 h-6` header, `Info`/`Network`
+   heading kartu overview, template `<Icon>` tab kategori, dua
+   `Plus w-3 h-3`, delapan ikon empat kartu ringkasan, dan delapan ikon
+   heading empat seksi). Tiga ikon sisa sengaja dibiarkan dan dikunci
+   test: `ChevronDown w-4 h-4` (~1085)/`ChevronRight w-4 h-4` (~1087)
+   akordeon kategori psikometrik — dua-duanya indikator satu-satunya
+   keadaan bentang/tutup (header akordeon belum ber-`aria-expanded`),
+   sembunyikan hanya bila kelak `aria-expanded` ditambahkan dulu (pekerjaan
+   terpisah, aturan penambahan atribut berlaku) — dan
+   `ChevronDown w-6 h-6 animate-bounce` (~1510, konektor "leads to" antar
+   field prerequisite).
 
-Setelah: `aria-hidden` 25 (17 lama + 8 baru; 25 baris); 32 pemakaian ikon
-(25 tersembunyi, 7 belum). Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 29 (25 lama + 4 baru; 29 baris); 32 pemakaian ikon
+(29 tersembunyi, 3 belum). Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah kedelapan literal tersebut.
-2. **Test** — buat `tests/data-entry-section-heading-icon-aria-hidden.test.ts`
-   (penjaga statis: kedelapan tag memuat `aria-hidden="true"` tepat satu
-   kali dan versi tanpa atribut hilang, 17 pemakaian tersembunyi lama tidak
-   berubah, inventaris 32/25/7, ikon sisa tetap tanpa atribut, struktur
-   kartu Documentation/Form + heading/teks pendamping tetap, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). Sesuaikan test lama: 
-   `tests/data-entry-summary-card-icon-aria-hidden.test.ts` (LEFT_VISIBLE
-   15 → 7, inventaris 32/17/15 → 32/25/7, hitungan `aria-hidden` 17 → 25
-   okurensi dan 25 baris) dan
-   `tests/data-entry-top-icon-aria-hidden.test.ts` (inventaris 17/15 →
-   25/7, hitungan `aria-hidden` 17 → 25 okurensi dan baris). Cek dulu
+1. Ubah empat literal tersebut.
+2. **Test** — buat `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts`
+   (penjaga statis: keempat tag memuat `aria-hidden="true"` tepat satu
+   kali dan versi tanpa atribut hilang, 25 pemakaian tersembunyi lama
+   tidak berubah, inventaris 32/29/3, tiga ikon sisa tetap tanpa atribut,
+   struktur kartu intro + pembungkus gradien + heading/tombol toggle +
+   heading psikometrik tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan test
+   lama: `tests/data-entry-summary-card-icon-aria-hidden.test.ts`,
+   `tests/data-entry-top-icon-aria-hidden.test.ts`, dan
+   `tests/data-entry-section-heading-icon-aria-hidden.test.ts`
+   (LEFT_VISIBLE 7 → 3, inventaris 32/25/7 → 32/29/3, hitungan
+   `aria-hidden` 25 → 29 okurensi dan 29 baris). Cek dulu
    `tests/data-entry-button-focus.test.ts` dan empat test
    `tests/data-entry-*-save-status.test.ts` (mengunci tombol submit/label,
-   bukan ikon heading — tidak terpengaruh); hanya sesuaikan hitungan
-   literal yang memang berubah.
+   bukan ikon — tidak terpengaruh); hanya sesuaikan hitungan literal yang
+   memang berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -217,13 +214,16 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       55 pemakaian lucide tersembunyi — 53 literal + dua template `<Icon>`),
       `data-entry.tsx` (32 pemakaian ikon; pecahan pertama empat ikon atas
       lewat PR #266, pecahan kedua delapan ikon empat kartu ringkasan lewat
-      PR #267 — sisa 15 belum tersembunyi: delapan ikon `FileText`/`Plus`
-      heading empat seksi, `Sparkles` intro ~562, `FileText w-3 h-3`/`Code
-      w-3 h-3` toggle Form/JSON ~868/~882, `Brain` ~1068,
-      `ChevronDown`/`ChevronRight` akordeon kategori ~1085/~1087, dan
-      `ChevronDown w-6 h-6 animate-bounce` ~1510 — pola chevron akordeon
-      sudah `aria-hidden` di `profile.tsx`/`edu-psychology.tsx`; pecahan
-      ketiga delapan ikon heading seksi, lihat Tugas berikutnya), dan satu `AlertCircle` galat DB di masing-masing
+      PR #267, pecahan ketiga delapan ikon `FileText`/`Plus` heading empat
+      seksi lewat PR #268 — sisa tujuh belum tersembunyi: `Sparkles`
+      intro ~562, `FileText w-3 h-3`/`Code w-3 h-3` toggle Form/JSON
+      ~868/~882, `Brain` ~1068, `ChevronDown`/`ChevronRight` akordeon
+      kategori ~1085/~1087, dan `ChevronDown w-6 h-6 animate-bounce`
+      ~1510; pecahan keempat empat ikon dekoratif (`Sparkles`, kedua ikon
+      toggle, `Brain`) — lihat Tugas berikutnya; dua chevron akordeon
+      menunggu `aria-expanded` pada header dulu — pola chevron akordeon
+      sudah `aria-hidden` di `profile.tsx`/`edu-psychology.tsx` yang
+      header-nya ber-`aria-expanded`), dan satu `AlertCircle` galat DB di masing-masing
       `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178) selesai
       lewat PR #265; `Network` brand `/sign-in` (~100) selesai lewat
       PR #249.
@@ -318,6 +318,40 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #268 — **Delapan ikon heading empat seksi halaman Data
+  Entry disembunyikan dari pembaca layar** — kedelapan tag lucide
+  `FileText`/`Plus` `w-5 h-5` heading `<h2>` empat seksi
+  `src/routes/data-entry.tsx` (~803, ~852, ~1196, ~1237, ~1421, ~1480,
+  ~1634, ~1687 — empat warna: emerald/purple/amber/cyan) kini memuat
+  `aria-hidden="true"` sebagai atribut terakhir sebelum `/>` tanpa
+  mengubah kelas/ukuran/warna/nama komponen, sehingga pembaca layar tidak
+  lagi membacakan nama ikon ("file-text", "plus") sebelum heading
+  **Learner Data Structure**/**Add New Learner**/**Concept Data
+  Structure**/**Add New Concept**/**Prerequisite Edge Structure**/**Add
+  Prerequisite Edge**/**Knowledge State Structure**/**Add/Update
+  Knowledge State** yang sudah menyampaikan maknanya. Heading Form
+  learners tetap bersarang di pembungkus `flex items-center justify-between
+  mb-4` bersama toggle Form/JSON. 17 pemakaian tersembunyi lama (banner,
+  layar galat DB, header, kartu overview, template tab, dua `Plus w-3
+  h-3`, delapan ikon kartu ringkasan) tidak berubah; tujuh ikon sisa
+  (`Sparkles`, `FileText w-3 h-3`, `Code w-3 h-3`, `Brain`, dua chevron
+  akordeon psikometrik, `ChevronDown w-6 h-6 animate-bounce`) sengaja
+  dibiarkan dan dikunci test. Hitungan berkas sesudah: 32 pemakaian ikon
+  (25 tersembunyi, 7 belum), `aria-hidden` 25 (25 baris). Test baru
+  `tests/data-entry-section-heading-icon-aria-hidden.test.ts` (penjaga
+  statis kelas persis + struktur kartu Documentation/Form + heading/teks
+  pendamping + Required Fields + toggle Form/JSON + inventaris + hitungan
+  berkas, tanpa jalur data baru);
+  `tests/data-entry-summary-card-icon-aria-hidden.test.ts` dan
+  `tests/data-entry-top-icon-aria-hidden.test.ts` hanya menghapus delapan
+  ikon heading dari LEFT_VISIBLE (15 → 7), inventaris 32/17/15 → 32/25/7,
+  serta hitungan `aria-hidden` 17 → 25 okurensi dan 25 baris. Tanpa cek
+  smoke baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; `CI_PORT=9791
+  CI_PREVIEW_PORT=9793`; install 21s, typecheck 44s, lint 0 warning, 2763
+  test, build, bundle budget, CSP, smoke Playwright + PGlite).
 
 - 2026-12-03: PR #267 — **Delapan ikon empat kartu Data Type Summary Cards
   halaman Data Entry disembunyikan dari pembaca layar** — kedelapan tag
