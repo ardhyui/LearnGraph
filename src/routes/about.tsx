@@ -368,23 +368,23 @@ function AboutPage() {
                   </h3>
                   <ul className="space-y-3 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
-                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>PostgreSQL</strong> — Graph data stored per account (Kysely, PGlite in local dev)</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>Better Auth</strong> — Email/password sign-in, data scoped to your account</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>No server calls</strong> — All graph operations happen locally</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>Open source</strong> — Verify our privacy claims yourself</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>Custom Graph DB</strong> — 2,000+ line dual-graph engine with zero external dependencies</span>
                     </li>
                   </ul>
@@ -938,19 +938,19 @@ function AboutPage() {
                 </p>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <span><strong>High neuroticism + difficult concept</strong> → Lower readiness score, recommend easier prerequisite first</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <span><strong>Visual learner + abstract concept</strong> → Add VISUAL_REPRESENTATION scaffolding strategy</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <span><strong>Low self-efficacy</strong> → Include WORKED_EXAMPLES and gentle encouragement in AI context</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                     <span><strong>High extraversion</strong> → Recommend PEER_DISCUSSION and COLLABORATIVE activities</span>
                   </li>
                 </ul>

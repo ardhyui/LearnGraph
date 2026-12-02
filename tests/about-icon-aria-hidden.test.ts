@@ -15,13 +15,15 @@
  *
  * The 2026-12-02 follow-up cycle then hid the seven icons of the **Privacy
  * First** card (a `ShieldCheck`, five `CheckCircle2` bullets and a `Database`),
- * taking the inventory to fourteen hidden and forty-one unhidden usages.
+ * and the next cycle hid the nine `ChevronRight` bullets of **Technical
+ * Implementation** and **How LearnGraph Uses This Data**, taking the inventory
+ * to twenty-three hidden and thirty-two unhidden usages.
  *
  * The rest of the page's icons are the scope of later cycles and stay
  * unhidden on purpose, so this file locks exactly six additions plus the
  * privacy slice: the tags with `aria-hidden="true"` as their last attribute,
  * the versions without it gone, the table-of-contents `ChevronRight` untouched,
- * and the count of remaining unhidden icons (41) unchanged. It also keeps the
+ * and the count of remaining unhidden icons (32) unchanged. It also keeps the
  * classes, sizes and the text next to every icon, the file-wide attribute
  * counts, and confirms that no data path was added.
  */
@@ -94,7 +96,6 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
 const STILL_UNHIDDEN: Array<[string, number]> = [
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
   ['<XCircle className="w-5 h-5 text-red-500" />', 1],
-  ['<ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />', 9],
 ];
 
 /** Every lucide icon usage rendered by the page, literals and templates. */
@@ -149,8 +150,8 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 14, 'one old, six top and seven privacy icon usages are hidden');
-    assert.equal(unhidden.length, 41, 'forty-one icons stay visible for later cycles');
+    assert.equal(hidden.length, 23, 'one old, six top, seven privacy and nine chevron usages are hidden');
+    assert.equal(unhidden.length, 32, 'thirty-two icons stay visible for later cycles');
     for (const tag of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -173,9 +174,9 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
 
 describe('/about icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 14, 'one old, six top and seven privacy aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 23, 'one old, six top, seven privacy and nine chevron aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
+    assert.equal(ariaHiddenLines, 23, 'twenty-three lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');

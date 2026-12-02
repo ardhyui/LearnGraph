@@ -11,9 +11,12 @@
  * Implementation**. All seven sit next to text that already carries the
  * meaning, so they are purely decorative.
  *
+ * A later cycle hid the nine `ChevronRight` list bullets, taking the inventory
+ * to twenty-three hidden and thirty-two unhidden usages.
+ *
  * This file locks exactly those seven additions: the tags with
  * `aria-hidden="true"` as their last attribute, the versions without it gone,
- * the lookalike variants untouched, the remaining unhidden inventory (41), the
+ * the lookalike variants untouched, the remaining unhidden inventory (32), the
  * text of the checklist and the two headings, the file-wide attribute counts,
  * and confirms that no data path was added.
  */
@@ -55,7 +58,6 @@ const STILL_UNHIDDEN: Array<[string, number]> = [
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
   ['<Database className="w-6 h-6 text-white" />', 1],
   ['<Database className="w-5 h-5 text-indigo-500" />', 1],
-  ['<ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />', 9],
 ];
 
 /** Every lucide icon usage rendered by the page, literals and templates. */
@@ -91,8 +93,8 @@ describe('/about Privacy First icons: hidden from screen readers', () => {
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 14, 'seven old plus seven new icon usages are hidden');
-    assert.equal(unhidden.length, 41, 'forty-one icons stay visible for later cycles');
+    assert.equal(hidden.length, 23, 'seven old plus seven new, plus the nine chevron usages are hidden');
+    assert.equal(unhidden.length, 32, 'thirty-two icons stay visible for later cycles');
     for (const [tag] of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -116,9 +118,9 @@ describe('/about Privacy First icons: hidden from screen readers', () => {
 
 describe('/about Privacy First icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 14, 'seven old plus seven new aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 23, 'seven old plus seven new, plus nine chevron aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
+    assert.equal(ariaHiddenLines, 23, 'twenty-three lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
