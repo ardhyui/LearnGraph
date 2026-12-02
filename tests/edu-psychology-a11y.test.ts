@@ -168,8 +168,9 @@ describe('edu-psychology: decorative icons are hidden', () => {
     // Both colour dots (grid + quick reference) stay decorative.
     assert.equal(count(wheel, /className="w-3 h-3 rounded-full"[\s\S]*?aria-hidden="true"/g), 1);
     assert.equal(count(wheel, /className="w-2 h-2 rounded-full flex-shrink-0"[\s\S]*?aria-hidden="true"/g), 1);
-    // Six decorative icons on the page: two in the section, four in the wheel.
-    assert.equal(count(page, /aria-hidden="true"/g), 6);
+    // Ten decorative icons on the page: two in the section, four in the wheel,
+    // plus ArrowRight/Code/Brain/RefreshCw hidden next to their text labels.
+    assert.equal(count(page, /aria-hidden="true"/g), 10);
   });
 
   it('adds no live region, role or focus change', () => {

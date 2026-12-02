@@ -96,7 +96,7 @@ function BloomsPyramid() {
       ))}
       <div className="mt-4 text-center">
         <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-          <ArrowRight className="rotate-[-90deg]" size={16} />
+          <ArrowRight className="rotate-[-90deg]" size={16} aria-hidden="true" />
           <span>Higher-order thinking</span>
         </div>
       </div>
@@ -449,7 +449,7 @@ function CodeLocation({ file, description, endpoint }: { file: string; descripti
   return (
     <div className="bg-gray-900 rounded-lg p-4 mt-4">
       <div className="flex items-center gap-2 mb-2">
-        <Code size={16} className="text-green-400" />
+        <Code size={16} className="text-green-400" aria-hidden="true" />
         <span className="text-green-400 font-mono text-sm">Where it lives in LearnGraph</span>
       </div>
       <div className="font-mono text-sm">
@@ -545,7 +545,7 @@ function EduPsychologyPage() {
           >
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2.5 rounded-xl bg-purple-500/10">
-                <Brain className="w-8 h-8 text-purple-500" />
+                <Brain className="w-8 h-8 text-purple-500" aria-hidden="true" />
               </div>
               <h1 className="text-3xl font-bold text-foreground">Educational Psychology</h1>
             </div>
@@ -708,7 +708,7 @@ function EduPsychologyPage() {
 
               <div className="mt-4 bg-green-500/10 border border-green-500/30 rounded-lg p-3">
                 <div className="flex items-center gap-2 text-green-700 dark:text-green-300">
-                  <RefreshCw size={16} />
+                  <RefreshCw size={16} aria-hidden="true" />
                   <span className="font-medium">✓ Implemented in Phase 5</span>
                 </div>
                 <p className="text-sm text-green-600 dark:text-green-400 mt-1">

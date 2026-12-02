@@ -203,7 +203,7 @@ describe('EduPsychology: the file counts stay locked', () => {
     assert.equal(count(page, /type="button"/g), 2, 'both buttons stay plain buttons');
     assert.equal(count(page, /aria-expanded/g), 2, 'both expanded states stay');
     assert.equal(count(page, /aria-controls/g), 2, 'both controlled panels stay');
-    assert.equal(count(page, /aria-hidden/g), 6, 'the six decorative elements stay hidden');
+    assert.equal(count(page, /aria-hidden/g), 10, 'the ten decorative elements stay hidden');
     assert.equal(count(page, /aria-busy/g), 0, 'no busy state is added');
     assert.equal(count(page, /aria-live/g), 0, 'no live region is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
