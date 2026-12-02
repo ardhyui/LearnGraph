@@ -1,65 +1,77 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-01 (`aria-hidden="true"` pada lima ikon
-dekoratif `Sidebar.tsx` selesai lewat PR #250; berikutnya: empat ikon dekoratif
-halaman `/edu-psychology`)
+Terakhir diperbarui: 2026-12-02 (`aria-hidden="true"` pada empat ikon
+dekoratif `edu-psychology.tsx` selesai lewat PR #251; berikutnya: tujuh ikon
+dekoratif halaman `/combined-graph`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada empat ikon
-lucide dekoratif `src/routes/edu-psychology.tsx`**. Audit 2026-12-01 (setelah
-PR #250): ikon lucide dekoratif tanpa `aria-hidden` di `/recommendations`,
-`/gaps`, `/domains`, `/graph`, `/sign-in`, dan `Sidebar.tsx` sudah habis.
-Halaman **Educational Psychology** yang terlihat pelajar masih menyisakan
-empat ikon literal tanpa `aria-hidden` — semuanya berada di samping teks yang
-sudah menjelaskan maknanya, sehingga pembaca layar membacakan nama ikon
-berulang. Ikon `Icon` prop `ExpandableSection` (~499) dan `ChevronDown` (~503)
-sudah `aria-hidden="true"` dan tidak boleh berubah; kontrak Michi
-(`src/components/michi/`) tidak disentuh.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada tujuh ikon
+lucide dekoratif `src/routes/combined-graph.tsx`**. Audit 2026-12-02 (setelah
+PR #251): ikon lucide dekoratif tanpa `aria-hidden` di `/recommendations`,
+`/gaps`, `/domains`, `/graph`, `/sign-in`, `Sidebar.tsx`, dan
+`edu-psychology.tsx` sudah habis. Halaman **Combined Graph View** masih
+menyisakan tujuh ikon literal tanpa `aria-hidden` — semuanya di samping teks
+yang sudah menjelaskan maknanya, sehingga pembaca layar membacakan nama ikon
+berulang. Kedelapan baris `aria-hidden` lama (pembungkus gradien ~509, `User`
+label **Show progress of** ~516, tiga pasangan `Eye`/`EyeOff` toggle ~557/
+~576/~595, serta `Brain` ~558, `Network` ~577, `ArrowRight` ~596 milik
+toggle) tidak boleh berubah; kontrak Michi (`src/components/michi/`) tidak
+disentuh.
 
-1. `<ArrowRight className="rotate-[-90deg]" size={16} />` (~99) — panah di
-   dalam `BloomsPyramid`, di samping teks **Higher-order thinking**.
-2. `<Code size={16} className="text-green-400" />` (~452) — ikon di
-   `CodeLocation`, di samping teks **Where it lives in LearnGraph**.
-3. `<Brain className="w-8 h-8 text-purple-500" />` (~548) — ikon header di
-   samping `<h1>Educational Psychology</h1>`.
-4. `<RefreshCw size={16} />` (~711) — ikon di kotak hijau, di samping teks
-   **✓ Implemented in Phase 5**.
+1. `<User size={16} className="text-indigo-600 dark:text-indigo-400" />`
+   (~135) — ikon simpul di `LearnerNode`, di samping label simpul.
+2. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~440) — keadaan galat
+   basis data, di samping teks **Database error: …**.
+3. `<Layers className="w-6 h-6 text-white" />` (~476) — ikon header di samping
+   `<h1>Combined Graph View</h1>`.
+4. `<User className="w-12 h-12 text-muted-foreground mx-auto mb-4" />`
+   (~609) — empty state **Select a Learner**.
+5. `<RefreshCw className="w-8 h-8 text-muted-foreground animate-spin mx-auto
+   mb-4" />` (~621) — spinner di samping **Loading combined graph...**.
+6. `<Brain size={16} />` (~678) — di samping teks **Graph A: Learner Model**.
+7. `<Network size={16} />` (~697) — di samping teks **Graph B: Knowledge
+   Model**.
 
 Aturan:
 
-1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada keempat elemen; jangan menghapus/mengubah `className`, `size`,
-   atau nama komponen.
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum `/>`
+   pada ketujuh elemen; jangan menghapus/mengubah `className`, `size`, atau
+   nama komponen.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
-   `tabIndex`/handler baru; jangan menyentuh tombol akordeon, tautan, emoji,
-   visual diagram, atau copy.
-3. Keenam `aria-hidden` lama (dua emoji span, dua titik warna `div`, `Icon`
-   prop, dan `ChevronDown`) tetap persis; jangan tertukar dengan `ArrowRight`/
-   `Code`/`Brain`/`RefreshCw`.
+   `tabIndex`/handler baru; jangan menyentuh tombol toolbar, toggle, pemilih
+   learner, tautan, diagram, atau copy.
+3. Kedelapan baris `aria-hidden` lama tetap persis; jangan tertukar: `Brain`
+   `size={16}` (~678) ≠ `Brain size={14}` toggle (~558), `Network`
+   `size={16}` (~697) ≠ `Network size={14}` toggle (~577), `User size={16}`
+   simpul (~135) ≠ `User size={18}` label (~516) ≠ `User` empty state
+   (~609), dan `RefreshCw` spinner (~621) ≠ `RefreshCw size={18}` tombol
+   **Refresh** (~506). Komponen React Flow `Handle`/`Background`/
+   `Controls`/`MiniMap` bukan ikon lucide — jangan diberi `aria-hidden`.
 
-Setelah: `aria-hidden` 10 (6 lama + 4 baru), ikon lucide literal tanpa
-`aria-hidden` 0 (6 literal: `ArrowRight`, `Code`, `Brain`, `RefreshCw`,
-`Icon`, `ChevronDown`), `focus-visible` 4, `<button` 2, `type="button"` 2,
-`aria-expanded` 2, `aria-controls` 2, `aria-busy` 0, `aria-live` 0, `role=` 0.
-Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: baris `aria-hidden` 15 (8 lama + 7 baru; kemunculan atribut 18 = 11
+lama + 7 baru), ikon lucide literal tanpa `aria-hidden` 0, `focus-visible` 8,
+`<motion.button` 4, `<button` 0, `type="button"` 4, `aria-pressed` 3,
+`aria-busy` 1, `aria-live` 1. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah empat ikon.
-2. **Test** — buat `tests/edu-psychology-icon-aria-hidden.test.ts` (penjaga
-   statis: keempat literal memuat `aria-hidden="true"` tepat satu kali dan
-   versi tanpa atribut hilang, keenam `aria-hidden` lama tidak berubah, tidak
-   ada ikon lucide literal tanpa `aria-hidden`, tombol akordeon +
-   `aria-expanded`/`aria-controls`, `PsychometricWheel`, tautan `/gaps`, dan
-   copy tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/edu-psychology-button-focus.test.ts` dan
-   `tests/edu-psychology-a11y.test.ts` tidak diubah dan tetap hijau.
+1. Ubah tujuh ikon.
+2. **Test** — buat `tests/combined-graph-icon-aria-hidden.test.ts` (penjaga
+   statis: ketujuh literal memuat `aria-hidden="true"` tepat satu kali dan
+   versi tanpa atribut hilang, kedelapan `aria-hidden` lama tidak berubah,
+   tidak ada ikon lucide literal tanpa `aria-hidden`, tombol toolbar +
+   `aria-pressed`/pemilih learner/`aria-live` tetap, `Handle`/`Background`/
+   `Controls`/`MiniMap` tidak berubah, teks pendamping tetap, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/combined-graph-toolbar-button-focus.test.ts`,
+   `tests/combined-graph-toolbar.test.ts`, dan
+   `tests/combined-graph-refresh-status.test.ts` tidak mengunci hitungan
+   `aria-hidden` seluruh-berkas — cukup periksa tetap hijau.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
-   tidak menandai milestone.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+   menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint
 0 warning); commit bahasa Indonesia `feat:`.
@@ -169,12 +181,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      2026-12-01): ikon lucide dekoratif tanpa `aria-hidden="true"` —
      `recommendations.tsx` (~12) selesai lewat PR #245, `gaps.tsx` (~6)
      lewat PR #246, `domains.tsx` (3) lewat PR #247, dan `graph.tsx` (9)
-     lewat PR #248; berikutnya lima ikon `Sidebar.tsx` (lihat Tugas
-     berikutnya). Sisa lain: `about.tsx`
-     (~52), `data-entry.tsx` (~27), `profile.tsx` (~15), lima di
-     `Sidebar.tsx` (`Menu` ~189, `Brain` ~197 dan ~236, `X` ~259,
-     `LogOut` ~377 — semua host sudah bernama lewat `aria-label`/teks,
-     jadi aman), satu `AlertCircle` galat DB di masing-masing
+     lewat PR #248, lima ikon `Sidebar.tsx` lewat PR #250, dan empat ikon
+     `edu-psychology.tsx` lewat PR #251. Sisa lain: tujuh ikon
+     `combined-graph.tsx` (lihat Tugas berikutnya), `about.tsx`
+     (~52), `data-entry.tsx` (~27), `profile.tsx` (~15), satu
+     `AlertCircle` galat DB di masing-masing
      `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178); `Network`
      brand `/sign-in` (~100) selesai lewat PR #249. Satu `progress.tsx` (`BarChart3`
      ~135) berada di dalam pembungkus gradien yang sudah `aria-hidden` —
@@ -263,6 +274,40 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-02: PR #251 — **Empat ikon dekoratif `edu-psychology.tsx`
+  disembunyikan dari pembaca layar** — **ArrowRight** di samping **Higher-order
+  thinking** dalam `BloomsPyramid` (~99), **Code** di samping **Where it lives
+  in LearnGraph** dalam `CodeLocation` (~452), **Brain** di samping
+  `<h1>Educational Psychology</h1>` (~548), dan **RefreshCw** di samping
+  **✓ Implemented in Phase 5** (~711) kini memuat `aria-hidden="true"`
+  sebagai atribut **terakhir** sebelum `/>` tanpa mengubah `className`,
+  `size`, atau nama komponen, sehingga pembaca layar tidak lagi membacakan
+  nama ikon berulang di samping teks pendampingnya. Enam `aria-hidden` lama
+  tetap persis (dua span emoji kategori, dua titik warna `div`, `Icon` prop
+  `ExpandableSection`, `ChevronDown`); ikon non-literal (`Layers`, `Clock`,
+  `BookOpen`, `Target`) tetap hanya menjadi prop `icon`. Tanpa
+  `type`/`aria-busy`/live region/`aria-label`/`role`/`tabIndex`/handler baru;
+  tombol akordeon + `aria-expanded`/`aria-controls`, `PsychometricWheel`,
+  tautan `/gaps`, visual diagram, dan copy tetap; kontrak Michi tidak
+  disentuh. Hitungan berkas: `aria-hidden` 10 (6 lama + 4 baru), ikon lucide
+  literal tanpa `aria-hidden` 0, `focus-visible` 4, `<button` 2,
+  `type="button"` 2, `aria-busy` 0, `aria-live` 0, `role=` 0. Test baru
+  `tests/edu-psychology-icon-aria-hidden.test.ts` (penjaga statis);
+  penjaga hitungan `aria-hidden` seluruh-berkas di
+  `tests/edu-psychology-a11y.test.ts` dan
+  `tests/edu-psychology-button-focus.test.ts` hanya disesuaikan 6→10
+  beserta komentarnya — spek tugas menyebut keduanya "tidak diubah", tetapi
+  penjaga lama mengunci 6 sementara spek "Setelah" mensyaratkan 10 (pola
+  penyesuaian hitungan PR #244–#250); klaim lain tidak berubah. Tanpa cek
+  smoke baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (`TMPDIR=
+  /tmp/opencode`, `CI_PORT=9721 CI_PREVIEW_PORT=9723`; install 19.6s,
+  typecheck 39.2s, lint 0 warning, tests 480.8s, build 26.9s, bundle, CSP,
+  smoke 889.1s). Catatan lingkungan: branch `feat/edu-psychology-icon-
+  aria-hidden`{,-2,-3} sudah ter-checkout di tiga worktree lain pada commit
+  `origin/main` tanpa commit, jadi siklus ini memakai branch baru
+  `feat/edu-psychology-icon-aria-hidden-4` dari commit yang sama.
 
 - 2026-12-01: PR #250 — **Lima ikon dekoratif `Sidebar.tsx` disembunyikan dari
   pembaca layar** — ikon **Menu** (~189) pada tombol **Open menu**, **Brain**
