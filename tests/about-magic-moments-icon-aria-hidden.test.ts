@@ -14,8 +14,8 @@
  * This file locks exactly those five additions: each tag with
  * `aria-hidden="true"` as its last attribute, the versions without it gone,
  * the already-hidden chevrons, lightbulbs, gap, scaffold, benefits and privacy
- * icons untouched, the coloured lookalike variants still hidden, the eight
- * icons of later slices still visible, the surrounding quoted headings and
+ * icons untouched, the coloured lookalike variants still hidden, the three
+ * Bottom Line icons still visible, the surrounding quoted headings and
  * descriptions, the file-wide attribute counts, and confirms that no data path
  * was added.
  */
@@ -68,13 +68,8 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
   ['<AlertTriangle className="w-5 h-5 text-purple-500" aria-hidden="true" />', 1],
 ];
 
-/** The eight icons that stay visible for later slices. */
+/** The three Bottom Line icons that stay visible for the next slice. */
 const STILL_UNHIDDEN: Array<[string, number]> = [
-  ['<Database className="w-5 h-5 text-indigo-500" />', 1],
-  ['<Layers className="w-4 h-4 text-indigo-500" />', 1],
-  ['<GitBranch className="w-4 h-4 text-emerald-500" />', 1],
-  ['<Search className="w-4 h-4 text-amber-500" />', 1],
-  ['<Zap className="w-4 h-4 text-pink-500" />', 1],
   ['<Fingerprint className="w-8 h-8 text-white" />', 1],
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
   ['<BrainCircuit className="w-8 h-8 text-white" />', 1],
@@ -106,13 +101,13 @@ describe('/about Magic Moments icons: hidden from screen readers', () => {
     }
   });
 
-  it('leaves the eight later-slice icons visible', () => {
+  it('leaves the three Bottom Line icons visible', () => {
     let total = 0;
     for (const [tag, times] of STILL_UNHIDDEN) {
       assert.equal(page.split(tag).length - 1, times, `${tag} stays ${times} time(s) and unhidden`);
       total += times;
     }
-    assert.equal(total, 8, 'eight icons stay visible for later cycles');
+    assert.equal(total, 3, 'three Bottom Line icons stay visible for later cycles');
   });
 
   it('matches the icon inventory after the change', () => {
@@ -120,8 +115,8 @@ describe('/about Magic Moments icons: hidden from screen readers', () => {
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 47, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold, five benefits and five Magic Moments usages are hidden');
-    assert.equal(unhidden.length, 8, 'eight icons stay visible for later cycles');
+    assert.equal(hidden.length, 52, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold, five benefits, five Magic Moments and five technical usages are hidden');
+    assert.equal(unhidden.length, 3, 'three Bottom Line icons stay visible for later cycles');
     for (const [tag] of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -151,9 +146,9 @@ describe('/about Magic Moments icons: hidden from screen readers', () => {
 
 describe('/about Magic Moments icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 47, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold, five benefits and five Magic Moments aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 52, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold, five benefits, five Magic Moments and five technical aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 47, 'forty-seven lines carry the attribute');
+    assert.equal(ariaHiddenLines, 52, 'fifty-two lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');

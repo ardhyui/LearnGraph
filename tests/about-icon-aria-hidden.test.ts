@@ -156,8 +156,8 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 47, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits usages are hidden');
-    assert.equal(unhidden.length, 8, 'eight icons stay visible for later cycles');
+    assert.equal(hidden.length, 52, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits and five technical usages are hidden');
+    assert.equal(unhidden.length, 3, 'three Bottom Line icons stay visible for later cycles');
     for (const tag of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -181,9 +181,9 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
 
 describe('/about icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 47, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 52, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits and five technical aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 47, 'forty-seven lines carry the attribute');
+    assert.equal(ariaHiddenLines, 52, 'fifty-two lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
