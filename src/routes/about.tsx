@@ -1425,7 +1425,7 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
               {/* Custom Graph Database Layer */}
               <div className="p-6 rounded-xl bg-gradient-to-br from-indigo-500/5 to-purple-500/5 border border-indigo-500/20">
                 <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                  <Database className="w-5 h-5 text-indigo-500" />
+                  <Database className="w-5 h-5 text-indigo-500" aria-hidden="true" />
                   Custom Dual-Graph Database Layer
                 </h3>
                 <p className="text-muted-foreground mb-4">
@@ -1458,7 +1458,7 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-lg border border-border/50 bg-card/50">
                   <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-indigo-500" />
+                    <Layers className="w-4 h-4 text-indigo-500" aria-hidden="true" />
                     Key Prefix Schema
                   </h4>
                   <p className="text-sm text-muted-foreground mb-2">
@@ -1474,7 +1474,7 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
                 </div>
                 <div className="p-4 rounded-lg border border-border/50 bg-card/50">
                   <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <GitBranch className="w-4 h-4 text-emerald-500" />
+                    <GitBranch className="w-4 h-4 text-emerald-500" aria-hidden="true" />
                     BFS Graph Traversal
                   </h4>
                   <p className="text-sm text-muted-foreground mb-2">
@@ -1489,7 +1489,7 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
                 </div>
                 <div className="p-4 rounded-lg border border-border/50 bg-card/50">
                   <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <Search className="w-4 h-4 text-amber-500" />
+                    <Search className="w-4 h-4 text-amber-500" aria-hidden="true" />
                     Secondary Indexes
                   </h4>
                   <p className="text-sm text-muted-foreground mb-2">
@@ -1504,7 +1504,7 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
                 </div>
                 <div className="p-4 rounded-lg border border-border/50 bg-card/50">
                   <h4 className="font-medium mb-2 flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-pink-500" />
+                    <Zap className="w-4 h-4 text-pink-500" aria-hidden="true" />
                     Atomic Batch Operations
                   </h4>
                   <p className="text-sm text-muted-foreground mb-2">
