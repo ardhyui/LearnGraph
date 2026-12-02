@@ -30,7 +30,7 @@
  * unhidden on purpose, so this file locks exactly six additions plus the
  * privacy slice: the tags with `aria-hidden="true"` as their last attribute,
  * the versions without it gone, the table-of-contents `ChevronRight` untouched,
- * and the count of remaining unhidden icons (13) unchanged. It also keeps the
+ * and the count of remaining unhidden icons (8) unchanged. It also keeps the
  * classes, sizes and the text next to every icon, the file-wide attribute
  * counts, and confirms that no data path was added.
  */
@@ -156,8 +156,8 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 42, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits usages are hidden');
-    assert.equal(unhidden.length, 13, 'thirteen icons stay visible for later cycles');
+    assert.equal(hidden.length, 47, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits usages are hidden');
+    assert.equal(unhidden.length, 8, 'eight icons stay visible for later cycles');
     for (const tag of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -181,9 +181,9 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
 
 describe('/about icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 42, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 47, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 42, 'forty-two lines carry the attribute');
+    assert.equal(ariaHiddenLines, 47, 'forty-seven lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
