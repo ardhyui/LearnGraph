@@ -16,7 +16,7 @@
  * This file locks exactly those three additions: each tag with
  * `aria-hidden="true"` as its last attribute, the versions without it gone,
  * the already-hidden chevrons, `Lightbulb` and privacy icons untouched, the
- * lookalike variants still visible, the remaining unhidden inventory (18),
+ * lookalike variants still visible, the remaining unhidden inventory (13),
  * the surrounding headings and copy, the file-wide attribute counts, and
  * confirms that no data path was added.
  */
@@ -61,10 +61,7 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
 /** Lookalike variants that stay visible this cycle and belong to later ones. */
 const STILL_UNHIDDEN: Array<[string, number]> = [
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
-  ['<Database className="w-6 h-6 text-white" />', 1],
   ['<Database className="w-5 h-5 text-indigo-500" />', 1],
-  ['<Users className="w-6 h-6 text-white" />', 1],
-  ['<Zap className="w-5 h-5 text-blue-500" />', 1],
   ['<Zap className="w-4 h-4 text-pink-500" />', 1],
   ['<Clock className="w-5 h-5 text-white" />', 1],
   ['<Heart className="w-5 h-5 text-white" />', 1],
@@ -109,8 +106,8 @@ describe('/about scaffold icons: hidden from screen readers', () => {
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 37, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap and three scaffold usages are hidden');
-    assert.equal(unhidden.length, 18, 'eighteen icons stay visible for later cycles');
+    assert.equal(hidden.length, 42, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits usages are hidden');
+    assert.equal(unhidden.length, 13, 'thirteen icons stay visible for later cycles');
     for (const [tag] of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -144,9 +141,9 @@ describe('/about scaffold icons: hidden from screen readers', () => {
 
 describe('/about scaffold icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 37, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap and three scaffold aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 42, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 37, 'thirty-seven lines carry the attribute');
+    assert.equal(ariaHiddenLines, 42, 'forty-two lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');

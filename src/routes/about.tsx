@@ -1141,7 +1141,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20">
                 <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-blue-500" />
+                  <Zap className="w-5 h-5 text-blue-500" aria-hidden="true" />
                   Why This Matters
                 </h3>
                 <p className="text-muted-foreground mb-4">
@@ -1231,7 +1231,7 @@ function AboutPage() {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mb-4">
-                  <GraduationCap className="w-6 h-6 text-white" />
+                  <GraduationCap className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
                 <h3 className="font-semibold text-lg mb-2">Self-Directed Learners</h3>
                 <p className="text-sm text-muted-foreground">
@@ -1241,7 +1241,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-4">
-                  <Users className="w-6 h-6 text-white" />
+                  <Users className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
                 <h3 className="font-semibold text-lg mb-2">Teachers & Tutors</h3>
                 <p className="text-sm text-muted-foreground">
@@ -1251,7 +1251,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mb-4">
-                  <Bot className="w-6 h-6 text-white" />
+                  <Bot className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
                 <h3 className="font-semibold text-lg mb-2">AI Application Builders</h3>
                 <p className="text-sm text-muted-foreground">
@@ -1261,7 +1261,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center mb-4">
-                  <Database className="w-6 h-6 text-white" />
+                  <Database className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
                 <h3 className="font-semibold text-lg mb-2">Curriculum Designers</h3>
                 <p className="text-sm text-muted-foreground">
