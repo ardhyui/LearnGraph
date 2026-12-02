@@ -1,73 +1,92 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (dua ikon galat DB layar penuh `admin/questions`
-+ `admin/content` disembunyikan; berikutnya: empat ikon atas `/data-entry` —
-`AlertCircle` galat DB, `Database` header, `Info`, `Network`)
+Terakhir diperbarui: 2026-12-03 (empat ikon atas `/data-entry` disembunyikan;
+berikutnya: delapan ikon empat kartu ringkasan `/data-entry` — `Users`/
+`BookOpen`/`GitBranch`/`BarChart3` + empat `ArrowRight`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada empat ikon
-lucide bagian atas `src/routes/data-entry.tsx`** (~421, ~457, ~576, ~600).
-Audit 2026-12-03 (setelah siklus admin DB error): sisa ikon lucide literal
-tanpa `aria-hidden` di `src/` (di luar kontrak Michi `src/components/michi/`)
-hanya tinggal di `data-entry.tsx` (26 ikon); pecahan pertama ini mengambil
-empat yang paling atas. Keempatnya dekoratif — teks di sampingnya sudah
-menyampaikan maknanya: `AlertCircle` duduk di layar galat DB (`dbError`) tepat
-di atas teks `Database error: {dbError.message}` (pola sama dengan siklus
-admin; perhatikan urutan kelas literal berbeda: `w-8 h-8 mx-auto mb-3`, bukan
-`mx-auto mb-3 h-8 w-8`), `Database` di dalam pembungkus gradien header di
-samping `<h1>` **Data Entry**, serta `Info` dan `Network` di heading kartu
-ringkasan **How It Works** dan **Key Data Types** pada blok overview.
+Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada delapan
+ikon lucide empat kartu ringkasan `src/routes/data-entry.tsx`** (~638–~705).
+Pecahan kedua audit 2026-12-03: setelah empat ikon atas disembunyikan (PR
+sebelumnya), 23 ikon literal tanpa `aria-hidden` tersisa di berkas ini;
+pecahan ini mengambil kedelapan ikon blok **Data Type Summary Cards** —
+keempat `<motion.button type="button" onClick={() => setActiveTab(…)}`
+`glass-card p-5 text-left group focus-visible:outline-2
+focus-visible:outline-primary` yang diklik untuk berpindah tab. Kedelapanannya
+dekoratif — teks di sampingnya sudah menyampaikan maknanya: ikon kategori
+duduk di dalam pembungkus warna (`p-2.5 rounded-xl bg-<warna>-500/10 …`) di
+samping heading kartu (**Learners**/**Concepts**/**Prerequisites**/**Knowledge
+States**), dan `ArrowRight` duduk di baris bawah kartu di samping jumlah atau
+tautan, sehingga tanpa `aria-hidden` pembaca layar membacakan nama ikon
+("users", "book-open", "git-branch", "bar-chart-3", "arrow-right") di samping
+teks pendampingnya.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada keempat tag literal):
+`/>` pada kedelapan tag literal; empat varian `ArrowRight` dibedakan hanya
+oleh warna `group-hover:text-…`):
 
-1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~421), di dalam
-   `<div className="text-center text-destructive">` layar galat DB.
-2. `<Database className="w-6 h-6 text-white" />` (~457), di dalam pembungkus
-   `p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg
-   shadow-indigo-500/25` header halaman.
-3. `<Info className="w-4 h-4 text-primary" />` (~576), heading **How It Works**
-   kartu overview `rounded-xl bg-primary/5 …`.
-4. `<Network className="w-4 h-4 text-emerald-500" />` (~600), heading **Key
-   Data Types** kartu overview `rounded-xl bg-emerald-500/5 …`.
+1. `<Users className="w-5 h-5 text-emerald-500" />` (~638), kartu **Learners**.
+2. `<ArrowRight className="w-4 h-4 text-muted-foreground
+   group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" />`
+   (~645), baris jumlah `{learners.length}` kartu Learners.
+3. `<BookOpen className="w-5 h-5 text-purple-500" />` (~658), kartu
+   **Concepts**.
+4. `<ArrowRight className="w-4 h-4 text-muted-foreground
+   group-hover:text-purple-500 group-hover:translate-x-1 transition-all" />`
+   (~665), baris jumlah `{concepts.length}` kartu Concepts.
+5. `<GitBranch className="w-5 h-5 text-amber-500" />` (~678), kartu
+   **Prerequisites**.
+6. `<ArrowRight className="w-4 h-4 text-muted-foreground
+   group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />`
+   (~685), baris tautan **View in Graph** kartu Prerequisites.
+7. `<BarChart3 className="w-5 h-5 text-cyan-500" />` (~698), kartu **Knowledge
+   States**.
+8. `<ArrowRight className="w-4 h-4 text-muted-foreground
+   group-hover:text-cyan-500 group-hover:translate-x-1 transition-all" />`
+   (~705), baris bawah kartu Knowledge States.
 
 Aturan:
 
-1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; jangan
-   menyentuh pembungkus layar (`flex min-h-screen bg-background
-   items-center justify-center`), blok `text-center text-destructive`, teks
-   `Database error: {dbError.message}`, pembungkus gradien header, kartu
-   overview, atau copy mana pun.
+1. Jangan menghapus/mengubah `className`, ukuran, warna, atau nama komponen;
+   jangan menyentuh `<motion.button>` pembungkus (type/`onClick`/`whileHover`/
+   `whileTap`/kelas `glass-card`/pasangan fokus), pembungkus warna ikon,
+   heading kartu, paragraf deskripsi, jumlah, tautan `View in Graph`, atau
+   copy mana pun.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
    `tabIndex`/handler baru.
 3. Ikon yang sudah tersembunyi tidak boleh berubah: `Check w-5 h-5` +
-   `AlertCircle w-5 h-5` (banner pesan), `Plus w-3 h-3` ×2 (daftar data), dan
-   template `<Icon className="w-4 h-4" aria-hidden="true" />` (~534, tab
-   kategori). Ikon lain yang belum tersembunyi (kartu ringkasan `Users`/
-   `BookOpen`/`GitBranch`/`BarChart3`, empat `ArrowRight` kartu, `FileText`/
-   `Plus` per seksi, `ChevronDown`/`ChevronRight` akordeon, `FileText w-3
-   h-3`, `Brain`, `Code`, `Sparkles`) sengaja dibiarkan untuk pecahan
-   berikutnya dan dikunci test.
+   `AlertCircle w-5 h-5` (banner pesan) + `AlertCircle w-8 h-8 mx-auto mb-3`
+   (layar galat DB), `Database w-6 h-6 text-white` (header), `Info`/`Network`
+   (heading kartu overview), `Plus w-3 h-3` ×2 (daftar data), dan template
+   `<Icon className="w-4 h-4" aria-hidden="true" />` (~534, tab kategori).
+   Ikon lain yang belum tersembunyi (`Sparkles`, `FileText`/`Plus` per seksi,
+   `ChevronDown`/`ChevronRight` akordeon, `FileText w-3 h-3`, `Brain`,
+   `Code`) sengaja dibiarkan untuk pecahan berikutnya dan dikunci test.
 
-Setelah: `aria-hidden` 9 (5 lama + 4 baru; 9 baris dari 5). Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 17 (9 lama + 8 baru; 17 baris dari 9); 32 pemakaian
+ikon (17 tersembunyi, 15 belum). Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah keempat literal tersebut.
-2. **Test** — buat `tests/data-entry-top-icon-aria-hidden.test.ts` (penjaga
-   statis: keempat tag memuat `aria-hidden="true"` tepat satu kali dan versi
-   tanpa atribut hilang, lima pemakaian tersembunyi lama tidak berubah,
-   inventaris keempat ikon target, blok layar galat DB dan teksnya, pembungkus
-   gradien header, kedua heading kartu overview, hitungan `aria-hidden`
-   berkas, ikon lain tetap tanpa atribut, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test lama
-   `tests/data-entry-message-banner.test.ts` (menghitung `aria-hidden` hanya
-   di dalam banner — tidak terpengaruh), `tests/data-entry-tabs.test.ts`
-   (menghitung template `<Icon>` — tidak terpengaruh), dan
-   `tests/data-entry-data-lists.test.ts` (menghitung `Plus w-3 h-3` — tidak
-   terpengaruh); hanya sesuaikan hitungan literal yang memang berubah.
+1. Ubah kedelapan literal tersebut.
+2. **Test** — buat `tests/data-entry-summary-card-icon-aria-hidden.test.ts`
+   (penjaga statis: kedelapan tag memuat `aria-hidden="true"` tepat satu kali
+   dan versi tanpa atribut hilang, sembilan pemakaian tersembunyi lama tidak
+   berubah, inventaris 32/17/15, ikon sisa tetap tanpa atribut, struktur
+   `<motion.button>` kartu + heading/jumlah/tautan tetap, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan
+   test lama: `tests/data-entry-motion-button-focus.test.ts` (anchor
+   `motionButtonAt('<Users … />')` dll. di baris ~48–51 dan field `icon` array
+   CARDS ~69–99 harus memuat versi ber-`aria-hidden`; hitungan `/ArrowRight/`
+   per kartu tetap 1), dan `tests/data-entry-top-icon-aria-hidden.test.ts`
+   (hapus delapan ikon kartu dari `LEFT_VISIBLE`, inventaris 32/9/23 →
+   32/17/15, `aria-hidden` 9 → 17 okurensi dan 9 → 17 baris, serta penjaga
+   "keeps the summary cards … out of this fragment"). Cek dulu
+   `tests/data-entry-message-banner.test.ts`, `tests/data-entry-tabs.test.ts`,
+   dan `tests/data-entry-data-lists.test.ts` (semuanya tidak mengunci ikon
+   kartu — tidak terpengaruh); hanya sesuaikan hitungan literal yang memang
+   berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -295,6 +314,41 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #266 — **Empat ikon atas halaman Data Entry disembunyikan
+  dari pembaca layar** — empat tag lucide bagian atas
+  `src/routes/data-entry.tsx` kini memuat `aria-hidden="true"` sebagai atribut
+  terakhir sebelum `/>` tanpa mengubah kelas/ukuran/nama komponen:
+  `<AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />`
+  (~421, layar galat DB `dbError` di atas teks `Database error:
+  {dbError.message}` — urutan kelas literal berbeda dari pola halaman admin
+  `mx-auto mb-3 h-8 w-8`), `<Database className="w-6 h-6 text-white"
+  aria-hidden="true" />` (~457, pembungkus gradien header di samping `<h1>`
+  **Data Entry**), `<Info className="w-4 h-4 text-primary" aria-hidden="true"
+  />` (~576, heading **How It Works**), dan `<Network className="w-4 h-4
+  text-emerald-500" aria-hidden="true" />` (~600, heading **Key Data
+  Types**). Keempatnya dekoratif — teks di sampingnya sudah menyampaikan
+  maknanya; sebelumnya pembaca layar membacakan nama ikon di samping teks
+  pendampingnya. Lima `aria-hidden` lama tetap persis (`Check`/`AlertCircle
+  w-5 h-5` banner, `<Icon>` template tab kategori, dua `Plus w-3 h-3`);
+  `Database w-6 h-6 text-white` tidak tertukar dengan `Sparkles w-6 h-6
+  text-white` yang sengaja dibiarkan. Hitungan berkas: `aria-hidden` 9
+  (5 lama + 4 baru; 9 baris), 32 pemakaian ikon (9 tersembunyi, 23 sengaja
+  terlihat untuk pecahan berikutnya), `aria-label` 5, `role` 12, `tabIndex`
+  6, `aria-busy` 4, `aria-live` 5, `<button` 9, `<motion.button` 5,
+  `type="button"` 10, `type="submit"` 4. Test baru
+  `tests/data-entry-top-icon-aria-hidden.test.ts` (penjaga statis: keempat
+  tag memuat atribut tepat satu kali dan versi tanpa atribut hilang, lima
+  pemakaian tersembunyi lama tidak berubah, inventaris 32/9/23, ikon sisa
+  tetap terlihat, blok layar galat DB dan teksnya, pembungkus gradien header
+  dan heading Data Entry, kedua heading kartu overview, hitungan berkas,
+  serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); tidak ada
+  test lama yang perlu disesuaikan (test data-entry lama tidak mengunci
+  hitungan `aria-hidden` seluruh-berkas). Tanpa cek smoke baru; penjaga baris
+  smoke 2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`;
+  `CI_PORT=9711 CI_PREVIEW_PORT=9713`; install, typecheck, lint 0 warning,
+  tests, build, bundle budget, CSP, smoke Playwright + PGlite).
 
 - 2026-12-03: PR #265 — **Dua ikon layar galat DB halaman admin Quiz
   Questions dan Lesson Content disembunyikan dari pembaca layar** — dua tag
