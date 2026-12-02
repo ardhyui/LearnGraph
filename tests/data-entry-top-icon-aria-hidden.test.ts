@@ -16,14 +16,16 @@
  * This file locks exactly those four additions: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version
  * without it gone, the five previously hidden usages unchanged, the full
- * icon inventory (32 usages, 25 hidden, 7 still visible on purpose as the
- * next fragments), the DB error screen, the header gradient wrapper, both
- * overview card headings, the file-wide attribute counts, and confirms that
- * no data path was added. The eight summary-card icons were hidden by a
- * later cycle and are locked by
+ * icon inventory (32 usages, 29 hidden, 3 still visible on purpose), the
+ * DB error screen, the header gradient wrapper, both overview card
+ * headings, the file-wide attribute counts, and confirms that no data path
+ * was added. The eight summary-card icons were hidden by a later cycle and
+ * are locked by
  * `tests/data-entry-summary-card-icon-aria-hidden.test.ts`; the eight
  * section-heading icons by
- * `tests/data-entry-section-heading-icon-aria-hidden.test.ts`.
+ * `tests/data-entry-section-heading-icon-aria-hidden.test.ts`; the four
+ * intro, toggle and psychometric-heading icons by
+ * `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,14 +63,11 @@ const PAGE_ICONS =
   /<(AlertCircle|ArrowRight|BarChart3|BookOpen|Brain|Check|ChevronDown|ChevronRight|Code|Database|FileText|GitBranch|Icon|Info|Network|Plus|Sparkles|Users)\b[^>]*\/>/g;
 
 /**
- * The icons that are still visible to screen readers on purpose — the next
- * fragments of the audit — none of which may gain the attribute this cycle.
+ * The icons that are still visible to screen readers on purpose — the two
+ * accordion chevrons and the connector chevron — none of which may gain
+ * the attribute.
  */
 const LEFT_VISIBLE: Array<[string, number]> = [
-  ['<Sparkles className="w-6 h-6 text-white" />', 1],
-  ['<FileText className="w-3 h-3 inline mr-1" />', 1],
-  ['<Code className="w-3 h-3 inline mr-1" />', 1],
-  ['<Brain className="w-4 h-4" />', 1],
   ['<ChevronDown className="w-4 h-4" />', 1],
   ['<ChevronRight className="w-4 h-4" />', 1],
   ['<ChevronDown className="w-6 h-6 animate-bounce" />', 1],
@@ -109,8 +108,8 @@ describe('/data-entry: the four top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 25, 'the nine hidden plus the card and heading usages are hidden');
-    assert.equal(visible.length, 7, 'the leftover icons of the next fragments stay visible');
+    assert.equal(hidden.length, 29, 'the hidden usages of all finished fragments are hidden');
+    assert.equal(visible.length, 3, 'the leftover icons stay visible');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -172,9 +171,9 @@ describe('/data-entry: the icon surroundings stay locked', () => {
 
 describe('/data-entry: the page around the icons stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 25, 'the nine old, the four top, the eight card and the eight heading attributes');
+    assert.equal(count(page, /aria-hidden/g), 29, 'the nine old, the four top, the eight card, the eight heading and the four intro/toggle attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 25, 'twenty-five lines carry the attribute');
+    assert.equal(ariaHiddenLines, 29, 'twenty-nine lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');

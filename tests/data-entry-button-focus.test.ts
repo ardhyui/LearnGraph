@@ -184,9 +184,9 @@ describe('/data-entry: the buttons keep their behaviour', () => {
         `${name} keeps its handler`,
       );
     }
-    assert.ok(FORM_TOGGLE.includes('<FileText className="w-3 h-3 inline mr-1" />'), 'Form keeps its icon');
+    assert.ok(FORM_TOGGLE.includes('<FileText className="w-3 h-3 inline mr-1" aria-hidden="true" />'), 'Form keeps its icon');
     assert.ok(FORM_TOGGLE.includes('\n                        Form\n'), 'Form keeps its label');
-    assert.ok(JSON_TOGGLE.includes('<Code className="w-3 h-3 inline mr-1" />'), 'JSON keeps its icon');
+    assert.ok(JSON_TOGGLE.includes('<Code className="w-3 h-3 inline mr-1" aria-hidden="true" />'), 'JSON keeps its icon');
     assert.ok(JSON_TOGGLE.includes('\n                        JSON\n'), 'JSON keeps its label');
   });
 

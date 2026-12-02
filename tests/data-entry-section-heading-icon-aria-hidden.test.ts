@@ -15,11 +15,13 @@
  * This file locks exactly those eight additions: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version
  * without it gone, the seventeen previously hidden usages unchanged, the
- * full icon inventory (32 usages, 25 hidden, 7 still visible on purpose as
- * the next fragments), the Documentation and Form card wrappers with their
- * `motion.div` variants, the `<h2>` headings and their companion text, the
- * Required Fields blocks, the learners Form/JSON toggle, the file-wide
- * attribute counts, and confirms that no data path was added.
+ * full icon inventory (32 usages, 29 hidden, 3 still visible on purpose),
+ * the Documentation and Form card wrappers with their `motion.div`
+ * variants, the `<h2>` headings and their companion text, the Required
+ * Fields blocks, the learners Form/JSON toggle, the file-wide attribute
+ * counts, and confirms that no data path was added. The four intro, toggle
+ * and psychometric-heading icons were hidden by a later cycle and are
+ * locked by `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -101,14 +103,11 @@ const PAGE_ICONS =
   /<(AlertCircle|ArrowRight|BarChart3|BookOpen|Brain|Check|ChevronDown|ChevronRight|Code|Database|FileText|GitBranch|Icon|Info|Network|Plus|Sparkles|Users)\b[^>]*\/>/g;
 
 /**
- * The icons that are still visible to screen readers on purpose — the next
- * fragments of the audit — none of which may gain the attribute this cycle.
+ * The icons that are still visible to screen readers on purpose — the two
+ * accordion chevrons and the connector chevron — none of which may gain
+ * the attribute.
  */
 const LEFT_VISIBLE: Array<[string, number]> = [
-  ['<Sparkles className="w-6 h-6 text-white" />', 1],
-  ['<FileText className="w-3 h-3 inline mr-1" />', 1],
-  ['<Code className="w-3 h-3 inline mr-1" />', 1],
-  ['<Brain className="w-4 h-4" />', 1],
   ['<ChevronDown className="w-4 h-4" />', 1],
   ['<ChevronRight className="w-4 h-4" />', 1],
   ['<ChevronDown className="w-6 h-6 animate-bounce" />', 1],
@@ -173,8 +172,8 @@ describe('/data-entry: the eight section-heading icons are hidden from screen re
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 25, 'the seventeen old plus the eight new usages are hidden');
-    assert.equal(visible.length, 7, 'the leftover icons of the next fragments stay visible');
+    assert.equal(hidden.length, 29, 'the seventeen old plus the eight new and later usages are hidden');
+    assert.equal(visible.length, 3, 'the leftover icons stay visible');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -248,16 +247,16 @@ describe('/data-entry: the section cards around the icons stay locked', () => {
     assert.equal(page.split('<div className="flex items-center justify-between mb-4">').length - 1, 1, 'the wrapper stays once');
     assert.ok(page.includes("onClick={() => setLearnerInputMode('form')}"), 'the Form toggle keeps its handler');
     assert.ok(page.includes("onClick={() => setLearnerInputMode('json')}"), 'the JSON toggle keeps its handler');
-    assert.ok(page.includes('<FileText className="w-3 h-3 inline mr-1" />\n                        Form'), 'the Form toggle keeps its visible icon');
-    assert.ok(page.includes('<Code className="w-3 h-3 inline mr-1" />\n                        JSON'), 'the JSON toggle keeps its visible icon');
+    assert.ok(page.includes('<FileText className="w-3 h-3 inline mr-1" aria-hidden="true" />\n                        Form'), 'the Form toggle keeps its hidden icon');
+    assert.ok(page.includes('<Code className="w-3 h-3 inline mr-1" aria-hidden="true" />\n                        JSON'), 'the JSON toggle keeps its hidden icon');
   });
 });
 
 describe('/data-entry: the page around the icons stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 25, 'the seventeen old plus the eight new attributes');
+    assert.equal(count(page, /aria-hidden/g), 29, 'the seventeen old, the eight heading and the four intro/toggle attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 25, 'twenty-five lines carry the attribute');
+    assert.equal(ariaHiddenLines, 29, 'twenty-nine lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');
