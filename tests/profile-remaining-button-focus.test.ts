@@ -157,7 +157,7 @@ describe('/profile remaining buttons: handlers, state and labels are untouched',
   it('keeps the conditional quiz label and play icon', () => {
     const quiz = tagOf('startAssessment(domain.id)');
     assert.ok(quiz.includes('onClick={() => startAssessment(domain.id)}'));
-    assert.ok(page.includes("<Play className=\"w-3 h-3\" />"));
+    assert.ok(page.includes("<Play className=\"w-3 h-3\" aria-hidden=\"true\" />"));
     once(page, "{assessmentType === 'quick' ? 'Quick quiz' : 'Full quiz'}", 'the conditional quiz label');
   });
 

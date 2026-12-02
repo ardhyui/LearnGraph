@@ -129,7 +129,7 @@ describe('/profile motion buttons: behaviour and copy stay locked', () => {
     assert.ok(MODE_CARD.includes('disabled={!!isLocked}'), 'locked cards stay disabled');
     assert.ok(MODE_CARD.includes('aria-pressed={isActive}'), 'the pressed state stays');
     assert.ok(MODE_CARD.includes('{config.label}'), 'the card label stays');
-    assert.ok(MODE_CARD.includes('<Lock className="w-3 h-3 text-muted-foreground" />'), 'the lock marker stays');
+    assert.ok(MODE_CARD.includes('<Lock className="w-3 h-3 text-muted-foreground" aria-hidden="true" />'), 'the lock marker stays hidden');
   });
 
   it('keeps the Surprise Me! handler and leaves it without busy wiring', () => {
@@ -170,7 +170,7 @@ describe('/profile motion buttons: behaviour and copy stay locked', () => {
     assert.equal(count(page, /type="button"/g), 23, '20 old plus the three motion buttons');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
     assert.equal(count(page, /aria-busy=/g), 6, 'the existing busy markers stay');
-    assert.equal(count(page, /aria-hidden/g), 19, '17 old plus the two icons');
+    assert.equal(count(page, /aria-hidden/g), 30, 'nineteen old plus the eleven icons hidden this cycle');
     assert.equal(count(page, /aria-pressed/g), 7, 'the existing pressed states stay');
   });
 
