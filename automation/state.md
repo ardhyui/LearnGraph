@@ -1,56 +1,57 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-02 (lima ikon heading teknis seksi **Technical
-Deep Dive** `/about` selesai lewat PR #262; berikutnya: tiga ikon kartu **The
-Bottom Line** `/about`)
+Terakhir diperbarui: 2026-12-02 (tiga ikon kartu **The Bottom Line** `/about`
+selesai lewat PR #264 — audit ikon About tertutup 55/55; berikutnya: dua ikon
+galat DB `admin/questions` + `admin/content`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada tiga ikon
-kartu The Bottom Line `src/routes/about.tsx`** — blok ~1596–1617. Audit
-2026-12-02 (setelah PR #262): 55 pemakaian ikon lucide di halaman About, 52
-sudah tersembunyi, jadi tersisa **3** yang belum. Ketiganya berada di dalam
-pembungkus gradien kartu seksi **The Bottom Line** dan duduk di samping
-heading yang teksnya sudah bermakna. Kontrak Michi
-(`src/components/michi/`) tidak disentuh.
+Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada dua ikon
+galat DB layar penuh `src/routes/admin/questions.tsx` (~186) dan
+`src/routes/admin/content.tsx` (~178)**. Audit 2026-12-02 (setelah PR #264,
+About 55/55 tersembunyi): sisa ikon lucide literal tanpa `aria-hidden` di
+`src/` (di luar kontrak Michi `src/components/michi/`) tinggal dua ikon galat
+DB ini dan 26 ikon `data-entry.tsx` (lihat Kandidat fitur). Kedua tag identik
+`<AlertCircle className="mx-auto mb-3 h-8 w-8" />` duduk di layar galat DB
+(`dbError`) tepat di atas teks `Database error: {dbError.message}` yang sudah
+menyampaikan maknanya; varian banner `<AlertCircle className="h-4 w-4
+shrink-0" aria-hidden="true" />` di kedua berkas sudah tersembunyi — jangan
+disentuh.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada ketiga tag literal):
+`/>` pada kedua tag literal):
 
-1. `<Fingerprint className="w-8 h-8 text-white" />` (~1599) — kartu **Deeply
-   Personal**.
-2. `<ShieldCheck className="w-8 h-8 text-white" />` (~1606) — kartu **100%
-   Private**.
-3. `<BrainCircuit className="w-8 h-8 text-white" />` (~1613) — kartu
-   **Scientifically Grounded**.
+1. `<AlertCircle className="mx-auto mb-3 h-8 w-8" />` `admin/questions.tsx`
+   (~186), di dalam `<div className="text-center text-destructive">`.
+2. `<AlertCircle className="mx-auto mb-3 h-8 w-8" />` `admin/content.tsx`
+   (~178), blok yang sama persis.
 
 Aturan:
 
 1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; jangan
-   menyentuh pembungkus gradien (`w-16 h-16 rounded-2xl bg-gradient-to-br …`),
-   heading, paragraf, atau copy.
+   menyentuh pembungkus layar (`flex min-h-screen items-center justify-center
+   bg-background`) atau blok `text-center text-destructive`, teks
+   `Database error: {dbError.message}`, atau copy mana pun.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
    `tabIndex`/handler baru.
-3. Setelah siklus ini tidak boleh ada ikon lucide literal/template tanpa
-   `aria-hidden` di halaman About; jangan menandai milestone.
+3. Setelah siklus ini tidak boleh ada ikon lucide literal tanpa
+   `aria-hidden` di kedua berkas; jangan menandai milestone.
 
-Setelah: `aria-hidden` 55 (52 lama + 3 baru; 55 baris), ikon lucide
-literal/template tanpa `aria-hidden` 0. Tanpa query/RPC/migrasi/dependensi
-baru.
+Setelah: `questions.tsx` `aria-hidden` 12 (11 lama + 1 baru; 11 baris dari
+10), `content.tsx` `aria-hidden` 9 (8 lama + 1 baru; 8 baris dari 7). Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah ketiga literal tersebut.
-2. **Test** — buat `tests/about-bottom-line-icon-aria-hidden.test.ts` (penjaga
-   statis: ketiga tag memuat `aria-hidden="true"` tepat satu kali, versi tanpa
-   atribut hilang, ikon yang sudah tersembunyi serta varian lookalike tetap,
-   inventaris 55/55/0, heading dan paragraf ketiga kartu tetap, hitungan
+1. Ubah kedua literal tersebut.
+2. **Test** — buat `tests/admin-db-error-icon-aria-hidden.test.ts` (penjaga
+   statis per berkas: tag memuat `aria-hidden="true"` tepat satu kali dan
+   versi tanpa atribut hilang, varian `h-4 w-4 shrink-0` banner tetap
+   tersembunyi, blok layar galat DB dan teksnya tetap, hitungan `aria-hidden`
    berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   Sesuaikan inventaris di sembilan test about lama (`about-icon`,
-   `about-privacy-icon`, `about-chevron-icon`, `about-lightbulb-icon`,
-   `about-gap-icon`, `about-scaffold-icon`, `about-benefits-icon`,
-   `about-magic-moments-icon`, `about-technical-icon`): 52→55 tersembunyi,
-   3→0 belum, `aria-hidden` 52→55, dan kosongkan daftar masih-terlihat.
+   Cek dulu test lama yang menyentuh literal/`aria-hidden` kedua berkas
+   (`tests/question-*.test.ts`, `tests/content-*.test.ts`) dan hanya
+   sesuaikan hitungan literal yang memang berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -175,17 +176,17 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       `edu-psychology.tsx` lewat PR #251, delapan ikon
       `combined-graph.tsx` lewat PR #252, dan sebelas ikon `profile.tsx`
       (10 literal + template Mode Description) lewat PR #253. Sisa lain:
-      `about.tsx` (3 ikon belum tersembunyi setelah PR #262 — pecahan
-      berikutnya: tiga kartu Bottom Line ~1599–1613, lihat Tugas berikutnya;
-      setelah itu tidak ada ikon About tersisa),
-      `data-entry.tsx` (24 ikon —
+       `about.tsx` selesai lewat PR #264 (audit ikon About tertutup: seluruh
+      55 pemakaian lucide tersembunyi — 53 literal + dua template `<Icon>`),
+      `data-entry.tsx` (26 ikon —
       `AlertCircle` galat DB ~421, `Database` header ~457, `Info`/`Network`/
       `Users` kartu ringkasan, `ArrowRight` tautan kartu, ikon `FileText`/
       `Plus` toggle dan `ChevronDown`/`ChevronRight` akordeon kategori —
       pola chevron akordeon sudah `aria-hidden` di `profile.tsx`/
       `edu-psychology.tsx`), satu `AlertCircle` galat DB di masing-masing
-      `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178);
-      `Network` brand `/sign-in` (~100) selesai lewat PR #249.
+      `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178) (lihat
+      Tugas berikutnya); `Network` brand `/sign-in` (~100) selesai lewat
+      PR #249.
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
      (~1352/~1354/~1516/~1518/~1520) — "umumkan status selesai/semua
@@ -277,6 +278,38 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-02: PR #264 — **Tiga ikon kartu "The Bottom Line" `/about`
+  disembunyikan dari pembaca layar** — `<Fingerprint className="w-8 h-8
+  text-white" />` (~1599, kartu **Deeply Personal**, gradien
+  indigo-purple), `<ShieldCheck className="w-8 h-8 text-white" />` (~1606,
+  kartu **100% Private**, emerald-green), dan `<BrainCircuit
+  className="w-8 h-8 text-white" />` (~1613, kartu **Scientifically
+  Grounded**, amber-orange) di `src/routes/about.tsx` kini memuat
+  `aria-hidden="true"` sebagai atribut terakhir sebelum `/>`; kelas, ukuran,
+  nama komponen, pembungkus gradien, heading, paragraf, dan copy tetap.
+  Audit ikon About tertutup: seluruh 55 pemakaian ikon lucide (53 literal +
+  2 template `<Icon>`) kini tersembunyi; ikon tersembunyi lama dan varian
+  lookalike (`ShieldCheck w-4 h-4` badge hero, `ShieldCheck w-5 h-5
+  text-emerald-500` Privacy First, `Bot`/`GraduationCap`/`Users`/`Database`
+  `w-6 h-6 text-white` Who Benefits) tidak berubah. Hitungan berkas:
+  `aria-hidden` 55 (52 lama + 3 baru; 55 baris), ikon tanpa `aria-hidden` 0,
+  `aria-label` 0, `role` 0, `tabIndex` 0, `<button` 0. Test baru
+  `tests/about-bottom-line-icon-aria-hidden.test.ts` (penjaga statis:
+  ketiga tag memuat `aria-hidden="true"` tepat satu kali dan versi tanpa
+  atribut hilang, seluruh 52 pemakaian tersembunyi lainnya (39 tag berbeda)
+  serta varian lookalike tetap, inventaris 55/55/0, pembungkus
+  gradien/heading/paragraf ketiga kartu dan teks banner tetap, hitungan
+  berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  sembilan test about lama (`about-icon`, `about-privacy-icon`,
+  `about-chevron-icon`, `about-lightbulb-icon`, `about-gap-icon`,
+  `about-scaffold-icon`, `about-benefits-icon`, `about-magic-moments-icon`,
+  `about-technical-icon`) hanya menyesuaikan inventaris 52/3→55/0, hitungan
+  `aria-hidden` 52→55, serta mengosongkan daftar masih-terlihat. Tanpa cek
+  smoke baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; `CI_PORT=9721
+  CI_PREVIEW_PORT=9723`).
 
 - 2026-12-02: PR #262 — **Lima ikon dekoratif heading teknis halaman `/about`
   disembunyikan dari pembaca layar** — lima ikon lucide di samping heading

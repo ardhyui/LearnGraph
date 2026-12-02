@@ -19,10 +19,11 @@
  * The cycle after this one hid the eight `Users`/`BookOpen`/`Zap`/`XCircle`/
  * `Meh`/`Clock`/`AlertTriangle`/`Heart` icons of the **How It Works** and
  * **Knowledge Gap Detection** sections, and the cycle after that the three
- * scaffolding-card heading icons (`Brain`, `ClipboardList`, `Users`), and the
- * latest cycle the five `Zap`/`GraduationCap`/`Users`/`Bot`/`Database` icons
- * of the **Why This Matters** and **Who Benefits** cards, taking the
- * inventory to fifty-two hidden and three unhidden usages.
+ * scaffolding-card heading icons (`Brain`, `ClipboardList`, `Users`), then
+ * the five `Zap`/`GraduationCap`/`Users`/`Bot`/`Database` icons of the
+ * **Why This Matters** and **Who Benefits** cards, the five technical-heading
+ * icons, and the latest cycle the three **The Bottom Line** icons, taking
+ * the inventory to fifty-five hidden and no unhidden usages.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,10 +59,8 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
   ['<Database className="w-5 h-5 text-primary" aria-hidden="true" />', 1],
 ];
 
-/** Lookalike variants that stay visible this cycle and belong to later ones. */
-const STILL_UNHIDDEN: Array<[string, number]> = [
-  ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
-];
+/** After the Bottom Line cycle hid the last three icons, none stays visible. */
+const STILL_UNHIDDEN: Array<[string, number]> = [];
 
 /** Every lucide icon usage rendered by the page, literals and templates. */
 const LUCIDE_ICONS =
@@ -98,8 +97,8 @@ describe('/about Lightbulb heading icons: hidden from screen readers', () => {
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 52, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits and five technical usages are hidden');
-    assert.equal(unhidden.length, 3, 'three Bottom Line icons stay visible for later cycles');
+    assert.equal(hidden.length, 55, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold, five benefits, five technical and three bottom line usages are hidden');
+    assert.equal(unhidden.length, 0, 'the Bottom Line cycle hid the last visible icons');
     for (const [tag] of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
@@ -117,9 +116,9 @@ describe('/about Lightbulb heading icons: hidden from screen readers', () => {
 
 describe('/about Lightbulb heading icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 52, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold and five benefits and five technical aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 55, 'one old, six top, seven privacy, nine chevron, three lightbulb, eight gap, three scaffold, five benefits, five technical and three bottom line aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 52, 'fifty-two lines carry the attribute');
+    assert.equal(ariaHiddenLines, 55, 'fifty-five lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
