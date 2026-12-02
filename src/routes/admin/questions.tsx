@@ -183,7 +183,7 @@ function QuestionsPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center text-destructive">
-          <AlertCircle className="mx-auto mb-3 h-8 w-8" />
+          <AlertCircle className="mx-auto mb-3 h-8 w-8" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
