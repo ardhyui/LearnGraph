@@ -635,14 +635,14 @@ function DataEntryPage() {
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 transition-colors">
-                        <Users className="w-5 h-5 text-emerald-500" />
+                        <Users className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                       </div>
                       <h3 className="font-semibold text-foreground">Learners</h3>
                     </div>
                     <p className="text-muted-foreground text-sm mb-3">User profiles with psychometric assessments</p>
                     <div className="flex items-center justify-between">
                       <span className="text-2xl font-bold text-emerald-500">{learners.length}</span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-emerald-500 group-hover:translate-x-1 transition-all" aria-hidden="true" />
                     </div>
                   </motion.button>
 
@@ -655,14 +655,14 @@ function DataEntryPage() {
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-purple-500/10 group-hover:bg-purple-500/20 transition-colors">
-                        <BookOpen className="w-5 h-5 text-purple-500" />
+                        <BookOpen className="w-5 h-5 text-purple-500" aria-hidden="true" />
                       </div>
                       <h3 className="font-semibold text-foreground">Concepts</h3>
                     </div>
                     <p className="text-muted-foreground text-sm mb-3">Knowledge units with Bloom taxonomy levels</p>
                     <div className="flex items-center justify-between">
                       <span className="text-2xl font-bold text-purple-500">{concepts.length}</span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-purple-500 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-purple-500 group-hover:translate-x-1 transition-all" aria-hidden="true" />
                     </div>
                   </motion.button>
 
@@ -675,14 +675,14 @@ function DataEntryPage() {
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 transition-colors">
-                        <GitBranch className="w-5 h-5 text-amber-500" />
+                        <GitBranch className="w-5 h-5 text-amber-500" aria-hidden="true" />
                       </div>
                       <h3 className="font-semibold text-foreground">Prerequisites</h3>
                     </div>
                     <p className="text-muted-foreground text-sm mb-3">Dependency edges between concepts</p>
                     <div className="flex items-center justify-between">
                       <Link to="/graph" className="text-sm text-amber-500 hover:underline">View in Graph</Link>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-amber-500 group-hover:translate-x-1 transition-all" aria-hidden="true" />
                     </div>
                   </motion.button>
 
@@ -695,14 +695,14 @@ function DataEntryPage() {
                   >
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2.5 rounded-xl bg-cyan-500/10 group-hover:bg-cyan-500/20 transition-colors">
-                        <BarChart3 className="w-5 h-5 text-cyan-500" />
+                        <BarChart3 className="w-5 h-5 text-cyan-500" aria-hidden="true" />
                       </div>
                       <h3 className="font-semibold text-foreground">Knowledge States</h3>
                     </div>
                     <p className="text-muted-foreground text-sm mb-3">Learner progress on each concept</p>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">mastery & bloom</span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-cyan-500 group-hover:translate-x-1 transition-all" />
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-cyan-500 group-hover:translate-x-1 transition-all" aria-hidden="true" />
                     </div>
                   </motion.button>
                 </motion.div>

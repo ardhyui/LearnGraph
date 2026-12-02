@@ -16,10 +16,12 @@
  * This file locks exactly those four additions: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version
  * without it gone, the five previously hidden usages unchanged, the full
- * icon inventory (32 usages, 9 hidden, 23 still visible on purpose as the
+ * icon inventory (32 usages, 17 hidden, 15 still visible on purpose as the
  * next fragments), the DB error screen, the header gradient wrapper, both
  * overview card headings, the file-wide attribute counts, and confirms that
- * no data path was added.
+ * no data path was added. The eight summary-card icons were hidden by a
+ * later cycle and are locked by
+ * `tests/data-entry-summary-card-icon-aria-hidden.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,10 +64,6 @@ const PAGE_ICONS =
  */
 const LEFT_VISIBLE: Array<[string, number]> = [
   ['<Sparkles className="w-6 h-6 text-white" />', 1],
-  ['<Users className="w-5 h-5 text-emerald-500" />', 1],
-  ['<BookOpen className="w-5 h-5 text-purple-500" />', 1],
-  ['<GitBranch className="w-5 h-5 text-amber-500" />', 1],
-  ['<BarChart3 className="w-5 h-5 text-cyan-500" />', 1],
   ['<FileText className="w-5 h-5 text-emerald-500" />', 1],
   ['<Plus className="w-5 h-5 text-emerald-500" />', 1],
   ['<FileText className="w-5 h-5 text-purple-500" />', 1],
@@ -117,8 +115,8 @@ describe('/data-entry: the four top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 9, 'the five old plus the four new usages are hidden');
-    assert.equal(visible.length, 23, 'the leftover icons of the next fragments stay visible');
+    assert.equal(hidden.length, 17, 'the nine hidden plus the eight summary-card usages are hidden');
+    assert.equal(visible.length, 15, 'the leftover icons of the next fragments stay visible');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -128,11 +126,6 @@ describe('/data-entry: the four top icons are hidden from screen readers', () =>
     for (const [tag, times] of LEFT_VISIBLE) {
       assert.equal(page.split(tag).length - 1, times, `${tag} stays visible ${times} time(s)`);
     }
-    assert.equal(
-      count(page, /<ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-[a-z]+-500 group-hover:translate-x-1 transition-all" \/>/g),
-      4,
-      'the four summary-card arrows stay visible',
-    );
   });
 });
 
@@ -185,9 +178,9 @@ describe('/data-entry: the icon surroundings stay locked', () => {
 
 describe('/data-entry: the page around the icons stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 9, 'five old plus the four new attributes');
+    assert.equal(count(page, /aria-hidden/g), 17, 'the nine old, the four top and the eight card attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 9, 'nine lines carry the attribute');
+    assert.equal(ariaHiddenLines, 17, 'seventeen lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');
@@ -199,7 +192,7 @@ describe('/data-entry: the page around the icons stays locked', () => {
     assert.equal(count(page, /type="submit"/g), 4, 'the four submit buttons stay submits');
   });
 
-  it('keeps the summary cards and tab icons out of this fragment', () => {
+  it('keeps the summary card focus styling and the tab icon template locked', () => {
     assert.equal(
       count(page, /className="glass-card p-5 text-left group focus-visible:outline-2 focus-visible:outline-primary"/g),
       4,

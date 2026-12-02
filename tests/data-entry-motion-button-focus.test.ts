@@ -45,10 +45,10 @@ const motionButtonAt = (anchor: string) => {
 };
 
 const TAB = motionButtonAt('role="tab"');
-const LEARNERS_CARD = motionButtonAt('<Users className="w-5 h-5 text-emerald-500" />');
-const CONCEPTS_CARD = motionButtonAt('<BookOpen className="w-5 h-5 text-purple-500" />');
-const PREREQUISITES_CARD = motionButtonAt('<GitBranch className="w-5 h-5 text-amber-500" />');
-const KNOWLEDGE_STATES_CARD = motionButtonAt('<BarChart3 className="w-5 h-5 text-cyan-500" />');
+const LEARNERS_CARD = motionButtonAt('<Users className="w-5 h-5 text-emerald-500" aria-hidden="true" />');
+const CONCEPTS_CARD = motionButtonAt('<BookOpen className="w-5 h-5 text-purple-500" aria-hidden="true" />');
+const PREREQUISITES_CARD = motionButtonAt('<GitBranch className="w-5 h-5 text-amber-500" aria-hidden="true" />');
+const KNOWLEDGE_STATES_CARD = motionButtonAt('<BarChart3 className="w-5 h-5 text-cyan-500" aria-hidden="true" />');
 
 const CARD_CLASS = `glass-card p-5 text-left group ${FOCUS_PAIR}`;
 
@@ -66,7 +66,7 @@ const CARDS: Array<{
     name: 'Learners card',
     element: LEARNERS_CARD,
     tab: 'learners',
-    icon: '<Users className="w-5 h-5 text-emerald-500" />',
+    icon: '<Users className="w-5 h-5 text-emerald-500" aria-hidden="true" />',
     heading: 'Learners',
     detail: 'User profiles with psychometric assessments',
     tail: '<span className="text-2xl font-bold text-emerald-500">{learners.length}</span>',
@@ -76,7 +76,7 @@ const CARDS: Array<{
     name: 'Concepts card',
     element: CONCEPTS_CARD,
     tab: 'concepts',
-    icon: '<BookOpen className="w-5 h-5 text-purple-500" />',
+    icon: '<BookOpen className="w-5 h-5 text-purple-500" aria-hidden="true" />',
     heading: 'Concepts',
     detail: 'Knowledge units with Bloom taxonomy levels',
     tail: '<span className="text-2xl font-bold text-purple-500">{concepts.length}</span>',
@@ -86,7 +86,7 @@ const CARDS: Array<{
     name: 'Prerequisites card',
     element: PREREQUISITES_CARD,
     tab: 'prerequisites',
-    icon: '<GitBranch className="w-5 h-5 text-amber-500" />',
+    icon: '<GitBranch className="w-5 h-5 text-amber-500" aria-hidden="true" />',
     heading: 'Prerequisites',
     detail: 'Dependency edges between concepts',
     tail: '<Link to="/graph" className="text-sm text-amber-500 hover:underline">View in Graph</Link>',
@@ -96,7 +96,7 @@ const CARDS: Array<{
     name: 'Knowledge States card',
     element: KNOWLEDGE_STATES_CARD,
     tab: 'knowledge-states',
-    icon: '<BarChart3 className="w-5 h-5 text-cyan-500" />',
+    icon: '<BarChart3 className="w-5 h-5 text-cyan-500" aria-hidden="true" />',
     heading: 'Knowledge States',
     detail: 'Learner progress on each concept',
     tail: '<span className="text-sm text-muted-foreground">mastery & bloom</span>',
