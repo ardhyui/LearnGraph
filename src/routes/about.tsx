@@ -334,28 +334,28 @@ function AboutPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="p-6 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
                   <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                    <ShieldCheck className="w-5 h-5 text-emerald-500" />
+                    <ShieldCheck className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                     What This Means For You
                   </h3>
                   <ul className="space-y-3 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>No account required</strong> — start using LearnGraph immediately</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>No data transmitted</strong> — everything stays in your browser's local storage</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>No tracking</strong> — we don't know who you are or what you're learning</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>Your data, your control</strong> — export, delete, or modify anytime</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
                       <span><strong>Works offline</strong> — no internet required after initial load</span>
                     </li>
                   </ul>
@@ -363,7 +363,7 @@ function AboutPage() {
 
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                    <Database className="w-5 h-5 text-primary" />
+                    <Database className="w-5 h-5 text-primary" aria-hidden="true" />
                     Technical Implementation
                   </h3>
                   <ul className="space-y-3 text-sm text-muted-foreground">

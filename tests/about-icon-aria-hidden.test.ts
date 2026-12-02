@@ -13,13 +13,17 @@
  * heading, the `ShieldCheck` of the hero badge, and the `XCircle`/`CheckCircle`
  * that head the **WITHOUT LearnGraph** and **WITH LearnGraph** columns.
  *
+ * The 2026-12-02 follow-up cycle then hid the seven icons of the **Privacy
+ * First** card (a `ShieldCheck`, five `CheckCircle2` bullets and a `Database`),
+ * taking the inventory to fourteen hidden and forty-one unhidden usages.
+ *
  * The rest of the page's icons are the scope of later cycles and stay
- * unhidden on purpose, so this file locks exactly six additions: the tags with
- * `aria-hidden="true"` as their last attribute, the versions without it gone,
- * the table-of-contents `ChevronRight` untouched, and the count of remaining
- * unhidden icons (48) unchanged. It also keeps the classes, sizes and the text
- * next to every icon, the file-wide attribute counts, and confirms that no
- * data path was added.
+ * unhidden on purpose, so this file locks exactly six additions plus the
+ * privacy slice: the tags with `aria-hidden="true"` as their last attribute,
+ * the versions without it gone, the table-of-contents `ChevronRight` untouched,
+ * and the count of remaining unhidden icons (41) unchanged. It also keeps the
+ * classes, sizes and the text next to every icon, the file-wide attribute
+ * counts, and confirms that no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,6 +61,24 @@ const UNHIDDEN_BEFORE = [
 ];
 
 /**
+ * The seven Privacy First icons hidden by the 2026-12-02 follow-up cycle: the
+ * heading `ShieldCheck`, the five `CheckCircle2` checklist bullets and the
+ * `Database` sub-heading.
+ */
+const PRIVACY_HIDDEN_NOW: Array<[string, number]> = [
+  ['<ShieldCheck className="w-5 h-5 text-emerald-500" aria-hidden="true" />', 1],
+  ['<CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />', 5],
+  ['<Database className="w-5 h-5 text-primary" aria-hidden="true" />', 1],
+];
+
+/** The privacy tags without the attribute, which must no longer be rendered. */
+const PRIVACY_UNHIDDEN_BEFORE = [
+  '<ShieldCheck className="w-5 h-5 text-emerald-500" />',
+  '<CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />',
+  '<Database className="w-5 h-5 text-primary" />',
+];
+
+/**
  * The icons that were already hidden before this cycle: the table-of-contents
  * bullet, plus the two templates that now hide every icon they render.
  */
@@ -70,10 +92,8 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
  * lookalikes must not be touched by mistake.
  */
 const STILL_UNHIDDEN: Array<[string, number]> = [
-  ['<ShieldCheck className="w-5 h-5 text-emerald-500" />', 1],
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
   ['<XCircle className="w-5 h-5 text-red-500" />', 1],
-  ['<CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />', 5],
   ['<ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />', 9],
 ];
 
@@ -90,6 +110,21 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
 
   it('no longer renders the six tags without aria-hidden', () => {
     for (const tag of UNHIDDEN_BEFORE) {
+      assert.equal(page.split(tag).length - 1, 0, `${tag} is gone`);
+    }
+  });
+
+  it('hides the seven Privacy First icons exactly the expected number of times', () => {
+    let total = 0;
+    for (const [tag, times] of PRIVACY_HIDDEN_NOW) {
+      assert.equal(page.split(tag).length - 1, times, `${tag} appears ${times} time(s) with its aria-hidden attribute`);
+      total += times;
+    }
+    assert.equal(total, 7, 'seven privacy icons are hidden');
+  });
+
+  it('no longer renders the Privacy First tags without aria-hidden', () => {
+    for (const tag of PRIVACY_UNHIDDEN_BEFORE) {
       assert.equal(page.split(tag).length - 1, 0, `${tag} is gone`);
     }
   });
@@ -114,9 +149,12 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 7, 'one old plus six new icon usages are hidden');
-    assert.equal(unhidden.length, 48, 'forty-eight icons stay visible for later cycles');
+    assert.equal(hidden.length, 14, 'one old, six top and seven privacy icon usages are hidden');
+    assert.equal(unhidden.length, 41, 'forty-one icons stay visible for later cycles');
     for (const tag of HIDDEN_NOW) {
+      assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
+    }
+    for (const [tag] of PRIVACY_HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
   });
@@ -135,9 +173,9 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
 
 describe('/about icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 7, 'one old plus six new aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 14, 'one old, six top and seven privacy aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 7, 'seven lines carry the attribute');
+    assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
