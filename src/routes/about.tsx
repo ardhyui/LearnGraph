@@ -408,7 +408,7 @@ function AboutPage() {
 
               <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 mb-6">
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <Lightbulb className="w-5 h-5 text-primary" />
+                  <Lightbulb className="w-5 h-5 text-primary" aria-hidden="true" />
                   Why Two Graphs?
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -766,7 +766,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 mt-8">
                 <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                  <Lightbulb className="w-5 h-5 text-amber-500" />
+                  <Lightbulb className="w-5 h-5 text-amber-500" aria-hidden="true" />
                   Why This is Revolutionary
                 </h3>
                 <p className="text-muted-foreground mb-4">
@@ -994,7 +994,7 @@ function AboutPage() {
 
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                    <Lightbulb className="w-5 h-5 text-amber-500" />
+                    <Lightbulb className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     Metacognitive Scaffolds
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">Help you think about your own learning.</p>

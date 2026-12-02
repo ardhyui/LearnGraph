@@ -1,76 +1,94 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-02 (sembilan `ChevronRight` dekoratif `/about`
-selesai lewat PR #256; berikutnya: tiga `Lightbulb` dekoratif `/about` di
-**Why Two Graphs?**, **Why This is Revolutionary**, dan **Metacognitive
-Scaffolds**)
+Terakhir diperbarui: 2026-12-02 (tiga `Lightbulb` dekoratif `/about` selesai
+lewat PR #257; berikutnya: delapan ikon dekoratif seksi **How It Works** dan
+**Knowledge Gap Detection** `/about`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada tiga
-`Lightbulb` dekoratif halaman publik `src/routes/about.tsx`**. Audit
-2026-12-02 (setelah PR #256): 55 pemakaian ikon lucide di halaman About, 23
-sudah tersembunyi (ChevronRight TOC, enam puncak, tujuh kartu Privacy First,
-sembilan `ChevronRight` butir daftar), jadi tersisa **32** yang belum.
-Pecahan ini mengambil tiga `Lightbulb` yang duduk di samping heading yang
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada delapan ikon
+dekoratif seksi halaman publik `src/routes/about.tsx`**. Audit 2026-12-02
+(setelah PR #257): 55 pemakaian ikon lucide di halaman About, 26 sudah
+tersembunyi (ChevronRight TOC, enam puncak, tujuh kartu Privacy First, sembilan
+`ChevronRight` butir daftar, tiga `Lightbulb`), jadi tersisa **29** yang belum.
+Pecahan ini mengambil delapan ikon yang duduk di samping heading/teks yang
 sudah bermakna. Kontrak Michi (`src/components/michi/`) tidak disentuh.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada ketiga tag literal):
+`/>` pada kedelapan tag literal):
 
-1. `<Lightbulb className="w-5 h-5 text-primary" />` (~411) — heading
-   **Why Two Graphs?**.
-2. `<Lightbulb className="w-5 h-5 text-amber-500" />` (~769) — heading
-   **Why This is Revolutionary**.
-3. `<Lightbulb className="w-5 h-5 text-amber-500" />` (~997) — heading
-   **Metacognitive Scaffolds** (butir kedua memakai literal yang sama).
+1. `<Users className="w-5 h-5 text-indigo-500" />` (~451) — heading **Graph
+   A: The Learner Model**.
+2. `<BookOpen className="w-5 h-5 text-purple-500" />` (~468) — heading
+   **Graph B: The Knowledge Model**.
+3. `<Zap className="w-5 h-5 text-amber-500" />` (~486) — heading **The ZPD
+   Bridge: Where Magic Happens**.
+4. `<XCircle className="w-5 h-5 text-red-500" />` (~517) — kartu **Missing
+   Gaps**.
+5. `<Meh className="w-5 h-5 text-amber-500" />` (~539) — kartu **Partial
+   Gaps**.
+6. `<Clock className="w-5 h-5 text-blue-500" />` (~561) — kartu **Forgotten
+   Gaps**.
+7. `<AlertTriangle className="w-5 h-5 text-purple-500" />` (~583) — kartu
+   **Misconception Gaps**.
+8. `<Heart className="w-5 h-5 text-green-500" />` (~631) — heading **Why This
+   Matters**.
 
 Aturan:
 
 1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; jangan
-   menyentuh `ChevronRight` (TOC maupun butir daftar, semuanya sudah
-   tersembunyi) atau varian ikon lain.
+   menyentuh ikon yang sudah tersembunyi atau varian lookalike
+   `<ShieldCheck className="w-8 h-8 text-white" />`, `<Database className="w-6
+   h-6 text-white" />`, `<Database className="w-5 h-5 text-indigo-500" />`,
+   dan ikon seksi lain.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
    `tabIndex`/handler baru; jangan menyentuh heading, badge, butir daftar,
    teks, atau copy.
 3. Ikon seksi lain tetap terlihat dan menjadi pecahan tugas SESUDAH ini —
    jangan ikut disembunyikan di siklus ini; penjaga test mengunci jumlah
-   unhidden tetap 29.
+   unhidden tetap 21.
 
-Setelah: `aria-hidden` 26 (23 lama + 3 baru; 26 baris), ikon lucide
-literal/template tanpa `aria-hidden` 29. Tanpa query/RPC/migrasi/dependensi
+Setelah: `aria-hidden` 34 (26 lama + 8 baru; 34 baris), ikon lucide
+literal/template tanpa `aria-hidden` 21. Tanpa query/RPC/migrasi/dependensi
 baru.
 
 Rancangan:
 
-1. Ubah ketiga literal `Lightbulb` tersebut.
-2. **Test** — buat `tests/about-lightbulb-icon-aria-hidden.test.ts` (penjaga
-   statis: ketiga tag memuat `aria-hidden="true"` tepat satu kali/dua kali
-   untuk varian amber, versi tanpa atribut hilang, `ChevronRight` yang sudah
-   tersembunyi tidak berubah, ikon seksi lain tetap tanpa atribut, inventaris
-   55/26/29, heading dan teks pendamping tetap, hitungan berkas, serta tanpa
-   jalur data baru — `graphCall` tetap hanya satu di tabel API). Sesuaikan
-   inventaris di `tests/about-icon-aria-hidden.test.ts` (23→26 tersembunyi,
-   32→29 belum), di `tests/about-privacy-icon-aria-hidden.test.ts` (inventaris
-   sama; ganti assertion eksplisit yang mengunci
-   `<Lightbulb className="w-5 h-5 text-primary" />` masih terlihat), dan di
-   `tests/about-chevron-icon-aria-hidden.test.ts` (inventaris sama; hapus tiga
-   `Lightbulb` dari `STILL_UNHIDDEN`); `tests/about-toc.test.ts` tidak
-   diubah.
+1. Ubah kedelapan literal tersebut.
+2. **Test** — buat `tests/about-gap-icon-aria-hidden.test.ts` (penjaga statis:
+   kedelapan tag memuat `aria-hidden="true"` tepat satu kali, versi tanpa
+   atribut hilang, `ChevronRight`/tiga `Lightbulb` yang sudah tersembunyi tidak
+   berubah, varian lookalike tetap tanpa atribut, inventaris 55/34/21, heading
+   dan teks pendamping tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan inventaris di
+   `tests/about-icon-aria-hidden.test.ts`,
+   `tests/about-privacy-icon-aria-hidden.test.ts`,
+   `tests/about-chevron-icon-aria-hidden.test.ts`, dan
+   `tests/about-lightbulb-icon-aria-hidden.test.ts` (26→34 tersembunyi,
+   29→21 belum, `aria-hidden` 26→34) serta pindahkan `<XCircle
+   className="w-5 h-5 text-red-500" />` dari daftar masih-terlihat ke
+   tersembunyi.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; lint
-0 warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR
+(`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; lint 0 warning); commit bahasa
+Indonesia `feat:`.
 
 ## Catatan lingkungan
 
 - Jalankan `npm run ci` dengan `TMPDIR=/tmp/opencode` (bukan `/home`): banyak
   test membuat direktori `learngraph-*` di `os.tmpdir()`, dan `/home` milik root
   sehingga seluruh test gagal `EACCES`. Percobaan 2026-11-25 dengan
-  `TMPDIR=/home` gagal di tahap tests karena alasan ini, bukan kode.
+  `TMPDIR=/home` gagal di tahap tests karena alasan ini, bukan kode. Namun
+  tmpfs `/tmp` bisa penuh: percobaan 2026-12-02 dengan `TMPDIR=/tmp/opencode`
+  gagal hanya di smoke (unduhan workspace "no file", outbox reset tak
+  tertulis, `errno: -122`) walau semua tahap lain hijau; mengulang dengan
+  `TMPDIR=$HOME/.cache/learngraph-ci-tmp` (disk `/home` lega) hijau utuh.
+  Arahkan `TMPDIR` ke subdirektori tulis-able di `/home`, jangan ke `/home`
+  itu sendiri.
 - Smoke memilih port bebas; `CI_PORT`/`CI_PREVIEW_PORT` eksplisit membantu bila
   port default dipakai proses lain. Jangan memakai port yang mungkin dipakai
   sesi paralel: percobaan 2026-12-01 dengan `CI_PORT=9641` gagal di smoke
@@ -275,6 +293,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-02: PR #257 — **Tiga ikon dekoratif `Lightbulb` halaman `/about`
+  disembunyikan dari pembaca layar** — `src/routes/about.tsx` merender tiga
+  `Lightbulb` di samping heading yang sudah bermakna (**Why Two Graphs?**
+  `text-primary`, **Why This is Revolutionary** dan **Metacognitive
+  Scaffolds** `text-amber-500`); ketiganya kini mengakhiri tag dengan
+  `aria-hidden="true"` sebagai atribut terakhir tanpa menghapus/mengubah
+  `className`, ukuran, atau nama komponen. `ChevronRight` TOC dan sembilan
+  `ChevronRight` butir daftar yang sudah tersembunyi tidak berubah; varian
+  lookalike (`ShieldCheck w-8 h-8 text-white`, `XCircle w-5 h-5 text-red-500`)
+  serta ikon seksi lain tetap terlihat untuk siklus berikutnya. Hitungan
+  berkas: 55 pemakaian ikon lucide (26 tersembunyi, 29 belum), `aria-hidden` 26
+  (26 baris), `aria-label` 0, `role` 0, `tabIndex` 0, `<button` 0. Test baru
+  `tests/about-lightbulb-icon-aria-hidden.test.ts` (penjaga statis tag persis,
+  inventaris, heading/teks, hitungan, tanpa jalur data baru); tiga test ikon
+  `/about` lain hanya menyesuaikan inventaris 23/32→26/29, hitungan
+  `aria-hidden` 23→26, dan memindahkan ketiga `Lightbulb` ke daftar
+  tersembunyi. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge; percobaan pertama gagal hanya di smoke karena tmpfs `/tmp` penuh
+  (`errno -122`), ulang dengan `TMPDIR=$HOME/.cache/learngraph-ci-tmp` hijau
+  utuh (`CI_PORT=9811 CI_PREVIEW_PORT=9813`).
 
 - 2026-12-02: PR #256 — **Sembilan `ChevronRight` dekoratif daftar halaman
   `/about` disembunyikan dari pembaca layar** — lima butir **Technical

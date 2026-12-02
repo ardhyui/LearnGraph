@@ -13,9 +13,9 @@
  * This file locks exactly those nine additions: the tag with
  * `aria-hidden="true"` as its last attribute nine times, the version without it
  * gone, the table-of-contents `ChevronRight` untouched, the three `Lightbulb`
- * icons still unhidden for later cycles, the remaining unhidden inventory (32),
- * the list copy and both headings, the file-wide attribute counts, and confirms
- * that no data path was added.
+ * icons (hidden by the following cycle) not counted here, the remaining
+ * unhidden inventory (29), the list copy and both headings, the file-wide
+ * attribute counts, and confirms that no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,8 +44,6 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
 ];
 
 const STILL_UNHIDDEN: Array<[string, number]> = [
-  ['<Lightbulb className="w-5 h-5 text-primary" />', 1],
-  ['<Lightbulb className="w-5 h-5 text-amber-500" />', 2],
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
   ['<XCircle className="w-5 h-5 text-red-500" />', 1],
 ];
@@ -90,8 +88,8 @@ describe('/about ChevronRight bullets: hidden from screen readers', () => {
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 23, 'one old, six top, seven privacy and nine chevron usages are hidden');
-    assert.equal(unhidden.length, 32, 'thirty-two icons stay visible for later cycles');
+    assert.equal(hidden.length, 26, 'one old, six top, seven privacy, nine chevron and three lightbulb usages are hidden');
+    assert.equal(unhidden.length, 29, 'twenty-nine icons stay visible for later cycles');
     assert.equal(hidden.filter((icon) => icon === HIDDEN_NOW).length, 9, 'all nine chevrons count as hidden');
   });
 
@@ -107,9 +105,9 @@ describe('/about ChevronRight bullets: hidden from screen readers', () => {
 
 describe('/about ChevronRight bullets: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 23, 'one old, six top, seven privacy and nine chevron aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 26, 'one old, six top, seven privacy, nine chevron and three lightbulb aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 23, 'twenty-three lines carry the attribute');
+    assert.equal(ariaHiddenLines, 26, 'twenty-six lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
