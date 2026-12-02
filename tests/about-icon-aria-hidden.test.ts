@@ -17,8 +17,11 @@
  * First** card (a `ShieldCheck`, five `CheckCircle2` bullets and a `Database`),
  * and the next cycle hid the nine `ChevronRight` bullets of **Technical
  * Implementation** and **How LearnGraph Uses This Data**, and the following
- * cycle the three `Lightbulb` heading icons, taking the inventory to
- * twenty-six hidden and twenty-nine unhidden usages.
+ * cycle the three `Lightbulb` heading icons, and the cycle after that the
+ * eight `Users`/`BookOpen`/`Zap`/`XCircle`/`Meh`/`Clock`/`AlertTriangle`/
+ * `Heart` icons of the **How It Works** and **Knowledge Gap Detection**
+ * sections, taking the inventory to thirty-four hidden and twenty-one
+ * unhidden usages.
  *
  * The rest of the page's icons are the scope of later cycles and stay
  * unhidden on purpose, so this file locks exactly six additions plus the
@@ -96,7 +99,6 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
  */
 const STILL_UNHIDDEN: Array<[string, number]> = [
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
-  ['<XCircle className="w-5 h-5 text-red-500" />', 1],
 ];
 
 /** Every lucide icon usage rendered by the page, literals and templates. */
@@ -151,14 +153,15 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 26, 'one old, six top, seven privacy, nine chevron and three lightbulb usages are hidden');
-    assert.equal(unhidden.length, 29, 'twenty-nine icons stay visible for later cycles');
+    assert.equal(hidden.length, 34, 'one old, six top, seven privacy, nine chevron, three lightbulb and eight gap usages are hidden');
+    assert.equal(unhidden.length, 21, 'twenty-one icons stay visible for later cycles');
     for (const tag of HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
     for (const [tag] of PRIVACY_HIDDEN_NOW) {
       assert.ok(hidden.includes(tag), `${tag} counts as hidden`);
     }
+    assert.equal(page.split('<XCircle className="w-5 h-5 text-red-500" aria-hidden="true" />').length - 1, 1, 'the gap-card XCircle is now hidden');
   });
 
   it('keeps the classes, sizes and text next to the icons', () => {
@@ -175,9 +178,9 @@ describe('/about icons: the six top icons are hidden from screen readers', () =>
 
 describe('/about icons: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 26, 'one old, six top, seven privacy, nine chevron and three lightbulb aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 34, 'one old, six top, seven privacy, nine chevron, three lightbulb and eight gap aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 26, 'twenty-six lines carry the attribute');
+    assert.equal(ariaHiddenLines, 34, 'thirty-four lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
