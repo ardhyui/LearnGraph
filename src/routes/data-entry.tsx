@@ -800,7 +800,7 @@ function DataEntryPage() {
                 {/* Documentation */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-emerald-500" />
+                    <FileText className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                     Learner Data Structure
                   </h2>
 
@@ -849,7 +849,7 @@ function DataEntryPage() {
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                      <Plus className="w-5 h-5 text-emerald-500" />
+                      <Plus className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                       Add New Learner
                     </h2>
                     {/* Input Mode Toggle */}
@@ -1193,7 +1193,7 @@ function DataEntryPage() {
                 {/* Documentation */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-purple-500" />
+                    <FileText className="w-5 h-5 text-purple-500" aria-hidden="true" />
                     Concept Data Structure
                   </h2>
 
@@ -1234,7 +1234,7 @@ function DataEntryPage() {
                 {/* Form */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <Plus className="w-5 h-5 text-purple-500" />
+                    <Plus className="w-5 h-5 text-purple-500" aria-hidden="true" />
                     Add New Concept
                   </h2>
 
@@ -1418,7 +1418,7 @@ function DataEntryPage() {
                 {/* Documentation */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-amber-500" />
+                    <FileText className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     Prerequisite Edge Structure
                   </h2>
 
@@ -1477,7 +1477,7 @@ function DataEntryPage() {
                 {/* Form */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <Plus className="w-5 h-5 text-amber-500" />
+                    <Plus className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     Add Prerequisite Edge
                   </h2>
 
@@ -1631,7 +1631,7 @@ function DataEntryPage() {
                 {/* Documentation */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-cyan-500" />
+                    <FileText className="w-5 h-5 text-cyan-500" aria-hidden="true" />
                     Knowledge State Structure
                   </h2>
 
@@ -1684,7 +1684,7 @@ function DataEntryPage() {
                 {/* Form */}
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                    <Plus className="w-5 h-5 text-cyan-500" />
+                    <Plus className="w-5 h-5 text-cyan-500" aria-hidden="true" />
                     Add/Update Knowledge State
                   </h2>
 

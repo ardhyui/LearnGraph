@@ -15,11 +15,13 @@
  * This file locks exactly those eight additions: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version
  * without it gone, the nine previously hidden usages unchanged, the full
- * icon inventory (32 usages, 17 hidden, 15 still visible on purpose as the
+ * icon inventory (32 usages, 25 hidden, 7 still visible on purpose as the
  * next fragments), the `motion.button` card wrappers with their type,
  * handler, animations and focus styling, the coloured icon wrappers, the
  * headings, descriptions, counts and the "View in Graph" link, the
  * file-wide attribute counts, and confirms that no data path was added.
+ * The eight section-heading icons were hidden by a later cycle and are
+ * locked by `tests/data-entry-section-heading-icon-aria-hidden.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -109,14 +111,6 @@ const PAGE_ICONS =
  */
 const LEFT_VISIBLE: Array<[string, number]> = [
   ['<Sparkles className="w-6 h-6 text-white" />', 1],
-  ['<FileText className="w-5 h-5 text-emerald-500" />', 1],
-  ['<Plus className="w-5 h-5 text-emerald-500" />', 1],
-  ['<FileText className="w-5 h-5 text-purple-500" />', 1],
-  ['<Plus className="w-5 h-5 text-purple-500" />', 1],
-  ['<FileText className="w-5 h-5 text-amber-500" />', 1],
-  ['<Plus className="w-5 h-5 text-amber-500" />', 1],
-  ['<FileText className="w-5 h-5 text-cyan-500" />', 1],
-  ['<Plus className="w-5 h-5 text-cyan-500" />', 1],
   ['<FileText className="w-3 h-3 inline mr-1" />', 1],
   ['<Code className="w-3 h-3 inline mr-1" />', 1],
   ['<Brain className="w-4 h-4" />', 1],
@@ -164,8 +158,8 @@ describe('/data-entry: the eight summary-card icons are hidden from screen reade
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 17, 'the nine old plus the eight new usages are hidden');
-    assert.equal(visible.length, 15, 'the leftover icons of the next fragments stay visible');
+    assert.equal(hidden.length, 25, 'the nine old, the eight card and the eight heading usages are hidden');
+    assert.equal(visible.length, 7, 'the leftover icons of the next fragments stay visible');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -228,9 +222,9 @@ describe('/data-entry: the summary cards around the icons stay locked', () => {
 
 describe('/data-entry: the page around the icons stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 17, 'nine old plus the eight new attributes');
+    assert.equal(count(page, /aria-hidden/g), 25, 'the nine old, the eight card and the eight heading attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 17, 'seventeen lines carry the attribute');
+    assert.equal(ariaHiddenLines, 25, 'twenty-five lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');
