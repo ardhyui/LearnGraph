@@ -1,65 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-02 (`aria-hidden="true"` pada enam ikon puncak
-`/about` selesai lewat PR #254; berikutnya: tujuh ikon literal seksi **Privacy
-First** halaman `/about` — `ShieldCheck`, lima `CheckCircle2`, dan `Database`)
+Terakhir diperbarui: 2026-12-02 (tujuh ikon dekoratif kartu **Privacy First**
+`/about` selesai lewat PR #255; berikutnya: sembilan `ChevronRight` dekoratif
+`/about` di **Technical Implementation** dan **How LearnGraph Uses This Data**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada tujuh ikon
-literal seksi Privacy First halaman publik `src/routes/about.tsx`**. Audit
-2026-12-02 (setelah PR #254): 55 pemakaian ikon lucide di halaman About, 7
-sudah tersembunyi (ChevronRight TOC + enam puncak), jadi tersisa **48** yang
-belum; pecahan berikutnya mengambil blok paling padat dan paling jelas
-dekoratif — kartu **Privacy First** (~329–400) — tanpa menyentuh seksi lain
-(Architecture, Technical, Bottom Line) yang menjadi siklus sesudahnya.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada sembilan
+`ChevronRight` dekoratif halaman publik `src/routes/about.tsx`**. Audit
+2026-12-02 (setelah PR #255): 55 pemakaian ikon lucide di halaman About, 14
+sudah tersembunyi (ChevronRight TOC, enam puncak, tujuh kartu Privacy First),
+jadi tersisa **41** yang belum. Pecahan ini mengambil seluruh
+`ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0"` yang menjadi
+butir daftar dekoratif di dua blok — lima di **Technical Implementation**
+(kartu Privacy First, ~371–387) dan empat di **How LearnGraph Uses This Data**
+(~941–953) — karena posisinya di samping teks yang sudah bermakna.
 Kontrak Michi (`src/components/michi/`) tidak disentuh.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada masing-masing):
+`/>` pada kesembilan tag, semuanya literal yang sama):
 
-1. `<ShieldCheck className="w-5 h-5 text-emerald-500" />` (~337) — heading
-   seksi **Privacy First**.
-2. Sampai 6. Lima `<CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5
-   shrink-0" />` (~342, ~346, ~350, ~354, ~358) — butir checklist privasi
-   (offline-first, on-device, dst.), masing-masing di samping teksnya.
-7. `<Database className="w-5 h-5 text-primary" />` (~366) — ikon heading
-   sub-bagian basis data lokal.
+1. `<ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />` (~371,
+   ~375, ~379, ~383, ~387) — lima butir **Technical Implementation**
+   (PostgreSQL, Better Auth, No server calls, Open source, Custom Graph DB).
+2. `<ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />` (~941,
+   ~945, ~949, ~953) — empat butir **How LearnGraph Uses This Data**
+   (neuroticism, visual learner, self-efficacy, extraversion).
 
 Aturan:
 
-1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; varian
-   serupa jangan tertukar: `ShieldCheck w-5 h-5 text-emerald-500` (~337) ≠
-   `ShieldCheck w-4 h-4` hero (~187, sudah tersembunyi PR #254) ≠
-   `ShieldCheck w-8 h-8 text-white` (~1606); `Database w-5 h-5 text-primary`
-   (~366) ≠ `Database w-6 h-6 text-white` (~1264) ≠ `Database w-5 h-5
-   text-indigo-500` (~1428); `CheckCircle w-6 h-6 text-green-500` (~291,
-   sudah tersembunyi) ≠ `CheckCircle2 w-4 h-4 text-emerald-500 mt-0.5
-   shrink-0` (target ini).
+1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; jangan
+   menyentuh `ChevronRight className="w-3 h-3"` daftar isi (sudah
+   tersembunyi) atau varian lain.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
    `tabIndex`/handler baru; jangan menyentuh `CodeBlock`, `Table`,
    `<nav>`/tautan TOC, `<motion.section>`, heading, badge, atau copy.
-3. Sembilan `ChevronRight w-4 h-4 text-primary mt-0.5 shrink-0` (~371–387
-   dan ~941–953), `Lightbulb` (~411/~769/~997), serta ikon seksi lain adalah
-   pecahan tugas SESUDAH ini — jangan ikut disembunyikan di siklus ini;
-   penjaga test mengunci jumlah unhidden tetap 41.
+3. Tiga `Lightbulb` (~411, ~769, ~997) dan ikon seksi lain adalah pecahan
+   tugas SESUDAH ini — jangan ikut disembunyikan di siklus ini; penjaga test
+   mengunci jumlah unhidden tetap 32.
 
-Setelah: `aria-hidden` 14 (7 lama + 7 baru), ikon lucide literal/template
-tanpa `aria-hidden` 41. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-hidden` 23 (14 lama + 9 baru; 23 baris), ikon lucide
+literal/template tanpa `aria-hidden` 32. Tanpa query/RPC/migrasi/dependensi
+baru.
 
 Rancangan:
 
-1. Ubah tujuh literal di kartu Privacy First.
-2. **Test** — buat `tests/about-privacy-icon-aria-hidden.test.ts` (penjaga
-   statis: ketujuh tag memuat `aria-hidden="true"` tepat satu kali dan versi
-   tanpa atribut hilang, lima `CheckCircle2` masing-masing tetap di barisnya,
-   varian lookalike `ShieldCheck`/`Database`/`CheckCircle` tidak berubah,
-   `ChevronRight w-4 h-4` dan `Lightbulb` tetap tanpa atribut, inventaris
-   55/14/41, teks butir checklist dan heading tetap, hitungan berkas, serta
-   tanpa jalur data baru — `graphCall` tetap hanya satu di tabel API).
-   `tests/about-icon-aria-hidden.test.ts` hanya menyesuaikan inventaris
-   (7→14 tersembunyi, 48→41 belum) dan memindahkan ketujuh tag dari daftar
-   `STILL_UNHIDDEN`/unhidden ke daftar tersembunyi; test lain tidak diubah.
+1. Ubah sembilan literal `ChevronRight` tersebut.
+2. **Test** — buat `tests/about-chevron-icon-aria-hidden.test.ts` (penjaga
+   statis: kesembilan tag memuat `aria-hidden="true"` tepat satu kali dan
+   versi tanpa atribut hilang, `ChevronRight w-3 h-3` TOC tidak berubah,
+   tiga `Lightbulb` tetap tanpa atribut, inventaris 55/23/32, teks butir dan
+   heading tetap, hitungan berkas, serta tanpa jalur data baru — `graphCall`
+   tetap hanya satu di tabel API). Sesuaikan inventaris di
+   `tests/about-icon-aria-hidden.test.ts` (14→23 tersembunyi, 41→32 belum;
+   hapus sembilan `ChevronRight w-4 h-4` dari `STILL_UNHIDDEN`) dan di
+   `tests/about-privacy-icon-aria-hidden.test.ts` (inventaris sama, hapus
+   entri `ChevronRight` dari `STILL_UNHIDDEN`); test lain tidak diubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -278,6 +274,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-02: PR #255 — **Tujuh ikon dekoratif kartu Privacy First halaman
+  About disembunyikan dari pembaca layar** — `ShieldCheck w-5 h-5
+  text-emerald-500` heading **What This Means For You** (~337), lima
+  `CheckCircle2 w-4 h-4 text-emerald-500 mt-0.5 shrink-0` butir checklist
+  (~342–358), dan `Database w-5 h-5 text-primary` heading **Technical
+  Implementation** (~366) di `src/routes/about.tsx` kini mengakhiri tag-nya
+  dengan `aria-hidden="true"`, sehingga nama ikon tidak lagi dibacakan di
+  samping heading dan teks yang sudah bermakna. Kelas, ukuran, nama
+  komponen, heading, butir checklist, dan copy tetap; varian lookalike
+  (`ShieldCheck w-8`, `Database` putih/indigo, `CheckCircle` hijau) serta
+  sembilan `ChevronRight w-4 h-4` dan tiga `Lightbulb` sengaja belum
+  disentuh. Hitungan berkas: 55 pemakaian ikon lucide (14 tersembunyi, 41
+  belum), `aria-hidden` 14, `aria-label`/`role`/`tabIndex`/`<button` 0.
+  Test baru `tests/about-privacy-icon-aria-hidden.test.ts`;
+  `tests/about-icon-aria-hidden.test.ts` hanya menyesuaikan inventaris
+  7/48→14/41. Satu entri log bertanggal di `docs/ROADMAP.md`; tanpa cek
+  smoke baru, penjaga baris smoke 2748 tetap. `npm run ci` utuh hijau
+  sebelum merge (`TMPDIR=/tmp/opencode`; `CI_PORT=9707
+  CI_PREVIEW_PORT=9709`).
 
 - 2026-12-02: PR #254 — **Enam ikon dekoratif puncak halaman About
   disembunyikan dari pembaca layar** — dua template `<Icon>`
