@@ -1277,7 +1277,7 @@ function AboutPage() {
               <div className="p-5 rounded-xl border border-border/50 bg-card/50">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0">
-                    <Target className="w-5 h-5 text-white" />
+                    <Target className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">"How did it know I'd struggle with that?"</h3>
@@ -1291,7 +1291,7 @@ function AboutPage() {
               <div className="p-5 rounded-xl border border-border/50 bg-card/50">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center shrink-0">
-                    <Clock className="w-5 h-5 text-white" />
+                    <Clock className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">"I would have completely forgotten that!"</h3>
@@ -1305,7 +1305,7 @@ function AboutPage() {
               <div className="p-5 rounded-xl border border-border/50 bg-card/50">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shrink-0">
-                    <Heart className="w-5 h-5 text-white" />
+                    <Heart className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">"This explanation actually makes sense to me!"</h3>
@@ -1319,7 +1319,7 @@ function AboutPage() {
               <div className="p-5 rounded-xl border border-border/50 bg-card/50">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shrink-0">
-                    <AlertTriangle className="w-5 h-5 text-white" />
+                    <AlertTriangle className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">"I didn't even know I had that misconception!"</h3>
@@ -1333,7 +1333,7 @@ function AboutPage() {
               <div className="p-5 rounded-xl border border-border/50 bg-card/50">
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shrink-0">
-                    <RouteIcon className="w-5 h-5 text-white" />
+                    <RouteIcon className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">"The path to my goal is actually achievable!"</h3>
