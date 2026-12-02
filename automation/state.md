@@ -1,57 +1,73 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-02 (tiga ikon kartu **The Bottom Line** `/about`
-selesai lewat PR #264 — audit ikon About tertutup 55/55; berikutnya: dua ikon
-galat DB `admin/questions` + `admin/content`)
+Terakhir diperbarui: 2026-12-03 (dua ikon galat DB layar penuh `admin/questions`
++ `admin/content` disembunyikan; berikutnya: empat ikon atas `/data-entry` —
+`AlertCircle` galat DB, `Database` header, `Info`, `Network`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada dua ikon
-galat DB layar penuh `src/routes/admin/questions.tsx` (~186) dan
-`src/routes/admin/content.tsx` (~178)**. Audit 2026-12-02 (setelah PR #264,
-About 55/55 tersembunyi): sisa ikon lucide literal tanpa `aria-hidden` di
-`src/` (di luar kontrak Michi `src/components/michi/`) tinggal dua ikon galat
-DB ini dan 26 ikon `data-entry.tsx` (lihat Kandidat fitur). Kedua tag identik
-`<AlertCircle className="mx-auto mb-3 h-8 w-8" />` duduk di layar galat DB
-(`dbError`) tepat di atas teks `Database error: {dbError.message}` yang sudah
-menyampaikan maknanya; varian banner `<AlertCircle className="h-4 w-4
-shrink-0" aria-hidden="true" />` di kedua berkas sudah tersembunyi — jangan
-disentuh.
+Poles aksesibilitas terlihat pengguna: **`aria-hidden="true"` pada empat ikon
+lucide bagian atas `src/routes/data-entry.tsx`** (~421, ~457, ~576, ~600).
+Audit 2026-12-03 (setelah siklus admin DB error): sisa ikon lucide literal
+tanpa `aria-hidden` di `src/` (di luar kontrak Michi `src/components/michi/`)
+hanya tinggal di `data-entry.tsx` (26 ikon); pecahan pertama ini mengambil
+empat yang paling atas. Keempatnya dekoratif — teks di sampingnya sudah
+menyampaikan maknanya: `AlertCircle` duduk di layar galat DB (`dbError`) tepat
+di atas teks `Database error: {dbError.message}` (pola sama dengan siklus
+admin; perhatikan urutan kelas literal berbeda: `w-8 h-8 mx-auto mb-3`, bukan
+`mx-auto mb-3 h-8 w-8`), `Database` di dalam pembungkus gradien header di
+samping `<h1>` **Data Entry**, serta `Info` dan `Network` di heading kartu
+ringkasan **How It Works** dan **Key Data Types** pada blok overview.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada kedua tag literal):
+`/>` pada keempat tag literal):
 
-1. `<AlertCircle className="mx-auto mb-3 h-8 w-8" />` `admin/questions.tsx`
-   (~186), di dalam `<div className="text-center text-destructive">`.
-2. `<AlertCircle className="mx-auto mb-3 h-8 w-8" />` `admin/content.tsx`
-   (~178), blok yang sama persis.
+1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~421), di dalam
+   `<div className="text-center text-destructive">` layar galat DB.
+2. `<Database className="w-6 h-6 text-white" />` (~457), di dalam pembungkus
+   `p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg
+   shadow-indigo-500/25` header halaman.
+3. `<Info className="w-4 h-4 text-primary" />` (~576), heading **How It Works**
+   kartu overview `rounded-xl bg-primary/5 …`.
+4. `<Network className="w-4 h-4 text-emerald-500" />` (~600), heading **Key
+   Data Types** kartu overview `rounded-xl bg-emerald-500/5 …`.
 
 Aturan:
 
 1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; jangan
-   menyentuh pembungkus layar (`flex min-h-screen items-center justify-center
-   bg-background`) atau blok `text-center text-destructive`, teks
-   `Database error: {dbError.message}`, atau copy mana pun.
+   menyentuh pembungkus layar (`flex min-h-screen bg-background
+   items-center justify-center`), blok `text-center text-destructive`, teks
+   `Database error: {dbError.message}`, pembungkus gradien header, kartu
+   overview, atau copy mana pun.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
    `tabIndex`/handler baru.
-3. Setelah siklus ini tidak boleh ada ikon lucide literal tanpa
-   `aria-hidden` di kedua berkas; jangan menandai milestone.
+3. Ikon yang sudah tersembunyi tidak boleh berubah: `Check w-5 h-5` +
+   `AlertCircle w-5 h-5` (banner pesan), `Plus w-3 h-3` ×2 (daftar data), dan
+   template `<Icon className="w-4 h-4" aria-hidden="true" />` (~534, tab
+   kategori). Ikon lain yang belum tersembunyi (kartu ringkasan `Users`/
+   `BookOpen`/`GitBranch`/`BarChart3`, empat `ArrowRight` kartu, `FileText`/
+   `Plus` per seksi, `ChevronDown`/`ChevronRight` akordeon, `FileText w-3
+   h-3`, `Brain`, `Code`, `Sparkles`) sengaja dibiarkan untuk pecahan
+   berikutnya dan dikunci test.
 
-Setelah: `questions.tsx` `aria-hidden` 12 (11 lama + 1 baru; 11 baris dari
-10), `content.tsx` `aria-hidden` 9 (8 lama + 1 baru; 8 baris dari 7). Tanpa
+Setelah: `aria-hidden` 9 (5 lama + 4 baru; 9 baris dari 5). Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah kedua literal tersebut.
-2. **Test** — buat `tests/admin-db-error-icon-aria-hidden.test.ts` (penjaga
-   statis per berkas: tag memuat `aria-hidden="true"` tepat satu kali dan
-   versi tanpa atribut hilang, varian `h-4 w-4 shrink-0` banner tetap
-   tersembunyi, blok layar galat DB dan teksnya tetap, hitungan `aria-hidden`
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   Cek dulu test lama yang menyentuh literal/`aria-hidden` kedua berkas
-   (`tests/question-*.test.ts`, `tests/content-*.test.ts`) dan hanya
-   sesuaikan hitungan literal yang memang berubah.
+1. Ubah keempat literal tersebut.
+2. **Test** — buat `tests/data-entry-top-icon-aria-hidden.test.ts` (penjaga
+   statis: keempat tag memuat `aria-hidden="true"` tepat satu kali dan versi
+   tanpa atribut hilang, lima pemakaian tersembunyi lama tidak berubah,
+   inventaris keempat ikon target, blok layar galat DB dan teksnya, pembungkus
+   gradien header, kedua heading kartu overview, hitungan `aria-hidden`
+   berkas, ikon lain tetap tanpa atribut, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test lama
+   `tests/data-entry-message-banner.test.ts` (menghitung `aria-hidden` hanya
+   di dalam banner — tidak terpengaruh), `tests/data-entry-tabs.test.ts`
+   (menghitung template `<Icon>` — tidak terpengaruh), dan
+   `tests/data-entry-data-lists.test.ts` (menghitung `Plus w-3 h-3` — tidak
+   terpengaruh); hanya sesuaikan hitungan literal yang memang berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -183,9 +199,10 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       `Users` kartu ringkasan, `ArrowRight` tautan kartu, ikon `FileText`/
       `Plus` toggle dan `ChevronDown`/`ChevronRight` akordeon kategori —
       pola chevron akordeon sudah `aria-hidden` di `profile.tsx`/
-      `edu-psychology.tsx`), satu `AlertCircle` galat DB di masing-masing
-      `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178) (lihat
-      Tugas berikutnya); `Network` brand `/sign-in` (~100) selesai lewat
+      `edu-psychology.tsx`; pecahan pertama empat ikon atas, lihat Tugas
+      berikutnya), dan satu `AlertCircle` galat DB di masing-masing
+      `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178) selesai
+      lewat PR #265; `Network` brand `/sign-in` (~100) selesai lewat
       PR #249.
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
@@ -278,6 +295,36 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #265 — **Dua ikon layar galat DB halaman admin Quiz
+  Questions dan Lesson Content disembunyikan dari pembaca layar** — dua tag
+  `<AlertCircle className="mx-auto mb-3 h-8 w-8" />` di layar galat DB
+  (`dbError`) `src/routes/admin/questions.tsx` (~186) dan
+  `src/routes/admin/content.tsx` (~178) kini memuat `aria-hidden="true"`
+  sebagai atribut terakhir sebelum `/>`; kelas, ukuran, nama komponen,
+  pembungkus layar (`flex min-h-screen items-center justify-center
+  bg-background`), blok `text-center text-destructive`, teks `Database
+  error: {dbError.message}`, dan copy tetap. Paragraf galat sudah membawa
+  seluruh maknanya, jadi ikon dekoratif; sebelumnya pembaca layar membacakan
+  nama ikon ("alert-circle") di atas teks galat. Varian banner
+  `<AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />` dan
+  seluruh 11/8 pemakaian tersembunyi lama lainnya di kedua berkas tidak
+  berubah. Hitungan berkas: `questions.tsx` `aria-hidden` 12 (11 lama + 1
+  baru; 11 baris), 12 pemakaian ikon lucide (12 tersembunyi, 0 belum),
+  `aria-label` 6, `role` 5, `tabIndex` 1, `<button` 7, `type="button"` 6,
+  `type="submit"` 1; `content.tsx` `aria-hidden` 9 (8 lama + 1 baru; 8
+  baris), 9 pemakaian ikon lucide (9 tersembunyi, 0 belum), `aria-label` 3,
+  `role` 5, `tabIndex` 1, `<button` 5, `type="button"` 4, `type="submit"`
+  1. Test baru `tests/admin-db-error-icon-aria-hidden.test.ts` (penjaga
+  statis per berkas: tag memuat `aria-hidden="true"` tepat satu kali dan
+  versi tanpa atribut hilang, varian `h-4 w-4 shrink-0` banner tetap
+  tersembunyi, seluruh pemakaian tersembunyi lama tidak berubah, inventaris
+  12/12/0 dan 9/9/0, blok layar galat DB dan teksnya tetap, hitungan berkas,
+  serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); tidak ada
+  test lama yang perlu disesuaikan (test status simpan/hapus kedua berkas
+  tidak mengunci hitungan `aria-hidden`). Tanpa cek smoke baru; penjaga baris
+  smoke 2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-02: PR #264 — **Tiga ikon kartu "The Bottom Line" `/about`
   disembunyikan dari pembaca layar** — `<Fingerprint className="w-8 h-8
