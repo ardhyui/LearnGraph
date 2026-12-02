@@ -1596,21 +1596,21 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
                 <div className="grid md:grid-cols-3 gap-6 text-center">
                   <div>
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center mx-auto mb-3">
-                      <Fingerprint className="w-8 h-8 text-white" />
+                      <Fingerprint className="w-8 h-8 text-white" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold mb-1">Deeply Personal</h3>
                     <p className="text-sm text-muted-foreground">39 psychological dimensions create a complete picture of how you learn</p>
                   </div>
                   <div>
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center mx-auto mb-3">
-                      <ShieldCheck className="w-8 h-8 text-white" />
+                      <ShieldCheck className="w-8 h-8 text-white" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold mb-1">100% Private</h3>
                     <p className="text-sm text-muted-foreground">Your most intimate data never leaves your device</p>
                   </div>
                   <div>
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mx-auto mb-3">
-                      <BrainCircuit className="w-8 h-8 text-white" />
+                      <BrainCircuit className="w-8 h-8 text-white" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold mb-1">Scientifically Grounded</h3>
                     <p className="text-sm text-muted-foreground">Built on decades of research in educational psychology</p>
