@@ -968,7 +968,7 @@ function AboutPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                    <Brain className="w-5 h-5 text-indigo-500" />
+                    <Brain className="w-5 h-5 text-indigo-500" aria-hidden="true" />
                     Cognitive Scaffolds
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">Help you process and understand new information.</p>
@@ -1016,7 +1016,7 @@ function AboutPage() {
 
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                    <ClipboardList className="w-5 h-5 text-emerald-500" />
+                    <ClipboardList className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                     Procedural Scaffolds
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">Provide structure for how to approach learning.</p>
@@ -1038,7 +1038,7 @@ function AboutPage() {
 
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                    <Users className="w-5 h-5 text-pink-500" />
+                    <Users className="w-5 h-5 text-pink-500" aria-hidden="true" />
                     Social Scaffolds
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">Leverage social interaction for learning.</p>
