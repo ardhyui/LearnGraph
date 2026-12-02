@@ -14,7 +14,7 @@
  * `aria-hidden="true"` as its last attribute nine times, the version without it
  * gone, the table-of-contents `ChevronRight` untouched, the three `Lightbulb`
  * icons (hidden by the following cycle) not counted here, the remaining
- * unhidden inventory (29), the list copy and both headings, the file-wide
+ * unhidden inventory (21), the list copy and both headings, the file-wide
  * attribute counts, and confirms that no data path was added.
  */
 import { describe, it } from 'node:test';
@@ -43,9 +43,15 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
   ['<ChevronRight className="w-3 h-3" aria-hidden="true" />', 1],
 ];
 
+/**
+ * After the chevron cycle, a later one hid the three `Lightbulb` heading icons
+ * and the cycle after that the eight `Users`/`BookOpen`/`Zap`/`XCircle`/`Meh`/
+ * `Clock`/`AlertTriangle`/`Heart` icons of the **How It Works** and **Knowledge
+ * Gap Detection** sections, taking the inventory to thirty-four hidden and
+ * twenty-one unhidden usages.
+ */
 const STILL_UNHIDDEN: Array<[string, number]> = [
   ['<ShieldCheck className="w-8 h-8 text-white" />', 1],
-  ['<XCircle className="w-5 h-5 text-red-500" />', 1],
 ];
 
 /** Every lucide icon usage rendered by the page, literals and templates. */
@@ -81,6 +87,7 @@ describe('/about ChevronRight bullets: hidden from screen readers', () => {
     for (const [tag, times] of STILL_UNHIDDEN) {
       assert.equal(page.split(tag).length - 1, times, `${tag} stays ${times} time(s) and unhidden`);
     }
+    assert.equal(page.split('<XCircle className="w-5 h-5 text-red-500" aria-hidden="true" />').length - 1, 1, 'the gap-card XCircle is now hidden');
   });
 
   it('matches the icon inventory after the change', () => {
@@ -88,8 +95,8 @@ describe('/about ChevronRight bullets: hidden from screen readers', () => {
     assert.equal(icons.length, 55, 'fifty-five lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 26, 'one old, six top, seven privacy, nine chevron and three lightbulb usages are hidden');
-    assert.equal(unhidden.length, 29, 'twenty-nine icons stay visible for later cycles');
+    assert.equal(hidden.length, 34, 'one old, six top, seven privacy, nine chevron, three lightbulb and eight gap usages are hidden');
+    assert.equal(unhidden.length, 21, 'twenty-one icons stay visible for later cycles');
     assert.equal(hidden.filter((icon) => icon === HIDDEN_NOW).length, 9, 'all nine chevrons count as hidden');
   });
 
@@ -105,9 +112,9 @@ describe('/about ChevronRight bullets: hidden from screen readers', () => {
 
 describe('/about ChevronRight bullets: the surrounding page stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /aria-hidden/g), 26, 'one old, six top, seven privacy, nine chevron and three lightbulb aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 34, 'one old, six top, seven privacy, nine chevron, three lightbulb and eight gap aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 26, 'twenty-six lines carry the attribute');
+    assert.equal(ariaHiddenLines, 34, 'thirty-four lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /role=/g), 0, 'no role is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');

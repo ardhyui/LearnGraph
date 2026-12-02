@@ -1,73 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-02 (tiga `Lightbulb` dekoratif `/about` selesai
-lewat PR #257; berikutnya: delapan ikon dekoratif seksi **How It Works** dan
-**Knowledge Gap Detection** `/about`)
+Terakhir diperbarui: 2026-12-02 (delapan ikon dekoratif seksi **How It Works**
+dan **Knowledge Gap Detection** `/about` selesai lewat PR #258; berikutnya:
+tiga ikon dekoratif heading kartu **Metacognitive Scaffolds** `/about`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada delapan ikon
-dekoratif seksi halaman publik `src/routes/about.tsx`**. Audit 2026-12-02
-(setelah PR #257): 55 pemakaian ikon lucide di halaman About, 26 sudah
-tersembunyi (ChevronRight TOC, enam puncak, tujuh kartu Privacy First, sembilan
-`ChevronRight` butir daftar, tiga `Lightbulb`), jadi tersisa **29** yang belum.
-Pecahan ini mengambil delapan ikon yang duduk di samping heading/teks yang
-sudah bermakna. Kontrak Michi (`src/components/michi/`) tidak disentuh.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada tiga ikon
+dekoratif heading kartu `src/routes/about.tsx`**. Audit 2026-12-02 (setelah
+PR #258): 55 pemakaian ikon lucide di halaman About, 34 sudah tersembunyi
+(ChevronRight TOC, enam puncak, tujuh kartu Privacy First, sembilan
+`ChevronRight` butir daftar, tiga `Lightbulb`, delapan ikon seksi How It
+Works/Knowledge Gap Detection), jadi tersisa **21** yang belum. Pecahan ini
+mengambil tiga ikon yang mengawali heading kartu seksi **Metacognitive
+Scaffolds** — teks heading di sebelahnya sudah bermakna. Kontrak Michi
+(`src/components/michi/`) tidak disentuh.
 
 Target (tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-`/>` pada kedelapan tag literal):
+`/>` pada ketiga tag literal):
 
-1. `<Users className="w-5 h-5 text-indigo-500" />` (~451) — heading **Graph
-   A: The Learner Model**.
-2. `<BookOpen className="w-5 h-5 text-purple-500" />` (~468) — heading
-   **Graph B: The Knowledge Model**.
-3. `<Zap className="w-5 h-5 text-amber-500" />` (~486) — heading **The ZPD
-   Bridge: Where Magic Happens**.
-4. `<XCircle className="w-5 h-5 text-red-500" />` (~517) — kartu **Missing
-   Gaps**.
-5. `<Meh className="w-5 h-5 text-amber-500" />` (~539) — kartu **Partial
-   Gaps**.
-6. `<Clock className="w-5 h-5 text-blue-500" />` (~561) — kartu **Forgotten
-   Gaps**.
-7. `<AlertTriangle className="w-5 h-5 text-purple-500" />` (~583) — kartu
-   **Misconception Gaps**.
-8. `<Heart className="w-5 h-5 text-green-500" />` (~631) — heading **Why This
-   Matters**.
+1. `<Brain className="w-5 h-5 text-indigo-500" />` (~971) — heading
+   **Cognitive Scaffolds** (kartu "Help you process and understand new
+   information.").
+2. `<ClipboardList className="w-5 h-5 text-emerald-500" />` (~1019) — heading
+   **Procedural Scaffolds** (kartu "Provide structure for how to approach
+   learning.").
+3. `<Users className="w-5 h-5 text-pink-500" />` (~1041) — heading **Social
+   Scaffolds** (kartu "Leverage social interaction for learning.").
 
 Aturan:
 
 1. Jangan menghapus/mengubah `className`, ukuran, atau nama komponen; jangan
-   menyentuh ikon yang sudah tersembunyi atau varian lookalike
-   `<ShieldCheck className="w-8 h-8 text-white" />`, `<Database className="w-6
-   h-6 text-white" />`, `<Database className="w-5 h-5 text-indigo-500" />`,
-   dan ikon seksi lain.
+   menyentuh ikon yang sudah tersembunyi atau varian lookalike `<Users
+   className="w-6 h-6 text-white" />` (~1244, kartu **Teachers & Tutors**
+   seksi Who Benefits) dan `<BrainCircuit className="w-8 h-8 text-white" />`
+   (~1613, kartu Bottom Line — komponen berbeda dari `Brain`), serta ikon
+   seksi lain.
 2. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
-   `tabIndex`/handler baru; jangan menyentuh heading, badge, butir daftar,
+   `tabIndex`/handler baru; jangan menyentuh heading, paragraf deskripsi
+   kartu, butir `code` di dalam kartu (mis. `CHECKLIST`, `WORKED_EXAMPLES`),
    teks, atau copy.
-3. Ikon seksi lain tetap terlihat dan menjadi pecahan tugas SESUDAH ini —
-   jangan ikut disembunyikan di siklus ini; penjaga test mengunci jumlah
-   unhidden tetap 21.
+3. Ikon seksi lain tetap terlihat dan menjadi pecahan tugas SESUDAH ini
+   (Zap "Why This Matters" spaced repetition ~1144, empat kartu Who
+   Benefits, lima kartu Magic Moments, lima heading teknis, tiga kartu
+   Bottom Line) — jangan ikut disembunyikan di siklus ini; penjaga test
+   mengunci jumlah unhidden tetap 18.
 
-Setelah: `aria-hidden` 34 (26 lama + 8 baru; 34 baris), ikon lucide
-literal/template tanpa `aria-hidden` 21. Tanpa query/RPC/migrasi/dependensi
+Setelah: `aria-hidden` 37 (34 lama + 3 baru; 37 baris), ikon lucide
+literal/template tanpa `aria-hidden` 18. Tanpa query/RPC/migrasi/dependensi
 baru.
 
 Rancangan:
 
-1. Ubah kedelapan literal tersebut.
-2. **Test** — buat `tests/about-gap-icon-aria-hidden.test.ts` (penjaga statis:
-   kedelapan tag memuat `aria-hidden="true"` tepat satu kali, versi tanpa
-   atribut hilang, `ChevronRight`/tiga `Lightbulb` yang sudah tersembunyi tidak
-   berubah, varian lookalike tetap tanpa atribut, inventaris 55/34/21, heading
-   dan teks pendamping tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan inventaris di
-   `tests/about-icon-aria-hidden.test.ts`,
+1. Ubah ketiga literal tersebut.
+2. **Test** — buat `tests/about-scaffold-icon-aria-hidden.test.ts` (penjaga
+   statis: ketiga tag memuat `aria-hidden="true"` tepat satu kali, versi
+   tanpa atribut hilang, `ChevronRight`/`Lightbulb`/`Database` yang sudah
+   tersembunyi tidak berubah, varian lookalike `Users w-6 h-6 text-white`
+   dan `BrainCircuit w-8 h-8 text-white` tetap tanpa atribut, inventaris
+   55/37/18, heading dan paragraf deskripsi ketiga kartu tetap, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Sesuaikan inventaris di `tests/about-icon-aria-hidden.test.ts`,
    `tests/about-privacy-icon-aria-hidden.test.ts`,
-   `tests/about-chevron-icon-aria-hidden.test.ts`, dan
-   `tests/about-lightbulb-icon-aria-hidden.test.ts` (26→34 tersembunyi,
-   29→21 belum, `aria-hidden` 26→34) serta pindahkan `<XCircle
-   className="w-5 h-5 text-red-500" />` dari daftar masih-terlihat ke
-   tersembunyi.
+   `tests/about-chevron-icon-aria-hidden.test.ts`,
+   `tests/about-lightbulb-icon-aria-hidden.test.ts`, dan
+   `tests/about-gap-icon-aria-hidden.test.ts` (34→37 tersembunyi, 21→18
+   belum, `aria-hidden` 34→37).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -192,9 +190,13 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       `edu-psychology.tsx` lewat PR #251, delapan ikon
       `combined-graph.tsx` lewat PR #252, dan sebelas ikon `profile.tsx`
       (10 literal + template Mode Description) lewat PR #253. Sisa lain:
-      `about.tsx` (48 ikon belum tersembunyi setelah PR #254 — lihat Tugas
-      berikutnya untuk pecahan seksi Privacy First; lanjutkan per seksi:
-      Architecture ~411 dst.), `data-entry.tsx` (24 ikon —
+      `about.tsx` (21 ikon belum tersembunyi setelah PR #258 — pecahan
+      berikutnya: tiga heading kartu **Metacognitive Scaffolds** ~971/
+      ~1019/~1041, lihat Tugas berikutnya; setelah itu `Zap` "Why This
+      Matters" spaced repetition ~1144, empat kartu Who Benefits
+      ~1234–1264, lima kartu Magic Moments ~1280–1336, lima heading
+      teknis ~1428–1507, tiga kartu Bottom Line ~1599–1613),
+      `data-entry.tsx` (24 ikon —
       `AlertCircle` galat DB ~421, `Database` header ~457, `Info`/`Network`/
       `Users` kartu ringkasan, `ArrowRight` tautan kartu, ikon `FileText`/
       `Plus` toggle dan `ChevronDown`/`ChevronRight` akordeon kategori —
@@ -293,6 +295,41 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-02: PR #258 — **Delapan ikon dekoratif seksi How It Works dan
+  Knowledge Gap Detection halaman `/about` disembunyikan dari pembaca
+  layar** — `src/routes/about.tsx` merender delapan literal di samping
+  heading/teks yang sudah bermakna: `<Users className="w-5 h-5
+  text-indigo-500" />` heading **Graph A: The Learner Model** (~451),
+  `<BookOpen className="w-5 h-5 text-purple-500" />` heading **Graph B: The
+  Knowledge Model** (~468), `<Zap className="w-5 h-5 text-amber-500" />`
+  heading **The ZPD Bridge: Where Magic Happens** (~486), `<XCircle
+  className="w-5 h-5 text-red-500" />` kartu **Missing Gaps** (~517), `<Meh
+  className="w-5 h-5 text-amber-500" />` kartu **Partial Gaps** (~539),
+  `<Clock className="w-5 h-5 text-blue-500" />` kartu **Forgotten Gaps**
+  (~561), `<AlertTriangle className="w-5 h-5 text-purple-500" />` kartu
+  **Misconception Gaps** (~583), dan `<Heart className="w-5 h-5
+  text-green-500" />` heading **Why This Matters** (~631); kedelapan kini
+  mengakhiri tag dengan `aria-hidden="true"` sebagai atribut terakhir tanpa
+  menghapus/mengubah `className`, ukuran, atau nama komponen. Ikon yang
+  sudah tersembunyi (`ChevronRight` TOC + sembilan butir, tujuh kartu
+  Privacy First, tiga `Lightbulb`) tidak berubah; sepuluh varian lookalike
+  sengaja tetap terlihat untuk siklus berikutnya dan dikunci test
+  (`ShieldCheck w-8 h-8 text-white`, `Database w-6 h-6 text-white`,
+  `Database w-5 h-5 text-indigo-500`, `Users w-5 h-5 text-pink-500`,
+  `Users w-6 h-6 text-white`, `Zap w-5 h-5 text-blue-500`, `Zap w-4 h-4
+  text-pink-500`, `Clock w-5 h-5 text-white`, `Heart w-5 h-5 text-white`,
+  `AlertTriangle w-5 h-5 text-white`). Hitungan berkas: 55 pemakaian ikon
+  lucide (34 tersembunyi, 21 belum), `aria-hidden` 34 (34 baris),
+  `aria-label` 0, `role` 0, `tabIndex` 0, `<button` 0. Test baru
+  `tests/about-gap-icon-aria-hidden.test.ts` (penjaga statis tag persis,
+  inventaris, heading/teks, hitungan, tanpa jalur data baru); empat test
+  ikon `/about` lain hanya menyesuaikan inventaris 26/29→34/21, hitungan
+  `aria-hidden` 26→34, dan memindahkan `XCircle w-5 h-5 text-red-500` ke
+  daftar tersembunyi. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`,
+  `CI_PORT=9817 CI_PREVIEW_PORT=9819`).
 
 - 2026-12-02: PR #257 — **Tiga ikon dekoratif `Lightbulb` halaman `/about`
   disembunyikan dari pembaca layar** — `src/routes/about.tsx` merender tiga

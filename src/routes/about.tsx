@@ -448,7 +448,7 @@ function AboutPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="p-6 rounded-xl border border-indigo-500/20 bg-indigo-500/5">
                   <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                    <Users className="w-5 h-5 text-indigo-500" />
+                    <Users className="w-5 h-5 text-indigo-500" aria-hidden="true" />
                     Graph A: The Learner Model
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">
@@ -465,7 +465,7 @@ function AboutPage() {
 
                 <div className="p-6 rounded-xl border border-purple-500/20 bg-purple-500/5">
                   <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-purple-500" />
+                    <BookOpen className="w-5 h-5 text-purple-500" aria-hidden="true" />
                     Graph B: The Knowledge Model
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">
@@ -483,7 +483,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl border border-amber-500/20 bg-amber-500/5">
                 <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-amber-500" />
+                  <Zap className="w-5 h-5 text-amber-500" aria-hidden="true" />
                   The ZPD Bridge: Where Magic Happens
                 </h3>
                 <p className="text-sm text-muted-foreground mb-4">
@@ -514,7 +514,7 @@ function AboutPage() {
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
-                      <XCircle className="w-5 h-5 text-red-500" />
+                      <XCircle className="w-5 h-5 text-red-500" aria-hidden="true" />
                     </div>
                     <div>
                       <h4 className="font-semibold">Missing Gaps</h4>
@@ -536,7 +536,7 @@ function AboutPage() {
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                      <Meh className="w-5 h-5 text-amber-500" />
+                      <Meh className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     </div>
                     <div>
                       <h4 className="font-semibold">Partial Gaps</h4>
@@ -558,7 +558,7 @@ function AboutPage() {
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                      <Clock className="w-5 h-5 text-blue-500" />
+                      <Clock className="w-5 h-5 text-blue-500" aria-hidden="true" />
                     </div>
                     <div>
                       <h4 className="font-semibold">Forgotten Gaps</h4>
@@ -580,7 +580,7 @@ function AboutPage() {
                 <div className="p-6 rounded-xl border border-border/50 bg-card/50">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                      <AlertTriangle className="w-5 h-5 text-purple-500" />
+                      <AlertTriangle className="w-5 h-5 text-purple-500" aria-hidden="true" />
                     </div>
                     <div>
                       <h4 className="font-semibold">Misconception Gaps</h4>
@@ -628,7 +628,7 @@ function AboutPage() {
 
               <div className="p-6 rounded-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20">
                 <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                  <Heart className="w-5 h-5 text-green-500" />
+                  <Heart className="w-5 h-5 text-green-500" aria-hidden="true" />
                   Why This Matters
                 </h3>
                 <p className="text-muted-foreground mb-4">
