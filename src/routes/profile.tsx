@@ -790,7 +790,7 @@ function ProfilePage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -925,7 +925,7 @@ function ProfilePage() {
                   >
                     {isLocked && (
                       <div className="absolute top-2 right-2">
-                        <Lock className="w-3 h-3 text-muted-foreground" />
+                        <Lock className="w-3 h-3 text-muted-foreground" aria-hidden="true" />
                       </div>
                     )}
                     <Icon className={cn('w-6 h-6 mb-2', isActive ? 'text-white' : 'text-muted-foreground')} aria-hidden="true" />
@@ -942,7 +942,7 @@ function ProfilePage() {
               <div className="flex items-start gap-3">
                 {(() => {
                   const Icon = getModeConfig(activeMode).icon;
-                  return <Icon className="w-5 h-5 text-primary mt-0.5" />;
+                  return <Icon className="w-5 h-5 text-primary mt-0.5" aria-hidden="true" />;
                 })()}
                 <div className="flex-1">
                   <h3 className="font-medium text-foreground">{getModeConfig(activeMode).title}</h3>
@@ -973,7 +973,7 @@ function ProfilePage() {
               role="alert"
               className="mb-4 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-3"
             >
-              <AlertCircle className="w-5 h-5 text-destructive" />
+              <AlertCircle className="w-5 h-5 text-destructive" aria-hidden="true" />
               <span className="text-destructive">{error}</span>
             </motion.div>
           )}
@@ -986,7 +986,7 @@ function ProfilePage() {
               data-testid="profile-success"
               className="mb-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3"
             >
-              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-500" aria-hidden="true" />
               <span className="text-emerald-600 dark:text-emerald-400">{success}</span>
             </motion.div>
           )}
@@ -1186,7 +1186,7 @@ function ProfilePage() {
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h3 className="font-semibold text-foreground flex items-center gap-2">
-                    <ClipboardCheck className="w-5 h-5 text-amber-500" />
+                    <ClipboardCheck className="w-5 h-5 text-amber-500" aria-hidden="true" />
                     Short questionnaires
                   </h3>
                   <p className="text-muted-foreground text-sm mt-1">
@@ -1401,7 +1401,7 @@ function ProfilePage() {
                   <div className="flex items-center justify-between flex-wrap gap-4">
                     <div>
                       <h4 className="font-semibold text-foreground flex items-center gap-2">
-                        <List className="w-5 h-5 text-amber-500" />
+                        <List className="w-5 h-5 text-amber-500" aria-hidden="true" />
                         All questions on one page
                       </h4>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -1638,7 +1638,7 @@ function ProfilePage() {
             className="mb-6 p-6 glass-card bg-purple-500/5 border-purple-500/20"
           >
             <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-              <Wand2 className="w-5 h-5 text-purple-500" />
+              <Wand2 className="w-5 h-5 text-purple-500" aria-hidden="true" />
               Automatic: on
             </h3>
             <p className="text-muted-foreground text-sm">
@@ -1700,7 +1700,7 @@ function ProfilePage() {
             className="mb-6 glass-card p-5"
           >
             <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Info className="w-5 h-5 text-blue-500" />
+              <Info className="w-5 h-5 text-blue-500" aria-hidden="true" />
               How to read this
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
@@ -1818,7 +1818,7 @@ function ProfilePage() {
                                           onClick={() => startAssessment(domain.id)}
                                           className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-1 hover:bg-amber-500/30 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                                         >
-                                          <Play className="w-3 h-3" />
+                                          <Play className="w-3 h-3" aria-hidden="true" />
                                           {assessmentType === 'quick' ? 'Quick quiz' : 'Full quiz'}
                                         </button>
                                       )}
@@ -2189,7 +2189,7 @@ function ProfilePage() {
         {!loading && profile && (
           <div className="mt-8 glass-card p-6">
             <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
-              <Brain className="w-5 h-5 text-purple-500" />
+              <Brain className="w-5 h-5 text-purple-500" aria-hidden="true" />
               Learning-style summary
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
