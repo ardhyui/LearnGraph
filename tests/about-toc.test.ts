@@ -52,7 +52,7 @@ describe('about table of contents: named navigation list', () => {
     assert.ok(
       headingTag.includes('className="text-lg font-semibold mb-4 flex items-center gap-2"'),
     );
-    assert.ok(toc.includes('<BookMarked className="w-5 h-5 text-primary" />'));
+    assert.ok(toc.includes('<BookMarked className="w-5 h-5 text-primary" aria-hidden="true" />'));
     assert.ok(toc.includes('Table of Contents'));
   });
 

@@ -70,7 +70,7 @@ function Section({ id, title, icon: Icon, children, badge }: { id: string; title
       className="mb-16 scroll-mt-20"
     >
       <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
-        {Icon && <Icon className="w-6 h-6 text-primary" />}
+        {Icon && <Icon className="w-6 h-6 text-primary" aria-hidden="true" />}
         {title}
         {badge && (
           <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">
@@ -118,7 +118,7 @@ function ValueCard({ icon: Icon, title, description, gradient }: { icon: React.E
   return (
     <div className="p-6 rounded-xl border border-border/50 bg-card/50 hover:bg-card transition-colors">
       <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", gradient)}>
-        <Icon className="w-6 h-6 text-white" />
+        <Icon className="w-6 h-6 text-white" aria-hidden="true" />
       </div>
       <h3 className="font-semibold text-lg mb-2">{title}</h3>
       <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
@@ -149,7 +149,7 @@ function TableOfContents() {
   return (
     <nav aria-labelledby="about-toc-title" className="mb-16 p-6 rounded-xl border border-border/50 bg-card/50">
       <h3 id="about-toc-title" className="text-lg font-semibold mb-4 flex items-center gap-2">
-        <BookMarked className="w-5 h-5 text-primary" />
+        <BookMarked className="w-5 h-5 text-primary" aria-hidden="true" />
         Table of Contents
       </h3>
       <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -184,7 +184,7 @@ function AboutPage() {
             className="mb-16 text-center"
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 text-emerald-500 text-sm font-medium mb-6">
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               100% Private • On-Device • No Cloud Required
             </div>
             <h1 className="text-5xl font-bold tracking-tight text-foreground mb-6">
@@ -265,7 +265,7 @@ function AboutPage() {
                 <div className="p-6 rounded-xl border border-red-500/20 bg-red-500/5">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-lg bg-red-500/10">
-                      <XCircle className="w-6 h-6 text-red-500" />
+                      <XCircle className="w-6 h-6 text-red-500" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold text-lg">WITHOUT LearnGraph</h3>
                   </div>
@@ -288,7 +288,7 @@ function AboutPage() {
                 <div className="p-6 rounded-xl border border-green-500/20 bg-green-500/5">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-lg bg-green-500/10">
-                      <CheckCircle className="w-6 h-6 text-green-500" />
+                      <CheckCircle className="w-6 h-6 text-green-500" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold text-lg">WITH LearnGraph</h3>
                   </div>
