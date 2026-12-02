@@ -418,7 +418,7 @@ function DataEntryPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -454,7 +454,7 @@ function DataEntryPage() {
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="p-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25"
               >
-                <Database className="w-6 h-6 text-white" />
+                <Database className="w-6 h-6 text-white" aria-hidden="true" />
               </motion.div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-foreground">
@@ -573,7 +573,7 @@ function DataEntryPage() {
                       <div className="grid md:grid-cols-2 gap-4">
                         <div className="rounded-xl bg-primary/5 p-4 border border-primary/10">
                           <h3 className="font-semibold text-foreground text-sm mb-3 flex items-center gap-2">
-                            <Info className="w-4 h-4 text-primary" />
+                            <Info className="w-4 h-4 text-primary" aria-hidden="true" />
                             How It Works
                           </h3>
                           <ol className="text-sm text-muted-foreground space-y-2">
@@ -597,7 +597,7 @@ function DataEntryPage() {
                         </div>
                         <div className="rounded-xl bg-emerald-500/5 p-4 border border-emerald-500/10">
                           <h3 className="font-semibold text-foreground text-sm mb-3 flex items-center gap-2">
-                            <Network className="w-4 h-4 text-emerald-500" />
+                            <Network className="w-4 h-4 text-emerald-500" aria-hidden="true" />
                             Key Data Types
                           </h3>
                           <ul className="text-sm text-muted-foreground space-y-2">
