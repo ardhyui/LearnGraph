@@ -90,7 +90,7 @@ describe('/admin/learners: one polite status line announces the import', () => {
     assert.equal(count(page, /aria-live="polite"/g), 3, 'the result notice, the import line and the deleting line are polite');
     assert.equal(count(page, /role="status"/g), 3, 'the result notice, the import line and the deleting line carry status');
     assert.equal(count(page, /role="alert"/g), 0, 'no error alert is added');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
     assert.equal(count(page, /aria-labelledby=/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic=/g), 0, 'no aria-atomic is added');
     assert.equal(
