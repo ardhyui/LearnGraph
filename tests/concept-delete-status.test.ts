@@ -177,7 +177,7 @@ describe('/admin/concepts: the save status and page counts stay locked', () => {
     );
     assert.ok(SUBMIT.includes('disabled={saving}'), 'disabled is driven by saving');
     assert.ok(SUBMIT.includes('aria-busy={saving}'), 'aria-busy is driven by saving');
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays');
     assert.ok(page.includes("{saving ? 'Saving the concept…' : ''}"), 'the save status stays');
     assert.ok(
       page.includes("{editingConcept ? 'Update' : 'Create'}"),
