@@ -86,7 +86,7 @@ describe('/admin/prerequisites: the per-row Delete button announces it is busy',
       'aria-busy sits after disabled',
     );
     assert.ok(DELETE.includes('title="Delete"'), 'the delete title stays');
-    assert.ok(page.includes('<Trash2 className="w-4 h-4" />'), 'the trash icon stays');
+    assert.ok(page.includes('<Trash2 className="w-4 h-4" aria-hidden="true" />'), 'the trash icon stays hidden');
   });
 });
 
@@ -195,7 +195,7 @@ describe('/admin/prerequisites: the save status and page counts stay locked', ()
     assert.equal(count(page, /aria-live/g), 2, 'saving line and deleting line');
     assert.equal(count(page, /role="status"/g), 2, 'saving line and deleting line');
     assert.equal(count(page, /role="alert"/g), 0, 'no alert is added');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
     assert.equal(count(page, /aria-labelledby/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic/g), 0, 'no aria-atomic is added');
     assert.equal(count(page, /className="sr-only"/g), 3, 'the Strength radio and both status lines');
