@@ -21,9 +21,9 @@
  * "leads to" connector), the accordion structure with its score count,
  * label, `AnimatePresence` and score panel, the file-wide attribute
  * counts, and confirms that no data path was added and that the similar
- * accordion of `src/routes/admin/psychometrics.tsx` stays untouched (it
- * keeps no `aria-expanded`; it is a candidate for a later cycle). The
- * earlier icon fragments are locked by
+ * accordion of `src/routes/admin/psychometrics.tsx` keeps its own separate
+ * wiring (it gained `aria-expanded` with `Set.has` in a later cycle, not the
+ * `includes` wiring of this page). The earlier icon fragments are locked by
  * `tests/data-entry-top-icon-aria-hidden.test.ts`,
  * `tests/data-entry-summary-card-icon-aria-hidden.test.ts`,
  * `tests/data-entry-section-heading-icon-aria-hidden.test.ts` and
@@ -255,9 +255,9 @@ describe('/data-entry: the page around the accordion stays locked', () => {
     assert.equal(count(page, /focus-visible/g), 28, 'the focus pairs of the nine buttons and five motion buttons stay');
   });
 
-  it('leaves the admin psychometrics accordion untouched', () => {
+  it('leaves the admin psychometrics accordion on its own wiring', () => {
     const adminPage = source(ADMIN_PSYCHOMETRICS_FILE);
-    assert.equal(count(adminPage, /aria-expanded/g), 0, 'the admin accordion stays without aria-expanded');
+    assert.equal(count(adminPage, /aria-expanded/g), 1, 'the admin accordion carries its own later aria-expanded');
     assert.equal(adminPage.includes(EXPANDED_ATTR), false, 'the admin accordion gains no expandedCategories wiring');
   });
 
