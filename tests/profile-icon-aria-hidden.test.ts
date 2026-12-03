@@ -89,7 +89,9 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
 
 /**
  * The five status icons that stay visible on purpose: they are the only
- * done/not-done marker on their card or row, with no accompanying text.
+ * done/not-done marker on their card or row. Since the 2026-12-04 cycle
+ * they sit next to `sr-only` status text, so screen readers hear the
+ * status too while the icons stay the visual cue for sighted learners.
  */
 const STATUS_ICONS = [
   '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />',
