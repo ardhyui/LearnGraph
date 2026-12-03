@@ -88,7 +88,7 @@ describe('/admin/prerequisites: the submit button announces it is busy', () => {
   });
 
   it('keeps the Save icon and the Create label', () => {
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays hidden');
     assert.ok(form.includes('\n                      Create\n'), 'the visible label stays Create');
   });
 });

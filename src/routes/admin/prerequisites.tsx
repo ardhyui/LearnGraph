@@ -109,7 +109,7 @@ function PrerequisitesPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -140,7 +140,7 @@ function PrerequisitesPage() {
           >
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2.5 rounded-xl bg-purple-500/10">
-                <GitBranch className="w-6 h-6 text-purple-500" />
+                <GitBranch className="w-6 h-6 text-purple-500" aria-hidden="true" />
               </div>
               <h1 className="text-3xl font-bold text-foreground">Prerequisites</h1>
             </div>
@@ -158,7 +158,7 @@ function PrerequisitesPage() {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-3"
               >
-                <AlertCircle className="w-5 h-5 text-destructive" />
+                <AlertCircle className="w-5 h-5 text-destructive" aria-hidden="true" />
                 <span className="text-destructive">{error}</span>
                 <button
                   type="button"
@@ -178,7 +178,7 @@ function PrerequisitesPage() {
               animate={{ opacity: 1, y: 0 }}
               className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center gap-3"
             >
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               <span className="text-amber-600 dark:text-amber-400">
                 You need at least 2 concepts to create prerequisites. Go to the Concepts page to add more.
               </span>
@@ -198,7 +198,7 @@ function PrerequisitesPage() {
               disabled={concepts.length < 2}
               className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               Add Prerequisite
             </button>
           </motion.div>
@@ -246,7 +246,7 @@ function PrerequisitesPage() {
 
                     <div className="flex items-center pb-3">
                       <div className="p-2 rounded-lg bg-muted">
-                        <ArrowRight className="w-5 h-5 text-muted-foreground" />
+                        <ArrowRight className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                       </div>
                     </div>
 
@@ -329,7 +329,7 @@ function PrerequisitesPage() {
                       disabled={saving}
                       aria-busy={saving}
                     >
-                      <Save className="w-4 h-4" />
+                      <Save className="w-4 h-4" aria-hidden="true" />
                       Create
                     </button>
                     <button
@@ -354,7 +354,7 @@ function PrerequisitesPage() {
               animate={{ opacity: 1 }}
               className="text-center py-16"
             >
-              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />
+              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" aria-hidden="true" />
               <p className="text-muted-foreground">Loading prerequisites...</p>
             </motion.div>
           ) : edges.length === 0 ? (
@@ -364,7 +364,7 @@ function PrerequisitesPage() {
               className="text-center py-16 glass-card"
             >
               <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
-                <GitBranch className="w-8 h-8 text-muted-foreground" />
+                <GitBranch className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-medium text-foreground mb-2">No prerequisites defined</h3>
               <p className="text-muted-foreground mb-6">
@@ -376,7 +376,7 @@ function PrerequisitesPage() {
                 disabled={concepts.length < 2}
                 className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                 Add Prerequisite
               </button>
             </motion.div>
@@ -436,7 +436,7 @@ function PrerequisitesPage() {
                             >
                               {edge.strength}
                             </span>
-                            <ArrowRight className="w-4 h-4 text-muted-foreground" />
+                            <ArrowRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                           </div>
                         </td>
                         <td role="cell" data-label="Dependent" className="px-6 py-4 whitespace-nowrap">
