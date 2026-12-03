@@ -152,8 +152,8 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
       assert.ok(element.includes('onClick={openNewForm}'), `${name} opens the new form`);
       assert.ok(element.includes('Add Concept'), `${name} keeps its label`);
     }
-    assert.ok(ADD_HEADER.includes('<Plus className="w-4 h-4" />'), 'the header Plus icon stays');
-    assert.ok(ADD_EMPTY.includes('<Plus className="w-4 h-4 mr-2" />'), 'the empty state Plus icon stays');
+    assert.ok(ADD_HEADER.includes('<Plus className="w-4 h-4" aria-hidden="true" />'), 'the header Plus icon stays');
+    assert.ok(ADD_EMPTY.includes('<Plus className="w-4 h-4 mr-2" aria-hidden="true" />'), 'the empty state Plus icon stays');
   });
 
   it('the form close and Cancel still close the form', () => {
@@ -173,7 +173,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
   it('the submit keeps its type, saving marker, icon and label in order', () => {
     assert.ok(SUBMIT.includes('disabled={saving}'), 'disabled is driven by saving');
     assert.ok(SUBMIT.includes('aria-busy={saving}'), 'aria-busy is driven by saving');
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays');
     assert.ok(
       SUBMIT.includes("{editingConcept ? 'Update' : 'Create'}"),
       'the label still follows the edit mode',

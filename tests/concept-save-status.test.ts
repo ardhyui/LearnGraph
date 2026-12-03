@@ -92,7 +92,7 @@ describe('/admin/concepts: the submit button announces it is busy', () => {
   });
 
   it('keeps the Save icon and the Create/Update label', () => {
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays');
     assert.ok(
       form.includes("{editingConcept ? 'Update' : 'Create'}"),
       'the visible label still follows the edit mode',

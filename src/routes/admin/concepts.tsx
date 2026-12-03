@@ -126,7 +126,7 @@ function ConceptsPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -214,7 +214,7 @@ function ConceptsPage() {
           >
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2.5 rounded-xl bg-emerald-500/10">
-                <BookOpen className="w-6 h-6 text-emerald-500" />
+                <BookOpen className="w-6 h-6 text-emerald-500" aria-hidden="true" />
               </div>
               <h1 className="text-3xl font-bold text-foreground">Concepts</h1>
             </div>
@@ -232,7 +232,7 @@ function ConceptsPage() {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-3"
               >
-                <AlertCircle className="w-5 h-5 text-destructive" />
+                <AlertCircle className="w-5 h-5 text-destructive" aria-hidden="true" />
                 <span className="text-destructive">{error}</span>
                 <button
                   type="button"
@@ -257,7 +257,7 @@ function ConceptsPage() {
               onClick={openNewForm}
               className="btn btn-primary flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               Add Concept
             </button>
 
@@ -448,7 +448,7 @@ function ConceptsPage() {
                       disabled={saving}
                       aria-busy={saving}
                     >
-                      <Save className="w-4 h-4" />
+                      <Save className="w-4 h-4" aria-hidden="true" />
                       {editingConcept ? 'Update' : 'Create'}
                     </button>
                     <button
@@ -473,7 +473,7 @@ function ConceptsPage() {
               animate={{ opacity: 1 }}
               className="text-center py-16"
             >
-              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />
+              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" aria-hidden="true" />
               <p className="text-muted-foreground">Loading concepts...</p>
             </motion.div>
           ) : filteredConcepts.length === 0 ? (
@@ -483,7 +483,7 @@ function ConceptsPage() {
               className="text-center py-16 glass-card"
             >
               <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
-                <BookOpen className="w-8 h-8 text-muted-foreground" />
+                <BookOpen className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-medium text-foreground mb-2">No concepts yet</h3>
               <p className="text-muted-foreground mb-6">
@@ -494,7 +494,7 @@ function ConceptsPage() {
                 onClick={openNewForm}
                 className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                 Add Concept
               </button>
             </motion.div>
@@ -516,7 +516,7 @@ function ConceptsPage() {
                   <div className="flex justify-between items-start">
                     <div className="flex items-start gap-4">
                       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
-                        <BookOpen className="w-6 h-6 text-white" />
+                        <BookOpen className="w-6 h-6 text-white" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
                         <h3 className="font-semibold text-lg text-foreground">{concept.name}</h3>
