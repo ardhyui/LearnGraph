@@ -146,8 +146,8 @@ describe('/admin/prerequisites: the buttons keep their behaviour', () => {
       assert.ok(element.includes('disabled={concepts.length < 2}'), `${name} keeps its guard`);
       assert.ok(element.includes('Add Prerequisite'), `${name} keeps its label`);
     }
-    assert.ok(ADD_HEADER.includes('<Plus className="w-4 h-4" />'), 'the header Plus icon stays');
-    assert.ok(ADD_EMPTY.includes('<Plus className="w-4 h-4 mr-2" />'), 'the empty state Plus icon stays');
+    assert.ok(ADD_HEADER.includes('<Plus className="w-4 h-4" aria-hidden="true" />'), 'the header Plus icon stays hidden');
+    assert.ok(ADD_EMPTY.includes('<Plus className="w-4 h-4 mr-2" aria-hidden="true" />'), 'the empty state Plus icon stays hidden');
     assert.equal(ADD_HEADER.includes('aria-busy'), false, 'no aria-busy on the header Add button');
     assert.equal(ADD_EMPTY.includes('aria-busy'), false, 'no aria-busy on the empty state Add button');
   });
@@ -167,7 +167,7 @@ describe('/admin/prerequisites: the buttons keep their behaviour', () => {
   });
 
   it('the submit keeps its type, icon, label and busy wiring in order', () => {
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays hidden');
     assert.ok(SUBMIT.includes('\n                      Create\n'), 'the visible label stays Create');
     assert.ok(SUBMIT.includes('disabled={saving}'), 'disabled is driven by saving');
     assert.ok(SUBMIT.includes('aria-busy={saving}'), 'aria-busy is driven by saving');
