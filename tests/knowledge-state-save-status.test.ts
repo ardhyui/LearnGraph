@@ -146,7 +146,7 @@ describe('/admin/states: one polite status line after the buttons', () => {
     assert.equal(count(page, /aria-live="polite"/g), 2, 'the save line and the delete line are polite live regions');
     assert.equal(count(page, /role="status"/g), 2, 'the save and delete status lines');
     assert.equal(count(page, /role="alert"/g), 0, 'no alert is added');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
     assert.equal(count(page, /aria-labelledby=/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic=/g), 0, 'no aria-atomic is added');
     assert.equal(

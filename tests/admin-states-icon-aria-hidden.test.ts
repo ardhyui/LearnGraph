@@ -16,12 +16,13 @@
  * "user") on top of that text.
  *
  * The three remaining usages — the two `X` icons and the per-row `Trash2` —
- * stay visible because they live in icon-only buttons that have no accessible
- * name yet (the shard that names those buttons comes in a later cycle).
+ * stayed visible because they lived in icon-only buttons without an accessible
+ * name; PR #281 named those buttons and hid their icons, so the inventory is
+ * now 13/13/0.
  *
  * This file locks the ten hidden tags: each tag with `aria-hidden="true"` as
  * its last attribute exactly once, the version without the attribute gone, the
- * three button icons still visible inside their intact buttons, the text
+ * three button icons now hidden inside their named buttons, the text
  * companions and button labels, the file-wide attribute counts, and confirms
  * that no data path was added. Keyboard focus is locked separately by
  * `tests/admin-states-button-focus.test.ts` and the busy markers by
@@ -60,11 +61,11 @@ const HIDDEN_ICONS = [
 /** The same ten tags without the attribute, which must no longer be rendered. */
 const UNHIDDEN_ICONS = HIDDEN_ICONS.map((icon) => icon.replace(' aria-hidden="true"', ''));
 
-/** The three icon-only button icons that intentionally stay visible. */
-const VISIBLE_ICONS = [
-  '<X className="w-4 h-4" />',
-  '<X className="w-5 h-5 text-muted-foreground" />',
-  '<Trash2 className="w-4 h-4" />',
+/** The three icon-only button icons that PR #281 hid. */
+const NEWLY_HIDDEN_ICONS = [
+  '<X className="w-4 h-4" aria-hidden="true" />',
+  '<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />',
+  '<Trash2 className="w-4 h-4" aria-hidden="true" />',
 ] as const;
 
 /** Every lucide icon usage the page renders (all self-closing literals). */
@@ -110,26 +111,27 @@ describe('/admin/states: the ten decorative icons are hidden', () => {
     assert.equal(icons.length, 13, 'thirteen lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 10, 'ten usages are hidden');
-    assert.equal(unhidden.length, 3, 'three usages stay visible');
+    assert.equal(hidden.length, 13, 'all thirteen usages are hidden');
+    assert.equal(unhidden.length, 0, 'no usage stays visible');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
-    for (const icon of VISIBLE_ICONS) {
-      assert.ok(unhidden.includes(icon), `${icon} counts as visible`);
+    for (const icon of NEWLY_HIDDEN_ICONS) {
+      assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
   });
 });
 
-describe('/admin/states: the icon-only button icons stay visible', () => {
-  it('keeps the three button icons without aria-hidden exactly once', () => {
-    for (const icon of VISIBLE_ICONS) {
+describe('/admin/states: the icon-only button icons are now hidden', () => {
+  it('hides the three button icons with the attribute last exactly once', () => {
+    for (const icon of NEWLY_HIDDEN_ICONS) {
       assert.equal(page.split(icon).length - 1, 1, `${icon} appears exactly once`);
-      assert.equal(count(icon, /aria-hidden/g), 0, 'the tag stays visible');
+      assert.equal(count(icon, /aria-hidden/g), 1, 'the tag carries the attribute exactly once');
+      assert.ok(icon.endsWith('aria-hidden="true" />'), 'the attribute is the last one');
     }
   });
 
-  it('keeps the error banner close button and its visible X icon', () => {
+  it('keeps the error banner close button and its hidden X icon', () => {
     assert.ok(BANNER_CLOSE.includes("onClick={() => setError('')}"), 'the dismiss handler stays');
     assert.ok(
       BANNER_CLOSE.includes(
@@ -137,10 +139,13 @@ describe('/admin/states: the icon-only button icons stay visible', () => {
       ),
       'the classes stay',
     );
-    assert.ok(BANNER_CLOSE.includes('<X className="w-4 h-4" />'), 'the small X icon stays visible');
+    assert.ok(
+      BANNER_CLOSE.includes('<X className="w-4 h-4" aria-hidden="true" />'),
+      'the small X icon is hidden',
+    );
   });
 
-  it('keeps the form close button and its visible X icon', () => {
+  it('keeps the form close button and its hidden X icon', () => {
     assert.ok(FORM_CLOSE.includes('onClick={() => setShowForm(false)}'), 'the close handler stays');
     assert.ok(
       FORM_CLOSE.includes(
@@ -149,18 +154,21 @@ describe('/admin/states: the icon-only button icons stay visible', () => {
       'the classes stay',
     );
     assert.ok(
-      FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" />'),
-      'the large X icon stays visible',
+      FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
+      'the large X icon is hidden',
     );
   });
 
-  it('keeps the per-row Delete button, its title and its visible trash icon', () => {
+  it('keeps the per-row Delete button, its title and its hidden trash icon', () => {
     assert.ok(
       DELETE.includes('onClick={(e) => handleDelete(state.userId, state.conceptId, e.currentTarget)}'),
       'Delete still passes its element for focus restoration',
     );
     assert.ok(DELETE.includes('title="Delete"'), 'Delete keeps its title');
-    assert.ok(DELETE.includes('<Trash2 className="w-4 h-4" />'), 'the trash icon stays visible');
+    assert.ok(
+      DELETE.includes('<Trash2 className="w-4 h-4" aria-hidden="true" />'),
+      'the trash icon is hidden',
+    );
     assert.ok(DELETE.includes('disabled={deleting !== null}'), 'every row disables while deleting');
     assert.ok(
       DELETE.includes('aria-busy={deleting === `${state.userId}:${state.conceptId}`}'),
@@ -222,10 +230,10 @@ describe('/admin/states: the text companions stay', () => {
 
 describe('/admin/states: the page around the icons stays locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-hidden/g), 10, 'the ten decorative icons are hidden');
+    assert.equal(count(page, /aria-hidden/g), 13, 'all thirteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 10, 'ten lines carry the attribute');
-    assert.equal(count(page, /aria-label=/g), 0, 'no icon-only button is named yet');
+    assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
+    assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
     assert.equal(count(page, /title="Delete"/g), 1, 'Delete keeps its title');
     assert.equal(count(page, /focus-visible/g), 14, 'the focus pairs of the seven buttons stay');
     assert.equal(count(page, /<button/g), 7, 'the seven buttons stay');
