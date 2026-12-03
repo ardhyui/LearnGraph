@@ -21,8 +21,10 @@
  * map, label, domain count, score dots and `AnimatePresence` panel, the
  * file-wide attribute counts, and confirms that no data path was added.
  * The keyboard focus of the five buttons is locked by
- * `tests/admin-psychometrics-button-focus.test.ts`; the other icons of
- * the page (Brain, X, RefreshCw, Save) are deliberately left visible.
+ * `tests/admin-psychometrics-button-focus.test.ts`; the other decorative
+ * icons of the page are hidden by
+ * `tests/admin-psychometrics-icon-aria-hidden.test.ts`, leaving the two
+ * banner-close `X` icons visible on purpose.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -176,9 +178,9 @@ describe('/admin/psychometrics: the accordion structure stays locked', () => {
 
 describe('/admin/psychometrics: the page around the accordion stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 2, 'only the two new chevrons are hidden');
+    assert.equal(count(page, /aria-hidden/g), 13, 'the two chevrons plus the eleven decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 2, 'two lines carry the attribute');
+    assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
     assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
