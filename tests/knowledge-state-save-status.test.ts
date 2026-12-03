@@ -41,7 +41,7 @@ const formStart = page.indexOf('<form onSubmit={handleSubmit}');
 assert.ok(formStart > 0, 'the knowledge state form is rendered');
 const formEnd = page.indexOf('</form>', formStart) + '</form>'.length;
 const form = page.slice(formStart, formEnd);
-assert.ok(form.includes('<Save className="w-4 h-4" />'), 'the form holds the submit button');
+assert.ok(form.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the form holds the submit button');
 
 /** The opening tag of the button whose visible label is `label`. */
 const buttonOf = (label: string, text: string = form) => {
@@ -90,7 +90,7 @@ describe('/admin/states: the save button announces it is busy', () => {
   });
 
   it('keeps the Save icon and the Save label', () => {
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays');
     assert.ok(form.includes('\n                      Save\n'), 'the visible label stays Save');
   });
 });

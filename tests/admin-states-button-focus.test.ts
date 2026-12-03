@@ -166,7 +166,7 @@ describe('/admin/states: the buttons keep their behaviour', () => {
   });
 
   it('the Save submit keeps its type, icon, label and busy wiring in order', () => {
-    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SUBMIT.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays');
     assert.ok(SUBMIT.includes('\n                      Save\n'), 'the visible label stays Save');
     assert.ok(SUBMIT.includes('disabled={saving}'), 'disabled is driven by saving');
     assert.ok(SUBMIT.includes('aria-busy={saving}'), 'aria-busy is driven by saving');
