@@ -1,91 +1,96 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (label aksesibel pemilih filter domain
-halaman admin Concepts + ikonnya disembunyikan lewat PR #277, audit ikon
-berkas itu tertutup 14/14; berikutnya: sembunyikan sebelas ikon dekoratif
-halaman admin Prerequisites — pecahan pertama audit ikon berkas itu)
+Terakhir diperbarui: 2026-12-04 (sebelas ikon dekoratif halaman admin
+Prerequisites disembunyikan lewat PR #278, audit ikon berkas itu kini
+11/14; berikutnya: nama aksesibel tiga tombol ikon-only halaman yang sama
+— tutup banner galat, tutup form, Delete per baris — lalu sembunyikan
+ikonnya, penutup audit ikon berkas itu)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **sembunyikan sebelas ikon dekoratif
-halaman admin Prerequisites** `src/routes/admin/prerequisites.tsx` —
-pecahan pertama audit ikon berkas itu (cermin PR #275 pada
-`admin/concepts.tsx`). Audit 2026-12-03 (setelah PR #277): berkas ini
-merender 14 pemakaian ikon lucide dan belum punya `aria-hidden` sama
-sekali. Sebelas di antaranya dekoratif karena teks pendampingnya sudah
-menyampaikan maknanya — tanpa `aria-hidden` pembaca layar membacakan nama
-ikon ("alert-circle", "git-branch", "arrow-right", "loader-2", "plus",
-"save") di samping teks itu:
+Poles aksesibilitas terlihat admin: **nama aksesibel tiga tombol ikon-only
+halaman admin Prerequisites** `src/routes/admin/prerequisites.tsx` — pecahan
+kedua sekaligus penutup audit ikon berkas itu (cermin PR #274 pada
+`admin/psychometrics.tsx` dan PR #276 pada `admin/concepts.tsx`). Setelah
+PR #278 menyembunyikan sebelas ikon dekoratif, tiga pemakaian ikon tersisa
+duduk di tombol yang **hanya berisi ikon tanpa teks**, sehingga tombolnya
+tidak punya nama aksesibel — pembaca layar hanya mengumumkan "button"
+(`title="Delete"` tidak diumumkan konsisten semua pembaca layar/mode
+fokus):
 
-1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~112) layar galat
-   DB, di atas `Database error: {dbError.message}`.
-2. `<GitBranch className="w-6 h-6 text-purple-500" />` (~143) header, di
-   samping `<h1>` **Prerequisites**.
-3. `<AlertCircle className="w-5 h-5 text-destructive" />` (~161) banner
-   galat, di samping `{error}`.
-4. `<AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />`
-   (~181) banner peringatan konsep < 2, di samping teksnya.
-5. `<Plus className="w-4 h-4" />` (~201) tombol **Add Prerequisite**
-   toolbar.
-6. `<ArrowRight className="w-5 h-5 text-muted-foreground" />` (~249)
-   konektor antar select From/To dalam pembungkus `bg-muted`.
-7. `<Save className="w-4 h-4" />` (~332) tombol submit **Create**.
-8. `<Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />`
-   (~357) spinner, di atas **Loading prerequisites...**.
-9. `<GitBranch className="w-8 h-8 text-muted-foreground" />` (~367) empty
-   state, di atas **No prerequisites defined**.
-10. `<Plus className="w-4 h-4 mr-2" />` (~379) tombol **Add Prerequisite**
-    empty state.
-11. `<ArrowRight className="w-4 h-4 text-muted-foreground" />` (~439)
-    indikator relasi sel tabel, di samping badge `{edge.strength}`.
+1. Tombol tutup banner galat (~163): `type="button"`,
+   `onClick={() => setError('')}`, kelas persis `ml-auto
+   text-destructive/70 hover:text-destructive focus-visible:outline-2
+   focus-visible:outline-primary`, anak tunggal `<X className="w-4 h-4" />`
+   (~168) — masih terlihat.
+2. Tombol tutup form (~217): `type="button"`,
+   `onClick={() => setShowForm(false)}`, kelas persis `p-2 rounded-lg
+   hover:bg-muted transition-colors focus-visible:outline-2
+   focus-visible:outline-primary`, anak tunggal `<X className="w-5 h-5
+   text-muted-foreground" />` (~222) — masih terlihat.
+3. Tombol **Delete** per baris tabel (~454): `type="button"`,
+   `onClick={(e) => handleDelete(edge.from, edge.to, e.currentTarget)}`,
+   `title="Delete"`, `disabled={deleting !== null}`,
+   `aria-busy={deleting === `${edge.from}:${edge.to}`}`, anak tunggal
+   `<Trash2 className="w-4 h-4" />` (~462) — masih terlihat.
 
 Aturan:
 
-1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada kesebelas tag tanpa menghapus/mengubah `className`, ukuran,
-   warna, atau nama komponen.
-2. Tiga pemakaian tersisa sengaja dibiarkan terlihat untuk pecahan kedua
-   (pola PR #274/#276: `aria-label` tombol dulu) dan dikunci test:
-   `<X className="w-4 h-4" />` (~168) tombol tutup banner galat,
-   `<X className="w-5 h-5 text-muted-foreground" />` (~222) tombol tutup
-   form, `<Trash2 className="w-4 h-4" />` (~462) tombol **Delete** per
-   baris (ber-`title="Delete"`).
-3. Tidak ada `type`/`aria-busy`/live region/`aria-label`/`role`/
-   `tabIndex`/handler baru; tombol (termasuk pasangan fokus tujuh tombol
-   dan `aria-busy` Create/Delete), banner, heading, tabel, empty state,
-   spinner, struktur, dan copy tidak berubah; kontrak Michi
-   `src/components/michi/` tidak disentuh.
+1. Tambahkan `aria-label` tepat sesudah `type="button"` dan sebelum
+   `onClick` pada ketiga tombol: `aria-label="Dismiss error message"`
+   (persis PR #274) untuk tutup banner galat, `aria-label="Close the form"`
+   (persis PR #276) untuk tutup form, dan
+   `aria-label={`Delete ${getConceptName(edge.from)} to
+   ${getConceptName(edge.to)}`}` untuk Delete per baris (baris = relasi
+   prerequisite from → to; `getConceptName` sudah ada di komponen).
+2. Sembunyikan ketiga ikonnya dengan `aria-hidden="true"` sebagai atribut
+   **terakhir** sebelum `/>` (nama tombol kini menggantikan ikon):
+   `<X className="w-4 h-4" aria-hidden="true" />`, `<X className="w-5 h-5
+   text-muted-foreground" aria-hidden="true" />`, dan `<Trash2
+   className="w-4 h-4" aria-hidden="true" />`.
+3. `title="Delete"` tetap (tidak dihapus); handler, `disabled`/`aria-busy`,
+   kelas, urutan atribut lain, banner, form, tabel, struktur, dan copy
+   tidak berubah; tidak ada live region/`role`/`tabIndex`/`type` baru;
+   kontrak Michi `src/components/michi/` tidak disentuh.
 
-Setelah: 14 pemakaian ikon lucide (11 tersembunyi, 3 belum), `aria-hidden`
-11 (0 lama + 11 baru; 11 baris), `aria-label=` 0, `title="Delete"` 1,
-`focus-visible` 14, `<button` 7, `type="button"` 6, `type="submit"` 1,
-`aria-busy` 2, `aria-live` 2, `role=` 17, `className="sr-only"` 3,
-`disabled=` 5. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: 14 pemakaian ikon lucide (14 tersembunyi, 0 belum — audit ikon
+berkas tertutup), `aria-hidden` 14 (11 lama + 3 baru; 14 baris),
+`aria-label=` 3, `title="Delete"` 1, `focus-visible` 14, `<button` 7,
+`type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
+`role=` 17, `className="sr-only"` 3, `disabled=` 5. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah sebelas tag ikon.
-2. **Test** — buat `tests/admin-prerequisites-icon-aria-hidden.test.ts`
-   (penjaga statis: kesebelas tag memuat `aria-hidden="true"` tepat satu
-   kali dengan atribut terakhir dan versi tanpa atribut hilang, tiga ikon
-   tombol ikon-only tetap tanpa atribut, inventaris 14/11/3, teks
-   pendamping layar galat/heading/banner/label tombol/empty state/spinner
-   tetap, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). Sesuaikan test lama:
-   `tests/admin-prerequisites-button-focus.test.ts` (literal `Plus` ×2
-   (~149/~150) dan `Save` (~170) menjadi versi ber-`aria-hidden`; literal
-   `X` ×2 dan `Trash2` tetap) dan `tests/prerequisite-save-status.test.ts`
-   (literal `Save` ~91 ber-`aria-hidden`);
-   `tests/prerequisite-delete-status.test.ts` tidak diubah (mengunci
-   `Trash2` yang masih terlihat).
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
-   baris smoke 2748 tetap.
+1. Ubah tiga tombol + tiga ikonnya.
+2. **Test** — buat `tests/admin-prerequisites-icon-button-aria.test.ts`
+   (penjaga statis mengikuti `tests/admin-concepts-icon-button-aria.test.ts`:
+   ketiga tombol memuat `type="button"` → `aria-label` → `onClick` sebelum
+   kelas beserta handler/`title`/`disabled`/`aria-busy`/kelas persis
+   masing-masing, ketiga ikon ber-`aria-hidden` tepat sekali dengan atribut
+   terakhir dan versi tanpa atribut hilang serta hidup di dalam tombolnya,
+   sebelas ikon tersembunyi PR #278 tidak berubah, inventaris 14/14/0,
+   hitungan berkas, tanpa live region/`role`/`tabIndex` baru, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan test
+   lama: `tests/admin-prerequisites-icon-aria-hidden.test.ts` (inventaris
+   14/11/3 → 14/14/0, `VISIBLE_ICONS` dihapus dan ketiganya pindah ke
+   tersembunyi, penjaga "tiga tombol ikon-only tetap terlihat" diganti
+   versi ber-`aria-hidden` di dalam tombol ber-`aria-label`, `aria-hidden`
+   11 → 14 okurensi dan 14 baris, `aria-label=` 0 → 3);
+   `tests/admin-prerequisites-button-focus.test.ts` (literal `X` ×2 dan
+   `Trash2` menjadi versi ber-`aria-hidden`, `aria-label=` 0 → 3);
+   `tests/prerequisite-save-status.test.ts` (`aria-label=` 0 → 3);
+   `tests/prerequisite-delete-status.test.ts` (literal `Trash2` menjadi
+   versi ber-`aria-hidden`, penjaga "the trash icon stays" menjadi versi
+   tersembunyi, `aria-label=` 0 → 3).
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-label`);
+   penjaga baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
 learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai
-sesi paralel — PR #277 memakai 9731/9733; lint 0 warning); commit bahasa
+sesi paralel — PR #278 memakai 9751/9753; lint 0 warning); commit bahasa
 Indonesia `feat:`.
 
 ## Catatan lingkungan
@@ -327,6 +332,52 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #278 — **Sebelas ikon dekoratif halaman admin Prerequisites
+  disembunyikan dari pembaca layar** — pecahan pertama audit ikon
+  `src/routes/admin/prerequisites.tsx` (cermin PR #273 pada
+  `admin/psychometrics.tsx` dan PR #275 pada `admin/concepts.tsx`). Berkas
+  ini merender 14 pemakaian ikon lucide tanpa `aria-hidden` sama sekali;
+  sebelas di antaranya dekoratif karena teks pendampingnya sudah
+  menyampaikan maknanya: `AlertCircle` layar galat DB (di atas `Database
+  error: {dbError.message}`), `GitBranch` header (di samping `<h1>`
+  **Prerequisites**), `AlertCircle` banner galat (di samping `{error}`),
+  `AlertTriangle` banner peringatan konsep < 2 (di samping teksnya),
+  `Plus` di kedua tombol berlabel **Add Prerequisite** (toolbar dan empty
+  state), `ArrowRight` konektor antar select berlabel **From
+  (Prerequisite)**/**To (Dependent)**, `Save` di tombol submit **Create**,
+  `Loader2` spinner (di atas **Loading prerequisites...**), `GitBranch`
+  empty state (di atas **No prerequisites defined**), dan `ArrowRight`
+  indikator relasi sel tabel (di samping badge `{edge.strength}`). Tag
+  kini memuat `aria-hidden="true"` sebagai atribut terakhir sebelum `/>`
+  tanpa mengubah `className`/ukuran/warna/nama komponen. Tiga pemakaian
+  tersisa sengaja dibiarkan terlihat dan dikunci test (dua `X` — tombol
+  tutup banner galat ~168 dan tutup form ~222 — serta `Trash2` tombol
+  **Delete** per baris ~462, ber-`title="Delete"`) karena duduk di tombol
+  ikon-only yang butuh `aria-label` dulu (pola PR #274/#276) — pecahan
+  kedua siklus berikutnya (lihat Tugas berikutnya). Tanpa
+  `type`/`aria-busy`/live region/`aria-label`/`role`/`tabIndex`/handler
+  baru; tombol (termasuk pasangan fokus tujuh tombol dan `aria-busy`
+  Create/Delete), banner, heading, tabel, empty state, spinner, struktur,
+  dan copy tetap; kontrak Michi `src/components/michi/` tidak disentuh.
+  Hitungan berkas: 14 pemakaian ikon lucide (11 tersembunyi, 3 belum),
+  `aria-hidden` 11 (11 baris), `aria-label=` 0, `title="Delete"` 1,
+  `focus-visible` 14, `<button` 7, `type="button"` 6, `type="submit"` 1,
+  `aria-busy` 2, `aria-live` 2, `role=` 17, `className="sr-only"` 3,
+  `disabled=` 5. Test baru
+  `tests/admin-prerequisites-icon-aria-hidden.test.ts` (penjaga statis:
+  kesebelas tag ber-atribut terakhir tepat sekali dan versi tanpa atribut
+  hilang, tiga ikon tombol ikon-only tetap tanpa atribut di dalam
+  tombolnya yang utuh, inventaris 14/11/3, teks pendamping tetap,
+  hitungan berkas, tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+  migrasi); `tests/admin-prerequisites-button-focus.test.ts` hanya
+  menyesuaikan literal `Plus` ×2 dan `Save` versi ber-`aria-hidden`;
+  `tests/prerequisite-save-status.test.ts` hanya literal `Save`;
+  `tests/prerequisite-delete-status.test.ts` tidak diubah (mengunci
+  `Trash2` yang masih terlihat). Tanpa cek smoke baru; penjaga baris
+  smoke 2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge (`TMPDIR=$HOME/.cache/
+  learngraph-ci-tmp`, CI_PORT=9751 CI_PREVIEW_PORT=9753).
 
 - 2026-12-03: PR #277 — **Label aksesibel pemilih filter domain halaman
   admin Concepts + ikonnya disembunyikan** — pecahan ketiga penutup
