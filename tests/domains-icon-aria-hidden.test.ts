@@ -7,9 +7,13 @@
  * cycle found three icons that were still announced: the database-error
  * `AlertCircle`, the `Brain` in the gradient header (its wrapper is not
  * hidden, unlike `/gaps` and `/progress`), and the loading spinner next to
- * "Building domain graph...". This file locks those three plus the six icons
- * that were already hidden and the file-wide counts. No server function, RPC
- * schema or migration is involved.
+ * "Building domain graph...". A follow-up audit that also covers the dynamic
+ * `<Icon ...>` stat-card pattern and `Layers` icons found two more: the
+ * stat-card `<Icon>` above `{card.value}`/`{card.label}` and the `Layers`
+ * next to the "Category:" label of the details panel — both are locked in
+ * detail by `tests/domains-stats-detail-icon-aria-hidden.test.ts`. This file
+ * locks those three plus the six icons that were already hidden and the
+ * file-wide counts. No server function, RPC schema or migration is involved.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -82,7 +86,7 @@ describe('/domains: decorative icons are hidden from screen readers', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-hidden/g), 9, 'six old icons plus the three new icons');
+    assert.equal(count(page, /aria-hidden/g), 11, 'six old icons plus the three new icons plus the two stats/detail icons');
     assert.equal(count(page, /focus-visible/g), 6, 'the focus pairs stay');
     assert.equal(count(page, /<button/g), 0, 'no plain button is added');
     assert.equal(count(page, /<motion\.button/g), 3, 'the three motion buttons stay');

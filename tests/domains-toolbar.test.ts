@@ -154,8 +154,9 @@ describe('domains toolbar: decorative icons are hidden', () => {
     assert.equal(count(toolbar, /aria-hidden="true"/g), 6);
     // Every toolbar icon is hidden: six icon tags, six aria-hidden attributes.
     assert.equal(count(toolbar, /<(?:Eye|EyeOff|Users|RefreshCw)\b/g), 6);
-    // Six toolbar icons plus the three page-level icons hidden this cycle.
-    assert.equal(count(page, /aria-hidden="true"/g), 9);
+    // Six toolbar icons plus the three page-level icons of PR #247 plus the
+    // two stats/detail icons hidden by the follow-up audit cycle.
+    assert.equal(count(page, /aria-hidden="true"/g), 11);
   });
 });
 

@@ -1,79 +1,85 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (nama aksesibel empat tombol ikon-only
-halaman admin Learners + ikonnya disembunyikan lewat PR #283 — audit ikon
-berkas itu tertutup 14/14/0; berikutnya: dua ikon dekoratif terakhir
-`/domains` disembunyikan — penutup audit ikon berkas itu 11/11/0)
+Terakhir diperbarui: 2026-12-04 (dua ikon dekoratif terakhir `/domains`
+disembunyikan lewat PR #284 — audit ikon berkas itu tertutup 11/11/0 dan
+antrean ikon dekoratif non-Michi kini kosong; berikutnya: umumkan status
+selesai/belum kartu asesmen `/profile` ke pembaca layar lewat teks
+`sr-only`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **dua ikon dekoratif terakhir halaman
-`/domains` disembunyikan dari pembaca layar** `src/routes/domains.tsx` —
-penutup audit ikon berkas itu (cermin PR #282 pada `admin/learners.tsx`,
-PR #280 pada `admin/states.tsx`). Audit 2026-12-04 menyeluruh
-`src/**/*.tsx` non-Michi (termasuk pola `<Icon ...>` dinamis dan
-`size={16}`): satu-satunya pemakaian ikon lucide belum `aria-hidden` yang
-bukan sengaja terlihat tinggal dua di berkas ini — audit lama berkas itu
-hanya mencari ikon literal bernama, jadi kedua pola ini lolos:
+Poles aksesibilitas terlihat pelajar: **umumkan status selesai/belum kartu
+asesmen `/profile` ke pembaca layar lewat teks `sr-only`**
+`src/routes/profile.tsx` — kandidat terpisah yang sudah tercatat di bagian
+Kandidat (perubahan perilaku, butuh teks bukan `aria-hidden`; pola
+`sr-only` PR #208/#207). Lima ikon status di halaman ini sengaja terlihat
+karena satu-satunya penanda visual selesai/belum pada kartunya — tetapi
+pembaca layar tidak mendengar status itu sama sekali: ikon bukan teks dan
+tidak ada teks pendamping, sehingga kartu selesai dan belum terdengar sama.
 
-1. Ikon kartu statistik (~654): `<Icon className="w-5 h-5" style={{ color:
-   card.gradient.includes('blue') ? '#3b82f6' : card.gradient.includes('purple') ? '#a855f7' : card.gradient.includes('emerald') ? '#10b981' : '#f59e0b' }} />`
-   — dirender 4× lewat `statCards.map` (ikon `Brain`/`Layers`/`Link2`/`Zap`,
-   konfigurasi ~487–491) di atas `{card.value}` dan `{card.label}` yang
-   sudah menyampaikan makna kartu (Domains/Categories/Correlations/Subscale
-   Groups).
-2. Ikon panel detail (~718): `<Layers size={16}
-   className="text-muted-foreground" />` — di samping teks **Category:**
-   pada `GraphDetailPanel` (`selectedDomain.canonicalCategory` +
-   `CATEGORY_COLORS`).
+1. Kartu kuis per-domain tampilan **Cards** (~1347): blok `{isCompleted ? (
+   <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0"
+   />) : (<Circle className="w-5 h-5 text-muted-foreground mt-0.5
+   flex-shrink-0" />)}` di dalam `<div className="flex items-start
+   gap-3">` — tambahkan tepat sesudah `)}` penutup blok ikon, sebelum
+   `<div className="flex-1 min-w-0">`:
+   `<span className="sr-only">{isCompleted ? 'Completed' : 'Not started'}</span>`
+2. Baris asesmen batch tampilan **All questions** (~1516–1520): blok tiga
+   keadaan `{isCompleted ? (<CheckCircle className="w-5 h-5
+   text-emerald-500" />) : allAnswered ? (<CheckCircle className="w-5 h-5
+   text-amber-500" />) : (<Circle className="w-5 h-5
+   text-muted-foreground" />)}` di dalam `<div className="flex
+   items-center gap-2">` — tambahkan tepat sesudah `)}` penutup blok
+   ikon, sebelum `<div>` yang memuat `<h5>`:
+   `<span className="sr-only">{isCompleted ? 'Completed' : allAnswered ? 'All questions answered' : 'Not started'}</span>`
 
 Aturan:
 
-1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada kedua tag — sesudah atribut `style={{...}}` pada ikon kartu,
-   sesudah `className` pada Layers — tanpa mengubah `className`/`style`/
-   `size`/nama komponen.
-2. Konfigurasi `statCards` (label/value/icon/gradient/bg),
-   `{card.value}`/`{card.label}`, panel detail **Category:** +
-   `CATEGORY_COLORS`, `GraphDetailPanel`, copy, tombol, dan struktur tidak
-   berubah; tidak ada `type`/`aria-busy`/live region/`role`/`tabIndex`/
-   `aria-label`/handler baru; kontrak Michi `src/components/michi/`
-   tidak disentuh.
+1. Kelima ikon status TETAP terlihat — jangan menambah `aria-hidden`
+   pada lima ikon itu (mereka penanda visual satu-satunya bagi pengguna
+   lihat; teks `sr-only` hanya melengkapi pembaca layar).
+2. Teks `sr-only` baru hanya kedua `<span>` di atas; jangan menambah
+   `role`/`aria-live`/`aria-label`/`type`/handler/kelas baru.
+3. Jangan mengubah handler/kelas/kondisi ikon,
+   `data-testid={`quiz-card-${domainId}`}`/`data-done`, struktur kartu
+   (`{assessment.shortName}`/`quizLengthLine`/skor/interpretasi), tombol
+   **Save answers**/`submitBatchAssessments`, `motion.div` baris batch,
+   dan tiga `className="sr-only"` lama (status saving ~1169/~1625/~1679).
+4. `allAnswered` sudah ada di scope baris batch
+   (`assessment.questions.every((q) => domainAnswers[q.id] !==
+   undefined)`) — tidak perlu variabel baru.
 
-Setelah: 11 pemakaian ikon lucide JSX (11 tersembunyi, 0 belum — audit
-ikon berkas tertutup), `aria-hidden` 11 okurensi (9 lama + 2 baru; 9 baris
-— baris mata ~588/~606 masing-masing memuat dua ikon), `focus-visible` 6,
-`<button` 0, `<motion.button` 3, `type="button"` 3, `type="submit"` 0,
-`aria-busy` 1, `aria-live` 1, `aria-pressed` 2. Tanpa
+Setelah: `className="sr-only"` 5 (3 lama + 2 baru), lima ikon status tetap
+tanpa `aria-hidden` (inventaris 32 ikon literal profile tidak berubah),
+`type="button"` 23, `focus-visible` 49, `aria-live` 3 tetap. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Sembunyikan kedua ikon.
-2. **Test** — buat `tests/domains-stats-detail-icon-aria-hidden.test.ts`
-   (penjaga statis mengikuti pola
-   `tests/admin-learners-icon-aria-hidden.test.ts`: kedua tag memuat
-   `aria-hidden="true"` tepat sekali dengan atribut terakhir dan versi
-   tanpa atribut hilang, konfigurasi `statCards` + `{card.value}`/
-   `{card.label}` + teks **Category:** + `CATEGORY_COLORS` +
-   `GraphDetailPanel` tetap, sembilan ikon tersembunyi lama tidak berubah,
-   inventaris 11/11/0, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/domains-icon-aria-hidden.test.ts` menyesuaikan hitungan
-   `aria-hidden` 9 → 11 okurensi serta komentar header; test domains lain
-   (`domains-toolbar-button-focus`/`domains-toolbar`/
-   `domains-refresh-status`) mengunci tombol toolbar, bukan ikon
-   kartu/panel — verifikasi tetap hijau tanpa perubahan.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
-   baris smoke 2748 tetap.
+1. Tambahkan kedua `<span>` sr-only.
+2. **Test** — buat `tests/profile-assessment-status-sr-only.test.ts`
+   (penjaga statis: kedua span memuat `className="sr-only"` + ekspresi
+   persis dan berada tepat sesudah blok ikon sebelum konten kartu, teks
+   **Completed**/**Not started**/**All questions answered** persis,
+   kondisi `isCompleted`/`allAnswered` tetap dipakai, tiga sr-only lama
+   tidak berubah, lima ikon status tetap tanpa `aria-hidden`, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi); `tests/profile-icon-aria-hidden.test.ts` hanya menyesuaikan
+   komentar `STATUS_ICONS` (kini ada teks pendamping `sr-only` — ikon
+   tetap sengaja terlihat); `tests/profile-assessment-button-focus.test.ts`
+   dan `tests/profile-quiz-toggles.test.ts` tidak mengunci span sr-only —
+   verifikasi tetap hijau tanpa perubahan.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka mode Cards/All
+   questions `/profile`); penjaga baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
-learngraph-ci-tmp` bila tmpfs `/tmp/opencode` sempit — PR #283 lancar
-dengan `/tmp/opencode`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak
-dipakai sesi paralel — PR #283 memakai 9841/9843; lint 0 warning); commit
-bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode` bersih
+berhasil untuk PR #284 — bersihkan `node-compile-cache`/`learngraph-*`/
+`ci-*.log` bila tmpfs penuh, atau pakai `TMPDIR=$HOME/.cache/
+learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai
+sesi paralel — PR #284 memakai 9851/9853; lint 0 warning); commit bahasa
+Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -202,7 +208,9 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       lewat PR #270 — sisa satu belum tersembunyi:
       `ChevronDown w-6 h-6 animate-bounce` ~1510 (konektor "leads to"
       antar field prerequisite, di atas teks "leads to" — dekoratif,
-      pecahan tersendiri; akordeon serupa `admin/psychometrics.tsx`
+      tetapi sengaja dibiarkan terlihat dan dikunci "may not gain the
+      attribute" oleh lima test `data-entry-*`, jadi jangan disembunyikan
+      tanpa keputusan eksplisit; akordeon serupa `admin/psychometrics.tsx`
       ~574–582 selesai lewat PR #272 — `aria-expanded` + dua chevron
       tersembunyi — dan 11 ikon dekoratif lain berkas itu selesai lewat
       PR #273, lalu dua `<X>` tombol tutup banner diberi `aria-label` +
@@ -233,11 +241,10 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      (`BarChart3` ~135) berada di dalam pembungkus gradien yang sudah
      `aria-hidden` — tidak perlu diubah. Mulai dari berkas
      pelajar-facing terkecil. Jangan mengulang `/recommendations` dan
-     `/gaps` (ikon literalnya sudah seluruhnya tersembunyi); catatan
-     lama juga menyebut `/domains`, tetapi audit menyeluruh 2026-12-04
-     (pola `<Icon ...>` dinamis + `size={16}`) menemukan dua ikon
-     tersisa di sana — itulah Tugas berikutnya; setelah itu berkas itu
-     benar-benar tertutup 11/11.
+     `/gaps` (ikon literalnya sudah seluruhnya tersembunyi); `/domains`
+     kini benar-benar tertutup 11/11 lewat PR #284 (audit ikon dekoratif
+     non-Michi seluruh repo kosong — lima ikon status `profile.tsx`
+     itulah kandidat berikutnya, lihat Tugas berikutnya).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -321,6 +328,46 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #284 — **Dua ikon dekoratif terakhir `/domains`
+  disembunyikan dari pembaca layar** — penutup audit ikon
+  `src/routes/domains.tsx` setelah PR #247 (cermin PR #282 pada
+  `admin/learners.tsx`, PR #280 pada `admin/states.tsx`). Audit lama PR
+  #247 hanya mencari ikon literal bernama, jadi dua pola lolos: ikon kartu
+  statistik `<Icon className="w-5 h-5" style={{...}} />` (dirender 4×
+  lewat `statCards.map` — ikon `Brain`/`Layers`/`Link2`/`Zap` dari
+  konfigurasi `icon`, di atas `{card.value}`/`{card.label}`) dan `<Layers
+  size={16} className="text-muted-foreground" />` di samping teks
+  **Category:** pada `GraphDetailPanel`. Keduanya kini memuat
+  `aria-hidden="true"` sebagai atribut **terakhir** sebelum `/>`
+  (sesudah `style` pada ikon kartu, sesudah `className` pada Layers)
+  tanpa mengubah `className`/`style`/`size`/nama komponen; konfigurasi
+  `statCards`, baris nilai/label kartu, panel **Category:** +
+  `CATEGORY_COLORS`, tombol, dan copy tidak berubah. Hitungan berkas:
+  11 pemakaian ikon lucide JSX (11 tersembunyi, 0 belum — audit ikon
+  berkas tertutup), `aria-hidden` 11 okurensi (9 lama + 2 baru; 9 baris
+  — baris mata ~588/~606 masing-masing memuat dua ikon), `focus-visible`
+  6, `<button` 0, `<motion.button` 3, `type="button"` 3, `type="submit"`
+  0, `aria-busy` 1, `aria-live` 1, `aria-pressed` 2. Test baru
+  `tests/domains-stats-detail-icon-aria-hidden.test.ts` (penjaga statis:
+  tag persis + atribut terakhir + versi tanpa atribut hilang, konteks
+  `statCards`/nilai-label/**Category:**/`GraphDetailPanel` tetap, sembilan
+  ikon tersembunyi lama tidak berubah, inventaris 11/11/0, hitungan
+  berkas, tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/domains-icon-aria-hidden.test.ts` menyesuaikan hitungan
+  `aria-hidden` 9 → 11 okurensi serta komentar header;
+  `tests/domains-toolbar.test.ts` menyesuaikan satu penjaga hitungan
+  `aria-hidden="true"` seluruh halaman 9 → 11 beserta komentarnya (spek
+  semula menyebut test toolbar tak berubah, tetapi penjaga hitungan per
+  halaman wajib ikut bergeser — cermin PR #283); test domains lain tetap
+  hijau tanpa perubahan. Catatan: branch `feat/domains-icon-aria-hidden`
+  sampai `-3` sudah dipakai/tergabung dari sesi-sesi sebelumnya, jadi
+  siklus ini memakai `feat/domains-icon-aria-hidden-4`. Dengan ini
+  antrean ikon dekoratif non-Michi seluruh repo kosong (sisa "leads to"
+  `data-entry.tsx` dikunci sengaja terlihat oleh lima test; ikon status
+  `profile.tsx` sengaja terlihat — lihat Tugas berikutnya). `npm run ci`
+  utuh hijau sebelum merge (`TMPDIR=/tmp/opencode`; `CI_PORT=9851
+  CI_PREVIEW_PORT=9853`).
 
 - 2026-12-04: PR #283 — **Nama aksesibel empat tombol ikon-only halaman
   admin Learners + ikonnya disembunyikan** — pecahan kedua sekaligus
