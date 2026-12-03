@@ -21,9 +21,10 @@
  * "leads to" connector), the accordion structure with its score count,
  * label, `AnimatePresence` and score panel, the file-wide attribute
  * counts, and confirms that no data path was added and that the similar
- * accordion of `src/routes/admin/psychometrics.tsx` stays untouched (it
- * keeps no `aria-expanded`; it is a candidate for a later cycle). The
- * earlier icon fragments are locked by
+ * accordion of `src/routes/admin/psychometrics.tsx` keeps its own wiring —
+ * it now announces its state through `expandedCategories.has(category)`
+ * (added by a later cycle), not through this page's `.includes()` wiring.
+ * The earlier icon fragments are locked by
  * `tests/data-entry-top-icon-aria-hidden.test.ts`,
  * `tests/data-entry-summary-card-icon-aria-hidden.test.ts`,
  * `tests/data-entry-section-heading-icon-aria-hidden.test.ts` and
@@ -255,10 +256,10 @@ describe('/data-entry: the page around the accordion stays locked', () => {
     assert.equal(count(page, /focus-visible/g), 28, 'the focus pairs of the nine buttons and five motion buttons stay');
   });
 
-  it('leaves the admin psychometrics accordion untouched', () => {
+  it('keeps the admin psychometrics wiring separate from this page', () => {
     const adminPage = source(ADMIN_PSYCHOMETRICS_FILE);
-    assert.equal(count(adminPage, /aria-expanded/g), 0, 'the admin accordion stays without aria-expanded');
-    assert.equal(adminPage.includes(EXPANDED_ATTR), false, 'the admin accordion gains no expandedCategories wiring');
+    assert.equal(count(adminPage, /aria-expanded/g), 1, 'the admin accordion announces its own expansion now');
+    assert.equal(adminPage.includes(EXPANDED_ATTR), false, 'the admin accordion keeps its own Set-based .has() wiring');
   });
 
   it('adds no server function, RPC schema or migration', () => {
