@@ -134,7 +134,7 @@ describe('/admin/prerequisites: every button shows keyboard focus', () => {
 describe('/admin/prerequisites: the buttons keep their behaviour', () => {
   it('the error banner close still clears the error', () => {
     assert.ok(BANNER.includes("onClick={() => setError('')}"), 'the dismiss handler stays');
-    assert.ok(BANNER.includes('<X className="w-4 h-4" />'), 'the small X icon stays');
+    assert.ok(BANNER.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the small X icon stays hidden');
   });
 
   it('both Add Prerequisite buttons still open the form', () => {
@@ -160,8 +160,8 @@ describe('/admin/prerequisites: the buttons keep their behaviour', () => {
       assert.ok(element.includes('onClick={() => setShowForm(false)}'), `${name} closes the form`);
     }
     assert.ok(
-      FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" />'),
-      'the large X icon stays',
+      FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
+      'the large X icon stays hidden',
     );
     assert.ok(CANCEL.includes('Cancel'), 'the Cancel label stays');
   });
@@ -192,7 +192,7 @@ describe('/admin/prerequisites: the buttons keep their behaviour', () => {
       'Delete still passes its element for focus restoration',
     );
     assert.ok(DELETE.includes('title="Delete"'), 'Delete keeps its title');
-    assert.ok(DELETE.includes('<Trash2 className="w-4 h-4" />'), 'the trash icon stays');
+    assert.ok(DELETE.includes('<Trash2 className="w-4 h-4" aria-hidden="true" />'), 'the trash icon stays hidden');
     assert.ok(DELETE.includes('disabled={deleting !== null}'), 'every row disables while deleting');
     assert.ok(
       DELETE.includes('aria-busy={deleting === `${edge.from}:${edge.to}`}'),
@@ -245,7 +245,7 @@ describe('/admin/prerequisites: the file counts stay locked', () => {
     assert.equal(count(page, /disabled=\{concepts\.length < 2\}/g), 2, 'both Add buttons keep their guard');
     assert.equal(count(page, /disabled=\{saving\}/g), 2, 'the submit and Cancel keep their guard');
     assert.equal(count(page, /disabled=\{deleting !== null\}/g), 1, 'Delete keeps its guard');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
   });
 
   it('adds no server function, RPC schema or migration', () => {
