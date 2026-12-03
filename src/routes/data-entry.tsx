@@ -559,7 +559,7 @@ function DataEntryPage() {
                 <motion.div variants={itemVariants} className="glass-card p-6">
                   <div className="flex items-start gap-4">
                     <div className="p-3 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/25">
-                      <Sparkles className="w-6 h-6 text-white" />
+                      <Sparkles className="w-6 h-6 text-white" aria-hidden="true" />
                     </div>
                     <div className="flex-1">
                       <h2 className="text-xl font-bold text-foreground mb-2">
@@ -865,7 +865,7 @@ function DataEntryPage() {
                           'focus-visible:outline-2 focus-visible:outline-primary',
                         )}
                       >
-                        <FileText className="w-3 h-3 inline mr-1" />
+                        <FileText className="w-3 h-3 inline mr-1" aria-hidden="true" />
                         Form
                       </button>
                       <button
@@ -879,7 +879,7 @@ function DataEntryPage() {
                           'focus-visible:outline-2 focus-visible:outline-primary',
                         )}
                       >
-                        <Code className="w-3 h-3 inline mr-1" />
+                        <Code className="w-3 h-3 inline mr-1" aria-hidden="true" />
                         JSON
                       </button>
                     </div>
@@ -1065,7 +1065,7 @@ function DataEntryPage() {
                         {/* Psychometric Scores Section */}
                         <div className="space-y-3">
                           <h3 className="text-sm font-semibold text-emerald-500 dark:text-emerald-400 border-b border-border pb-1 flex items-center gap-2">
-                            <Brain className="w-4 h-4" />
+                            <Brain className="w-4 h-4" aria-hidden="true" />
                             Psychometric Scores (Optional) — 39 Domains
                           </h3>
                           <p className="text-xs text-muted-foreground">Click a category to expand and set scores (0-100)</p>
