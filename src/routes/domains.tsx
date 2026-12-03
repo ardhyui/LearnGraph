@@ -651,7 +651,7 @@ function DomainsPage() {
                   className="glass-card p-4 text-center"
                 >
                   <div className={cn('mx-auto w-10 h-10 rounded-xl flex items-center justify-center mb-2', card.bg)}>
-                    <Icon className="w-5 h-5" style={{ color: card.gradient.includes('blue') ? '#3b82f6' : card.gradient.includes('purple') ? '#a855f7' : card.gradient.includes('emerald') ? '#10b981' : '#f59e0b' }} />
+                    <Icon className="w-5 h-5" style={{ color: card.gradient.includes('blue') ? '#3b82f6' : card.gradient.includes('purple') ? '#a855f7' : card.gradient.includes('emerald') ? '#10b981' : '#f59e0b' }} aria-hidden="true" />
                   </div>
                   <div className="text-2xl font-bold text-foreground">{card.value}</div>
                   <div className="text-xs text-muted-foreground">{card.label}</div>
@@ -715,7 +715,7 @@ function DomainsPage() {
                     <div className="space-y-4">
                       {/* Category */}
                       <div className="flex items-center gap-2">
-                        <Layers size={16} className="text-muted-foreground" />
+                        <Layers size={16} className="text-muted-foreground" aria-hidden="true" />
                         <span className="text-sm text-muted-foreground">Category:</span>
                         <span
                           className={cn(
