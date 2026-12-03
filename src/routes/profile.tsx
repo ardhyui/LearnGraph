@@ -1353,6 +1353,7 @@ function ProfilePage() {
                             ) : (
                               <Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                             )}
+                            <span className="sr-only">{isCompleted ? 'Completed' : 'Not started'}</span>
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-foreground text-sm truncate">
                                 {assessment.shortName}
@@ -1519,6 +1520,7 @@ function ProfilePage() {
                                     ) : (
                                       <Circle className="w-5 h-5 text-muted-foreground" />
                                     )}
+                                    <span className="sr-only">{isCompleted ? 'Completed' : allAnswered ? 'All questions answered' : 'Not started'}</span>
                                     <div>
                                       <h5 className="font-medium text-foreground">{assessment.shortName}</h5>
                                       <p className="text-xs text-muted-foreground">{quizLengthLine(assessment.questions.length)}</p>

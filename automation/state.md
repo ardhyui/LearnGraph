@@ -1,85 +1,89 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (dua ikon dekoratif terakhir `/domains`
-disembunyikan lewat PR #284 — audit ikon berkas itu tertutup 11/11/0 dan
-antrean ikon dekoratif non-Michi kini kosong; berikutnya: umumkan status
-selesai/belum kartu asesmen `/profile` ke pembaca layar lewat teks
-`sr-only`)
+Terakhir diperbarui: 2026-12-04 (status selesai/belum kartu asesmen `/profile`
+diumumkan ke pembaca layar lewat dua `<span className="sr-only">` lewat
+PR #285 — lima ikon statusnya tetap terlihat; berikutnya: umumkan jumlah
+konsep yang dikuasai progress bar kartu **Today** `StudyToday.tsx` ke
+pembaca layar lewat `aria-valuetext` `masteredLine` — cermin PR progress
+bar `/profile`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan status selesai/belum kartu
-asesmen `/profile` ke pembaca layar lewat teks `sr-only`**
-`src/routes/profile.tsx` — kandidat terpisah yang sudah tercatat di bagian
-Kandidat (perubahan perilaku, butuh teks bukan `aria-hidden`; pola
-`sr-only` PR #208/#207). Lima ikon status di halaman ini sengaja terlihat
-karena satu-satunya penanda visual selesai/belum pada kartunya — tetapi
-pembaca layar tidak mendengar status itu sama sekali: ikon bukan teks dan
-tidak ada teks pendamping, sehingga kartu selesai dan belum terdengar sama.
+Poles aksesibilitas terlihat pelajar: **umumkan jumlah konsep yang
+dikuasai progress bar kartu **Today** ke pembaca layar lewat
+`aria-valuetext`** `src/components/StudyToday.tsx` — cermin langsung
+PR progress bar `LearningOverview`/`/profile` (helper `masteredLine`,
+pola `aria-valuetext`). Bar progress "Concepts mastered" (~632–640)
+hari ini hanya mengumumkan persen mentah ke pembaca layar
+(`aria-valuenow`), padahal baris terlihat tepat di atasnya sudah bilang
+`{progress.mastered} of {progress.total} concepts mastered` — pembaca
+layar tidak pernah mendengar jumlah maupun penyebutnya.
 
-1. Kartu kuis per-domain tampilan **Cards** (~1347): blok `{isCompleted ? (
-   <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0"
-   />) : (<Circle className="w-5 h-5 text-muted-foreground mt-0.5
-   flex-shrink-0" />)}` di dalam `<div className="flex items-start
-   gap-3">` — tambahkan tepat sesudah `)}` penutup blok ikon, sebelum
-   `<div className="flex-1 min-w-0">`:
-   `<span className="sr-only">{isCompleted ? 'Completed' : 'Not started'}</span>`
-2. Baris asesmen batch tampilan **All questions** (~1516–1520): blok tiga
-   keadaan `{isCompleted ? (<CheckCircle className="w-5 h-5
-   text-emerald-500" />) : allAnswered ? (<CheckCircle className="w-5 h-5
-   text-amber-500" />) : (<Circle className="w-5 h-5
-   text-muted-foreground" />)}` di dalam `<div className="flex
-   items-center gap-2">` — tambahkan tepat sesudah `)}` penutup blok
-   ikon, sebelum `<div>` yang memuat `<h5>`:
-   `<span className="sr-only">{isCompleted ? 'Completed' : allAnswered ? 'All questions answered' : 'Not started'}</span>`
+1. Bar (~632): `<div role="progressbar" aria-label="Concepts mastered"
+   aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress?
+   .percentMastered ?? 0} className="mt-3 h-2 overflow-hidden
+   rounded-full bg-primary/10">` — tambahkan
+   `aria-valuetext={progress ? masteredLine(progress) : 'Progress'}`
+   tepat sesudah `aria-valuenow` dan sebelum `className`.
+2. Import: tambah `import { masteredLine } from '@/lib/profile';`
+   sesudah `import type { LastLesson } from '@/lib/evidence/
+   last-lesson';` (~30), sebelum import `@/server` pertama. Helper sudah
+   diekspor `src/lib/profile.ts` (~75); signature
+   `Pick<ProgressSummary, 'mastered' | 'total'>` cocok dengan `progress`
+   (`const progress = current?.progress;` ~520, bertipe `ProgressSummary`
+   penuh dari `@/lib/study`). Cabang null `'Progress'` mencerminkan
+   placeholder baris terlihat `<p>` yang menampilkan `'Progress'` saat
+   `progress` null.
 
 Aturan:
 
-1. Kelima ikon status TETAP terlihat — jangan menambah `aria-hidden`
-   pada lima ikon itu (mereka penanda visual satu-satunya bagi pengguna
-   lihat; teks `sr-only` hanya melengkapi pembaca layar).
-2. Teks `sr-only` baru hanya kedua `<span>` di atas; jangan menambah
-   `role`/`aria-live`/`aria-label`/`type`/handler/kelas baru.
-3. Jangan mengubah handler/kelas/kondisi ikon,
-   `data-testid={`quiz-card-${domainId}`}`/`data-done`, struktur kartu
-   (`{assessment.shortName}`/`quizLengthLine`/skor/interpretasi), tombol
-   **Save answers**/`submitBatchAssessments`, `motion.div` baris batch,
-   dan tiga `className="sr-only"` lama (status saving ~1169/~1625/~1679).
-4. `allAnswered` sudah ada di scope baris batch
-   (`assessment.questions.every((q) => domainAnswers[q.id] !==
-   undefined)`) — tidak perlu variabel baru.
+1. Jangan mengubah `role`/`aria-label`/`aria-valuemin`/`aria-valuemax`/
+   `aria-valuenow`/`className` bar, div lebar dalam (`style={{ width:
+   `${progress?.percentMastered ?? 0}%` }}`), baris terlihat `<span
+   data-testid="mastered-count">{progress.mastered}</span> of
+   {progress.total} concepts mastered` (smoke membaca innerText span
+   ini — jangan pindahkan valuetext ke baris terlihat), sub-baris
+   `{progress.learning} in progress · ...`, placeholder `'Progress'`,
+   atau struktur blok Progress.
+2. Tidak ada atribut/handler/state/variabel baru selain satu import dan
+   satu `aria-valuetext`; `masteredLine` hanya dipakai untuk valuetext.
 
-Setelah: `className="sr-only"` 5 (3 lama + 2 baru), lima ikon status tetap
-tanpa `aria-hidden` (inventaris 32 ikon literal profile tidak berubah),
-`type="button"` 23, `focus-visible` 49, `aria-live` 3 tetap. Tanpa
+Setelah: `role="progressbar"` 1, `aria-valuetext=` 1, `aria-label=` 10
+tetap, `role="status"` 5 tetap, `className="sr-only"` 1 tetap. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Tambahkan kedua `<span>` sr-only.
-2. **Test** — buat `tests/profile-assessment-status-sr-only.test.ts`
-   (penjaga statis: kedua span memuat `className="sr-only"` + ekspresi
-   persis dan berada tepat sesudah blok ikon sebelum konten kartu, teks
-   **Completed**/**Not started**/**All questions answered** persis,
-   kondisi `isCompleted`/`allAnswered` tetap dipakai, tiga sr-only lama
-   tidak berubah, lima ikon status tetap tanpa `aria-hidden`, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi); `tests/profile-icon-aria-hidden.test.ts` hanya menyesuaikan
-   komentar `STATUS_ICONS` (kini ada teks pendamping `sr-only` — ikon
-   tetap sengaja terlihat); `tests/profile-assessment-button-focus.test.ts`
-   dan `tests/profile-quiz-toggles.test.ts` tidak mengunci span sr-only —
-   verifikasi tetap hijau tanpa perubahan.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka mode Cards/All
-   questions `/profile`); penjaga baris smoke 2748 tetap.
+1. Ubah bar + import.
+2. **Test** — buat `tests/study-today-progress-valuetext.test.ts`
+   (penjaga statis cermin `tests/profile-progress-valuetext.test.ts`):
+   bar memuat ekspresi `aria-valuetext` persis di posisi sesudah
+   `aria-valuenow` sebelum `className`, atribut lama (`aria-label=
+   "Concepts mastered"`, `aria-valuemin={0}`, `aria-valuemax={100}`,
+   `aria-valuenow={progress?.percentMastered ?? 0}`) + `className` +
+   div lebar utuh, `masteredLine` diimpor dari `@/lib/profile` dan hanya
+   dipakai untuk valuetext (baris terlihat tetap JSX literal dengan
+   `data-testid="mastered-count"`), hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/study-today-refresh-status.test.ts` dan
+   `tests/study-today-unsnooze-status.test.ts` tidak mengunci
+   `aria-valuetext` — verifikasi tetap hijau tanpa perubahan.
+3. **Smoke** — tambah cek di blok dashboard sesudah
+   `await mastered.waitFor({ timeout: 30000 });` (~749): baca
+   `await today.getByRole('progressbar').getAttribute('aria-valuetext')`
+   dan cek `/^\d+ of \d+ concepts? mastered$/` serta diawali
+   `${await mastered.innerText()} of ` (cermin cek `valuetexts` blok
+   profile ~1711–1717); **wajib menyesuaikan penjaga jumlah baris
+   `tests/skip-link.test.ts:294` dari 2748 ke jumlah baris baru smoke**
+   (gunakan `wc -l` setelah edit).
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode` bersih
-berhasil untuk PR #284 — bersihkan `node-compile-cache`/`learngraph-*`/
-`ci-*.log` bila tmpfs penuh, atau pakai `TMPDIR=$HOME/.cache/
-learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai
-sesi paralel — PR #284 memakai 9851/9853; lint 0 warning); commit bahasa
-Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
+learngraph-ci-tmp` berhasil untuk PR #285 — tmpfs `/tmp/opencode` hanya
+2,1G bebas saat itu sehingga berisiko EDQUOT/ENOSPC; pilih
+`CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel — PR #285
+memakai 9891/9893; lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -236,15 +240,18 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       (PR #282–#283).
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
-     (~1352/~1354/~1516/~1518/~1520) — "umumkan status selesai/semua
-     dijawab via teks `sr-only`" (pola PR #208/#207). Satu `progress.tsx`
+     (~1352/~1354/~1517/~1519/~1521) selesai lewat PR #285 (masing-
+     masing kini didampingi `<span className="sr-only">`; ikonnya tetap
+     terlihat sebagai penanda visual). Satu `progress.tsx`
      (`BarChart3` ~135) berada di dalam pembungkus gradien yang sudah
-     `aria-hidden` — tidak perlu diubah. Mulai dari berkas
-     pelajar-facing terkecil. Jangan mengulang `/recommendations` dan
-     `/gaps` (ikon literalnya sudah seluruhnya tersembunyi); `/domains`
-     kini benar-benar tertutup 11/11 lewat PR #284 (audit ikon dekoratif
-     non-Michi seluruh repo kosong — lima ikon status `profile.tsx`
-     itulah kandidat berikutnya, lihat Tugas berikutnya).
+     `aria-hidden` — tidak perlu diubah. Jangan mengulang
+     `/recommendations` dan `/gaps` (ikon literalnya sudah seluruhnya
+     tersembunyi); `/domains` tertutup 11/11 lewat PR #284. Kandidat
+     perilaku berikutnya: progress bar kartu **Today**
+     `src/components/StudyToday.tsx` (~632) tanpa `aria-valuetext` —
+     pembaca layar hanya mendengar persen mentah, padahal baris
+     terlihatnya bilang "X of Y concepts mastered" (lihat Tugas
+     berikutnya; cermin PR `LearningOverview`).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -328,6 +335,46 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #285 — **Status selesai/belum kartu asesmen `/profile`
+  diumumkan ke pembaca layar lewat teks `sr-only`** — kartu kuis
+  per-domain tampilan **Cards** (~1353) kini diikuti `<span
+  className="sr-only">{isCompleted ? 'Completed' : 'Not started'}</span>`
+  tepat sesudah `)}` penutup blok ikon dua-keadaan dan sebelum `<div
+  className="flex-1 min-w-0">`, dan baris asesmen batch tampilan **All
+  questions** (~1522) diikuti `<span className="sr-only">{isCompleted ?
+  'Completed' : allAnswered ? 'All questions answered' : 'Not started'}
+  </span>` tepat sesudah `)}` penutup blok ikon tiga-keadaan dan
+  sebelum `<div>` yang memuat `<h5>` — keduanya dibangun dari flag yang
+  sama dengan yang menggerakkan ikonnya (`isCompleted`/`allAnswered`
+  tanpa variabel baru) sehingga teks yang diumumkan tidak bisa
+  melenceng dari yang terlihat; pembaca layar kini mendengar status
+  kartu, bukan nama ikon tanpa makna. Kelima ikon status TETAP terlihat
+  tanpa `aria-hidden` (penanda visual satu-satunya bagi pengguna lihat);
+  tanpa `role`/`aria-live`/`aria-label`/`type`/handler/kelas baru.
+  Handler/kelas/kondisi ikon, `data-testid={`quiz-card-${domainId}`}`/
+  `data-done`, struktur kartu (`{assessment.shortName}`/
+  `quizLengthLine`/skor/interpretasi), tombol **Save answers**/
+  `submitBatchAssessments`, `motion.div` baris batch, dan tiga
+  `className="sr-only"` lama (status saving ~1169/~1627/~1681) tidak
+  berubah. Hitungan berkas: `className="sr-only"` 5 (3 lama + 2 baru),
+  lima ikon status tetap tanpa `aria-hidden` (inventaris 32 ikon literal
+  profile tidak berubah), `type="button"` 23, `focus-visible` 49,
+  `aria-live` 3, `<button` 20, `role=` 10, `aria-label=` 4. Test baru
+  `tests/profile-assessment-status-sr-only.test.ts` (penjaga statis:
+  kedua span dengan ekspresi persis tepat sekali, posisi tepat sesudah
+  blok ikon sebelum konten, teks persis hanya di kedua span, tiga
+  sr-only lama, lima ikon tetap tanpa `aria-hidden`, hitungan berkas,
+  tanpa jalur data baru); `tests/profile-icon-aria-hidden.test.ts`
+  hanya menyesuaikan komentar `STATUS_ICONS`;
+  `tests/profile-assessment-button-focus.test.ts` dan
+  `tests/profile-quiz-toggles.test.ts` tetap hijau tanpa perubahan.
+  Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (install, typecheck, lint 0 warning, tests, build, bundle
+  budget, CSP, smoke; `TMPDIR=$HOME/.cache/learngraph-ci-tmp`,
+  `CI_PORT=9891 CI_PREVIEW_PORT=9893` — tmpfs `/tmp/opencode` hanya
+  2,1G bebas sehingga `$HOME/.cache` dipakai).
 
 - 2026-12-04: PR #284 — **Dua ikon dekoratif terakhir `/domains`
   disembunyikan dari pembaca layar** — penutup audit ikon
