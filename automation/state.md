@@ -1,76 +1,90 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (nama aksesibel dua tombol tutup
-banner `admin/psychometrics` + ikon X disembunyikan lewat PR #274 —
-audit ikon berkas itu tertutup 15/15; berikutnya: sembilan ikon
-dekoratif halaman admin Concepts)
+Terakhir diperbarui: 2026-12-03 (sembilan ikon dekoratif halaman admin
+Concepts disembunyikan lewat PR #275; berikutnya: nama aksesibel empat
+tombol ikon-only berkas itu + sembunyikan ikonnya — pecahan kedua)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **sembunyikan sembilan ikon dekoratif
-halaman admin Concepts** `src/routes/admin/concepts.tsx` — pecahan pertama
-audit ikon berkas itu (cermin PR #273 pada `admin/psychometrics.tsx`).
-Audit 2026-12-03 (setelah PR #274): berkas ini merender 14 pemakaian ikon
-lucide literal dan belum punya `aria-hidden` sama sekali; sembilan di
-antaranya dekoratif karena teks pendampingnya sudah menyampaikan maknanya,
-sehingga pembaca layar membacakan nama ikon ("alert-circle", "book-open",
-"loader-2", "plus", "save") di samping teks itu.
+Poles aksesibilitas terlihat admin: **nama aksesibel empat tombol
+ikon-only halaman admin Concepts dan sembunyikan ikonnya**
+`src/routes/admin/concepts.tsx` — pecahan kedua audit ikon berkas itu,
+pola PR #274 (nama tombol dulu, baru sembunyikan ikonnya). Audit
+2026-12-03 (setelah PR #275): empat tombol hanya berisi ikon tanpa teks,
+sehingga pembaca layar hanya mengumumkan "button" tanpa konteks —
+**Edit**/**Delete** hanya ber-`title`, yang tidak diumumkan konsisten
+semua pembaca layar/comb mode fokus.
 
-1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~129) — layar galat
-   DB, tepat di atas `Database error: {dbError.message}`.
-2. `<BookOpen className="w-6 h-6 text-emerald-500" />` (~217) — header, di
-   samping `<h1>` **Concepts**.
-3. `<AlertCircle className="w-5 h-5 text-destructive" />` (~235) — banner
-   galat, di samping `<span className="text-destructive">{error}</span>`.
-4. `<Plus className="w-4 h-4" />` (~260) — tombol **Add Concept**
-   (berlabel).
-5. `<Save className="w-4 h-4" />` (~451) — tombol submit **Create/Update**
-   (berlabel).
-6. `<Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />`
-   (~476) — spinner di atas teks loading.
-7. `<BookOpen className="w-8 h-8 text-muted-foreground" />` (~486) — empty
-   state, di atas **No concepts yet**.
-8. `<Plus className="w-4 h-4 mr-2" />` (~497) — tombol empty state **Add
-   Concept** (berlabel).
-9. `<BookOpen className="w-6 h-6 text-white" />` (~519) — kartu konsep, di
-   samping `<h3>` `{concept.name}`.
+1. Tombol tutup banner galat (~237): `type="button"`, `onClick={() =>
+   setError('')}`, kelas persis `ml-auto text-destructive/70
+   hover:text-destructive focus-visible:outline-2
+   focus-visible:outline-primary`, isi `<X className="w-4 h-4" />`.
+2. Tombol tutup form (~294): `type="button"`, `onClick={() =>
+   setShowForm(false)}`, kelas persis `p-2 rounded-lg hover:bg-muted
+   transition-colors focus-visible:outline-2
+   focus-visible:outline-primary`, isi `<X className="w-5 h-5
+   text-muted-foreground" />`.
+3. Tombol **Edit** per kartu (~543): `type="button"`, `onClick={() =>
+   openEditForm(concept)}`, kelas persis `p-2 rounded-lg
+   hover:bg-blue-500/10 text-blue-500 transition-colors
+   focus-visible:outline-2 focus-visible:outline-primary`,
+   `title="Edit"`, isi `<Edit className="w-4 h-4" />`.
+4. Tombol **Delete** per kartu (~551): `type="button"`, `onClick={(e) =>
+   handleDelete(concept.conceptId, e.currentTarget)}`, kelas persis `p-2
+   rounded-lg hover:bg-destructive/10 text-destructive
+   transition-colors focus-visible:outline-2
+   focus-visible:outline-primary`, `disabled={deleting !== null}`,
+   `aria-busy={deleting === concept.conceptId}`, `title="Delete"`,
+   isi `<Trash2 className="w-4 h-4" />`.
 
 Aturan:
 
-1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
-   `/>` pada kesembilan tag, tanpa menghapus/mengubah `className`, ukuran,
-   atau nama komponen.
-2. Jangan sentuh lima ikon yang tersisa: `Filter` (~265, select filter
-   domain belum berlabel — ikon itu satu-satunya penanda visualnya) dan
-   empat ikon tombol ikon-only (`X` w-4 h-4 tutup banner galat ~242, `X`
-   w-5 h-5 tutup form ~299, `Edit` ~549, `Trash2` ~559 — dua terakhir
-   hanya ber-`title`) — tombol ikon-only butuh `aria-label` dulu (pola PR
-   #274), simpan sebagai pecahan berikutnya.
-3. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
-   `tabIndex`/handler baru; tombol, form, banner, heading, empty state,
-   spinner, struktur, dan copy tidak berubah; kontrak Michi
+1. Tambahkan `aria-label` tepat sesudah `type="button"` dan sebelum
+   `onClick`: tombol 1 `aria-label="Dismiss error message"` (persis PR
+   #274), tombol 2 `aria-label="Close the form"`, tombol 3
+   ``aria-label={`Edit ${concept.name}`}``, tombol 4
+   ``aria-label={`Delete ${concept.name}`}`` (pola template per-baris
+   `src/routes/admin/questions.tsx` ~430/~438).
+2. Tambahkan `aria-hidden="true"` sebagai atribut terakhir sebelum `/>`
+   pada keempat ikon, tanpa mengubah `className`/nama komponen.
+3. `title="Edit"`/`title="Delete"` tetap (tidak dihapus); handler,
+   `disabled`/`aria-busy` Delete, kelas, label, form, banner, struktur,
+   dan copy tidak berubah; jangan menambah live region/`role`/
+   `tabIndex`/`type` baru; `Filter` (~265) tetap terlihat sampai select
+   filter domain berlabel (pecahan ketiga: label `useId` + `<label
+   htmlFor>` pola pemilih learner `/progress`); kontrak Michi
    `src/components/michi/` tidak disentuh.
 
-Setelah: 14 pemakaian ikon lucide (9 tersembunyi, 5 belum), `aria-hidden`
-9 (0 lama + 9 baru; 9 baris). Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: 14 pemakaian ikon lucide (13 tersembunyi, 1 belum — `Filter`),
+`aria-hidden` 13 (9 lama + 4 baru; 13 baris), `aria-label=` 4; hitungan
+lain tetap (`focus-visible` 16, `<button` 8, `type="button"` 7,
+`type="submit"` 1, `aria-busy` 2, `aria-live` 2, `role=` 2,
+`className="sr-only"` 2, `disabled=` 4). Tanpa query/RPC/migrasi/
+dependensi baru.
 
 Rancangan:
 
-1. Ubah sembilan ikon.
-2. **Test** — buat `tests/admin-concepts-icon-aria-hidden.test.ts`
-   (penjaga statis: kesembilan tag memuat `aria-hidden="true"` tepat satu
-   kali dengan atribut terakhir dan versi tanpa atribut hilang, lima ikon
-   tersisa tetap tanpa atribut, inventaris 14/9/5, teks pendamping tetap,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). Sesuaikan test lama:
-   `tests/admin-concepts-button-focus.test.ts` (literal `<Plus
-   className="w-4 h-4" />`, `<Plus className="w-4 h-4 mr-2" />`, `<Save
-   className="w-4 h-4" />` menjadi versi ber-`aria-hidden`),
-   `tests/concept-save-status.test.ts` dan
-   `tests/concept-delete-status.test.ts` (literal `<Save className="w-4
-   h-4" />`).
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
-   baris smoke 2748 tetap.
+1. Ubah empat tombol + keempat ikonnya.
+2. **Test** — buat `tests/admin-concepts-icon-button-aria.test.ts`
+   (penjaga statis: keempat tombol memuat `type="button"` → `aria-label`
+   → `onClick` sebelum kelas, keempat ikon ber-`aria-hidden` tepat sekali
+   dengan atribut terakhir dan versi tanpa atribut hilang, sembilan ikon
+   tersembunyi PR #275 tidak berubah, `Filter` tetap tanpa atribut,
+   `title="Edit"`/`title="Delete"` tetap, inventaris 14/13/1, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Sesuaikan test lama:
+   `tests/admin-concepts-icon-aria-hidden.test.ts` (inventaris 14/9/5 →
+   14/13/1, `aria-hidden` 9 → 13 okurensi dan 13 baris, `aria-label=`
+   0 → 4, empat ikon pindah dari `VISIBLE_ICONS` ke tersembunyi),
+   `tests/admin-concepts-button-focus.test.ts` (literal `<X
+   className="w-4 h-4" />`/`<Edit className="w-4 h-4" />`/`<Trash2
+   className="w-4 h-4" />` menjadi versi ber-`aria-hidden`, penjaga
+   `aria-label=` 0 → 4), `tests/concept-delete-status.test.ts` (literal
+   `<Trash2 className="w-4 h-4" />` versi ber-`aria-hidden`, penjaga
+   `aria-label=` 0 → 4), `tests/concept-save-status.test.ts` (penjaga
+   `aria-label=` 0 → 4).
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-label`);
+   penjaga baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
    tidak menandai milestone.
 
@@ -217,9 +231,9 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       lewat PR #265; `Network` brand `/sign-in` (~100) selesai lewat
       PR #249. Audit 2026-12-03 (setelah PR #274): berkas admin yang
       belum punya `aria-hidden` sama sekali — `admin/concepts.tsx`
-      (14 pemakaian ikon; 9 dekoratif, `Filter` menunggu label select,
-      4 ikon tombol ikon-only menunggu `aria-label` — lihat Tugas
-      berikutnya), `admin/prerequisites.tsx` (~11), dan
+      (14 pemakaian ikon; 9 dekoratif selesai lewat PR #275, `Filter`
+      menunggu label select, 4 ikon tombol ikon-only menunggu
+      `aria-label` — lihat Tugas berikutnya), `admin/prerequisites.tsx` (~11), dan
       `admin/states.tsx` (~12); `admin/learners.tsx` (~14 pemakaian,
       1 sudah tersembunyi). Kandidat audit ikon berikutnya setelah
       Concepts: berkas-berkas itu, dengan pola pecahan sama (ikon
@@ -315,6 +329,44 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #275 — **Sembilan ikon dekoratif halaman admin Concepts
+  disembunyikan dari pembaca layar** — pecahan pertama audit ikon
+  `src/routes/admin/concepts.tsx` (cermin PR #273): `<AlertCircle
+  className="w-8 h-8 mx-auto mb-3" />` layar galat DB (~129), `<BookOpen
+  className="w-6 h-6 text-emerald-500" />` header (~217), `<AlertCircle
+  className="w-5 h-5 text-destructive" />` banner galat (~235), `<Plus
+  className="w-4 h-4" />` tombol **Add Concept** toolbar (~260), `<Save
+  className="w-4 h-4" />` submit **Create/Update** (~451), `<Loader2
+  className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />`
+  spinner (~476), `<BookOpen className="w-8 h-8 text-muted-foreground" />`
+  empty state (~486), `<Plus className="w-4 h-4 mr-2" />` tombol **Add
+  Concept** empty state (~497), dan `<BookOpen className="w-6 h-6
+  text-white" />` kartu konsep (~519) kini memuat `aria-hidden="true"`
+  sebagai atribut **terakhir** sebelum `/>` tanpa mengubah `className`/
+  nama komponen — pembaca layar tidak lagi membacakan nama ikon di samping
+  teks pendampingnya. Lima pemakaian tersisa sengaja terlihat dan dikunci
+  test: `Filter` (~265, select domain belum berlabel) dan empat ikon tombol
+  ikon-only (`X` w-4 h-4 ~242, `X` w-5 h-5 ~299, `Edit` ~549, `Trash2`
+  ~559) — pecahan berikutnya memberi `aria-label` lalu menyembunyikan
+  ikonnya (pola PR #274). Tanpa `type`/`aria-busy`/live region/
+  `aria-label` baru; tombol, form, banner, heading, empty state, spinner,
+  struktur, dan copy tetap. Hitungan berkas: 14 pemakaian ikon lucide
+  (9 tersembunyi, 5 belum), `aria-hidden` 9 (0 lama + 9 baru; 9 baris),
+  `focus-visible` 16, `<button` 8, `type="button"` 7, `type="submit"` 1,
+  `aria-busy` 2, `aria-live` 2, `role=` 2, `className="sr-only"` 2,
+  `disabled=` 4, `aria-label=` 0. Test baru
+  `tests/admin-concepts-icon-aria-hidden.test.ts` (penjaga statis:
+  inventaris 14/9/5, atribut tepat sekali dan terakhir, lima ikon
+  tersisa tanpa atribut, select domain tetap tanpa label, teks
+  pendamping tetap, hitungan berkas, tanpa jalur data baru);
+  `tests/admin-concepts-button-focus.test.ts`,
+  `tests/concept-save-status.test.ts`, dan
+  `tests/concept-delete-status.test.ts` hanya menyesuaikan literal ikon
+  `Plus`/`Save`. Tanpa cek smoke baru; penjaga baris smoke 2748 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`;
+  `CI_PORT=9881 CI_PREVIEW_PORT=9883`).
 
 - 2026-12-03: PR #274 — **Nama aksesibel dua tombol tutup banner halaman
   admin Psychometrics** — setelah PR #273 menyembunyikan sebelas ikon
