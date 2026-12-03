@@ -286,7 +286,7 @@ function PsychometricsPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -317,7 +317,7 @@ function PsychometricsPage() {
           >
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2.5 rounded-xl bg-pink-500/10">
-                <Brain className="w-6 h-6 text-pink-500" />
+                <Brain className="w-6 h-6 text-pink-500" aria-hidden="true" />
               </div>
               <h1 className="text-3xl font-bold text-foreground">Psychometric Profiles</h1>
             </div>
@@ -335,7 +335,7 @@ function PsychometricsPage() {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-3"
               >
-                <AlertCircle className="w-5 h-5 text-destructive" />
+                <AlertCircle className="w-5 h-5 text-destructive" aria-hidden="true" />
                 <span className="text-destructive">{error}</span>
                 <button
                   type="button"
@@ -357,7 +357,7 @@ function PsychometricsPage() {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3"
               >
-                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                 <span className="text-emerald-600 dark:text-emerald-400">{success}</span>
                 <button
                   type="button"
@@ -379,7 +379,7 @@ function PsychometricsPage() {
           >
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg bg-blue-500/10">
-                <User className="w-5 h-5 text-blue-500" />
+                <User className="w-5 h-5 text-blue-500" aria-hidden="true" />
               </div>
               <label className="text-sm font-medium text-foreground">Select Learner:</label>
               <select
@@ -403,7 +403,7 @@ function PsychometricsPage() {
               animate={{ opacity: 1 }}
               className="text-center py-16"
             >
-              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />
+              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" aria-hidden="true" />
               <p className="text-muted-foreground">Loading psychometric data...</p>
             </motion.div>
           ) : !selectedUserId ? (
@@ -413,7 +413,7 @@ function PsychometricsPage() {
               className="text-center py-16 glass-card"
             >
               <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
-                <Brain className="w-8 h-8 text-muted-foreground" />
+                <Brain className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-medium text-foreground mb-2">Select a learner</h3>
               <p className="text-muted-foreground">
@@ -438,7 +438,7 @@ function PsychometricsPage() {
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-lg bg-purple-500/10">
-                      <Brain className="w-5 h-5 text-purple-500" />
+                      <Brain className="w-5 h-5 text-purple-500" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold text-lg text-foreground">Learning Style</h3>
                   </div>
@@ -483,7 +483,7 @@ function PsychometricsPage() {
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-lg bg-blue-500/10">
-                      <Brain className="w-5 h-5 text-blue-500" />
+                      <Brain className="w-5 h-5 text-blue-500" aria-hidden="true" />
                     </div>
                     <h3 className="font-semibold text-lg text-foreground">Cognitive Profile</h3>
                   </div>
@@ -541,7 +541,7 @@ function PsychometricsPage() {
                       aria-busy={computing}
                       className="btn btn-secondary flex items-center gap-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary"
                     >
-                      <RefreshCw className={cn('w-4 h-4', saving && 'animate-spin')} />
+                      <RefreshCw className={cn('w-4 h-4', saving && 'animate-spin')} aria-hidden="true" />
                       Compute Profiles
                     </button>
                     <button
@@ -551,7 +551,7 @@ function PsychometricsPage() {
                       aria-busy={savingScores}
                       className="btn btn-success flex items-center gap-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary"
                     >
-                      <Save className="w-4 h-4" />
+                      <Save className="w-4 h-4" aria-hidden="true" />
                       Save Scores
                     </button>
                   </div>

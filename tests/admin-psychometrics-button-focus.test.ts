@@ -126,7 +126,7 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
       'onClick, disabled and aria-busy stay in order',
     );
     assert.ok(
-      COMPUTE.includes("<RefreshCw className={cn('w-4 h-4', saving && 'animate-spin')} />"),
+      COMPUTE.includes("<RefreshCw className={cn('w-4 h-4', saving && 'animate-spin')} aria-hidden=\"true\" />"),
       'the spinning RefreshCw icon stays',
     );
     assert.ok(COMPUTE.includes('Compute Profiles'), 'the Compute Profiles label stays');
@@ -145,7 +145,7 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
           SAVE.indexOf('aria-busy={savingScores}'),
       'onClick, disabled and aria-busy stay in order',
     );
-    assert.ok(SAVE.includes('<Save className="w-4 h-4" />'), 'the Save icon stays');
+    assert.ok(SAVE.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save icon stays');
     assert.ok(SAVE.includes('Save Scores'), 'the Save Scores label stays');
   });
 

@@ -95,14 +95,14 @@ describe('Psychometrics: each button announces its own busy state', () => {
       'the Compute Profiles classes stay',
     );
     assert.ok(
-      COMPUTE.includes("<RefreshCw className={cn('w-4 h-4', saving && 'animate-spin')} />"),
+      COMPUTE.includes("<RefreshCw className={cn('w-4 h-4', saving && 'animate-spin')} aria-hidden=\"true\" />"),
       'the Compute Profiles spinner stays driven by saving',
     );
     assert.ok(
       SAVE.includes('className="btn btn-success flex items-center gap-2 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-primary"'),
       'the Save Scores classes stay',
     );
-    assert.ok(SAVE.includes('<Save className="w-4 h-4" />'), 'the Save Scores icon stays');
+    assert.ok(SAVE.includes('<Save className="w-4 h-4" aria-hidden="true" />'), 'the Save Scores icon stays');
     assert.equal(count(card, /Compute Profiles/g), 1, 'the Compute Profiles label stays once in the card');
     assert.equal(count(card, /Save Scores/g), 1, 'the Save Scores label stays once in the card');
   });
