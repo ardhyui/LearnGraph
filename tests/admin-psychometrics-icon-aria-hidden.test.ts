@@ -15,11 +15,13 @@
  *
  * This file locks exactly those eleven additions: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version without
- * the attribute gone, the two banner-close `X` icons deliberately still
- * visible, the two already-hidden chevrons unchanged, the text companions and
+ * the attribute gone, the two banner-close `X` icons hidden by the
+ * banner-close-aria cycle (which also gave their buttons accessible names),
+ * the two already-hidden chevrons unchanged, the text companions and
  * button labels, the file-wide attribute counts, and confirms that no data
  * path was added. Keyboard focus is locked separately by
- * `tests/admin-psychometrics-button-focus.test.ts`.
+ * `tests/admin-psychometrics-button-focus.test.ts` and the accessible names
+ * by `tests/admin-psychometrics-banner-close-aria.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,8 +56,8 @@ const HIDDEN_ICONS = [
 /** The same eleven tags without the attribute, which must no longer be rendered. */
 const UNHIDDEN_ICONS = HIDDEN_ICONS.map((icon) => icon.replace(' aria-hidden="true"', ''));
 
-/** The two banner-close icons that stay visible because the buttons have no text. */
-const VISIBLE_X_ICONS = ['<X className="w-4 h-4" />'] as const;
+/** The two banner-close icons hidden by the banner-close-aria cycle, which must not change. */
+const BANNER_X_ICONS = ['<X className="w-4 h-4" aria-hidden="true" />'] as const;
 
 /** The two chevrons hidden by the accordion cycle, which must not change. */
 const CHEVRONS = [
@@ -90,20 +92,23 @@ describe('/admin/psychometrics: the remaining decorative icons are hidden', () =
     assert.equal(icons.length, 15, 'fifteen lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 13, 'two chevrons plus eleven decorative icons are hidden');
-    assert.equal(unhidden.length, 2, 'only the two banner-close X icons stay visible');
+    assert.equal(hidden.length, 15, 'every icon of the page is now hidden');
+    assert.equal(unhidden.length, 0, 'no icon stays visible to screen readers');
     for (const icon of HIDDEN_ICONS) {
+      assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
+    }
+    for (const icon of BANNER_X_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
   });
 });
 
-describe('/admin/psychometrics: the visible and already-hidden icons stay', () => {
-  it('keeps both banner-close X icons visible to screen readers', () => {
-    for (const icon of VISIBLE_X_ICONS) {
+describe('/admin/psychometrics: the already-hidden icons stay', () => {
+  it('keeps both banner-close X icons hidden as the banner-close-aria cycle left them', () => {
+    for (const icon of BANNER_X_ICONS) {
       assert.equal(page.split(icon).length - 1, 2, `${icon} appears twice, once per banner`);
     }
-    assert.equal(count(page, /<X className="w-4 h-4" aria-hidden/g), 0, 'no X gains the attribute');
+    assert.equal(page.split('<X className="w-4 h-4" />').length - 1, 0, 'the unhidden X icon is gone');
   });
 
   it('keeps both accordion chevrons hidden as the previous cycle left them', () => {
@@ -156,9 +161,9 @@ describe('/admin/psychometrics: the text companions stay', () => {
 
 describe('/admin/psychometrics: the page around the icons stays locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-hidden/g), 13, 'two chevrons plus eleven decorative icons');
+    assert.equal(count(page, /aria-hidden/g), 15, 'two chevrons, eleven decorative icons and two banner-close icons');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
+    assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /focus-visible/g), 10, 'the focus pairs of the five buttons stay');
     assert.equal(count(page, /<button/g), 5, 'the five buttons stay');
@@ -168,7 +173,7 @@ describe('/admin/psychometrics: the page around the icons stays locked', () => {
     assert.equal(count(page, /aria-live/g), 1, 'the single polite status line stays');
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 2, 'the two banner-close buttons are named');
   });
 
   it('adds no server function, RPC schema or migration', () => {

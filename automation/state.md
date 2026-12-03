@@ -1,65 +1,74 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (sebelas ikon dekoratif
-`admin/psychometrics` disembunyikan lewat PR #273; berikutnya: nama
-aksesibel dua tombol tutup banner berkas yang sama)
+Terakhir diperbarui: 2026-12-03 (nama aksesibel dua tombol tutup
+banner `admin/psychometrics` + ikon X disembunyikan lewat PR #274 —
+audit ikon berkas itu tertutup 15/15; berikutnya: sembilan ikon
+dekoratif halaman admin Concepts)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **nama aksesibel dua tombol tutup
-banner `src/routes/admin/psychometrics.tsx`** — penutup audit ikon berkas
-yang sama setelah PR #273. Audit 2026-12-03 (setelah PR #273): berkas ini
-merender 15 pemakaian ikon lucide dan kini 13 sudah `aria-hidden`; dua
-`<X className="w-4 h-4" />` yang tersisa duduk di tombol tutup banner
-galat/sukses yang **hanya berisi ikon tanpa teks**, sehingga tombolnya
-tidak punya nama aksesibel sama sekali (pembaca layar hanya membacakan
-"button"). Siklus ini memberi nama pada kedua tombol lalu menyembunyikan
-ikonnya karena nama itu sudah menggantikannya.
+Poles aksesibilitas terlihat admin: **sembunyikan sembilan ikon dekoratif
+halaman admin Concepts** `src/routes/admin/concepts.tsx` — pecahan pertama
+audit ikon berkas itu (cermin PR #273 pada `admin/psychometrics.tsx`).
+Audit 2026-12-03 (setelah PR #274): berkas ini merender 14 pemakaian ikon
+lucide literal dan belum punya `aria-hidden` sama sekali; sembilan di
+antaranya dekoratif karena teks pendampingnya sudah menyampaikan maknanya,
+sehingga pembaca layar membacakan nama ikon ("alert-circle", "book-open",
+"loader-2", "plus", "save") di samping teks itu.
 
-Target:
-
-1. Tombol tutup banner galat (~340–346, `onClick={() => setError('')}`):
-   tambahkan `aria-label="Dismiss error message"` tepat sesudah
-   `type="button"` dan sebelum `onClick`, serta ubah ikonnya menjadi
-   `<X className="w-4 h-4" aria-hidden="true" />` (`aria-hidden` atribut
-   terakhir sebelum `/>`).
-2. Tombol tutup banner sukses (~362–368, `onClick={() => setSuccess('')}`):
-   tambahkan `aria-label="Dismiss success message"` tepat sesudah
-   `type="button"` dan sebelum `onClick`, serta ubah ikonnya menjadi
-   `<X className="w-4 h-4" aria-hidden="true" />`.
+1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~129) — layar galat
+   DB, tepat di atas `Database error: {dbError.message}`.
+2. `<BookOpen className="w-6 h-6 text-emerald-500" />` (~217) — header, di
+   samping `<h1>` **Concepts**.
+3. `<AlertCircle className="w-5 h-5 text-destructive" />` (~235) — banner
+   galat, di samping `<span className="text-destructive">{error}</span>`.
+4. `<Plus className="w-4 h-4" />` (~260) — tombol **Add Concept**
+   (berlabel).
+5. `<Save className="w-4 h-4" />` (~451) — tombol submit **Create/Update**
+   (berlabel).
+6. `<Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />`
+   (~476) — spinner di atas teks loading.
+7. `<BookOpen className="w-8 h-8 text-muted-foreground" />` (~486) — empty
+   state, di atas **No concepts yet**.
+8. `<Plus className="w-4 h-4 mr-2" />` (~497) — tombol empty state **Add
+   Concept** (berlabel).
+9. `<BookOpen className="w-6 h-6 text-white" />` (~519) — kartu konsep, di
+   samping `<h3>` `{concept.name}`.
 
 Aturan:
 
-1. Jangan mengubah handler (`setError('')`/`setSuccess('')`), `type`,
-   `className` (termasuk pasangan `focus-visible`), banner,
-   `motion.div`/`AnimatePresence`, ikon dekoratif lain, struktur, atau
-   copy mana pun.
-2. Jangan menambah live region/`role`/`tabIndex`/`aria-controls`/handler
-   baru; `aria-label` hanya pada kedua tombol tersebut.
-3. Jangan menyentuh kontrak Michi.
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
+   `/>` pada kesembilan tag, tanpa menghapus/mengubah `className`, ukuran,
+   atau nama komponen.
+2. Jangan sentuh lima ikon yang tersisa: `Filter` (~265, select filter
+   domain belum berlabel — ikon itu satu-satunya penanda visualnya) dan
+   empat ikon tombol ikon-only (`X` w-4 h-4 tutup banner galat ~242, `X`
+   w-5 h-5 tutup form ~299, `Edit` ~549, `Trash2` ~559 — dua terakhir
+   hanya ber-`title`) — tombol ikon-only butuh `aria-label` dulu (pola PR
+   #274), simpan sebagai pecahan berikutnya.
+3. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
+   `tabIndex`/handler baru; tombol, form, banner, heading, empty state,
+   spinner, struktur, dan copy tidak berubah; kontrak Michi
+   `src/components/michi/` tidak disentuh.
 
-Setelah: 15 pemakaian ikon lucide (15 tersembunyi, 0 belum), `aria-hidden`
-15 (13 lama + 2 baru; 15 baris), `aria-label=` 2 (kedua tombol tutup),
-`aria-expanded` 1, `focus-visible` 10, `<button` 5, `type="button"` 5,
-`type="submit"` 0, `aria-busy` 2, `aria-live` 1, `role=` 1, `disabled=` 2.
-Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: 14 pemakaian ikon lucide (9 tersembunyi, 5 belum), `aria-hidden`
+9 (0 lama + 9 baru; 9 baris). Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah kedua tombol + kedua ikon `X`.
-2. **Test** — buat `tests/admin-psychometrics-banner-close-aria.test.ts`
-   (penjaga statis: kedua tombol memuat `type="button"` → `aria-label`
-   persis → `onClick` → kelas persis, ikon `X` ber-`aria-hidden` tepat
-   sekali dengan atribut terakhir dan versi tanpa atribut hilang, banner
-   galat/sukses beserta teksnya tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan test
-   lama: `tests/admin-psychometrics-icon-aria-hidden.test.ts` (X tidak
-   lagi terlihat: inventaris 15/15/0, `aria-hidden` 13 → 15 okurensi dan
-   15 baris, hapus penjaga X tetap terlihat),
-   `tests/admin-psychometrics-button-focus.test.ts` (dua literal
-   `<X className="w-4 h-4" />` menjadi versi ber-`aria-hidden`), dan
-   `tests/admin-psychometrics-accordion-a11y.test.ts` (hitungan
-   `aria-hidden` 13 → 15 okurensi dan 15 baris).
+1. Ubah sembilan ikon.
+2. **Test** — buat `tests/admin-concepts-icon-aria-hidden.test.ts`
+   (penjaga statis: kesembilan tag memuat `aria-hidden="true"` tepat satu
+   kali dengan atribut terakhir dan versi tanpa atribut hilang, lima ikon
+   tersisa tetap tanpa atribut, inventaris 14/9/5, teks pendamping tetap,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi). Sesuaikan test lama:
+   `tests/admin-concepts-button-focus.test.ts` (literal `<Plus
+   className="w-4 h-4" />`, `<Plus className="w-4 h-4 mr-2" />`, `<Save
+   className="w-4 h-4" />` menjadi versi ber-`aria-hidden`),
+   `tests/concept-save-status.test.ts` dan
+   `tests/concept-delete-status.test.ts` (literal `<Save className="w-4
+   h-4" />`).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
    baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
@@ -200,12 +209,21 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       pecahan tersendiri; akordeon serupa `admin/psychometrics.tsx`
       ~574–582 selesai lewat PR #272 — `aria-expanded` + dua chevron
       tersembunyi — dan 11 ikon dekoratif lain berkas itu selesai lewat
-      PR #273; dua `<X>` tombol tutup banner kini menjadi tugas
-      berikutnya (`aria-label` tombol, pecahan terpisah)), dan
+      PR #273, lalu dua `<X>` tombol tutup banner diberi `aria-label` +
+      disembunyikan lewat PR #274 — audit ikon `admin/psychometrics`
+      tertutup 15/15), dan
       satu `AlertCircle` galat DB di masing-masing
       `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178) selesai
       lewat PR #265; `Network` brand `/sign-in` (~100) selesai lewat
-      PR #249.
+      PR #249. Audit 2026-12-03 (setelah PR #274): berkas admin yang
+      belum punya `aria-hidden` sama sekali — `admin/concepts.tsx`
+      (14 pemakaian ikon; 9 dekoratif, `Filter` menunggu label select,
+      4 ikon tombol ikon-only menunggu `aria-label` — lihat Tugas
+      berikutnya), `admin/prerequisites.tsx` (~11), dan
+      `admin/states.tsx` (~12); `admin/learners.tsx` (~14 pemakaian,
+      1 sudah tersembunyi). Kandidat audit ikon berikutnya setelah
+      Concepts: berkas-berkas itu, dengan pola pecahan sama (ikon
+      dekoratif dulu, tombol ikon-only menyusul pola PR #274).
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
      (~1352/~1354/~1516/~1518/~1520) — "umumkan status selesai/semua
@@ -297,6 +315,44 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #274 — **Nama aksesibel dua tombol tutup banner halaman
+  admin Psychometrics** — setelah PR #273 menyembunyikan sebelas ikon
+  dekoratif, dua `<X className="w-4 h-4" />` yang tersisa di
+  `src/routes/admin/psychometrics.tsx` duduk di tombol tutup banner
+  galat/sukses yang hanya berisi ikon tanpa teks, sehingga tombolnya tidak
+  punya nama aksesibel sama sekali (pembaca layar hanya mengumumkan
+  "button"). Tombol tutup banner galat kini memuat
+  `aria-label="Dismiss error message"` dan tombol tutup banner sukses
+  `aria-label="Dismiss success message"`, keduanya tepat sesudah
+  `type="button"` dan sebelum `onClick`, dan kedua ikonnya menjadi
+  `<X className="w-4 h-4" aria-hidden="true" />` (`aria-hidden` atribut
+  terakhir) karena nama tombolnya sudah menggantikannya — menutup audit
+  ikon berkas itu: seluruh 15 pemakaian ikon lucide tersembunyi (13 lama +
+  2 baru; 15 baris). `type="button"`, `className` persis (termasuk
+  pasangan `focus-visible`), handler `setError('')`/`setSuccess('')`,
+  banner `AnimatePresence`/`motion.div` beserta ikon `AlertCircle`/
+  `CheckCircle2` ber-`aria-hidden` dan teks `{error}`/`{success}`, state,
+  dan copy tetap; tanpa live region/`role`/`tabIndex`/`aria-controls`/
+  handler baru, `aria-label=` hanya 2 (kedua tombol tutup). Hitungan
+  berkas: `aria-hidden` 15, `aria-label=` 2, `aria-expanded` 1,
+  `focus-visible` 10, `<button` 5, `type="button"` 5, `type="submit"` 0,
+  `aria-busy` 2, `aria-live` 1, `role=` 1, `disabled=` 2. Test baru
+  `tests/admin-psychometrics-banner-close-aria.test.ts` (penjaga statis
+  urutan atribut + kelas persis + ikon ber-`aria-hidden` + banner tetap +
+  hitungan + tanpa jalur data baru);
+  `tests/admin-psychometrics-icon-aria-hidden.test.ts` menyesuaikan
+  inventaris 15/13/2 → 15/15/0 dan mengganti penjaga X terlihat menjadi
+  penjaga X tersembunyi; `tests/admin-psychometrics-button-focus.test.ts`
+  menyesuaikan dua literal ikon X;
+  `tests/admin-psychometrics-accordion-a11y.test.ts` menyesuaikan hitungan
+  `aria-hidden` 13 → 15 dan `aria-label=` 0 → 2;
+  `tests/psychometrics-save-status.test.ts` menyesuaikan penjaga
+  "no extra aria-label" menjadi memperbolehkan dua nama tombol tutup.
+  Tanpa cek smoke baru; penjaga baris smoke 2748 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; `CI_PORT=9741
+  CI_PREVIEW_PORT=9743`; 2816 test).
 
 - 2026-12-03: PR #273 — **Sebelas ikon dekoratif halaman admin
   Psychometrics disembunyikan dari pembaca layar** — setelah PR #272
