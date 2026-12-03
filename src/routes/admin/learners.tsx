@@ -137,7 +137,7 @@ function LearnersPage() {
     return (
       <div className="flex min-h-screen bg-background items-center justify-center">
         <div className="text-center text-destructive">
-          <AlertCircle className="w-8 h-8 mx-auto mb-3" />
+          <AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />
           <p>Database error: {dbError.message}</p>
         </div>
       </div>
@@ -168,7 +168,7 @@ function LearnersPage() {
           >
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2.5 rounded-xl bg-blue-500/10">
-                <Users className="w-6 h-6 text-blue-500" />
+                <Users className="w-6 h-6 text-blue-500" aria-hidden="true" />
               </div>
               <h1 className="text-3xl font-bold text-foreground">Learners</h1>
             </div>
@@ -186,7 +186,7 @@ function LearnersPage() {
                 exit={{ opacity: 0, y: -10 }}
                 className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-3"
               >
-                <AlertCircle className="w-5 h-5 text-destructive" />
+                <AlertCircle className="w-5 h-5 text-destructive" aria-hidden="true" />
                 <span className="text-destructive">{error}</span>
                 <button
                   type="button"
@@ -211,7 +211,7 @@ function LearnersPage() {
               onClick={openNewForm}
               className="btn btn-primary flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               Add Learner
             </button>
             {/* Roadmap M3: import a learner from a LearnGraph JSON export (always a new learner). */}
@@ -311,7 +311,7 @@ function LearnersPage() {
 
                   <div className="flex gap-3 pt-2">
                     <button type="submit" className="btn btn-success flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary">
-                      <Save className="w-4 h-4" />
+                      <Save className="w-4 h-4" aria-hidden="true" />
                       {editingLearner ? 'Update' : 'Create'}
                     </button>
                     <button
@@ -334,7 +334,7 @@ function LearnersPage() {
               animate={{ opacity: 1 }}
               className="text-center py-16"
             >
-              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />
+              <Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" aria-hidden="true" />
               <p className="text-muted-foreground">Loading learners...</p>
             </motion.div>
           ) : learners.length === 0 ? (
@@ -344,14 +344,14 @@ function LearnersPage() {
               className="text-center py-16 glass-card"
             >
               <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4">
-                <Users className="w-8 h-8 text-muted-foreground" />
+                <Users className="w-8 h-8 text-muted-foreground" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-medium text-foreground mb-2">No learners yet</h3>
               <p className="text-muted-foreground mb-6">
                 Click &quot;Add Learner&quot; to create your first learner profile
               </p>
               <button type="button" onClick={openNewForm} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                 Add Learner
               </button>
             </motion.div>
@@ -396,7 +396,7 @@ function LearnersPage() {
                         <td role="cell" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
-                              <User className="w-5 h-5 text-white" />
+                              <User className="w-5 h-5 text-white" aria-hidden="true" />
                             </div>
                             <span className="font-medium text-foreground">{learner.name}</span>
                           </div>
