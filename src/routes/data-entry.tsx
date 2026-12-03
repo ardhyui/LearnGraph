@@ -1076,15 +1076,16 @@ function DataEntryPage() {
                                 <button
                                   type="button"
                                   onClick={() => toggleCategory(category)}
+                                  aria-expanded={expandedCategories.includes(category)}
                                   className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                                 >
                                   <span className="text-sm font-medium text-foreground">{category}</span>
                                   <span className="text-xs text-muted-foreground flex items-center gap-2">
                                     {domains.filter(d => psychometricScores[d.id]).length}/{domains.length}
                                     {expandedCategories.includes(category) ? (
-                                      <ChevronDown className="w-4 h-4" />
+                                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
                                     ) : (
-                                      <ChevronRight className="w-4 h-4" />
+                                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
                                     )}
                                   </span>
                                 </button>

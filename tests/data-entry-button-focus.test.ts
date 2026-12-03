@@ -190,15 +190,19 @@ describe('/data-entry: the buttons keep their behaviour', () => {
     assert.ok(JSON_TOGGLE.includes('\n                        JSON\n'), 'JSON keeps its label');
   });
 
-  it('the category header keeps its toggle, icons and counts', () => {
+  it('the category header keeps its toggle, state, icons and counts', () => {
     assert.ok(CATEGORY.includes('onClick={() => toggleCategory(category)}'), 'the toggle stays');
-    assert.ok(CATEGORY.includes('<ChevronDown className="w-4 h-4" />'), 'the open chevron stays');
-    assert.ok(CATEGORY.includes('<ChevronRight className="w-4 h-4" />'), 'the closed chevron stays');
+    assert.ok(
+      CATEGORY.includes('aria-expanded={expandedCategories.includes(category)}'),
+      'the expanded state is announced',
+    );
+    assert.ok(CATEGORY.includes('<ChevronDown className="w-4 h-4" aria-hidden="true" />'), 'the open chevron stays');
+    assert.ok(CATEGORY.includes('<ChevronRight className="w-4 h-4" aria-hidden="true" />'), 'the closed chevron stays');
     assert.ok(
       CATEGORY.includes('{domains.filter(d => psychometricScores[d.id]).length}/{domains.length}'),
       'the score count stays',
     );
-    assert.equal(CATEGORY.includes('aria-expanded'), false, 'no aria-expanded is added');
+    assert.equal(CATEGORY.includes('aria-expanded'), true, 'aria-expanded stays on the header');
   });
 
   it('the four submits keep their classes, labels and busy wiring in order', () => {
@@ -247,7 +251,7 @@ describe('/data-entry: the file counts stay locked', () => {
     assert.equal(count(page, /type="submit"/g), 4, 'four submit buttons');
     assert.equal(count(page, /aria-busy/g), 4, 'the four submit markers stay');
     assert.equal(count(page, /aria-live/g), 5, 'the five status lines stay');
-    assert.equal(count(page, /aria-expanded/g), 0, 'no aria-expanded is added');
+    assert.equal(count(page, /aria-expanded/g), 1, 'the accordion header is the one expandable button');
     assert.equal(count(page, /disabled=/g), 4, 'the four submit guards stay');
     assert.equal(count(page, /aria-label=/g), 5, 'the list and panel labels stay');
     assert.equal(count(page, /className="sr-only"/g), 4, 'the four sr-only status nodes stay');
