@@ -141,7 +141,7 @@ describe('/admin/concepts: every button shows keyboard focus', () => {
 describe('/admin/concepts: the buttons keep their behaviour', () => {
   it('the error banner close still clears the error', () => {
     assert.ok(BANNER.includes('onClick={() => setError(\'\')}'), 'the dismiss handler stays');
-    assert.ok(BANNER.includes('<X className="w-4 h-4" />'), 'the small X icon stays');
+    assert.ok(BANNER.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the small X icon stays');
   });
 
   it('both Add Concept buttons still open a new form', () => {
@@ -164,7 +164,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
       assert.ok(element.includes('onClick={() => setShowForm(false)}'), `${name} closes the form`);
     }
     assert.ok(
-      FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" />'),
+      FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
       'the large X icon stays',
     );
     assert.ok(CANCEL.includes('Cancel'), 'the Cancel label stays');
@@ -196,7 +196,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
   it('the per-card Edit button still opens the edit form without a busy marker', () => {
     assert.ok(EDIT.includes('onClick={() => openEditForm(concept)}'), 'Edit opens the form');
     assert.ok(EDIT.includes('title="Edit"'), 'Edit keeps its title');
-    assert.ok(EDIT.includes('<Edit className="w-4 h-4" />'), 'the Edit icon stays');
+    assert.ok(EDIT.includes('<Edit className="w-4 h-4" aria-hidden="true" />'), 'the Edit icon stays');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
     assert.equal(EDIT.includes('aria-busy'), false, 'no aria-busy on Edit');
   });
@@ -207,7 +207,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
       'Delete still passes its element for focus restoration',
     );
     assert.ok(DELETE.includes('title="Delete"'), 'Delete keeps its title');
-    assert.ok(DELETE.includes('<Trash2 className="w-4 h-4" />'), 'the trash icon stays');
+    assert.ok(DELETE.includes('<Trash2 className="w-4 h-4" aria-hidden="true" />'), 'the trash icon stays');
     assert.ok(DELETE.includes('disabled={deleting !== null}'), 'every card disables while deleting');
     assert.ok(
       DELETE.includes('aria-busy={deleting === concept.conceptId}'),
@@ -250,7 +250,7 @@ describe('/admin/concepts: the file counts stay locked', () => {
     assert.equal(count(page, /aria-live/g), 2, 'the two status lines stay');
     assert.equal(count(page, /role=/g), 2, 'the two status roles stay');
     assert.equal(count(page, /className="sr-only"/g), 2, 'the two sr-only lines stay');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
     assert.equal(count(page, /title="Edit"/g), 1, 'Edit keeps its title');
     assert.equal(count(page, /title="Delete"/g), 1, 'Delete keeps its title');
   });

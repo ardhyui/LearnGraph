@@ -1,5 +1,5 @@
 /**
- * The nine decorative icons of admin → Concepts are hidden from screen
+ * The thirteen decorative icons of admin → Concepts are hidden from screen
  * readers.
  *
  * `src/routes/admin/concepts.tsx` renders fourteen lucide icon usages. Nine
@@ -13,15 +13,19 @@
  * Without `aria-hidden` a screen reader read their names ("alert-circle",
  * "book-open", "loader-2", "plus", "save") on top of that text.
  *
- * Five usages stay visible on purpose: the `Filter` icon is the only visual
- * marker of the still-unlabelled domain select, and the two `X` icons plus
- * the per-card `Edit`/`Trash2` live in icon-only buttons that need an
- * accessible name first (the pattern of PR #274) — that is the next shard.
+ * The next four decorative usages are the two `X` icons and the per-card
+ * `Edit`/`Trash2`: they live in icon-only buttons that gained an accessible
+ * `aria-label` first (the pattern of PR #274) — that second shard hides
+ * them and is locked in detail by
+ * `tests/admin-concepts-icon-button-aria.test.ts`.
  *
- * This file locks exactly those nine additions: each tag with
+ * One usage stays visible on purpose: the `Filter` icon is the only visual
+ * marker of the still-unlabelled domain select.
+ *
+ * This file locks the thirteen hidden tags: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version
- * without the attribute gone, the five remaining icons unchanged, the text
- * companions and button labels, the file-wide attribute counts, and
+ * without the attribute gone, the remaining `Filter` icon unchanged, the
+ * text companions and button labels, the file-wide attribute counts, and
  * confirms that no data path was added. Keyboard focus is locked separately
  * by `tests/admin-concepts-button-focus.test.ts` and the busy markers by
  * `tests/concept-save-status.test.ts` and
@@ -42,7 +46,7 @@ const page = source(PAGE_FILE);
 
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
-/** The nine decorative icons that gained `aria-hidden="true"` this cycle. */
+/** The thirteen decorative icons that carry `aria-hidden="true"`. */
 const HIDDEN_ICONS = [
   '<AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />',
   '<BookOpen className="w-6 h-6 text-emerald-500" aria-hidden="true" />',
@@ -53,26 +57,26 @@ const HIDDEN_ICONS = [
   '<BookOpen className="w-8 h-8 text-muted-foreground" aria-hidden="true" />',
   '<Plus className="w-4 h-4 mr-2" aria-hidden="true" />',
   '<BookOpen className="w-6 h-6 text-white" aria-hidden="true" />',
+  '<X className="w-4 h-4" aria-hidden="true" />',
+  '<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />',
+  '<Edit className="w-4 h-4" aria-hidden="true" />',
+  '<Trash2 className="w-4 h-4" aria-hidden="true" />',
 ] as const;
 
-/** The same nine tags without the attribute, which must no longer be rendered. */
+/** The same thirteen tags without the attribute, which must no longer be rendered. */
 const UNHIDDEN_ICONS = HIDDEN_ICONS.map((icon) => icon.replace(' aria-hidden="true"', ''));
 
-/** The five icons that stay visible on purpose until their own shard. */
+/** The one icon that stays visible on purpose until its own shard. */
 const VISIBLE_ICONS = [
-  '<X className="w-4 h-4" />',
-  '<X className="w-5 h-5 text-muted-foreground" />',
   '<Filter className="w-4 h-4 text-muted-foreground" />',
-  '<Edit className="w-4 h-4" />',
-  '<Trash2 className="w-4 h-4" />',
 ] as const;
 
 /** Every lucide icon usage the page renders (all self-closing literals). */
 const ICONS =
   /<(AlertCircle|BookOpen|Edit|Filter|Loader2|Plus|Save|Trash2|X)\b[^>]*\/>/g;
 
-describe('/admin/concepts: the nine decorative icons are hidden', () => {
-  it('hides each of the nine icons exactly once, with the attribute last', () => {
+describe('/admin/concepts: the thirteen decorative icons are hidden', () => {
+  it('hides each of the thirteen icons exactly once, with the attribute last', () => {
     for (const icon of HIDDEN_ICONS) {
       assert.equal(page.split(icon).length - 1, 1, `${icon} appears exactly once`);
       assert.equal(count(icon, /aria-hidden/g), 1, 'the tag carries the attribute exactly once');
@@ -83,7 +87,7 @@ describe('/admin/concepts: the nine decorative icons are hidden', () => {
     }
   });
 
-  it('no longer renders any of the nine icons without aria-hidden', () => {
+  it('no longer renders any of the thirteen icons without aria-hidden', () => {
     for (const icon of UNHIDDEN_ICONS) {
       assert.equal(page.split(icon).length - 1, 0, `${icon} is gone`);
     }
@@ -94,8 +98,8 @@ describe('/admin/concepts: the nine decorative icons are hidden', () => {
     assert.equal(icons.length, 14, 'fourteen lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 9, 'the nine decorative icons are now hidden');
-    assert.equal(unhidden.length, 5, 'five usages stay visible on purpose');
+    assert.equal(hidden.length, 13, 'the thirteen decorative icons are now hidden');
+    assert.equal(unhidden.length, 1, 'one usage stays visible on purpose');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -103,7 +107,7 @@ describe('/admin/concepts: the nine decorative icons are hidden', () => {
 });
 
 describe('/admin/concepts: the remaining icons stay visible on purpose', () => {
-  it('keeps the five not-yet-hidden icons exactly as they were', () => {
+  it('keeps the not-yet-hidden Filter icon exactly as it was', () => {
     for (const icon of VISIBLE_ICONS) {
       assert.equal(page.split(icon).length - 1, 1, `${icon} appears exactly once`);
     }
@@ -112,7 +116,11 @@ describe('/admin/concepts: the remaining icons stay visible on purpose', () => {
   it('keeps the unlabelled domain select whose Filter icon is its only visual marker', () => {
     assert.ok(page.includes('value={filterDomain}'), 'the domain select stays');
     assert.ok(page.includes('All Domains'), 'the default option stays');
-    assert.equal(count(page, /aria-label=/g), 0, 'no icon-only button or select is named yet');
+    assert.equal(
+      count(page, /aria-label=/g),
+      4,
+      'the four icon-only buttons are named; the select itself stays unlabelled',
+    );
   });
 });
 
@@ -148,9 +156,10 @@ describe('/admin/concepts: the text companions stay', () => {
 
 describe('/admin/concepts: the page around the icons stays locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-hidden/g), 9, 'the nine decorative icons are hidden');
+    assert.equal(count(page, /aria-hidden/g), 13, 'the thirteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 9, 'nine lines carry the attribute');
+    assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
+    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
     assert.equal(count(page, /focus-visible/g), 16, 'the focus pairs of the eight buttons stay');
     assert.equal(count(page, /<button/g), 8, 'the eight buttons stay');
     assert.equal(count(page, /type="button"/g), 7, 'seven plain buttons');
