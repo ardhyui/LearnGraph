@@ -1,92 +1,100 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (empat ikon intro, toggle Form/JSON, dan
-heading psikometrik `/data-entry` disembunyikan lewat PR #269;
-berikutnya: `aria-expanded` header akordeon kategori psikometrik
-`/data-entry` + sembunyikan dua chevronnya)
+Terakhir diperbarui: 2026-12-03 (header akordeon kategori psikometrik
+`/data-entry` kini ber-`aria-expanded` dan kedua chevronnya disembunyikan
+lewat PR #270; berikutnya: `aria-expanded` akordeon kategori
+`admin/psychometrics` + sembunyikan dua chevronnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pengguna: **`aria-expanded` pada header
-akordeon kategori psikometrik `src/routes/data-entry.tsx` (~1076–1090) dan
-`aria-hidden="true"` pada kedua chevron indikatornya (~1085, ~1087)**.
-Penutup pecahan audit ikon `/data-entry`: setelah PR #269, tiga ikon
-literal tanpa `aria-hidden` tersisa di berkas ini; dua di antaranya adalah
-`ChevronDown w-4 h-4`/`ChevronRight w-4 h-4` di header akordeon kategori
-psikometrik yang selama ini sengaja dibiarkan karena dua-duanya indikator
-**satu-satunya** keadaan bentang/tutup — header tombolnya belum
-ber-`aria-expanded`. Tugas ini menambah `aria-expanded` dulu (mengikuti
-pola repo `src/routes/profile.tsx` ~1771: `aria-expanded={isExpanded}`
-tepat sesudah `onClick`, sebelum `className`), lalu menyembunyikan kedua
-chevron karena status bentang/tutup sudah tersampaikan lewat atribut
-tersebut.
+Poles aksesibilitas terlihat admin: **`aria-expanded` pada header akordeon
+kategori domain `src/routes/admin/psychometrics.tsx` (~574–582) dan
+`aria-hidden="true"` pada kedua chevron indikatornya (~579, ~581)** —
+cermin siklus PR #270 pada akordeon `data-entry.tsx`. Header tombol
+kategori di kartu **Domain Scores by Category** (dalam `Object.entries(
+DOMAIN_CATEGORIES).map(([category, domains], index) =>`) selama ini belum
+ber-`aria-expanded`, sehingga pembaca layar tidak tahu kategori sedang
+bentang atau tidak, sementara nama ikon ("chevron-down"/"chevron-right")
+ikut dibacakan — dua chevron itu indikator satu-satunya keadaan
+bentang/tutup. Tugas ini menambah `aria-expanded` dulu (mengikuti pola
+repo `src/routes/profile.tsx` ~1771 dan `data-entry.tsx` ~1079:
+`aria-expanded={…}` tepat sesudah `onClick`, sebelum `className`), lalu
+menyembunyikan kedua chevron karena status bentang/tutup sudah
+tersampaikan lewat atribut tersebut. Catatan: di berkas ini
+`expandedCategories` adalah `Set` (~91, `useState<Set<string>>`), jadi
+ekspresinya `.has(category)` — bukan `.includes(category)`.
 
 Target:
 
-1. Tombol header akordeon (~1076, `<button type="button"
-   onClick={() => toggleCategory(category)}` dalam `Object.entries(
-   PSYCHOMETRIC_CATEGORIES).map`): tambahkan
-   `aria-expanded={expandedCategories.includes(category)}` sebagai baris
-   tepat sesudah `onClick={() => toggleCategory(category)}` dan sebelum
-   `className="w-full px-3 py-2 flex items-center justify-between
-   text-left hover:bg-accent transition-colors focus-visible:outline-2
-   focus-visible:outline-primary"`. Jangan tambah `aria-controls` (belum
-   ada `id` pada panel; lihat pola `profile.tsx` yang hanya
-   `aria-expanded`).
-2. `<ChevronDown className="w-4 h-4" />` (~1085, cabang benar
-   `expandedCategories.includes(category)`) → tambahkan
-   `aria-hidden="true"` sebagai atribut terakhir sebelum `/>`.
-3. `<ChevronRight className="w-4 h-4" />` (~1087, cabang salah) → sama.
+1. Tombol header kategori (~574, `<button type="button"
+   onClick={() => toggleCategory(category)}` dalam `motion.div` kartu
+   `glass-card overflow-hidden`): tambahkan
+   `aria-expanded={expandedCategories.has(category)}` sebagai baris tepat
+   sesudah `onClick={() => toggleCategory(category)}` dan sebelum
+   `className="w-full px-6 py-4 flex items-center justify-between
+   bg-muted/30 hover:bg-muted/50 transition-colors
+   focus-visible:outline-2 focus-visible:outline-primary"`. Jangan
+   tambah `aria-controls` (belum ada `id` pada panel skor).
+2. `<ChevronDown className="w-5 h-5 text-muted-foreground" />` (~579,
+   cabang benar `expandedCategories.has(category)` — duduk sebagai anak
+   pertama `<div className="flex items-center gap-3">` sebelum
+   `<span className="font-semibold text-foreground">{category}</span>`)
+   → tambahkan `aria-hidden="true"` sebagai atribut terakhir sebelum
+   `/>`.
+3. `<ChevronRight className="w-5 h-5 text-muted-foreground" />` (~581,
+   cabang salah `) : (`) → sama.
 
 Aturan:
 
-1. Jangan mengubah `className`, handler `toggleCategory(category)`, `type`,
-   kedua cabang kondisional, jumlah skor
-   `{domains.filter(d => psychometricScores[d.id]).length}/{domains.length}`,
-   `<span>` label kategori, `AnimatePresence`/panel skor di dalamnya, atau
-   copy mana pun.
-2. 29 pemakaian tersembunyi lama tidak boleh berubah; ikon sisa
-   `ChevronDown w-6 h-6 animate-bounce` (~1510, konektor "leads to" antar
-   field prerequisite) sengaja tetap terlihat dan dikunci test.
+1. Jangan mengubah `className`, handler `toggleCategory(category)`,
+   `type`, kedua cabang kondisional, pembungkus `<div className="flex
+   items-center gap-3">`, kedua `<span>` label (`{category}` dan
+   `({domains.length} domains)`), baris titik skor per-domain
+   (`editedScores[domain]`/`getScoreColor`/`title`), `motion.div` kartu,
+   `AnimatePresence`/panel skor di dalamnya, `function
+   toggleCategory(category: string)`, atau copy mana pun.
+2. Berkas ini belum punya `aria-hidden` sama sekali (hitungan 0); ikon
+   lain (Brain ~320/416/441/486, X ~345/367, RefreshCw ~544, Save ~554)
+   sengaja dibiarkan terlihat — pecahan siklus lain, jangan disentuh.
 3. Jangan menambah `type`/`aria-busy`/live region/`aria-label`/`role`/
-   `tabIndex`/`aria-controls`/handler baru; jangan sentuh akordeon serupa
-   `admin/psychometrics.tsx` (~574) — kandidat siklus lain.
+   `tabIndex`/`aria-controls`/handler baru; jangan sentuh berkas lain
+   (akordeon `data-entry.tsx` selesai lewat PR #270).
 
-Setelah: `aria-hidden` 31 (29 lama + 2 baru; 31 baris); 32 pemakaian ikon
-(31 tersembunyi, 1 belum); `aria-expanded` 1. Tanpa
+Setelah: `aria-hidden` 2 (0 lama + 2 baru; 2 baris); `aria-expanded` 1;
+`focus-visible` 10 (tetap — lima tombol); `<button` 5, `type="button"` 5,
+`type="submit"` 0, `aria-busy` 2, `aria-live` 1, `role=` 1, `disabled=` 2,
+`aria-label=` 0, `aria-controls` 0. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
 1. Ubah tombol header + kedua chevron.
 2. **Test** — buat
-   `tests/data-entry-psychometric-accordion-a11y.test.ts` (penjaga statis:
-   tombol memuat `aria-expanded={expandedCategories.includes(category)}`
-   tepat sekali sesudah `onClick` sebelum `className`, kedua chevron
-   ber-`aria-hidden` tepat sekali dan versi tanpa atribut hilang, 29
-   pemakaian tersembunyi lama tidak berubah, inventaris 32/31/1, `aria-
-   expanded` berkas 1, struktur header + panel + `AnimatePresence` tetap,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). Sesuaikan test lama:
-   `tests/data-entry-button-focus.test.ts` — dua penjaga
-   `CATEGORY.includes('aria-expanded')` = false (~201) dan
-   `count(page, /aria-expanded/g)` = 0 (~250) menjadi true/1, serta dua
-   literal chevron di penjaga "the open/closed chevron stays" (~195–196)
-   menjadi versi ber-`aria-hidden`; keempat test
-   `tests/data-entry-*-icon-aria-hidden.test.ts`
-   (top/summary-card/section-heading/intro-toggle) hanya menghapus dua
-   chevron dari `LEFT_VISIBLE` (3 → 1), inventaris 32/29/3 → 32/31/1,
-   hitungan `aria-hidden` 29 → 31 okurensi dan 31 baris. Cek dulu empat
-   test `tests/data-entry-*-save-status.test.ts` (mengunci tombol
-   submit/label — tidak terpengaruh).
+   `tests/admin-psychometrics-accordion-a11y.test.ts` (penjaga statis:
+   tombol memuat `aria-expanded={expandedCategories.has(category)}`
+   tepat sekali sesudah `onClick` sebelum `className` dan tanpa
+   `aria-controls`, kedua chevron ber-`aria-hidden` tepat sekali dan
+   versi tanpa atribut hilang, peta `DOMAIN_CATEGORIES` + pembungkus
+   `flex items-center gap-3` + kedua `<span>` label + baris titik skor +
+   `AnimatePresence`/panel tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan test
+   lama: `tests/admin-psychometrics-button-focus.test.ts` — dua penjaga
+   `CATEGORY.includes('aria-expanded')` = false (~157) dan
+   `count(page, /aria-expanded/g)` = 0 (~185) menjadi true/1, serta dua
+   literal chevron penjaga "ChevronDown/ChevronRight stays" (~153–154)
+   menjadi versi ber-`aria-hidden`; `tests/psychometrics-save-status.test.ts`
+   tidak mengunci `aria-hidden`/`aria-expanded` (hanya `aria-busy`/
+   `aria-live`/`role`/`aria-label`/`aria-labelledby`/`aria-atomic`) —
+   tidak terpengaruh.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka akordeon
-   psikometrik); penjaga baris smoke 2748 tetap.
+   psikometrik admin); penjaga baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR
-(`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; lint 0 warning); commit bahasa
-Indonesia `feat:`.
+(`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; pilih `CI_PORT`/
+`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel; lint 0 warning);
+commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -210,14 +218,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       PR #267, pecahan ketiga delapan ikon `FileText`/`Plus` heading empat
       seksi lewat PR #268, pecahan keempat empat ikon dekoratif (`Sparkles`
       intro, kedua ikon toggle Form/JSON, `Brain` heading psikometrik) lewat
-      PR #269 — sisa tiga belum tersembunyi: `ChevronDown`/`ChevronRight`
-      akordeon kategori ~1085/~1087 (tugas berikutnya: tambah
-      `aria-expanded` pada header dulu — pola chevron akordeon sudah
-      `aria-hidden` di `profile.tsx`/`edu-psychology.tsx` yang header-nya
-      ber-`aria-expanded`; lihat Tugas berikutnya) dan
+      PR #269, dan penutupnya `aria-expanded` header akordeon kategori
+      psikometrik + dua chevronnya `ChevronDown`/`ChevronRight` ~1086/~1088
+      lewat PR #270 — sisa satu belum tersembunyi:
       `ChevronDown w-6 h-6 animate-bounce` ~1510 (konektor "leads to"
       antar field prerequisite, di atas teks "leads to" — dekoratif,
-      pecahan tersendiri setelah akordeon)), dan satu `AlertCircle` galat DB di masing-masing
+      pecahan tersendiri; akordeon serupa `admin/psychometrics.tsx`
+      ~574–582 juga tanpa `aria-expanded` — lihat Tugas berikutnya)), dan
+      satu `AlertCircle` galat DB di masing-masing
       `admin/questions.tsx` (~186) dan `admin/content.tsx` (~178) selesai
       lewat PR #265; `Network` brand `/sign-in` (~100) selesai lewat
       PR #249.
@@ -312,6 +320,42 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #270 — **Akordeon kategori psikometrik Data Entry
+  mengumumkan keadaan bentang dan menyembunyikan chevronnya** — tombol
+  header akordeon kategori psikometrik `src/routes/data-entry.tsx`
+  (~1076, `<button type="button" onClick={() => toggleCategory(category)}`
+  dalam `Object.entries(PSYCHOMETRIC_CATEGORIES).map`) kini memuat
+  `aria-expanded={expandedCategories.includes(category)}` sebagai baris
+  tepat sesudah `onClick` dan sebelum `className` (mengikuti pola
+  `profile.tsx` ~1771; tanpa `aria-controls` karena panel belum
+  ber-`id`), sehingga pembaca layar tahu kategori sedang bentang atau
+  tidak. Kedua indikator chevron kini tersembunyi karena redundan dengan
+  atribut tersebut: `<ChevronDown className="w-4 h-4"
+  aria-hidden="true" />` (~1086, cabang benar) dan `<ChevronRight
+  className="w-4 h-4" aria-hidden="true" />` (~1088, cabang salah) —
+  `aria-hidden="true"` sebagai atribut terakhir sebelum `/>`.
+  `className` header, handler, `type`, kedua cabang, jumlah skor
+  `{domains.filter(…)}/{domains.length}`, `<span>` label,
+  `AnimatePresence`/panel skor, dan copy tidak berubah; 29 pemakaian
+  tersembunyi lama utuh; ikon sisa `ChevronDown w-6 h-6 animate-bounce`
+  (~1510, konektor "leads to") sengaja tetap terlihat dan dikunci test;
+  akordeon serupa `admin/psychometrics.tsx` (~574) tidak disentuh
+  (tugas berikutnya). Hitungan berkas: 32 pemakaian ikon (31
+  tersembunyi, 1 belum), `aria-hidden` 31 (29 lama + 2 baru; 31 baris),
+  `aria-expanded` 1, `aria-label` 5, `role` 12, `tabIndex` 6,
+  `aria-busy` 4, `aria-live` 5, `<button` 9, `<motion.button` 5,
+  `type="button"` 10, `type="submit"` 4. Test baru
+  `tests/data-entry-psychometric-accordion-a11y.test.ts` (penjaga statis
+  + struktur + hitungan + tanpa jalur data baru; juga mengunci akordeon
+  admin tidak tersentuh); `tests/data-entry-button-focus.test.ts`
+  mengubah dua penjaga `aria-expanded` (false/0 → true/1) dan dua literal
+  chevron menjadi versi ber-`aria-hidden`; keempat test
+  `tests/data-entry-*-icon-aria-hidden.test.ts` hanya menghapus dua
+  chevron dari `LEFT_VISIBLE` (3 → 1), inventaris 32/29/3 → 32/31/1,
+  hitungan `aria-hidden` 29 → 31 okurensi dan 31 baris. Tanpa cek smoke
+  baru; penjaga baris smoke 2748 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-03: PR #269 — **Empat ikon intro, toggle Form/JSON, dan heading
   psikometrik halaman Data Entry disembunyikan dari pembaca layar** —
