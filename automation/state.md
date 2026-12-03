@@ -1,98 +1,79 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (sembilan ikon dekoratif halaman admin
-Learners disembunyikan lewat PR #282; audit ikon berkas itu 14/10/4;
-berikutnya: nama aksesibel empat tombol ikon-only berkas yang sama + ikonnya
-disembunyikan — penutup audit 14/14/0)
+Terakhir diperbarui: 2026-12-04 (nama aksesibel empat tombol ikon-only
+halaman admin Learners + ikonnya disembunyikan lewat PR #283 — audit ikon
+berkas itu tertutup 14/14/0; berikutnya: dua ikon dekoratif terakhir
+`/domains` disembunyikan — penutup audit ikon berkas itu 11/11/0)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **nama aksesibel empat tombol ikon-only
-halaman admin Learners** `src/routes/admin/learners.tsx` — pecahan kedua
-sekaligus penutup audit ikon berkas itu (cermin PR #281 pada
-`admin/states.tsx`, PR #279 pada `admin/prerequisites.tsx`, dan PR #276 pada
-`admin/concepts.tsx`). Setelah PR #282 menyembunyikan sembilan ikon
-dekoratif, empat ikon tersisa duduk di tombol yang **hanya berisi ikon tanpa
-teks**, sehingga pembaca layar hanya mengumumkan "button" tanpa konteks
-(`title` tidak diumumkan konsisten semua pembaca layar/mode fokus):
+Poles aksesibilitas terlihat pelajar: **dua ikon dekoratif terakhir halaman
+`/domains` disembunyikan dari pembaca layar** `src/routes/domains.tsx` —
+penutup audit ikon berkas itu (cermin PR #282 pada `admin/learners.tsx`,
+PR #280 pada `admin/states.tsx`). Audit 2026-12-04 menyeluruh
+`src/**/*.tsx` non-Michi (termasuk pola `<Icon ...>` dinamis dan
+`size={16}`): satu-satunya pemakaian ikon lucide belum `aria-hidden` yang
+bukan sengaja terlihat tinggal dua di berkas ini — audit lama berkas itu
+hanya mencari ikon literal bernama, jadi kedua pola ini lolos:
 
-1. Tombol tutup banner galat (~196): `type="button"`,
-   `onClick={() => setError('')}`, kelas persis `ml-auto
-   text-destructive/70 hover:text-destructive focus-visible:outline-2
-   focus-visible:outline-primary`, berisi `<X className="w-4 h-4" />`.
-2. Tombol tutup form (~265): `type="button"`,
-   `onClick={() => setShowForm(false)}`, kelas persis `p-2 rounded-lg
-   hover:bg-muted transition-colors focus-visible:outline-2
-   focus-visible:outline-primary`, berisi `<X className="w-5 h-5
-   text-muted-foreground" />`.
-3. Tombol **Edit** per baris (~425): `type="button"`,
-   `onClick={() => openEditForm(learner)}`, kelas persis `p-2 rounded-lg
-   hover:bg-blue-500/10 text-blue-500 transition-colors
-   focus-visible:outline-2 focus-visible:outline-primary`, `title="Edit"`,
-   berisi `<Edit className="w-4 h-4" />`.
-4. Tombol **Delete** per baris (~435): `type="button"`,
-   `onClick={(e) => handleDelete(learner.userId, e.currentTarget)}`, kelas
-   persis `p-2 rounded-lg hover:bg-destructive/10 text-destructive
-   transition-colors focus-visible:outline-2
-   focus-visible:outline-primary`, `disabled={deleting !== null}`,
-   `aria-busy={deleting === learner.userId}`, `title="Delete"`, berisi
-   `<Trash2 className="w-4 h-4" />`.
+1. Ikon kartu statistik (~654): `<Icon className="w-5 h-5" style={{ color:
+   card.gradient.includes('blue') ? '#3b82f6' : card.gradient.includes('purple') ? '#a855f7' : card.gradient.includes('emerald') ? '#10b981' : '#f59e0b' }} />`
+   — dirender 4× lewat `statCards.map` (ikon `Brain`/`Layers`/`Link2`/`Zap`,
+   konfigurasi ~487–491) di atas `{card.value}` dan `{card.label}` yang
+   sudah menyampaikan makna kartu (Domains/Categories/Correlations/Subscale
+   Groups).
+2. Ikon panel detail (~718): `<Layers size={16}
+   className="text-muted-foreground" />` — di samping teks **Category:**
+   pada `GraphDetailPanel` (`selectedDomain.canonicalCategory` +
+   `CATEGORY_COLORS`).
 
 Aturan:
 
-1. Tambahkan `aria-label` tepat sesudah `type="button"` dan sebelum
-   `onClick` pada keempat tombol: `aria-label="Dismiss error message"`
-   (persis PR #274/#279/#281), `aria-label="Close the form"` (persis
-   PR #276/#279/#281), `aria-label={`Edit ${learner.name}`}`, dan
-   `aria-label={`Delete ${learner.name}`}` (`learner.name` sudah ada di
-   scope map baris dan adalah teks yang tampil di sel Learner tabel).
-2. Setelah tombol punya nama, sembunyikan keempat ikonnya dengan
-   `aria-hidden="true"` sebagai atribut **terakhir** sebelum `/>` tanpa
-   mengubah `className`/nama komponen. `title="Edit"`/`title="Delete"`
-   tetap, tidak dihapus.
-3. Handler, `type`, `disabled`/`aria-busy`, `title`, kelas, banner, form,
-   tabel, filter, struktur, dan copy tidak berubah; tidak ada live
-   region/`role`/`tabIndex` baru; kontrak Michi
-   `src/components/michi/` tidak disentuh.
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
+   `/>` pada kedua tag — sesudah atribut `style={{...}}` pada ikon kartu,
+   sesudah `className` pada Layers — tanpa mengubah `className`/`style`/
+   `size`/nama komponen.
+2. Konfigurasi `statCards` (label/value/icon/gradient/bg),
+   `{card.value}`/`{card.label}`, panel detail **Category:** +
+   `CATEGORY_COLORS`, `GraphDetailPanel`, copy, tombol, dan struktur tidak
+   berubah; tidak ada `type`/`aria-busy`/live region/`role`/`tabIndex`/
+   `aria-label`/handler baru; kontrak Michi `src/components/michi/`
+   tidak disentuh.
 
-Setelah: 14 pemakaian ikon lucide (14 tersembunyi, 0 belum — audit ikon
-berkas tertutup), `aria-hidden` 14 (14 baris), `aria-label=` 4,
-`title="Edit"` 1, `title="Delete"` 1, `focus-visible` 16, `<button` 8,
-`type="button"` 7, `type="submit"` 1, `aria-busy` 2, `aria-live` 3,
-`role=` 18, `className="sr-only"` 3, `disabled=` 3. Tanpa
+Setelah: 11 pemakaian ikon lucide JSX (11 tersembunyi, 0 belum — audit
+ikon berkas tertutup), `aria-hidden` 11 okurensi (9 lama + 2 baru; 9 baris
+— baris mata ~588/~606 masing-masing memuat dua ikon), `focus-visible` 6,
+`<button` 0, `<motion.button` 3, `type="button"` 3, `type="submit"` 0,
+`aria-busy` 1, `aria-live` 1, `aria-pressed` 2. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Beri nama + sembunyikan keempat ikon.
-2. **Test** — buat `tests/admin-learners-icon-button-aria.test.ts` (penjaga
-   statis mengikuti `tests/admin-states-icon-button-aria.test.ts`: keempat
-   tombol memuat `type="button"` → `aria-label` → `onClick` sebelum kelas
-   beserta handler/`title`/`disabled`/`aria-busy`/kelas persis, keempat ikon
-   ber-`aria-hidden` tepat sekali dengan atribut terakhir dan versi tanpa
-   atribut hilang serta hidup di dalam tombolnya, sembilan ikon tersembunyi
-   PR #282 dan `Upload` tersembunyi lama tidak berubah, inventaris 14/14/0,
-   hitungan berkas, tanpa live region/`role`/`tabIndex` baru, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/admin-learners-icon-aria-hidden.test.ts` menyesuaikan inventaris
-   14/10/4 → 14/14/0 (empat ikon pindah dari `VISIBLE_BUTTON_ICONS` ke
-   tersembunyi, penjaga "empat tombol ikon-only tetap terlihat" diganti
-   versi ber-`aria-hidden` di dalam tombol ber-`aria-label`), hitungan
-   `aria-hidden` 10 → 14 okurensi dan 14 baris, serta `aria-label=` 0 → 4;
-   `tests/admin-learners-button-focus.test.ts` menyesuaikan literal `X` ×2,
-   `Edit`, dan `Trash2` menjadi versi ber-`aria-hidden` serta `aria-label=`
-   0 → 4; `tests/learner-delete-status.test.ts` menyesuaikan literal
-   `Trash2` menjadi versi ber-`aria-hidden` serta `aria-label=` 0 → 4;
-   `tests/learners-import-status.test.ts` tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-label`);
-   penjaga baris smoke 2748 tetap.
+1. Sembunyikan kedua ikon.
+2. **Test** — buat `tests/domains-stats-detail-icon-aria-hidden.test.ts`
+   (penjaga statis mengikuti pola
+   `tests/admin-learners-icon-aria-hidden.test.ts`: kedua tag memuat
+   `aria-hidden="true"` tepat sekali dengan atribut terakhir dan versi
+   tanpa atribut hilang, konfigurasi `statCards` + `{card.value}`/
+   `{card.label}` + teks **Category:** + `CATEGORY_COLORS` +
+   `GraphDetailPanel` tetap, sembilan ikon tersembunyi lama tidak berubah,
+   inventaris 11/11/0, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+   `tests/domains-icon-aria-hidden.test.ts` menyesuaikan hitungan
+   `aria-hidden` 9 → 11 okurensi serta komentar header; test domains lain
+   (`domains-toolbar-button-focus`/`domains-toolbar`/
+   `domains-refresh-status`) mengunci tombol toolbar, bukan ikon
+   kartu/panel — verifikasi tetap hijau tanpa perubahan.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
+   baris smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
-learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai
-sesi paralel — PR #282 memakai 9821/9823; lint 0 warning); commit bahasa
-Indonesia `feat:`.
+learngraph-ci-tmp` bila tmpfs `/tmp/opencode` sempit — PR #283 lancar
+dengan `/tmp/opencode`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak
+dipakai sesi paralel — PR #283 memakai 9841/9843; lint 0 warning); commit
+bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -241,15 +222,22 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       `admin/states.tsx` (~12); `admin/learners.tsx` (~14 pemakaian,
       1 sudah tersembunyi). Kandidat audit ikon berikutnya setelah
       Prerequisites: berkas-berkas itu, dengan pola pecahan sama (ikon
-      dekoratif dulu, tombol ikon-only menyusul pola PR #274).
+      dekoratif dulu, tombol ikon-only menyusul pola PR #274) — semua
+      kini selesai: Concepts 14/14 (PR #275–#277), Prerequisites 14/14
+      (PR #278–#279), States 13/13 (PR #280–#281), Learners 14/14
+      (PR #282–#283).
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
      (~1352/~1354/~1516/~1518/~1520) — "umumkan status selesai/semua
      dijawab via teks `sr-only`" (pola PR #208/#207). Satu `progress.tsx`
      (`BarChart3` ~135) berada di dalam pembungkus gradien yang sudah
      `aria-hidden` — tidak perlu diubah. Mulai dari berkas
-     pelajar-facing terkecil. Jangan mengulang `/recommendations`,
-     `/gaps`, dan `/domains`.
+     pelajar-facing terkecil. Jangan mengulang `/recommendations` dan
+     `/gaps` (ikon literalnya sudah seluruhnya tersembunyi); catatan
+     lama juga menyebut `/domains`, tetapi audit menyeluruh 2026-12-04
+     (pola `<Icon ...>` dinamis + `size={16}`) menemukan dua ikon
+     tersisa di sana — itulah Tugas berikutnya; setelah itu berkas itu
+     benar-benar tertutup 11/11.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -333,6 +321,41 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #283 — **Nama aksesibel empat tombol ikon-only halaman
+  admin Learners + ikonnya disembunyikan** — pecahan kedua sekaligus
+  penutup audit ikon `src/routes/admin/learners.tsx` setelah PR #282
+  (cermin PR #281 pada `admin/states.tsx`, PR #279 pada
+  `admin/prerequisites.tsx`, PR #276 pada `admin/concepts.tsx`, PR #274
+  pada `admin/psychometrics.tsx`). Tombol tutup banner galat kini
+  `aria-label="Dismiss error message"` (persis PR #274), tombol tutup
+  form `aria-label="Close the form"` (persis PR #276), tombol per-baris
+  **Edit** `aria-label={`Edit ${learner.name}`}`, dan tombol per-baris
+  **Delete** `aria-label={`Delete ${learner.name}`}` (`learner.name` =
+  teks sel Learner tabel) — masing-masing tepat sesudah `type="button"`
+  dan sebelum `onClick` — lalu keempat ikonnya (`X` ×2, `Edit`,
+  `Trash2`) mendapat `aria-hidden="true"` sebagai atribut terakhir
+  sebelum `/>`. `title="Edit"`/`title="Delete"` tetap; handler,
+  `disabled`/`aria-busy`, kelas, banner, form, tabel, filter, dan copy
+  tidak berubah. Hitungan berkas: 14 pemakaian ikon lucide (14
+  tersembunyi, 0 belum), `aria-hidden` 14 okurensi (14 baris),
+  `aria-label=` 4, `title="Edit"` 1, `title="Delete"` 1,
+  `focus-visible` 16, `<button` 8, `type="button"` 7, `type="submit"` 1,
+  `aria-busy` 2, `aria-live` 3, `role=` 18, `className="sr-only"` 3,
+  `disabled=` 3. Test baru
+  `tests/admin-learners-icon-button-aria.test.ts` (penjaga statis);
+  `tests/admin-learners-icon-aria-hidden.test.ts` menyesuaikan inventaris
+  14/10/4 → 14/14/0 serta `aria-hidden` 10 → 14 okurensi dan
+  `aria-label=` 0 → 4; `tests/admin-learners-button-focus.test.ts` dan
+  `tests/learner-delete-status.test.ts` menyesuaikan literal ikon menjadi
+  versi ber-`aria-hidden` serta `aria-label=` 0 → 4;
+  `tests/learners-import-status.test.ts` menyesuaikan satu penjaga
+  `aria-label=` 0 → 4 (spek semula menyebut test itu tak diubah, tetapi
+  penjaga hitungan `aria-label=` per halaman wajib ikut bergeser —
+  cermin `tests/knowledge-state-save-status.test.ts` pada PR #281). Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge (`TMPDIR=/tmp/opencode`; `CI_PORT=9841
+  CI_PREVIEW_PORT=9843`).
 
 - 2026-12-04: PR #282 — **Sembilan ikon dekoratif halaman admin Learners
   disembunyikan dari pembaca layar** — pecahan pertama audit ikon
