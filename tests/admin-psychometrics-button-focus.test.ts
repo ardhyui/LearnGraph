@@ -13,7 +13,10 @@
  * `disabled`/`aria-busy` wiring and the file-wide counts. The category header
  * carries the `aria-expanded` added by the accordion-a11y cycle (locked in
  * detail by `tests/admin-psychometrics-accordion-a11y.test.ts`) and still no
- * `aria-controls`. No server function, RPC schema or migration is added.
+ * `aria-controls`. The banner-close buttons also carry the `aria-label` and
+ * hidden `X` icons of the banner-close-aria cycle (locked in detail by
+ * `tests/admin-psychometrics-banner-close-aria.test.ts`). No server function,
+ * RPC schema or migration is added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -111,9 +114,9 @@ describe('/admin/psychometrics: every button shows keyboard focus', () => {
 describe('/admin/psychometrics: the buttons keep their behaviour', () => {
   it('both banner closes still clear their message', () => {
     assert.ok(BANNER.includes("onClick={() => setError('')}"), 'the error dismiss handler stays');
-    assert.ok(BANNER.includes('<X className="w-4 h-4" />'), 'the error X icon stays');
+    assert.ok(BANNER.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the error X icon stays hidden');
     assert.ok(SUCCESS.includes("onClick={() => setSuccess('')}"), 'the success dismiss handler stays');
-    assert.ok(SUCCESS.includes('<X className="w-4 h-4" />'), 'the success X icon stays');
+    assert.ok(SUCCESS.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the success X icon stays hidden');
   });
 
   it('Compute Profiles keeps its guard, busy marker, icon and label', () => {
@@ -198,7 +201,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /className="sr-only"/g), 1, 'the single sr-only node stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 2, 'the two banner-close buttons are named');
     assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
   });
 

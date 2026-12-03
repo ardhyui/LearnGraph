@@ -23,8 +23,9 @@
  * The keyboard focus of the five buttons is locked by
  * `tests/admin-psychometrics-button-focus.test.ts`; the other decorative
  * icons of the page are hidden by
- * `tests/admin-psychometrics-icon-aria-hidden.test.ts`, leaving the two
- * banner-close `X` icons visible on purpose.
+ * `tests/admin-psychometrics-icon-aria-hidden.test.ts`, with the two
+ * banner-close `X` icons hidden and their buttons named by
+ * `tests/admin-psychometrics-banner-close-aria.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -178,12 +179,12 @@ describe('/admin/psychometrics: the accordion structure stays locked', () => {
 
 describe('/admin/psychometrics: the page around the accordion stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 13, 'the two chevrons plus the eleven decorative icons are hidden');
+    assert.equal(count(page, /aria-hidden/g), 15, 'the two chevrons plus the thirteen other icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
+    assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
-    assert.equal(count(page, /aria-label=/g), 0, 'no aria-label is added');
+    assert.equal(count(page, /aria-label=/g), 2, 'the two banner-close buttons are named');
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-live/g), 1, 'no live region is added');

@@ -339,10 +339,11 @@ function PsychometricsPage() {
                 <span className="text-destructive">{error}</span>
                 <button
                   type="button"
+                  aria-label="Dismiss error message"
                   onClick={() => setError('')}
                   className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </motion.div>
             )}
@@ -361,10 +362,11 @@ function PsychometricsPage() {
                 <span className="text-emerald-600 dark:text-emerald-400">{success}</span>
                 <button
                   type="button"
+                  aria-label="Dismiss success message"
                   onClick={() => setSuccess('')}
                   className="ml-auto text-emerald-500/70 hover:text-emerald-500 focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </motion.div>
             )}
