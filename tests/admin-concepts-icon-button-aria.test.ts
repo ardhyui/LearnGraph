@@ -16,12 +16,12 @@
  * order (type, aria-label, onClick, class, then title/disabled/aria-busy
  * where they already exist), each icon hidden exactly once with the
  * attribute last and the un-hidden version gone, the nine icons hidden
- * by PR #275 unchanged, the `Filter` icon still visible as the marker of
- * the still-unlabelled domain select (the next shard), the icon
- * inventory (14 usages, 13 hidden, 1 visible), the file-wide counts and
- * that no data path was added. Keyboard focus is locked separately by
- * `tests/admin-concepts-button-focus.test.ts`, the busy markers by
- * `tests/concept-save-status.test.ts` and
+ * by PR #275 unchanged, the icon inventory (14 usages, 14 hidden, 0
+ * visible — the `Filter` icon joined them once the domain select gained
+ * its label, locked by `tests/admin-concepts-domain-filter-label.test.ts`),
+ * the file-wide counts and that no data path was added. Keyboard focus is
+ * locked separately by `tests/admin-concepts-button-focus.test.ts`, the
+ * busy markers by `tests/concept-save-status.test.ts` and
  * `tests/concept-delete-status.test.ts`, and the PR #275 icon hiding by
  * `tests/admin-concepts-icon-aria-hidden.test.ts`.
  */
@@ -189,9 +189,13 @@ describe('/admin/concepts: the previous shards stay locked', () => {
     }
   });
 
-  it('keeps the Filter icon visible as the marker of the unlabelled domain select', () => {
-    assert.equal(page.split('<Filter className="w-4 h-4 text-muted-foreground" />').length - 1, 1);
+  it('keeps the Filter icon hidden now that the domain select is labelled', () => {
+    assert.equal(
+      page.split('<Filter className="w-4 h-4 text-muted-foreground" aria-hidden="true" />').length - 1,
+      1,
+    );
     assert.ok(page.includes('value={filterDomain}'), 'the domain select stays');
+    assert.ok(page.includes('<label htmlFor={filterSelectId}'), 'the domain select is labelled');
   });
 
   it('matches the icon inventory after the change', () => {
@@ -199,8 +203,8 @@ describe('/admin/concepts: the previous shards stay locked', () => {
     assert.equal(icons.length, 14, 'fourteen lucide usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 13, 'the nine plus the four button icons are hidden');
-    assert.equal(unhidden.length, 1, 'only the Filter icon stays visible');
+    assert.equal(hidden.length, 14, 'the nine, the four button icons and the Filter icon are hidden');
+    assert.equal(unhidden.length, 0, 'no usage stays visible');
     for (const icon of NEWLY_HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -210,9 +214,9 @@ describe('/admin/concepts: the previous shards stay locked', () => {
 describe('/admin/concepts: the page stays locked', () => {
   it('matches the file-wide counts', () => {
     assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
-    assert.equal(count(page, /aria-hidden/g), 13, 'the thirteen decorative icons are hidden');
+    assert.equal(count(page, /aria-hidden/g), 14, 'the fourteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
+    assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
     assert.equal(count(page, /focus-visible/g), 16, 'the focus pairs of the eight buttons stay');
     assert.equal(count(page, /<button/g), 8, 'the eight buttons stay');
     assert.equal(count(page, /type="button"/g), 7, 'seven plain buttons');

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -57,6 +57,7 @@ function ConceptsPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [filterDomain, setFilterDomain] = useState('');
+  const filterSelectId = useId();
 
   // Filter concepts by domain
   const filteredConcepts = useMemo(() => {
@@ -263,8 +264,12 @@ function ConceptsPage() {
             </button>
 
             <div className="flex items-center gap-3">
-              <Filter className="w-4 h-4 text-muted-foreground" />
+              <Filter className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+              <label htmlFor={filterSelectId} className="text-sm font-medium text-foreground">
+                Domain
+              </label>
               <select
+                id={filterSelectId}
                 value={filterDomain}
                 onChange={(e) => setFilterDomain(e.target.value)}
                 className="form-input py-2 min-w-[180px]"

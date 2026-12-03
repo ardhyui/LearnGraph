@@ -1,84 +1,92 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-03 (nama aksesibel empat tombol ikon-only
-halaman admin Concepts + ikonnya disembunyikan lewat PR #276;
-berikutnya: label aksesibel pemilih filter domain berkas itu —
-pecahan ketiga penutup audit)
+Terakhir diperbarui: 2026-12-03 (label aksesibel pemilih filter domain
+halaman admin Concepts + ikonnya disembunyikan lewat PR #277, audit ikon
+berkas itu tertutup 14/14; berikutnya: sembunyikan sebelas ikon dekoratif
+halaman admin Prerequisites — pecahan pertama audit ikon berkas itu)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **label aksesibel pemilih filter
-domain halaman admin Concepts** `src/routes/admin/concepts.tsx` —
-pecahan ketiga (penutup) audit aksesibilitas berkas itu, pola pemilih
-learner `/progress` (`src/routes/progress.tsx` ~52 `useId` + ~147-152
-`<label htmlFor>` + `<select id>`). Audit 2026-12-03 (setelah PR #276):
-`<select>` filter domain toolbar (~267) masih tanpa label aksesibel —
-satu-satunya penandanya ikon `Filter` (~266) yang kini sudah
-disembunyikan dari pembaca layar (hanya dekorasi visual), sehingga
-pembaca layar mengumumkan pemilih tanpa konteks apa yang difilter.
+Poles aksesibilitas terlihat admin: **sembunyikan sebelas ikon dekoratif
+halaman admin Prerequisites** `src/routes/admin/prerequisites.tsx` —
+pecahan pertama audit ikon berkas itu (cermin PR #275 pada
+`admin/concepts.tsx`). Audit 2026-12-03 (setelah PR #277): berkas ini
+merender 14 pemakaian ikon lucide dan belum punya `aria-hidden` sama
+sekali. Sebelas di antaranya dekoratif karena teks pendampingnya sudah
+menyampaikan maknanya — tanpa `aria-hidden` pembaca layar membacakan nama
+ikon ("alert-circle", "git-branch", "arrow-right", "loader-2", "plus",
+"save") di samping teks itu:
 
-1. Baris 3: `import { useState, useMemo } from 'react';` menjadi
-   `import { useState, useMemo, useId } from 'react';`.
-2. Deklarasikan `const filterSelectId = useId();` tepat sesudah
-   `const [filterDomain, setFilterDomain] = useState('');` (~59).
-3. Blok toolbar (~265-278 `<div className="flex items-center gap-3">`):
-   tambahkan `<label htmlFor={filterSelectId} className="text-sm
-   font-medium text-foreground">Domain</label>` sebelum `<select>`, dan
-   `id={filterSelectId}` sebagai atribut pertama `<select>` sebelum
-   `value={filterDomain}`.
+1. `<AlertCircle className="w-8 h-8 mx-auto mb-3" />` (~112) layar galat
+   DB, di atas `Database error: {dbError.message}`.
+2. `<GitBranch className="w-6 h-6 text-purple-500" />` (~143) header, di
+   samping `<h1>` **Prerequisites**.
+3. `<AlertCircle className="w-5 h-5 text-destructive" />` (~161) banner
+   galat, di samping `{error}`.
+4. `<AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />`
+   (~181) banner peringatan konsep < 2, di samping teksnya.
+5. `<Plus className="w-4 h-4" />` (~201) tombol **Add Prerequisite**
+   toolbar.
+6. `<ArrowRight className="w-5 h-5 text-muted-foreground" />` (~249)
+   konektor antar select From/To dalam pembungkus `bg-muted`.
+7. `<Save className="w-4 h-4" />` (~332) tombol submit **Create**.
+8. `<Loader2 className="w-8 h-8 animate-spin text-muted-foreground mx-auto mb-3" />`
+   (~357) spinner, di atas **Loading prerequisites...**.
+9. `<GitBranch className="w-8 h-8 text-muted-foreground" />` (~367) empty
+   state, di atas **No prerequisites defined**.
+10. `<Plus className="w-4 h-4 mr-2" />` (~379) tombol **Add Prerequisite**
+    empty state.
+11. `<ArrowRight className="w-4 h-4 text-muted-foreground" />` (~439)
+    indikator relasi sel tabel, di samping badge `{edge.strength}`.
 
 Aturan:
 
-1. Ikon `Filter` menjadi `<Filter className="w-4 h-4
-   text-muted-foreground" aria-hidden="true" />` (atribut terakhir,
-   tanpa mengubah `className`/nama komponen) karena label teks kini
-   penandanya — menutup audit: seluruh 14 pemakaian ikon lucide berkas
-   ini tersembunyi.
-2. Handler `onChange={(e) => setFilterDomain(e.target.value)}`, kelas
-   select persis `form-input py-2 min-w-[180px]`, opsi `<option
-   value="">All Domains</option>` + `DOMAINS.map(...)` tetap.
-3. Jangan menambah live region/`role`/`tabIndex`/`type`/`aria-label`/
-   `aria-busy` baru (label bukan `aria-label`); tombol, form, banner,
-   heading, empty state, struktur, dan copy tidak berubah; kontrak Michi
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum
+   `/>` pada kesebelas tag tanpa menghapus/mengubah `className`, ukuran,
+   warna, atau nama komponen.
+2. Tiga pemakaian tersisa sengaja dibiarkan terlihat untuk pecahan kedua
+   (pola PR #274/#276: `aria-label` tombol dulu) dan dikunci test:
+   `<X className="w-4 h-4" />` (~168) tombol tutup banner galat,
+   `<X className="w-5 h-5 text-muted-foreground" />` (~222) tombol tutup
+   form, `<Trash2 className="w-4 h-4" />` (~462) tombol **Delete** per
+   baris (ber-`title="Delete"`).
+3. Tidak ada `type`/`aria-busy`/live region/`aria-label`/`role`/
+   `tabIndex`/handler baru; tombol (termasuk pasangan fokus tujuh tombol
+   dan `aria-busy` Create/Delete), banner, heading, tabel, empty state,
+   spinner, struktur, dan copy tidak berubah; kontrak Michi
    `src/components/michi/` tidak disentuh.
 
-Setelah: 14 pemakaian ikon lucide (14 tersembunyi, 0 belum), `aria-hidden`
-14 (13 lama + 1 baru; 14 baris), `aria-label=` 4 tetap, `htmlFor=` 1,
-`<label` 1, `useId` 1 pemanggilan (plus import), `id={filterSelectId}` 1;
-hitungan lain tetap (`focus-visible` 16, `<button` 8, `type="button"` 7,
-`type="submit"` 1, `aria-busy` 2, `aria-live` 2, `role=` 2,
-`className="sr-only"` 2, `disabled=` 4). Tanpa query/RPC/migrasi/
-dependensi baru.
+Setelah: 14 pemakaian ikon lucide (11 tersembunyi, 3 belum), `aria-hidden`
+11 (0 lama + 11 baru; 11 baris), `aria-label=` 0, `title="Delete"` 1,
+`focus-visible` 14, `<button` 7, `type="button"` 6, `type="submit"` 1,
+`aria-busy` 2, `aria-live` 2, `role=` 17, `className="sr-only"` 3,
+`disabled=` 5. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah import, deklarasi `useId`, label, `id` select, dan ikon Filter.
-2. **Test** — buat `tests/admin-concepts-domain-filter-label.test.ts`
-   (penjaga statis: label memuat `htmlFor={filterSelectId}` + kelas
-   persis + teks **Domain** dan berada sebelum `<select
-   id={filterSelectId}`; select mempertahankan value/handler/kelas/opsi;
-   `useId` diimpor dari react dan dipanggil tepat sekali sesudah state
-   `filterDomain`; ikon `Filter` ber-`aria-hidden` tepat sekali dengan
-   atribut terakhir dan versi tanpa atribut hilang; 13 ikon tersembunyi
-   lama tidak berubah; inventaris 14/14/0; hitungan berkas; serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan test
-   lama: `tests/admin-concepts-icon-aria-hidden.test.ts` (inventaris
-   14/13/1 → 14/14/0, `VISIBLE_ICONS` dikosongkan/dihapus, `Filter`
-   versi ber-`aria-hidden` pindah ke `HIDDEN_ICONS`, `aria-hidden` 13 →
-   14 okurensi dan 14 baris, penjaga "select tanpa label" diganti
-   penjaga select berlabel), `tests/admin-concepts-icon-button-aria.
-   test.ts` (inventaris hidden 13 → 14 dan unhidden 1 → 0, penjaga
-   `Filter` terlihat menjadi versi tersembunyi, `aria-hidden` 13 → 14
-   okurensi dan 14 baris).
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka filter domain);
-   penjaga baris smoke 2748 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
-   tidak menandai milestone.
+1. Ubah sebelas tag ikon.
+2. **Test** — buat `tests/admin-prerequisites-icon-aria-hidden.test.ts`
+   (penjaga statis: kesebelas tag memuat `aria-hidden="true"` tepat satu
+   kali dengan atribut terakhir dan versi tanpa atribut hilang, tiga ikon
+   tombol ikon-only tetap tanpa atribut, inventaris 14/11/3, teks
+   pendamping layar galat/heading/banner/label tombol/empty state/spinner
+   tetap, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi). Sesuaikan test lama:
+   `tests/admin-prerequisites-button-focus.test.ts` (literal `Plus` ×2
+   (~149/~150) dan `Save` (~170) menjadi versi ber-`aria-hidden`; literal
+   `X` ×2 dan `Trash2` tetap) dan `tests/prerequisite-save-status.test.ts`
+   (literal `Save` ~91 ber-`aria-hidden`);
+   `tests/prerequisite-delete-status.test.ts` tidak diubah (mengunci
+   `Trash2` yang masih terlihat).
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga
+   baris smoke 2748 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+   menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR
-(`TMPDIR=$HOME/.cache/learngraph-ci-tmp`; pilih `CI_PORT`/
-`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel; lint 0 warning);
-commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
+learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai
+sesi paralel — PR #277 memakai 9731/9733; lint 0 warning); commit bahasa
+Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -219,12 +227,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       PR #249. Audit 2026-12-03 (setelah PR #274): berkas admin yang
       belum punya `aria-hidden` sama sekali — `admin/concepts.tsx`
       (14 pemakaian ikon; 9 dekoratif selesai lewat PR #275, 4 ikon
-      tombol ikon-only selesai lewat PR #276, hanya `Filter` tersisa
-      menunggu label select — lihat Tugas berikutnya),
-      `admin/prerequisites.tsx` (~11), dan
+      tombol ikon-only selesai lewat PR #276, dan `Filter` ikut
+      disembunyikan lewat PR #277 setelah select filter domainnya
+      diberi label — audit ikon berkas itu tertutup 14/14),
+      `admin/prerequisites.tsx` (14 pemakaian: 11 dekoratif — lihat
+      Tugas berikutnya — dan 3 ikon tombol ikon-only), dan
       `admin/states.tsx` (~12); `admin/learners.tsx` (~14 pemakaian,
       1 sudah tersembunyi). Kandidat audit ikon berikutnya setelah
-      Concepts: berkas-berkas itu, dengan pola pecahan sama (ikon
+      Prerequisites: berkas-berkas itu, dengan pola pecahan sama (ikon
       dekoratif dulu, tombol ikon-only menyusul pola PR #274).
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
@@ -317,6 +327,63 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-03: PR #277 — **Label aksesibel pemilih filter domain halaman
+  admin Concepts + ikonnya disembunyikan** — pecahan ketiga penutup
+  audit ikon `src/routes/admin/concepts.tsx` (setelah PR #275 dan
+  #276). `<select>` filter domain toolbar sebelumnya tanpa nama
+  aksesibel — satu-satunya penandanya ikon `Filter`, sehingga pembaca
+  layar mengumumkan pemilih tanpa konteks apa yang difilter. Select kini
+  berlabel nyata mengikuti pola pemilih learner `/progress` (`useId` +
+  `<label htmlFor>` + `<select id>`): import `useId`
+  (`import { useState, useMemo, useId } from 'react';`), `const
+  filterSelectId = useId();` tepat sesudah state `filterDomain`,
+  `<label htmlFor={filterSelectId} className="text-sm font-medium
+  text-foreground">Domain</label>` sebelum `<select>`, dan
+  `id={filterSelectId}` sebagai atribut pertama `<select>` sebelum
+  `value={filterDomain}` — lalu ikon `Filter` menjadi `<Filter
+  className="w-4 h-4 text-muted-foreground" aria-hidden="true" />`
+  (atribut terakhir) karena label teks kini penandanya, menutup audit
+  ikon: seluruh 14 pemakaian ikon lucide berkas ini tersembunyi.
+  Handler `onChange={(e) => setFilterDomain(e.target.value)}`, kelas
+  select persis `form-input py-2 min-w-[180px]`, opsi `<option
+  value="">All Domains</option>` + `DOMAINS.map(...)`, logika
+  `filteredConcepts` (`useMemo`), tombol (termasuk pasangan fokus
+  delapan tombol dan `aria-label` keempat tombol ikon-only), form,
+  banner, heading, empty state, struktur, dan copy tetap; tanpa live
+  region/`role`/`tabIndex`/`type`/`aria-label`/`aria-busy` baru (label
+  bukan `aria-label`); kontrak Michi `src/components/michi/` tidak
+  disentuh. Hitungan berkas: 14 pemakaian ikon lucide (14 tersembunyi,
+  0 belum), `aria-hidden` 14 (13 lama + 1 baru; 14 baris),
+  `aria-label=` 4, `htmlFor=` 1, `<label htmlFor` 1, `useId` 1
+  pemanggilan (plus import), `id={filterSelectId}` 1, `focus-visible`
+  16, `<button` 8, `type="button"` 7, `type="submit"` 1, `aria-busy` 2,
+  `aria-live` 2, `role=` 2, `className="sr-only"` 2, `disabled=` 4.
+  Test baru `tests/admin-concepts-domain-filter-label.test.ts` (penjaga
+  statis: label ber-`htmlFor` + kelas persis + teks **Domain** tepat
+  sekali dan berada di antara ikon Filter dan `<select
+  id={filterSelectId}`, urutan select id → value → handler → kelas
+  serta opsi dan logika filter, `useId` diimpor dan dipanggil tepat
+  sekali sesudah state `filterDomain`, ikon `Filter` ber-`aria-hidden`
+  tepat sekali dengan atribut terakhir dan versi tanpa atribut hilang,
+  13 ikon tersembunyi lama tidak berubah, inventaris 14/14/0, hitungan
+  berkas, tanpa live region/`role`/`tabIndex` baru, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/admin-concepts-icon-aria-hidden.test.ts` menyesuaikan
+  inventaris 14/13/1 → 14/14/0 (`Filter` ber-`aria-hidden` pindah ke
+  `HIDDEN_ICONS`, daftar `VISIBLE_ICONS` dihapus, penjaga "select tanpa
+  label" diganti penjaga select berlabel, hitungan `aria-hidden` 13 →
+  14 okurensi dan 14 baris); `tests/admin-concepts-icon-button-aria.
+  test.ts` menyesuaikan inventaris hidden 13 → 14/unhidden 1 → 0,
+  penjaga `Filter` terlihat menjadi versi tersembunyi di samping select
+  berlabel, serta hitungan `aria-hidden` 13 → 14 okurensi dan 14 baris;
+  test lain tidak diubah. Tanpa cek smoke baru; penjaga baris smoke
+  2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run
+  ci` utuh hijau sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`;
+  `CI_PORT=9731 CI_PREVIEW_PORT=9733`). Catatan lingkungan: HEAD worktree
+  sesi ini tertinggal di PR #234, jadi tugas diambil dari `automation/
+  state.md` versi `origin/main` (e4ace4f) setelah fetch; branch dibuat
+  dari sana.
 
 - 2026-12-03: PR #276 — **Nama aksesibel empat tombol ikon-only halaman
   admin Concepts + ikonnya disembunyikan** — pecahan kedua audit ikon
