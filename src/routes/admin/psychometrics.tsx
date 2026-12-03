@@ -572,13 +572,14 @@ function PsychometricsPage() {
                     <button
                       type="button"
                       onClick={() => toggleCategory(category)}
+                      aria-expanded={expandedCategories.has(category)}
                       className="w-full px-6 py-4 flex items-center justify-between bg-muted/30 hover:bg-muted/50 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       <div className="flex items-center gap-3">
                         {expandedCategories.has(category) ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                         ) : (
-                          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                          <ChevronRight className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                         )}
                         <span className="font-semibold text-foreground">{category}</span>
                         <span className="text-sm text-muted-foreground">({domains.length} domains)</span>

@@ -10,9 +10,10 @@
  * buttons if they ever moved inside a form. This file locks `type="button"`
  * first on all five, the exact class string with the two focus classes appended
  * at the end, each handler, icon and label, the existing
- * `disabled`/`aria-busy` wiring and the file-wide counts. The category header
- * deliberately gains no `aria-expanded`/`aria-controls` in this session. No
- * server function, RPC schema or migration is added.
+ * `disabled`/`aria-busy` wiring and the file-wide counts. The category
+ * header gained `aria-expanded` in a later cycle (locked by
+ * `tests/admin-psychometrics-accordion-a11y.test.ts`) and still carries no
+ * `aria-controls`. No server function, RPC schema or migration is added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -148,13 +149,22 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
     assert.ok(SAVE.includes('Save Scores'), 'the Save Scores label stays');
   });
 
-  it('the category header keeps its toggle and both chevrons without new ARIA', () => {
+  it('the category header keeps its toggle, its aria-expanded and both hidden chevrons', () => {
     assert.ok(CATEGORY.includes('onClick={() => toggleCategory(category)}'), 'the toggle handler stays');
-    assert.ok(CATEGORY.includes('<ChevronDown className="w-5 h-5 text-muted-foreground" />'), 'ChevronDown stays');
-    assert.ok(CATEGORY.includes('<ChevronRight className="w-5 h-5 text-muted-foreground" />'), 'ChevronRight stays');
+    assert.ok(
+      CATEGORY.includes('aria-expanded={expandedCategories.has(category)}'),
+      'the expanded state stays announced',
+    );
+    assert.ok(
+      CATEGORY.includes('<ChevronDown className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
+      'ChevronDown stays hidden',
+    );
+    assert.ok(
+      CATEGORY.includes('<ChevronRight className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
+      'ChevronRight stays hidden',
+    );
     assert.ok(CATEGORY.includes('{category}'), 'the category name stays');
     assert.ok(CATEGORY.includes('({domains.length} domains)'), 'the domain count stays');
-    assert.equal(CATEGORY.includes('aria-expanded'), false, 'no aria-expanded is added');
     assert.equal(CATEGORY.includes('aria-controls'), false, 'no aria-controls is added');
   });
 });
@@ -182,7 +192,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /type="button"/g), 5, 'all five are plain buttons');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
-    assert.equal(count(page, /aria-expanded/g), 0, 'the category header gains no aria-expanded');
+    assert.equal(count(page, /aria-expanded/g), 1, 'the category header keeps its aria-expanded');
     assert.equal(count(page, /aria-live/g), 1, 'the single polite status line stays');
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /className="sr-only"/g), 1, 'the single sr-only node stays');
