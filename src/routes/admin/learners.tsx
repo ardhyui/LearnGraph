@@ -190,10 +190,11 @@ function LearnersPage() {
                 <span className="text-destructive">{error}</span>
                 <button
                   type="button"
+                  aria-label="Dismiss error message"
                   onClick={() => setError('')}
                   className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </motion.div>
             )}
@@ -259,10 +260,11 @@ function LearnersPage() {
                   </h2>
                   <button
                     type="button"
+                    aria-label="Close the form"
                     onClick={() => setShowForm(false)}
                     className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
-                    <X className="w-5 h-5 text-muted-foreground" />
+                    <X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -418,21 +420,23 @@ function LearnersPage() {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
+                              aria-label={`Edit ${learner.name}`}
                               onClick={() => openEditForm(learner)}
                               className="p-2 rounded-lg hover:bg-blue-500/10 text-blue-500 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                               title="Edit"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-4 h-4" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
+                              aria-label={`Delete ${learner.name}`}
                               onClick={(e) => handleDelete(learner.userId, e.currentTarget)}
                               className="p-2 rounded-lg hover:bg-destructive/10 text-destructive transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                               disabled={deleting !== null}
                               aria-busy={deleting === learner.userId}
                               title="Delete"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
                         </td>
