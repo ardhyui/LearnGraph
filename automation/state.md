@@ -1,62 +1,69 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard tautan **Set up my learning
-plan** `/profile` selesai lewat PR #294; berikutnya: fokus keyboard dua tautan
-literal tersisa — `/gaps` di halaman Educational Psychology dan **Review di
-Michi** di `/japanese`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard dua tautan literal tersisa —
+`/gaps` dan **Review di Michi** — selesai lewat PR #295; berikutnya: nama
+aksesibel tiga slider range `/profile`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada dua tautan literal
-tersisa di luar kontrak Michi** — `/gaps` di `src/routes/edu-psychology.tsx`
-dan **Review di Michi** di `src/routes/japanese.tsx`. Audit 2026-12-04 (setelah
-PR #294): hanya dua tautan ini yang masih hanya mengandalkan outline bawaan
-peramban; `status.tsx` selesai PR #293 dan `profile.tsx` PR #294. Tautan
-**View in Graph** `data-entry.tsx` (~684) **sengaja dikecualikan**: ia
-bersarang di dalam `<motion.button>` (nested interactive) sehingga perlu
-keputusan desain terpisah, bukan sekadar kelas fokus.
+Poles aksesibilitas terlihat pelajar: **nama aksesibel untuk tiga `<input
+type="range">` di `/profile`** `src/routes/profile.tsx`. Audit 2026-12-04
+(setelah PR #295): ketiga slider yang dapat diedit di kartu psikometrik
+memakai teks terlihat di sekitarnya (`<h4>`/`<span>`) tanpa `aria-label`,
+`aria-labelledby`, `id` + `<label htmlFor>`, atau pembungkus `<label>`,
+sehingga pembaca layar hanya mengumumkan "slider 50" tanpa nama domain atau
+aspek. Slider lain di halaman ini bukan `type="range"`.
 
-1. `/gaps` (~715) `src/routes/edu-psychology.tsx`: `<a href="/gaps">` di dalam
-   paragraf "Visit … to see the dashboard", kelas literal persis
-   `underline font-medium hover:text-green-800 dark:hover:text-green-200`.
-2. **Review di Michi** (~128) `src/routes/japanese.tsx`: `<a
-   href="http://127.0.0.1:17831/ulang">` di kartu **Kanji jatuh tempo**, kelas
-   literal persis `mt-3 inline-block underline`.
+1. Slider **skor** domain (~1882), di dalam `category.domains.map((domain) => …)`
+   dan cabang `isEditable`: `type="range"`, `min="0"`, `max="100"`,
+   `value={score?.score || 50}`,
+   `onChange={(e) => handleScoreChange(domain.id, parseInt(e.target.value))}`.
+2. Slider **keyakinan** (~1951), blok "How sure you are": `type="range"`,
+   `min="0"`, `max="100"`,
+   `value={Math.round((score?.confidence ?? 0.5) * 100)}`,
+   `onChange={(e) => handleConfidenceChange(domain.id, parseInt(e.target.value) / 100)}`.
+3. Slider **subskala** (~2020), di dalam
+   `DOMAIN_SUBSCALES[domain.id].map((subscale) => …)`: `type="range"`,
+   `min="0"`, `max="100"`, `value={subscaleValue}`, `onChange` yang menulis
+   `updatedSubscales[subscale.id] = newValue`.
 
 Aturan:
 
-1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal kedua tautan (tanpa menghapus/mengurutkan ulang
-   kelas lama, tanpa `focus:outline-none`).
-2. Jangan mengubah `href`, label, paragraf pendamping, ikon/`aria-hidden`,
-   kartu, struktur, atau `MichiSkillEvidence` (kontrak Michi
-   `src/components/michi/` jangan disentuh).
-3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
+1. Tambahkan tepat satu `aria-label` per slider sebagai atribut baru di tag
+   `<input>` (tanpa mengubah atribut lain):
+   - `aria-label={`${domain.name} score`}`
+   - `aria-label={`Confidence in ${domain.name}`}`
+   - `aria-label={`${subscale.label} in ${domain.name}`}`
+2. Jangan menambah/mengubah `id`, `htmlFor`, `aria-labelledby`, `<label>`,
+   `role`, `name`, `min`/`max`/`value`/`onChange`/`className`, teks terlihat,
+   ikon, atau struktur kartu.
+3. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
+   `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `edu-psychology.tsx` `focus-visible` 6 (4 lama + 2 baru), `<a` 1,
-`<button` 2, `type="button"` 2, `aria-expanded` 2, `aria-controls` 2;
-`japanese.tsx` `focus-visible` 6 (4 lama + 2 baru), `<a` 4, `<button` 10,
-`type="button"` 8, `type="submit"` 2, `aria-busy` 5, `aria-pressed` 1,
-`disabled=` 5.
+Setelah: `aria-label` 7 (4 lama + 3 baru), `type="range"` 3,
+`type="button"` 23, `type="submit"` 0, `aria-labelledby` 3, `aria-busy` 6,
+`aria-live` 3, `aria-pressed` 7, `disabled=` 9. Tanpa query/RPC/migrasi/
+dependensi baru.
 
 Rancangan:
 
-1. Ubah dua kelas literal tautan.
-2. **Test** — buat `tests/edu-psychology-gaps-link-focus.test.ts` dan
-   `tests/japanese-michi-review-link-focus.test.ts` (penjaga statis: tautan
-   memuat kelas persis yang berakhir pasangan fokus dan tepat satu atribut
-   kelas tanpa `focus:outline-none`, `href`/label/paragraf/kartu/ikon utuh,
-   kontrol lain yang sudah berfokus tidak berubah, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi; untuk
-   `japanese.tsx` batasi penjaga inventaris ke blok kartu yang memuat tautan
-   agar tidak bentrok dengan `MichiSkillEvidence`).
-3. **Test penjaga hitungan** — `tests/edu-psychology-button-focus.test.ts` dan
-   `tests/edu-psychology-icon-aria-hidden.test.ts` menyesuaikan
-   `focus-visible` 4 → 6; `tests/japanese-button-focus.test.ts` menyesuaikan
-   `focus-visible` 4 → 6 (penjaga konstanta `className={button}`/`outline`
-   tidak berubah).
-4. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada kedua tautan);
-   penjaga baris smoke 2758 tetap.
+1. Ubah tiga slider.
+2. **Test** — buat `tests/profile-range-slider-labels.test.ts` (penjaga
+   statis: tepat tiga `<input type="range">`, masing-masing memuat persis satu
+   `aria-label` dengan ekspresi di atas dan tepat sekali,
+   `value`/`onChange`/`min`/`max`/`className` inti tetap, tidak ada
+   `htmlFor`/`aria-labelledby` baru pada ketiganya, hitungan `aria-label` 7 dan
+   `type="range"` 3, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi).
+3. **Test penjaga hitungan** — lima test yang mengunci `aria-label` 4 → 7:
+   `tests/profile-assessment-save-status.test.ts`,
+   `tests/profile-assessment-status-sr-only.test.ts`,
+   `tests/profile-batch-save-status.test.ts`,
+   `tests/profile-icon-aria-hidden.test.ts`, dan
+   `tests/profile-save-status.test.ts` (hanya angka; penjaga
+   `aria-labelledby` 3 tetap).
+4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa nama aksesibel
+   slider); penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -255,9 +262,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      `about.tsx` (~158, template `sections.map`) selesai lewat PR #292, lalu
      tiga tautan quick actions `status.tsx` (~593/~600/~607) selesai lewat
      PR #293, lalu tautan **Set up my learning plan** `profile.tsx` (~830)
-     selesai lewat PR #294; berikutnya tautan `/gaps`
-     `edu-psychology.tsx` (~715) dan **Review di Michi** `japanese.tsx`
-     (~128) (lihat Tugas berikutnya), sedangkan **View in Graph**
+     selesai lewat PR #294, lalu tautan `/gaps` `edu-psychology.tsx` (~715)
+     dan **Review di Michi** `japanese.tsx` (~128) selesai lewat PR #295 —
+     antrean fokus tautan habis; kandidat berikutnya nama aksesibel tiga
+     slider `type="range"` `/profile` (lihat Tugas berikutnya), sedangkan
+     **View in Graph**
      `data-entry.tsx` (~684) bersarang di dalam `<motion.button>` (nested
      interactive) dan dikecualikan sampai ada keputusan desain.
    Tombol **Try again**
@@ -347,6 +356,23 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #295 — **Fokus keyboard pada tautan `/gaps` dan Review di
+  Michi** — `/gaps` di `src/routes/edu-psychology.tsx` (~715) dan **Review di
+  Michi** di `src/routes/japanese.tsx` (~128) kini mengakhiri kelas literalnya
+  dengan `focus-visible:outline-2 focus-visible:outline-primary`, jadi pengguna
+  keyboard melihat cincin fokus pada dua tautan literal terakhir di luar
+  kontrak Michi. `href`, label, paragraf/kartu, ikon, kontrol lain yang sudah
+  berfokus, dan `MichiSkillEvidence` tetap; tanpa atribut/state/handler baru.
+  Hitungan berkas: `edu-psychology.tsx` `focus-visible` 6, `<a` 1, `<button` 2,
+  `type="button"` 2, `aria-expanded` 2, `aria-controls` 2; `japanese.tsx`
+  `focus-visible` 6, `<a` 4, `<button` 10, `type="button"` 8, `type="submit"` 2,
+  `aria-busy` 5, `aria-pressed` 1, `disabled=` 5. Test baru
+  `tests/edu-psychology-gaps-link-focus.test.ts` dan
+  `tests/japanese-michi-review-link-focus.test.ts`; tiga penjaga hitungan
+  menyesuaikan `focus-visible` 4 → 6. Tanpa cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-04: PR #294 — **Fokus keyboard pada tautan "Set up my learning
   plan" halaman `/profile`** — satu-satunya `<Link>` `src/routes/profile.tsx`
