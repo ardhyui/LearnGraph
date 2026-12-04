@@ -1,56 +1,72 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard tiga tautan footer halaman
-password `/forgot-password` dan `/reset-password` selesai lewat PR #291;
-berikutnya: fokus keyboard tautan daftar isi **Table of Contents** halaman
-`/about`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard tautan daftar isi **Table of
+Contents** halaman `/about` selesai lewat PR #292; berikutnya: fokus keyboard
+tiga tautan quick actions halaman `/status`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tautan daftar isi
-(Table of Contents) halaman `/about`** `src/routes/about.tsx` (~158). Audit
-2026-12-04 (setelah PR #291): komponen `TableOfContents` merender satu `<a
-href={`#${section.id}`} className="text-sm text-muted-foreground
-hover:text-primary transition-colors flex items-center gap-1">` di dalam
-`sections.map` (15 seksi, didefinisikan ~131), dan tautan itu hanya
-mengandalkan outline bawaan peramban — `src/styles.css` tidak punya aturan
-`:focus-visible` global. Seluruh ikon About sudah `aria-hidden` (audit PR
-#264) dan berkas itu tidak punya `<Link>`/`<button>`, jadi ini satu-satunya
-elemen fokus yang tersisa di halaman.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tautan
+quick actions halaman `/status`** `src/routes/status.tsx`. Audit 2026-12-04
+(setelah PR #292): blok `{/* Quick Actions */}` (~591) merender tiga `<a>`
+literal (bukan `<Link>`) yang hanya mengandalkan outline bawaan peramban —
+`src/styles.css` tidak punya aturan `:focus-visible` global — sementara
+satu-satunya tombol halaman ini (**Refresh**, PR #230) sudah memakai pasangan
+fokus. Ketiganya:
+
+1. **Run Functional Tests** (~593), `href="/tests"`, ikon `<Activity
+   size={16} aria-hidden="true" />`, kelas literal persis `flex items-center
+   gap-2 px-4 py-2 rounded-xl bg-blue-500/10 text-blue-600
+   dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20
+   transition-colors`.
+2. **View Gap Analysis** (~600), `href="/gaps"`, ikon `<AlertTriangle
+   size={16} aria-hidden="true" />`, kelas literal persis `flex items-center
+   gap-2 px-4 py-2 rounded-xl bg-amber-500/10 text-amber-600
+   dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20
+   transition-colors`.
+3. **View Recommendations** (~607), `href="/recommendations"`, ikon
+   `<Sparkles size={16} aria-hidden="true" />`, kelas literal persis `flex
+   items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10
+   text-purple-600 dark:text-purple-400 border border-purple-500/20
+   hover:bg-purple-500/20 transition-colors`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal template (`... flex items-center gap-1 …`) tanpa
-   menghapus/mengurutkan ulang kelas lama dan tanpa `focus:outline-none`.
-2. Jangan mengubah `href={`#${section.id}`}`, label `{section.label}`, daftar
-   `sections` (15 entri `id`/`label`), `<nav aria-labelledby="about-toc-title">`,
-   heading, `<ul className="grid …">`, `<li>`, ikon
-   `<ChevronRight className="w-3 h-3" aria-hidden="true" />`, atau struktur
+   **akhir** ketiga kelas literal (tanpa menghapus/mengurutkan ulang kelas
+   lama, tanpa `focus:outline-none`).
+2. Jangan mengubah `href`, label, ikon `aria-hidden` + `size={16}`, blok
+   **Quick Actions**, kartu status, tombol **Refresh**, copy, atau struktur
    halaman lain.
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `about.tsx` `focus-visible` 2 (0 lama + 2 baru), `<a` 1 (template, 15
-tautan saat render), `<Link` 0, `<button` 0.
+Setelah: `status.tsx` `focus-visible` 8 (2 lama + 6 baru), `<a` 3, `<Link` 0,
+`<button` 1, `type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 1.
 
 Rancangan:
 
-1. Ubah satu `className` literal template.
-2. **Test** — buat `tests/about-toc-link-focus.test.ts` (penjaga statis: kelas
-   persis berakhir pasangan fokus, tepat satu atribut kelas tanpa
-   `focus:outline-none`, `href={`#${section.id}`}`/label/ikon `aria-hidden`/
-   struktur nav-ul-li utuh, 15 entri `sections`, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). `tests/about-toc.test.ts`
-   hanya menyesuaikan literal kelas tautan (~91); sepuluh test
-   `about-*-icon-aria-hidden` tidak mengunci kelas tautan dan tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada TOC);
-   penjaga baris smoke 2758 tetap.
+1. Ubah tiga `className` literal.
+2. **Test** — buat `tests/status-quick-actions-link-focus.test.ts` (penjaga
+   statis: ketiga tautan memuat kelas persis yang berakhir pasangan fokus dan
+   masing-masing tepat satu atribut kelas tanpa `focus:outline-none`,
+   `href`/label/ikon utuh, tombol **Refresh** yang sudah berfokus tidak
+   berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+   `tests/status-refresh-focus.test.ts` hanya menyesuaikan penjaga hitungan
+   `focus-visible` 2 → 8 (baris ~104); `tests/status-a11y.test.ts` dan
+   `tests/status-refresh-status.test.ts` tidak mengunci tautan quick actions
+   dan tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada quick
+   actions); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; pilih
-`CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel — PR #291 memakai
-9831/9833; lint 0 warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
+tulis-able di `/home` seperti `$HOME/.cache/learngraph-ci-tmp-<nama-sesi>`,
+bukan `/home` itu sendiri dan bukan tmpfs `/tmp` — lihat Catatan lingkungan;
+pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel — PR #292
+memakai 9851/9853, dan proses `vite dev` yatim dari CI sesi terputus masih
+memakai 9841; lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -238,9 +254,10 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` selesai lewat PR
      #290, lalu tiga tautan auth `forgot-password.tsx` (~91) dan
      `reset-password.tsx` (~51/~59) selesai lewat PR #291, lalu tautan TOC
-     `about.tsx` (~158, template `sections.map`) (lihat Tugas berikutnya),
+     `about.tsx` (~158, template `sections.map`) selesai lewat PR #292, lalu
      tiga tautan quick actions
-     `status.tsx` (~593/~600/~607), tautan **Set up my learning plan**
+     `status.tsx` (~593/~600/~607) (lihat Tugas berikutnya), tautan
+     **Set up my learning plan**
      `profile.tsx` (~830), **View in Graph** `data-entry.tsx` (~684),
      tautan `/gaps` `edu-psychology.tsx` (~715), dan tautan **Review di
      Michi** `japanese.tsx` (~128).
@@ -331,6 +348,32 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #292 — **Fokus keyboard pada tautan daftar isi (Table of
+  Contents) halaman `/about`** — template kelas literal `<a
+  href={`#${section.id}`} …>` di dalam `sections.map` komponen
+  `TableOfContents` `src/routes/about.tsx` (~158) kini diakhiri pasangan
+  `focus-visible:outline-2 focus-visible:outline-primary` (kelas lama utuh,
+  tanpa `focus:outline-none`), satu perubahan melayani kelima belas tautan,
+  jadi pengguna keyboard melihat indikator fokus saat menekan Tab menuruni
+  daftar isi — tautan TOC adalah satu-satunya elemen fokus di halaman itu
+  (seluruh ikon About sudah `aria-hidden` PR #264; berkas tanpa
+  `<Link>`/`<button>`) dan `src/styles.css` tanpa aturan `:focus-visible`
+  global. Tanpa perubahan `href`, label `{section.label}`, daftar `sections`
+  (15 entri), struktur nav/ul/li, ikon `ChevronRight`, atau copy. Hitungan
+  berkas sesudah: `focus-visible` 2 (0 lama + 2 baru), `<a` 1 (template; 15
+  tautan saat render), `<Link` 0, `<button` 0. Test baru
+  `tests/about-toc-link-focus.test.ts` (penjaga statis);
+  `tests/about-toc.test.ts` hanya menyesuaikan literal kelas tautan. Tanpa
+  query/RPC/migrasi/dependensi baru. `npm run ci` utuh hijau sebelum merge.
+  Catatan lingkungan: commit feat awal berasal dari sesi otomasi yang
+  terputus di worktree lain (`crisp-knight`, branch lokal
+  `feat/about-toc-link-focus-2`: `about.tsx` + dua test + draft entri
+  `docs/ROADMAP.md` uncommitted, belum ter-push, tanpa PR — CI-nya terputus
+  di tengah smoke meninggalkan `vite dev` yatim port 9841); siklus ini
+  melanjutkannya tanpa mengubah isi kode, hanya melengkapi entri
+  `docs/ROADMAP.md` dan badan pesan commit, lewat branch baru
+  `feat/about-toc-link-focus-3`.
 
 - 2026-12-04: PR #291 — **Fokus keyboard pada tiga tautan footer halaman
   password `/forgot-password` dan `/reset-password`** — **Back to sign in**
