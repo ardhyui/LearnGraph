@@ -349,8 +349,8 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dashboard `src/routes/index.tsx` (PR #289), serta dua tautan **How your
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
-   Kandidat berikutnya: tautan TOC `about.tsx` (~158, template
-   `sections.map`) (lihat Tugas berikutnya).
+   Kandidat berikutnya: nama aksesibel tiga slider `type="range"`
+   `/profile` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
