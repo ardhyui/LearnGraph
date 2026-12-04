@@ -1,89 +1,69 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (status selesai/belum kartu asesmen `/profile`
-diumumkan ke pembaca layar lewat dua `<span className="sr-only">` lewat
-PR #285 — lima ikon statusnya tetap terlihat; berikutnya: umumkan jumlah
-konsep yang dikuasai progress bar kartu **Today** `StudyToday.tsx` ke
-pembaca layar lewat `aria-valuetext` `masteredLine` — cermin PR progress
-bar `/profile`)
+Terakhir diperbarui: 2026-12-04 (progress bar "Concepts mastered" kartu
+**Today** `StudyToday.tsx` mengumumkan jumlah konsep yang dikuasai ke pembaca
+layar lewat `aria-valuetext` `masteredLine`; berikutnya: fokus keyboard tujuh
+tautan teks `StudyToday.tsx` yang belum punya pasangan fokus)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan jumlah konsep yang
-dikuasai progress bar kartu **Today** ke pembaca layar lewat
-`aria-valuetext`** `src/components/StudyToday.tsx` — cermin langsung
-PR progress bar `LearningOverview`/`/profile` (helper `masteredLine`,
-pola `aria-valuetext`). Bar progress "Concepts mastered" (~632–640)
-hari ini hanya mengumumkan persen mentah ke pembaca layar
-(`aria-valuenow`), padahal baris terlihat tepat di atasnya sudah bilang
-`{progress.mastered} of {progress.total} concepts mastered` — pembaca
-layar tidak pernah mendengar jumlah maupun penyebutnya.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tujuh tautan teks
+`src/components/StudyToday.tsx`** yang belum punya pasangan `focus-visible`.
+Audit 2026-12-04: berkas ini punya sembilan `<Link>`, dua sudah memakai pasangan
+fokus (**Continue your last lesson** ~991 dan tautan **Most reviewed this
+week** ~1052 — jangan disentuh), tujuh sisanya hanya mengandalkan outline bawaan
+peramban:
 
-1. Bar (~632): `<div role="progressbar" aria-label="Concepts mastered"
-   aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress?
-   .percentMastered ?? 0} className="mt-3 h-2 overflow-hidden
-   rounded-full bg-primary/10">` — tambahkan
-   `aria-valuetext={progress ? masteredLine(progress) : 'Progress'}`
-   tepat sesudah `aria-valuenow` dan sebelum `className`.
-2. Import: tambah `import { masteredLine } from '@/lib/profile';`
-   sesudah `import type { LastLesson } from '@/lib/evidence/
-   last-lesson';` (~30), sebelum import `@/server` pertama. Helper sudah
-   diekspor `src/lib/profile.ts` (~75); signature
-   `Pick<ProgressSummary, 'mastered' | 'total'>` cocok dengan `progress`
-   (`const progress = current?.progress;` ~520, bertipe `ProgressSummary`
-   penuh dari `@/lib/study`). Cabang null `'Progress'` mencerminkan
-   placeholder baris terlihat `<p>` yang menampilkan `'Progress'` saat
-   `progress` null.
+1. **See snoozed reviews** (~788), `to="/gaps"`, kelas literal persis
+   `font-medium text-primary underline underline-offset-2`.
+2. **Add your first concept** (~838), `to="/admin/concepts"`, kelas literal
+   persis `font-medium text-primary underline`.
+3. **full learning path** (~849), `to="/recommendations"`, kelas literal persis
+   `font-medium text-primary underline`.
+4. **Open the lesson page/Open the lesson (N min)** (~876),
+   `to="/learn/$conceptId"` + `params`, kelas literal persis
+   `mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary
+   hover:underline`.
+5. **Why these? See the full learning path** (~934), `to="/recommendations"`,
+   kelas literal persis `mt-2 inline-flex items-center gap-1 text-xs
+   font-medium text-primary hover:underline`.
+6. **Review/Learn {step.name}** di kartu sesi (~1154),
+   `to="/learn/$conceptId"` + `params`, kelas literal persis
+   `font-medium text-foreground underline-offset-2 hover:text-primary
+   hover:underline`.
+7. **open the Japanese page** (~1183), `to="/japanese"`, kelas literal persis
+   `font-medium text-primary underline`.
 
 Aturan:
 
-1. Jangan mengubah `role`/`aria-label`/`aria-valuemin`/`aria-valuemax`/
-   `aria-valuenow`/`className` bar, div lebar dalam (`style={{ width:
-   `${progress?.percentMastered ?? 0}%` }}`), baris terlihat `<span
-   data-testid="mastered-count">{progress.mastered}</span> of
-   {progress.total} concepts mastered` (smoke membaca innerText span
-   ini — jangan pindahkan valuetext ke baris terlihat), sub-baris
-   `{progress.learning} in progress · ...`, placeholder `'Progress'`,
-   atau struktur blok Progress.
-2. Tidak ada atribut/handler/state/variabel baru selain satu import dan
-   satu `aria-valuetext`; `masteredLine` hanya dipakai untuk valuetext.
+1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
+   **akhir** kelas literal ketujuh tautan (tanpa menghapus/mengurutkan ulang
+   kelas lama, tanpa menambah `focus:outline-none`).
+2. Jangan mengubah `to`/`params`, label/teks, `sr-only` penyerta, ikon
+   `aria-hidden`, handler, kondisi render, atau struktur; jangan menyentuh
+   kedua tautan yang sudah berfokus.
+3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `role="progressbar"` 1, `aria-valuetext=` 1, `aria-label=` 10
-tetap, `role="status"` 5 tetap, `className="sr-only"` 1 tetap. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `focus-visible` 37 (23 lama + 14 baru), `<Link` 9, `aria-valuetext` 1,
+`role="progressbar"` 1.
 
 Rancangan:
 
-1. Ubah bar + import.
-2. **Test** — buat `tests/study-today-progress-valuetext.test.ts`
-   (penjaga statis cermin `tests/profile-progress-valuetext.test.ts`):
-   bar memuat ekspresi `aria-valuetext` persis di posisi sesudah
-   `aria-valuenow` sebelum `className`, atribut lama (`aria-label=
-   "Concepts mastered"`, `aria-valuemin={0}`, `aria-valuemax={100}`,
-   `aria-valuenow={progress?.percentMastered ?? 0}`) + `className` +
-   div lebar utuh, `masteredLine` diimpor dari `@/lib/profile` dan hanya
-   dipakai untuk valuetext (baris terlihat tetap JSX literal dengan
-   `data-testid="mastered-count"`), hitungan berkas, serta tanpa
+1. Ubah tujuh `className` literal.
+2. **Test** — buat `tests/study-today-link-focus.test.ts` (penjaga statis:
+   ketujuh tautan memuat kelas persis yang berakhir pasangan fokus dan
+   masing-masing tepat sekali, kedua tautan berfokus lama tidak berubah,
+   `to`/`params`/label/`sr-only`/ikon utuh, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/study-today-refresh-status.test.ts` dan
-   `tests/study-today-unsnooze-status.test.ts` tidak mengunci
-   `aria-valuetext` — verifikasi tetap hijau tanpa perubahan.
-3. **Smoke** — tambah cek di blok dashboard sesudah
-   `await mastered.waitFor({ timeout: 30000 });` (~749): baca
-   `await today.getByRole('progressbar').getAttribute('aria-valuetext')`
-   dan cek `/^\d+ of \d+ concepts? mastered$/` serta diawali
-   `${await mastered.innerText()} of ` (cermin cek `valuetexts` blok
-   profile ~1711–1717); **wajib menyesuaikan penjaga jumlah baris
-   `tests/skip-link.test.ts:294` dari 2748 ke jumlah baris baru smoke**
-   (gunakan `wc -l` setelah edit).
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada tautan ini);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
-learngraph-ci-tmp` berhasil untuk PR #285 — tmpfs `/tmp/opencode` hanya
-2,1G bebas saat itu sehingga berisiko EDQUOT/ENOSPC; pilih
-`CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel — PR #285
-memakai 9891/9893; lint 0 warning); commit bahasa Indonesia `feat:`.
+learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi
+paralel — PR #285 memakai 9891/9893; lint 0 warning); commit bahasa Indonesia
+`feat:`.
 
 ## Catatan lingkungan
 
@@ -335,6 +315,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #286 — **Progress bar "Concepts mastered" kartu **Today**
+  mengumumkan jumlah konsep yang dikuasai ke pembaca layar lewat
+  `aria-valuetext`** — bar `role="progressbar"` `StudyToday.tsx` (~633) kini
+  memuat `aria-valuetext={progress ? masteredLine(progress) : 'Progress'}`
+  tepat sesudah `aria-valuenow` dan sebelum `className`, memakai helper
+  `masteredLine` yang sama dengan dua bar `LearningOverview`/`/profile`
+  (satu import baru dari `@/lib/profile`), sehingga pembaca layar mendengar
+  "X of Y concepts mastered" alih-alih persen mentah; cabang null `'Progress'`
+  mencerminkan placeholder baris terlihat. Semua atribut lama (`aria-label`,
+  `aria-valuemin`/`aria-valuemax`/`aria-valuenow`, kelas, div lebar dalam),
+  baris terlihat `data-testid="mastered-count"`, sub-baris, placeholder, dan
+  struktur blok Progress tetap; tanpa handler/state/variabel/`role`/`aria-label`
+  baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuetext=` 1,
+  `aria-label=` 10, `role="status"` 5, `masteredLine(` 1. Test baru
+  `tests/study-today-progress-valuetext.test.ts` (penjaga statis cermin
+  `tests/profile-progress-valuetext.test.ts`); `tests/study-today-refresh-status.test.ts`
+  dan `tests/study-today-unsnooze-status.test.ts` tidak berubah dan tetap
+  hijau. Cek smoke baru membaca `aria-valuetext` bar (bentuk
+  `/^\d+ of \d+ concepts? mastered$/` dan diawali jumlah terlihat); penjaga
+  baris `tests/skip-link.test.ts` disesuaikan 2748 → 2758. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-04: PR #285 — **Status selesai/belum kartu asesmen `/profile`
   diumumkan ke pembaca layar lewat teks `sr-only`** — kartu kuis
