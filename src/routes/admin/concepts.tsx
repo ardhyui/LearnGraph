@@ -58,6 +58,7 @@ function ConceptsPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [filterDomain, setFilterDomain] = useState('');
   const filterSelectId = useId();
+  const ids = { conceptId: useId(), name: useId(), domain: useId(), subdomain: useId(), description: useId(), tags: useId() };
 
   // Filter concepts by domain
   const filteredConcepts = useMemo(() => {
@@ -310,10 +311,11 @@ function ConceptsPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="form-label">
+                      <label htmlFor={ids.conceptId} className="form-label">
                         Concept ID <span className="text-destructive">*</span>
                       </label>
                       <input
+                        id={ids.conceptId}
                         type="text"
                         value={formData.conceptId}
                         onChange={(e) => setFormData({ ...formData, conceptId: e.target.value })}
@@ -325,10 +327,11 @@ function ConceptsPage() {
                     </div>
 
                     <div>
-                      <label className="form-label">
+                      <label htmlFor={ids.name} className="form-label">
                         Name <span className="text-destructive">*</span>
                       </label>
                       <input
+                        id={ids.name}
                         type="text"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -341,10 +344,11 @@ function ConceptsPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="form-label">
+                      <label htmlFor={ids.domain} className="form-label">
                         Domain <span className="text-destructive">*</span>
                       </label>
                       <select
+                        id={ids.domain}
                         value={formData.domain}
                         onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
                         required
@@ -359,8 +363,9 @@ function ConceptsPage() {
                     </div>
 
                     <div>
-                      <label className="form-label">Subdomain</label>
+                      <label htmlFor={ids.subdomain} className="form-label">Subdomain</label>
                       <input
+                        id={ids.subdomain}
                         type="text"
                         value={formData.subdomain}
                         onChange={(e) => setFormData({ ...formData, subdomain: e.target.value })}
@@ -371,8 +376,9 @@ function ConceptsPage() {
                   </div>
 
                   <div>
-                    <label className="form-label">Description</label>
+                    <label htmlFor={ids.description} className="form-label">Description</label>
                     <textarea
+                      id={ids.description}
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       className="form-input min-h-[80px] resize-none"
@@ -441,8 +447,9 @@ function ConceptsPage() {
                   </div>
 
                   <div>
-                    <label className="form-label">Tags (comma-separated)</label>
+                    <label htmlFor={ids.tags} className="form-label">Tags (comma-separated)</label>
                     <input
+                      id={ids.tags}
                       type="text"
                       value={formData.tags}
                       onChange={(e) => setFormData({ ...formData, tags: e.target.value })}

@@ -1,79 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (nama aksesibel tiga slider rentang form
-konsep `/admin/concepts` — **Difficulty**/**Cognitive Load**/**Abstractness**
-— selesai lewat PR #298; berikutnya: hubungkan label enam field teks form
-konsep yang sama via `useId` + `htmlFor` + `id`)
+Terakhir diperbarui: 2026-12-05 (label enam field teks form konsep
+`/admin/concepts` — Concept ID/Name/Domain/Subdomain/Description/Tags —
+terhubung lewat `useId` + `htmlFor` + `id`, PR #<n>; berikutnya: nama
+aksesibel slider skor domain `/admin/psychometrics`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **hubungkan label enam field form konsep
-`/admin/concepts`** `src/routes/admin/concepts.tsx`. Audit 2026-12-05 (setelah
-PR #298): keenam field form Create/Update Concept hanya mengandalkan `<label
-className="form-label">` saudara yang tidak terhubung (label tanpa `htmlFor`,
-field tanpa `id`), sehingga pembaca layar mengumumkan "edit text"/"combo box"
-tanpa nama dan mengeklik label tidak memfokuskan fieldnya (WCAG 1.3.1/4.1.2):
-1. **Concept ID** (~316), `type="text"`, `value={formData.conceptId}`,
-   `disabled={!!editingConcept}`, `required`, kelas literal persis
-   `form-input disabled:opacity-50`, placeholder `e.g., linear-equations`.
-2. **Name** (~331), `type="text"`, `value={formData.name}`, `required`,
-   kelas literal persis `form-input`, placeholder `e.g., Linear Equations`.
-3. **Domain** (~347), `<select>`, `value={formData.domain}`, `required`,
-   kelas literal persis `form-input` (sama seperti filter Domain — jangan
-   disamakan dengan filter; field form ini tanpa `id`).
-4. **Subdomain** (~363), `type="text"`, `value={formData.subdomain}`,
-   kelas literal persis `form-input`, placeholder `e.g., Algebra`.
-5. **Description** (~375), `<textarea>`, `value={formData.description}`,
-   kelas literal persis `form-input min-h-[80px] resize-none`, placeholder
-   `Describe what this concept covers...`.
-6. **Tags** (~445), `type="text"`, `value={formData.tags}`, kelas literal
-   persis `form-input`, placeholder `e.g., algebra, equations, foundational`.
+Poles aksesibilitas terlihat admin: **nama aksesibel untuk slider skor domain
+`/admin/psychometrics`** `src/routes/admin/psychometrics.tsx`. Audit 2026-12-05
+(setelah PR #<n>): satu-satunya `<input type="range">` di berkas (~633, di
+dalam `domains.map` seksi **Save Scores**, dirender sekali per domain) hanya
+mengandalkan `<span className="font-medium text-foreground">{getDomainName(domain)}</span>`
+saudara yang tidak terhubung (tanpa `<label htmlFor>`, `id`, atau `aria-label`),
+sehingga pembaca layar mengumumkan "slider" tanpa nama domain (WCAG 4.1.2).
 
-Tiga slider grid (~389-437) sudah bernama lewat `aria-label` PR #298 —
-jangan disentuh. Pola rumah: `admin/questions.tsx` baris ~77 (`const ids = {
-concept: useId(), ... }` + `<label htmlFor={ids.x}>` + `id={ids.x}`) dan
-filter select berkas ini (`filterSelectId` ~60/268/272).
+1. **Slider skor domain** (~633), `type="range"`, `min="0"`, `max="100"`,
+   `value={currentScore}`,
+   `onChange={(e) => handleScoreChange(domain, parseInt(e.target.value))}`,
+   kelas literal persis `flex-1 h-2 bg-muted rounded-lg appearance-none
+   cursor-pointer accent-pink-500`.
 
 Aturan:
 
-1. Tambahkan enam `useId` sebagai **satu** baris objek `const ids = {...}`
-   tepat sesudah `const filterSelectId = useId();` (~60) — jangan enam baris
-   `useId()` terpisah dan jangan mengubah `filterSelectId`.
-2. Tambahkan `htmlFor={ids.x}` sebagai atribut **pertama** pada keenam
-   `<label className="form-label">` field itu (sebelum `className`), dan
-   `id={ids.x}` sebagai atribut pertama pada keenam field (sebelum `type`/
-   `value`/`className`) — penamaan kunci bebas asalkan konsisten.
-3. Jangan menambah `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex`,
-   mengubah label terlihat (termasuk `<span className="text-destructive">*
-   </span>`), `required`/`disabled`/`value`/`onChange`/`className`/placeholder,
-   struktur form, atau tiga slider PR #298.
-4. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
+1. Tambahkan tepat satu `aria-label={`${getDomainName(domain)} score`}`
+   sesudah `onChange` dan sebelum `className` (posisi rumah label input, pola
+   PR #297/#<n>); `getDomainName` sudah ada di scope `domains.map` (dipakai
+   `<span>` nama domain dan `title` titik skor).
+2. Jangan menambah/mengubah `type`/`min`/`max`/`value`/`onChange`/`className`,
+   tambah `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/`tabIndex`, atau ubah
+   teks `<span>`/metadata (`description`, `scoreInterpretation.low/high`,
+   `educationalRelevance`), struktur kartu, lima tombol, dan copy.
+3. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
    `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `htmlFor` 7 (1 lama + 6 baru), `id=` 7 (1 lama + 6 baru),
-`aria-label=` 7 tetap, `useId()` 7 panggilan (1 lama + 6 dalam baris `ids`),
-`type="range"` 3, `<input` 7, `type="button"` 7, `type="submit"` 1,
-`aria-busy` 2, `aria-live` 2, `disabled=` 4. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `aria-label=` 3 (2 lama + 1 baru), `type="range"` 1, `<input` 1,
+`htmlFor` 0, `id=` 0, `type="button"` 5, `type="submit"` 0, `aria-busy` 2,
+`aria-live` 1, `disabled=` 2. Slider **Mastery Level**
+`src/routes/admin/states.tsx` (~388) tetap kandidat setelah ini.
 
 Rancangan:
 
-1. Ubah keenam field + labelnya + satu baris `ids`.
-2. **Test** — buat `tests/admin-concepts-form-field-labels.test.ts` (penjaga
-   statis: keenam pasangan label-field terhubung `htmlFor={ids.x}`/`id={ids.x}`
-   dengan kunci sama, satu baris `const ids = {...}` tepat sesudah
-   `filterSelectId` berisi tepat enam `useId()`, `filterSelectId`/label filter
-   tidak berubah, inti `value`/`onChange`/`className`/`required`/`disabled`/
-   placeholder utuh per field, label terlihat (termasuk `*`) tetap, tiga
-   slider PR #298 tidak berubah, empat input + select + textarea tanpa
-   `aria-label` baru, hitungan berkas, serta tanpa
+1. Ubah satu tag slider.
+2. **Test** — buat `tests/admin-psychometrics-range-slider-labels.test.ts`
+   (penjaga statis: tepat satu `<input type="range">`, memuat tepat satu
+   `aria-label` dengan ekspresi persis di antara `onChange` dan `className`,
+   ekspresi itu muncul tepat sekali di berkas, inti
+   `type`/`min`/`max`/`value`/`onChange`/`className` utuh, teks nama domain
+   dan metadata tetap, tanpa `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/
+   `tabIndex`, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. **Test penjaga hitungan** — test yang mengunci `htmlFor`/`id=` bergeser
-   1 → 7 dan `useId()` 1 → 7 (mis. `tests/admin-concepts-slider-labels.test.ts`
-   serta test lain yang menyebut angka itu — cari dengan `grep -rn
-   'htmlFor' tests/ | grep concepts`); hanya angka/pesan.
-4. **Smoke** — tidak ada cek baru (smoke mengisi form lewat placeholder/label
-   terlihat, tidak memeriksa atribut); penjaga baris smoke 2758 tetap.
+3. **Test penjaga hitungan** — sesuaikan `aria-label=` 2 → 3 di
+   `tests/admin-psychometrics-accordion-a11y.test.ts`,
+   `tests/admin-psychometrics-banner-close-aria.test.ts` (dua penjaga),
+   `tests/admin-psychometrics-button-focus.test.ts`,
+   `tests/admin-psychometrics-icon-aria-hidden.test.ts`, dan
+   `tests/psychometrics-save-status.test.ts`.
+4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa nama aksesibel
+   slider); penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -276,11 +260,12 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      dan **Review di Michi** `japanese.tsx` (~128) selesai lewat PR #295 —
      antrean fokus tautan habis; nama aksesibel tiga slider `type="range"`
      `/profile` selesai lewat PR #297 lalu tiga slider form konsep
-     `/admin/concepts` selesai lewat PR #298 (lihat Riwayat); kandidat
-     berikutnya menghubungkan label enam field teks form konsep yang sama
-     (lihat Tugas berikutnya), lalu slider serupa `admin/psychometrics.tsx`
+     `/admin/concepts` selesai lewat PR #298 (lihat Riwayat); label enam
+     field teks form konsep yang sama selesai lewat PR #<n>, lalu kandidat
+     berikutnya slider serupa `admin/psychometrics.tsx`
      (~634, satu template per domain di seksi **Save Scores**, saudaranya
-     `<span>`) dan `admin/states.tsx` (~388, **Mastery Level**), sedangkan
+     `<span>`; lihat Tugas berikutnya) dan `admin/states.tsx` (~388,
+     **Mastery Level**), sedangkan
      **View in Graph**
      `data-entry.tsx` (~684) bersarang di dalam `<motion.button>` (nested
      interactive) dan dikecualikan sampai ada keputusan desain.
@@ -365,12 +350,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
    Kandidat berikutnya: label terhubung enam field form konsep
-   `/admin/concepts` (lihat Tugas berikutnya).
+   `/admin/concepts` sudah selesai (PR #<n>); selanjutnya nama aksesibel
+   slider skor domain `/admin/psychometrics` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #<n> — **Enam field teks form konsep `/admin/concepts`
+  dihubungkan ke label terlihatnya** — field **Concept ID** (~316), **Name**
+  (~331), **Domain** (~347), **Subdomain** (~363), **Description** (~375), dan
+  **Tags** (~445) di `src/routes/admin/concepts.tsx` kini memakai satu objek
+  `const ids = { conceptId: useId(), name: useId(), domain: useId(),
+  subdomain: useId(), description: useId(), tags: useId() };` tepat sesudah
+  `filterSelectId`; setiap `<label className="form-label">` mendapat
+  `htmlFor={ids.x}` sebagai atribut pertama dan setiap field mendapat
+  `id={ids.x}` sebagai atribut pertama (input Concept ID/Name/Subdomain/Tags,
+  select Domain, textarea Description), jadi pembaca layar mengumumkan nama
+  bidang dan mengeklik label memfokuskan field (WCAG 1.3.1/4.1.2), pola rumah
+  `admin/questions.tsx`. `value`/`onChange`/`required`/`disabled`/`className`/
+  placeholder, label terlihat termasuk `*`, struktur form/grid, tiga slider
+  PR #298, label + select filter (`filterSelectId`), tombol, dan copy tetap;
+  tanpa `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru; kontrak
+  Michi tidak disentuh. Hitungan berkas: `htmlFor` 7, `id=` 7, `useId()` 7,
+  `aria-label=` 7, `type="range"` 3, `<input` 7, `type="button"` 7,
+  `type="submit"` 1, `aria-busy` 2, `aria-live` 2, `disabled=` 4. Test baru
+  `tests/admin-concepts-form-field-labels.test.ts` (penjaga statis);
+  `tests/admin-concepts-slider-labels.test.ts` mengganti penjaga "field lain
+  tanpa wiring" menjadi "field lain berlabel `<label htmlFor>` tanpa
+  `aria-label`" serta `htmlFor`/` id=` 1 → 7;
+  `tests/admin-concepts-domain-filter-label.test.ts` hanya menyesuaikan
+  `useId()` 1 → 7, `<label htmlFor=` 1 → 7, dan `htmlFor` 1 → 7. Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-05: PR #298 — **Nama aksesibel untuk tiga slider rentang form
   konsep `/admin/concepts`** — slider **Difficulty** (~389), **Cognitive
