@@ -184,7 +184,7 @@ describe('StudyToday: the existing snooze UI and flows stay intact', () => {
       'the summary helper call stays',
     );
     assert.ok(
-      summary.includes('<Link to="/gaps" className="font-medium text-primary underline underline-offset-2">'),
+      summary.includes('<Link to="/gaps" className="font-medium text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary">'),
       'the See snoozed reviews link stays',
     );
     assert.ok(summary.includes('See snoozed reviews'), 'the see-link label stays');
