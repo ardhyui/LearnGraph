@@ -197,11 +197,11 @@ describe('auth pages: the file counts stay locked', () => {
   });
 
   it('matches the two reset-password file-wide counts', () => {
-    assert.equal(count(forgot, /focus-visible/g), 2, 'one focus pair on the submit button');
+    assert.equal(count(forgot, /focus-visible/g), 4, 'the submit button and footer link each carry a focus pair');
     assert.equal(count(forgot, /<button/g), 1, 'the submit button stays alone');
     assert.equal(count(forgot, /type="submit"/g), 1, 'one submit button stays');
     assert.equal(count(forgot, /role=/g), 3, 'the sent status, form alert and pending status stay');
-    assert.equal(count(reset, /focus-visible/g), 2, 'one focus pair on the submit button');
+    assert.equal(count(reset, /focus-visible/g), 6, 'the submit button and both reset links each carry a focus pair');
     assert.equal(count(reset, /<button/g), 1, 'the submit button stays alone');
     assert.equal(count(reset, /type="submit"/g), 1, 'one submit button stays');
     assert.equal(

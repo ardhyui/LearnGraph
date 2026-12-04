@@ -88,7 +88,7 @@ function ForgotPasswordPage() {
           </form>
         )}
         <p className="mt-6 text-center text-sm">
-          <Link to="/sign-in" className="font-medium text-foreground hover:underline">
+          <Link to="/sign-in" className="font-medium text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-primary">
             Back to sign in
           </Link>
         </p>
