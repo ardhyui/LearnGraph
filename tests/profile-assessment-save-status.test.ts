@@ -193,7 +193,7 @@ describe('/profile: existing notices and flows stay intact', () => {
   });
 
   it('adds no extra aria-label, aria-labelledby or aria-atomic', () => {
-    assert.equal(count(page, /aria-label=/g), 4, 'the four existing labels stay');
+    assert.equal(count(page, /aria-label=/g), 7, 'the four existing labels plus the three slider names stay');
     assert.equal(count(page, /aria-labelledby=/g), 3, 'the three existing labelledby usages stay');
     assert.equal(count(page, /aria-atomic=/g), 0);
   });

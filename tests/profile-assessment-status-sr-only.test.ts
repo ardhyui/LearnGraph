@@ -161,7 +161,7 @@ describe('/profile assessment status: existing contract unchanged', () => {
     assert.equal(count(page, /aria-live/g), 3, 'no live region is added');
     assert.equal(count(page, /<button/g), 20, 'no button is added');
     assert.equal(count(page, /role=/g), 10, 'no role is added');
-    assert.equal(count(page, /aria-label=/g), 4, 'no label is added');
+    assert.equal(count(page, /aria-label=/g), 7, 'no label beyond the three slider names is added');
     assert.equal(count(page, /aria-pressed/g), 7, 'no toggle state is added');
     assert.equal(count(page, /aria-expanded/g), 1, 'no expansion is added');
     assert.equal(count(page, /disabled=/g), 9, 'no disabled gate is added');
