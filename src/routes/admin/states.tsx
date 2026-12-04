@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -69,6 +69,7 @@ function StatesPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [filterUser, setFilterUser] = useState('');
   const [filterConcept, setFilterConcept] = useState('');
+  const ids = { filterLearner: useId(), filterConcept: useId(), learner: useId(), concept: useId(), bloomLevel: useId() };
 
   // Fetch all knowledge states
   const fetchStates = useCallback(async () => {
@@ -276,8 +277,9 @@ function StatesPage() {
 
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <label className="text-sm text-muted-foreground">Learner:</label>
+                <label htmlFor={ids.filterLearner} className="text-sm text-muted-foreground">Learner:</label>
                 <select
+                  id={ids.filterLearner}
                   value={filterUser}
                   onChange={(e) => setFilterUser(e.target.value)}
                   className="form-input py-2 min-w-[160px]"
@@ -292,8 +294,9 @@ function StatesPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <label className="text-sm text-muted-foreground">Concept:</label>
+                <label htmlFor={ids.filterConcept} className="text-sm text-muted-foreground">Concept:</label>
                 <select
+                  id={ids.filterConcept}
                   value={filterConcept}
                   onChange={(e) => setFilterConcept(e.target.value)}
                   className="form-input py-2 min-w-[160px]"
@@ -335,10 +338,11 @@ function StatesPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="form-label">
+                      <label htmlFor={ids.learner} className="form-label">
                         Learner <span className="text-destructive">*</span>
                       </label>
                       <select
+                        id={ids.learner}
                         value={formData.userId}
                         onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
                         required
@@ -354,10 +358,11 @@ function StatesPage() {
                     </div>
 
                     <div>
-                      <label className="form-label">
+                      <label htmlFor={ids.concept} className="form-label">
                         Concept <span className="text-destructive">*</span>
                       </label>
                       <select
+                        id={ids.concept}
                         value={formData.conceptId}
                         onChange={(e) => setFormData({ ...formData, conceptId: e.target.value })}
                         required
@@ -401,8 +406,9 @@ function StatesPage() {
                   </div>
 
                   <div>
-                    <label className="form-label">Bloom Level</label>
+                    <label htmlFor={ids.bloomLevel} className="form-label">Bloom Level</label>
                     <select
+                      id={ids.bloomLevel}
                       value={formData.bloomLevel}
                       onChange={(e) => setFormData({ ...formData, bloomLevel: e.target.value })}
                       className="form-input"
