@@ -1,72 +1,64 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard tautan daftar isi **Table of
-Contents** halaman `/about` selesai lewat PR #292; berikutnya: fokus keyboard
-tiga tautan quick actions halaman `/status`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard tiga tautan quick actions
+halaman `/status` selesai lewat PR #293; berikutnya: fokus keyboard tautan
+**Set up my learning plan** halaman `/profile`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tautan
-quick actions halaman `/status`** `src/routes/status.tsx`. Audit 2026-12-04
-(setelah PR #292): blok `{/* Quick Actions */}` (~591) merender tiga `<a>`
-literal (bukan `<Link>`) yang hanya mengandalkan outline bawaan peramban —
-`src/styles.css` tidak punya aturan `:focus-visible` global — sementara
-satu-satunya tombol halaman ini (**Refresh**, PR #230) sudah memakai pasangan
-fokus. Ketiganya:
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tautan Set up my
+learning plan halaman `/profile`** `src/routes/profile.tsx`. Audit 2026-12-04
+(setelah PR #293): berkas itu memuat tepat satu `<Link>` — **Set up my
+learning plan** (~830) di dalam kartu empty state `{hasNoUsers && (...)}`
+**No learner yet** — dan tautan itu masih hanya mengandalkan outline bawaan
+peramban, sementara `src/styles.css` tidak punya aturan `:focus-visible`
+global dan seluruh 49 kelas fokus berkas ini sudah dipakai 20 `<button>` +
+tiga `<motion.button>` + `<summary>`. Tautan persis:
 
-1. **Run Functional Tests** (~593), `href="/tests"`, ikon `<Activity
-   size={16} aria-hidden="true" />`, kelas literal persis `flex items-center
-   gap-2 px-4 py-2 rounded-xl bg-blue-500/10 text-blue-600
-   dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20
-   transition-colors`.
-2. **View Gap Analysis** (~600), `href="/gaps"`, ikon `<AlertTriangle
-   size={16} aria-hidden="true" />`, kelas literal persis `flex items-center
-   gap-2 px-4 py-2 rounded-xl bg-amber-500/10 text-amber-600
-   dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20
-   transition-colors`.
-3. **View Recommendations** (~607), `href="/recommendations"`, ikon
-   `<Sparkles size={16} aria-hidden="true" />`, kelas literal persis `flex
-   items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10
-   text-purple-600 dark:text-purple-400 border border-purple-500/20
-   hover:bg-purple-500/20 transition-colors`.
+- `type` bukan atribut (ini `<Link>`), `to="/"`, label **Set up my learning
+  plan**, kelas literal persis `inline-flex min-h-10 items-center rounded-lg
+  bg-amber-500 px-4 py-2 font-medium text-white hover:bg-amber-600
+  transition-colors`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** ketiga kelas literal (tanpa menghapus/mengurutkan ulang kelas
+   **akhir** kelas literal tautan (tanpa menghapus/mengurutkan ulang kelas
    lama, tanpa `focus:outline-none`).
-2. Jangan mengubah `href`, label, ikon `aria-hidden` + `size={16}`, blok
-   **Quick Actions**, kartu status, tombol **Refresh**, copy, atau struktur
-   halaman lain.
+2. Jangan mengubah `to="/"`, label, heading **No learner yet**, ikon
+   `AlertCircle` (`aria-hidden`), paragraf "Set up your learning plan first —
+   it takes less than a minute.", kartu `glass-card`, atau tombol/tautan lain.
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `status.tsx` `focus-visible` 8 (2 lama + 6 baru), `<a` 3, `<Link` 0,
-`<button` 1, `type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 1.
+Setelah: `focus-visible` 51 (49 lama + 2 baru), `<Link` 1, `<a` 0, `<button`
+20, `<motion.button` 3, `type="button"` 23, `aria-busy` 6, `aria-live` 3,
+`aria-pressed` 7, `disabled=` 9.
 
 Rancangan:
 
-1. Ubah tiga `className` literal.
-2. **Test** — buat `tests/status-quick-actions-link-focus.test.ts` (penjaga
-   statis: ketiga tautan memuat kelas persis yang berakhir pasangan fokus dan
-   masing-masing tepat satu atribut kelas tanpa `focus:outline-none`,
-   `href`/label/ikon utuh, tombol **Refresh** yang sudah berfokus tidak
-   berubah, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/status-refresh-focus.test.ts` hanya menyesuaikan penjaga hitungan
-   `focus-visible` 2 → 8 (baris ~104); `tests/status-a11y.test.ts` dan
-   `tests/status-refresh-status.test.ts` tidak mengunci tautan quick actions
-   dan tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada quick
-   actions); penjaga baris smoke 2758 tetap.
+1. Ubah satu kelas literal tautan.
+2. **Test** — buat `tests/profile-setup-plan-link-focus.test.ts` (penjaga
+   statis: tautan memuat kelas persis yang berakhir pasangan fokus dan tepat
+   satu atribut kelas tanpa `focus:outline-none`, `to="/"`/label/heading/
+   paragraf/ikon utuh, kartu empty state dan tombol/tautan lain yang sudah
+   berfokus tidak berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Lima test penjaga
+   hitungan `focus-visible` 49 → 51: `tests/profile-assessment-button-focus.test.ts`,
+   `tests/profile-assessment-status-sr-only.test.ts`,
+   `tests/profile-icon-aria-hidden.test.ts`,
+   `tests/profile-motion-button-focus.test.ts`, dan
+   `tests/profile-remaining-button-focus.test.ts`; `tests/profile-quiz-toggles.test.ts`
+   dan `tests/profile.test.ts` tidak mengunci hitungan fokus dan tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada empty state
+   `/profile`); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `/home` seperti `$HOME/.cache/learngraph-ci-tmp-<nama-sesi>`,
 bukan `/home` itu sendiri dan bukan tmpfs `/tmp` — lihat Catatan lingkungan;
-pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel — PR #292
-memakai 9851/9853, dan proses `vite dev` yatim dari CI sesi terputus masih
-memakai 9841; lint 0 warning); commit bahasa Indonesia `feat:`.
+pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel; lint
+0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -348,6 +340,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #293 — **Fokus keyboard pada tiga tautan quick actions
+  halaman `/status`** — ketiga `<a>` literal di blok `{/* Quick Actions */}`
+  `src/routes/status.tsx` (~593/~600/~607: **Run Functional Tests**,
+  **View Gap Analysis**, **View Recommendations**) kini mengakhiri kelas
+  literalnya dengan `focus-visible:outline-2 focus-visible:outline-primary`
+  (kelas lama utuh, tanpa `focus:outline-none`), jadi pengguna keyboard
+  melihat indikator fokus saat menekan Tab ke pintasan itu — `src/styles.css`
+  tidak punya aturan `:focus-visible` global dan satu-satunya tombol halaman
+  ini (**Refresh**, PR #230) sudah berfokus. `href` (`/tests`/`/gaps`/
+  `/recommendations`), label, ikon `Activity`/`AlertTriangle`/`Sparkles`
+  (`size={16}` + `aria-hidden`), pembungkus `<div className="mt-8 flex
+  flex-wrap gap-4">`, urutan tautan, tombol **Refresh**
+  (`type="button"`/`onClick={fetchStatus}`/`disabled={loading}`/`aria-busy=
+  {loading}`), kartu status, baris `role="status"`, interval 30 detik, dan
+  copy tetap. Hitungan berkas sesudah: `focus-visible` 8 (2 lama + 6 baru),
+  `<a` 3, `<Link` 0, `<button` 1, `type="button"` 1, `aria-busy` 1,
+  `aria-live` 1, `disabled=` 1. Test baru
+  `tests/status-quick-actions-link-focus.test.ts` (penjaga statis kelas
+  persis + urutan atribut, `href`/label/ikon, urutan tautan, tombol Refresh
+  yang sudah berfokus, hitungan, tanpa jalur data baru);
+  `tests/status-refresh-focus.test.ts` hanya menyesuaikan penjaga hitungan
+  `focus-visible` 2 → 8. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-04: PR #292 — **Fokus keyboard pada tautan daftar isi (Table of
   Contents) halaman `/about`** — template kelas literal `<a
