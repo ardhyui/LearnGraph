@@ -636,6 +636,7 @@ function PsychometricsPage() {
                                       max="100"
                                       value={currentScore}
                                       onChange={(e) => handleScoreChange(domain, parseInt(e.target.value))}
+                                      aria-label={`${getDomainName(domain)} score`}
                                       className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500"
                                     />
                                     <div className="flex gap-2 text-xs text-muted-foreground w-48">

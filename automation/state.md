@@ -1,63 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (label enam field teks form konsep
-`/admin/concepts` — Concept ID/Name/Domain/Subdomain/Description/Tags —
-terhubung lewat `useId` + `htmlFor` + `id`, PR #301; berikutnya: nama
-aksesibel slider skor domain `/admin/psychometrics`)
+Terakhir diperbarui: 2026-12-05 (nama aksesibel slider skor domain
+`/admin/psychometrics` lewat `aria-label` dinamis, PR #<isi-setelah-PR>;
+berikutnya: nama aksesibel slider **Mastery Level** `/admin/states`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **nama aksesibel untuk slider skor domain
-`/admin/psychometrics`** `src/routes/admin/psychometrics.tsx`. Audit 2026-12-05
-(setelah PR #301): satu-satunya `<input type="range">` di berkas (~633, di
-dalam `domains.map` seksi **Save Scores**, dirender sekali per domain) hanya
-mengandalkan `<span className="font-medium text-foreground">{getDomainName(domain)}</span>`
-saudara yang tidak terhubung (tanpa `<label htmlFor>`, `id`, atau `aria-label`),
-sehingga pembaca layar mengumumkan "slider" tanpa nama domain (WCAG 4.1.2).
+Poles aksesibilitas terlihat admin: **nama aksesibel untuk slider Mastery
+Level `/admin/states`** `src/routes/admin/states.tsx`. Audit 2026-12-05
+(setelah PR #<isi-setelah-PR>): satu-satunya `<input>` di berkas (~387,
+`type="range"`, di form **Track Knowledge State**) hanya mengandalkan
+`<label className="form-label">` saudara yang tidak terhubung (tanpa
+`htmlFor`, input tanpa `id`/`aria-label`), sehingga pembaca layar mengumumkan
+"slider" tanpa nama bidang (WCAG 4.1.2).
 
-1. **Slider skor domain** (~633), `type="range"`, `min="0"`, `max="100"`,
-   `value={currentScore}`,
-   `onChange={(e) => handleScoreChange(domain, parseInt(e.target.value))}`,
-   kelas literal persis `flex-1 h-2 bg-muted rounded-lg appearance-none
-   cursor-pointer accent-pink-500`.
+1. **Slider Mastery Level** (~387), `type="range"`, `min="0"`, `max="100"`,
+   `value={formData.mastery}`,
+   `onChange={(e) => setFormData({ ...formData, mastery: parseInt(e.target.value) })}`,
+   kelas literal persis `w-full h-2 bg-muted rounded-lg appearance-none
+   cursor-pointer accent-amber-500`.
 
 Aturan:
 
-1. Tambahkan tepat satu `aria-label={`${getDomainName(domain)} score`}`
-   sesudah `onChange` dan sebelum `className` (posisi rumah label input, pola
-   PR #297/#<n>); `getDomainName` sudah ada di scope `domains.map` (dipakai
-   `<span>` nama domain dan `title` titik skor).
+1. Tambahkan tepat satu `aria-label="Mastery level"` sesudah `onChange` dan
+   sebelum `className` (posisi rumah label input, pola PR #297/#298/#299).
+   Nilai persentase sudah diumumkan slider itu sendiri, jadi label statis
+   cukup; jangan menyalin teks dinamis `Mastery Level: {formData.mastery}%`
+   ke `aria-label`.
 2. Jangan menambah/mengubah `type`/`min`/`max`/`value`/`onChange`/`className`,
    tambah `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/`tabIndex`, atau ubah
-   teks `<span>`/metadata (`description`, `scoreInterpretation.low/high`,
-   `educationalRelevance`), struktur kartu, lima tombol, dan copy.
+   `<label className="form-label">` + badge `getMasteryBadgeStyle`/
+   `getMasteryLabel`, teks `0% (No Knowledge)`/`100% (Mastered)`, select
+   Concept/Bloom, form, tabel, tombol, dan copy.
 3. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
    `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `aria-label=` 3 (2 lama + 1 baru), `type="range"` 1, `<input` 1,
-`htmlFor` 0, `id=` 0, `type="button"` 5, `type="submit"` 0, `aria-busy` 2,
-`aria-live` 1, `disabled=` 2. Slider **Mastery Level**
-`src/routes/admin/states.tsx` (~388) tetap kandidat setelah ini.
+Setelah: `aria-label=` 4 (3 lama tombol ikon-only + 1 baru), `type="range"` 1,
+`<input` 1, `htmlFor` 0, `id=` 0, `type="button"` 6, `type="submit"` 1,
+`aria-busy` 2, `aria-live` 2, `disabled=` 4.
 
 Rancangan:
 
 1. Ubah satu tag slider.
-2. **Test** — buat `tests/admin-psychometrics-range-slider-labels.test.ts`
-   (penjaga statis: tepat satu `<input type="range">`, memuat tepat satu
-   `aria-label` dengan ekspresi persis di antara `onChange` dan `className`,
-   ekspresi itu muncul tepat sekali di berkas, inti
-   `type`/`min`/`max`/`value`/`onChange`/`className` utuh, teks nama domain
-   dan metadata tetap, tanpa `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/
-   `tabIndex`, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. **Test penjaga hitungan** — sesuaikan `aria-label=` 2 → 3 di
-   `tests/admin-psychometrics-accordion-a11y.test.ts`,
-   `tests/admin-psychometrics-banner-close-aria.test.ts` (dua penjaga),
-   `tests/admin-psychometrics-button-focus.test.ts`,
-   `tests/admin-psychometrics-icon-aria-hidden.test.ts`, dan
-   `tests/psychometrics-save-status.test.ts`.
-4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa nama aksesibel
-   slider); penjaga baris smoke 2758 tetap.
+2. **Test** — buat `tests/admin-states-range-slider-labels.test.ts` (penjaga
+   statis: tepat satu `<input>` dan satu `<input type="range">`, slider memuat
+   tepat satu `aria-label="Mastery level"` di antara `onChange` dan
+   `className`, teks itu muncul tepat sekali di berkas, inti
+   `type`/`min`/`max`/`value`/`onChange`/`className` utuh, label terlihat +
+   badge + teks 0%/100% + select Concept/Bloom tetap, tanpa
+   `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/`tabIndex`, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+3. **Test penjaga hitungan** — sesuaikan `aria-label=` 3 → 4 di
+   `tests/admin-states-button-focus.test.ts`,
+   `tests/admin-states-icon-aria-hidden.test.ts`,
+   `tests/admin-states-icon-button-aria.test.ts`,
+   `tests/knowledge-state-delete-status.test.ts`, dan
+   `tests/knowledge-state-save-status.test.ts`.
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/states` dan
+   tidak memeriksa nama aksesibel slider); penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -349,14 +349,36 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dashboard `src/routes/index.tsx` (PR #289), serta dua tautan **How your
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
-   Kandidat berikutnya: label terhubung enam field form konsep
-   `/admin/concepts` sudah selesai (PR #301); selanjutnya nama aksesibel
-   slider skor domain `/admin/psychometrics` (lihat Tugas berikutnya).
+   Kandidat berikutnya: slider skor domain `/admin/psychometrics` sudah
+   selesai (PR #<isi-setelah-PR>); selanjutnya nama aksesibel slider
+   **Mastery Level** `/admin/states` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #<isi-setelah-PR> — **Nama aksesibel slider skor domain
+  `/admin/psychometrics`** — satu-satunya `<input type="range">` (~633, di
+  dalam `domains.map` seksi **Save Scores**) di
+  `src/routes/admin/psychometrics.tsx` kini membawa tepat satu
+  `aria-label={`${getDomainName(domain)} score`}` di antara `onChange` dan
+  `className`, jadi pembaca layar mengumumkan "slider" bersama nama domain
+  yang sudah terlihat (WCAG 4.1.2). `type`/`min`/`max`/`value`/`onChange`/
+  `className`, nama domain `<span>`, metadata (`description`,
+  `scoreInterpretation.low/high`, `educationalRelevance`), lima tombol, dan
+  copy tetap; tanpa `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/`tabIndex`
+  baru. Hitungan berkas: `aria-label=` 3 (2 tombol tutup banner + slider),
+  `type="range"` 1, `<input` 1, `htmlFor` 0, `id=` 0, `type="button"` 5,
+  `type="submit"` 0, `aria-busy` 2, `aria-live` 1, `disabled=` 2. Test baru
+  `tests/admin-psychometrics-range-slider-labels.test.ts` (penjaga statis
+  ekspresi persis + posisi, inti slider, metadata, hitungan, tanpa jalur data
+  baru); lima test penjaga hitungan hanya menyesuaikan `aria-label=` 2 → 3
+  (`admin-psychometrics-accordion-a11y`, `admin-psychometrics-banner-close-aria`
+  dua penjaga, `admin-psychometrics-button-focus`,
+  `admin-psychometrics-icon-aria-hidden`, `psychometrics-save-status`). Tanpa
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-05: PR #301 — **Enam field teks form konsep `/admin/concepts`
   dihubungkan ke label terlihatnya** — field **Concept ID** (~316), **Name**
