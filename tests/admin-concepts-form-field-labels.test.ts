@@ -127,7 +127,7 @@ describe('/admin/concepts: one ids block keeps the six form fields named', () =>
   });
 
   it('declares one ids object right after filterSelectId with six useId calls', () => {
-    const block = page.match(/const ids = \{[\s\S]*?\n  \};/);
+    const block = page.match(/const ids = \{[\s\S]*?\n {2}\};/);
     assert.ok(block, 'the ids object is declared');
     const body = block[0];
     for (const key of ['conceptId', 'name', 'domain', 'subdomain', 'description', 'tags']) {
