@@ -1,14 +1,14 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-05 (nama aksesibel slider skor domain
-`/admin/psychometrics` lewat `aria-label` dinamis, PR #<isi-setelah-PR>;
+`/admin/psychometrics` lewat `aria-label` dinamis, PR #302;
 berikutnya: nama aksesibel slider **Mastery Level** `/admin/states`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **nama aksesibel untuk slider Mastery
 Level `/admin/states`** `src/routes/admin/states.tsx`. Audit 2026-12-05
-(setelah PR #<isi-setelah-PR>): satu-satunya `<input>` di berkas (~387,
+(setelah PR #302): satu-satunya `<input>` di berkas (~387,
 `type="range"`, di form **Track Knowledge State**) hanya mengandalkan
 `<label className="form-label">` saudara yang tidak terhubung (tanpa
 `htmlFor`, input tanpa `id`/`aria-label`), sehingga pembaca layar mengumumkan
@@ -350,7 +350,7 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
    Kandidat berikutnya: slider skor domain `/admin/psychometrics` sudah
-   selesai (PR #<isi-setelah-PR>); selanjutnya nama aksesibel slider
+   selesai (PR #302); selanjutnya nama aksesibel slider
    **Mastery Level** `/admin/states` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
@@ -358,7 +358,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-05: PR #<isi-setelah-PR> — **Nama aksesibel slider skor domain
+- 2026-12-05: PR #302 — **Nama aksesibel slider skor domain
   `/admin/psychometrics`** — satu-satunya `<input type="range">` (~633, di
   dalam `domains.map` seksi **Save Scores**) di
   `src/routes/admin/psychometrics.tsx` kini membawa tepat satu
