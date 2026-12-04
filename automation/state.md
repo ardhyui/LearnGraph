@@ -1,60 +1,65 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (progress bar "Concepts mastered" kartu
-**Today** `StudyToday.tsx` mengumumkan jumlah konsep yang dikuasai ke pembaca
-layar lewat `aria-valuetext` `masteredLine`; berikutnya: fokus keyboard tujuh
-tautan teks `StudyToday.tsx` yang belum punya pasangan fokus)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard tujuh tautan teks kartu
+**Today** `StudyToday.tsx` selesai lewat PR #287; berikutnya: fokus keyboard
+tujuh tautan halaman pelajaran `/learn/$conceptId`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tujuh tautan teks
-`src/components/StudyToday.tsx`** yang belum punya pasangan `focus-visible`.
-Audit 2026-12-04: berkas ini punya sembilan `<Link>`, dua sudah memakai pasangan
-fokus (**Continue your last lesson** ~991 dan tautan **Most reviewed this
-week** ~1052 — jangan disentuh), tujuh sisanya hanya mengandalkan outline bawaan
-peramban:
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tujuh tautan
+`src/routes/learn.$conceptId.tsx`** yang belum punya pasangan `focus-visible`.
+Audit 2026-12-04 (setelah PR #287): berkas halaman pelajaran ini memuat enam
+`<Link>` dan satu `<a>` yang semuanya hanya mengandalkan outline bawaan
+peramban, sementara `src/styles.css` tidak punya aturan `:focus-visible`
+global; tiga tombol serta select learner sudah memakai pasangan fokus
+(PR #235) — jangan disentuh.
 
-1. **See snoozed reviews** (~788), `to="/gaps"`, kelas literal persis
-   `font-medium text-primary underline underline-offset-2`.
-2. **Add your first concept** (~838), `to="/admin/concepts"`, kelas literal
+1. **Back to Today** di atas artikel (~177), `to="/"`, kelas literal persis
+   `inline-flex items-center gap-1 text-sm font-medium text-primary
+   hover:underline`.
+2. **dashboard** di empty state tanpa learner (~191), `to="/"`, kelas literal
    persis `font-medium text-primary underline`.
-3. **full learning path** (~849), `to="/recommendations"`, kelas literal persis
+3. tautan prasyarat **Builds on** (~286), `to="/learn/$conceptId"` +
+   `params={{ conceptId: p.conceptId }}`, kelas literal persis
+   `inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1
+   hover:bg-primary/5`.
+4. tautan materi eksternal `<a>` (~370), `href={item.url}`,
+   `target="_blank" rel="noopener noreferrer"`, kelas literal persis
+   `mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary
+   underline`.
+5. **open the Japanese page** (~424), `to="/japanese"`, kelas literal persis
    `font-medium text-primary underline`.
-4. **Open the lesson page/Open the lesson (N min)** (~876),
-   `to="/learn/$conceptId"` + `params`, kelas literal persis
-   `mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary
-   hover:underline`.
-5. **Why these? See the full learning path** (~934), `to="/recommendations"`,
-   kelas literal persis `mt-2 inline-flex items-center gap-1 text-xs
-   font-medium text-primary hover:underline`.
-6. **Review/Learn {step.name}** di kartu sesi (~1154),
-   `to="/learn/$conceptId"` + `params`, kelas literal persis
-   `font-medium text-foreground underline-offset-2 hover:text-primary
-   hover:underline`.
-7. **open the Japanese page** (~1183), `to="/japanese"`, kelas literal persis
-   `font-medium text-primary underline`.
+6. **Back to Today** di `<nav aria-label="Next step">` (~466), `to="/"`,
+   kelas literal persis `text-sm font-medium text-primary hover:underline`.
+7. **Next: {lesson.next.name}** (~470), `to="/learn/$conceptId"` +
+   `params={{ conceptId: lesson.next.conceptId }}`, kelas literal persis
+   `inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5
+   text-sm font-medium text-foreground hover:bg-primary/10`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
    **akhir** kelas literal ketujuh tautan (tanpa menghapus/mengurutkan ulang
    kelas lama, tanpa menambah `focus:outline-none`).
-2. Jangan mengubah `to`/`params`, label/teks, `sr-only` penyerta, ikon
-   `aria-hidden`, handler, kondisi render, atau struktur; jangan menyentuh
-   kedua tautan yang sudah berfokus.
+2. Jangan mengubah `to`/`params`/`href`/`target`/`rel`, label, `sr-only`
+   penyerta, ikon `aria-hidden`, handler, kondisi render, atau struktur; jangan
+   menyentuh ketiga tombol dan select learner yang sudah berfokus.
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `focus-visible` 37 (23 lama + 14 baru), `<Link` 9, `aria-valuetext` 1,
-`role="progressbar"` 1.
+Setelah: `focus-visible` 26 (12 lama + 14 baru), `<Link` 6, `<a` 1,
+`<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live` 2, `disabled=` 2.
 
 Rancangan:
 
 1. Ubah tujuh `className` literal.
-2. **Test** — buat `tests/study-today-link-focus.test.ts` (penjaga statis:
-   ketujuh tautan memuat kelas persis yang berakhir pasangan fokus dan
-   masing-masing tepat sekali, kedua tautan berfokus lama tidak berubah,
-   `to`/`params`/label/`sr-only`/ikon utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. **Test** — buat `tests/learn-lesson-link-focus.test.ts` (penjaga statis:
+   ketujuh tautan memuat kelas persis yang berakhir pasangan fokus, masing-
+   masing satu atribut kelas dan dua kelas fokus, `to`/`params`/`href`/
+   `target`/`rel`/label/`sr-only`/ikon utuh, ketiga tombol dan select learner
+   yang sudah berfokus tidak berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Periksa test lama yang
+   mengunci literal kelas tautan berkas ini dan sesuaikan hanya literal yang
+   memang berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada tautan ini);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -62,7 +67,7 @@ Rancangan:
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=$HOME/.cache/
 learngraph-ci-tmp`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi
-paralel — PR #285 memakai 9891/9893; lint 0 warning); commit bahasa Indonesia
+paralel — PR #287 memakai 9931/9933; lint 0 warning); commit bahasa Indonesia
 `feat:`.
 
 ## Catatan lingkungan
@@ -226,12 +231,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      (`BarChart3` ~135) berada di dalam pembungkus gradien yang sudah
      `aria-hidden` — tidak perlu diubah. Jangan mengulang
      `/recommendations` dan `/gaps` (ikon literalnya sudah seluruhnya
-     tersembunyi); `/domains` tertutup 11/11 lewat PR #284. Kandidat
-     perilaku berikutnya: progress bar kartu **Today**
-     `src/components/StudyToday.tsx` (~632) tanpa `aria-valuetext` —
-     pembaca layar hanya mendengar persen mentah, padahal baris
-     terlihatnya bilang "X of Y concepts mastered" (lihat Tugas
-     berikutnya; cermin PR `LearningOverview`).
+     tersembunyi); `/domains` tertutup 11/11 lewat PR #284. Progress bar
+     kartu **Today** `src/components/StudyToday.tsx` (~632) selesai lewat
+     PR #286 (`aria-valuetext`), dan tujuh tautan teks kartu yang sama
+     selesai lewat PR #287. Kandidat berikutnya: tujuh tautan halaman
+     pelajaran `src/routes/learn.$conceptId.tsx` — lihat Tugas berikutnya.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -308,13 +312,36 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    **My learning** `LearningOverview.tsx` (PR #236), empat tombol
    literal `admin/questions.tsx` (PR #237), serta dua tombol per-item
    **Edit**/**Delete** `admin/content.tsx` (PR #238).
-   Kandidat berikutnya: tombol **Keep my account** `DeleteAccount.tsx`
+   Kandidat berikutnya: tujuh tautan halaman pelajaran `learn.$conceptId`
    (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #287 — **Fokus keyboard pada tujuh tautan teks kartu
+  **Today** `StudyToday.tsx`** — **See snoozed reviews** (~788), **Add your
+  first concept** (~838), **full learning path** (~849), **Open the lesson
+  page/Open the lesson (N min)** (~876), **Why these? See the full learning
+  path** (~934), **Review/Learn {step.name}** (~1154), dan **open the Japanese
+  page** (~1183) kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-2 focus-visible:outline-primary`, jadi pengguna
+  keyboard melihat indikator fokus saat menekan Tab melalui kartu Today. Kedua
+  tautan yang sudah berfokus (**Continue your last lesson** ~991 dan chip
+  **Most reviewed this week** ~1052) tidak disentuh. Destinasi
+  (`/gaps`/`/admin/concepts`/`/recommendations`/`/learn/$conceptId` dua
+  kali/`/japanese`), `params`, label/kondisional, `sr-only`, ikon `aria-hidden`,
+  handler, dan kondisi render tetap; tanpa `focus:outline-none`,
+  atribut/state/handler/query/RPC/migrasi/dependensi baru. Hitungan berkas:
+  `focus-visible` 37, `<Link` 9, `aria-valuetext` 1, `role="progressbar"` 1.
+  Test baru `tests/study-today-link-focus.test.ts` (penjaga statis kelas
+  persis + atribut/destinasi, kedua tautan lama, hitungan, tanpa jalur data
+  baru); `tests/study-today-unsnooze-status.test.ts` hanya menyesuaikan
+  literal kelas **See snoozed reviews**. Tanpa cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run
+  ci` utuh hijau sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp`;
+  `CI_PORT=9931 CI_PREVIEW_PORT=9933`).
 
 - 2026-12-04: PR #286 — **Progress bar "Concepts mastered" kartu **Today**
   mengumumkan jumlah konsep yang dikuasai ke pembaca layar lewat
