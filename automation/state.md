@@ -1,63 +1,56 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard dua tautan **How your data
-is handled** panel **Connect an AI assistant** dan **Your account**
-`/profile` selesai lewat PR #290; berikutnya: fokus keyboard tiga tautan
-auth **Back to sign in** `/forgot-password` serta **Ask for a new one** dan
-**Sign in** `/reset-password`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard tiga tautan footer halaman
+password `/forgot-password` dan `/reset-password` selesai lewat PR #291;
+berikutnya: fokus keyboard tautan daftar isi **Table of Contents** halaman
+`/about`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tautan auth
-`/forgot-password` dan `/reset-password`** — tautan **Back to sign in**
-`src/routes/forgot-password.tsx` (~91, satu-satunya `<Link>`, footer
-`<p className="mt-6 text-center text-sm">` di bawah form/konfirmasi), tautan
-**Ask for a new one** `src/routes/reset-password.tsx` (~51, dalam paragraf
-`role="alert"` "This reset link is not valid any more…"), dan tautan
-**Sign in** `reset-password.tsx` (~59, dalam paragraf `role="status"`
-"Your password is changed…"). Audit 2026-12-04 (setelah PR #290): ketiga
-tautan hanya mengandalkan outline bawaan peramban — kelas literal
-`font-medium text-foreground hover:underline` (Back to sign in) dan
-`font-medium text-primary underline` (dua tautan reset) — sementara
-`src/styles.css` tidak punya aturan `:focus-visible` global dan kedua tombol
-submit serta semua input (`form-input`/`btn` memberi `focus:ring`) sudah
-berfokus. Tautan auth `/sign-in` sudah selesai (PR #216) — jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tautan daftar isi
+(Table of Contents) halaman `/about`** `src/routes/about.tsx` (~158). Audit
+2026-12-04 (setelah PR #291): komponen `TableOfContents` merender satu `<a
+href={`#${section.id}`} className="text-sm text-muted-foreground
+hover:text-primary transition-colors flex items-center gap-1">` di dalam
+`sections.map` (15 seksi, didefinisikan ~131), dan tautan itu hanya
+mengandalkan outline bawaan peramban — `src/styles.css` tidak punya aturan
+`:focus-visible` global. Seluruh ikon About sudah `aria-hidden` (audit PR
+#264) dan berkas itu tidak punya `<Link>`/`<button>`, jadi ini satu-satunya
+elemen fokus yang tersisa di halaman.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal ketiga tautan (tanpa menghapus/mengurutkan ulang
-   kelas lama, tanpa menambah `focus:outline-none`).
-2. Jangan mengubah `to="/sign-in"`/`to="/forgot-password"`, label, paragraf
-   `role="alert"`/`role="status"` pendamping, tombol, handler, atau struktur.
+   **akhir** kelas literal template (`... flex items-center gap-1 …`) tanpa
+   menghapus/mengurutkan ulang kelas lama dan tanpa `focus:outline-none`.
+2. Jangan mengubah `href={`#${section.id}`}`, label `{section.label}`, daftar
+   `sections` (15 entri `id`/`label`), `<nav aria-labelledby="about-toc-title">`,
+   heading, `<ul className="grid …">`, `<li>`, ikon
+   `<ChevronRight className="w-3 h-3" aria-hidden="true" />`, atau struktur
+   halaman lain.
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `forgot-password.tsx` `focus-visible` 4 (2 lama + 2 baru), `<Link` 1,
-`<button` 1; `reset-password.tsx` `focus-visible` 6 (2 lama + 4 baru),
-`<Link` 2, `<button` 1.
+Setelah: `about.tsx` `focus-visible` 2 (0 lama + 2 baru), `<a` 1 (template, 15
+tautan saat render), `<Link` 0, `<button` 0.
 
 Rancangan:
 
-1. Ubah tiga `className` literal (dua berkas).
-2. **Test** — buat `tests/auth-footer-link-focus.test.ts` (penjaga statis:
-   ketiga tautan memuat kelas persis yang berakhir pasangan fokus dan
-   masing-masing tepat satu atribut kelas tanpa `focus:outline-none`,
-   `to`/label/paragraf pendamping utuh, kedua tombol submit yang sudah
-   berfokus (kelas `btn btn-primary …`) tidak berubah, hitungan kedua
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/auth-button-focus.test.ts` hanya menyesuaikan dua penjaga hitungan
-   `focus-visible` (forgot 2 → 4, reset 2 → 6 — sekitar baris 200/204);
-   `tests/password-reset-pending-status.test.ts` tidak mengunci kelas tautan
-   dan tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada tautan ini);
+1. Ubah satu `className` literal template.
+2. **Test** — buat `tests/about-toc-link-focus.test.ts` (penjaga statis: kelas
+   persis berakhir pasangan fokus, tepat satu atribut kelas tanpa
+   `focus:outline-none`, `href={`#${section.id}`}`/label/ikon `aria-hidden`/
+   struktur nav-ul-li utuh, 15 entri `sections`, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). `tests/about-toc.test.ts`
+   hanya menyesuaikan literal kelas tautan (~91); sepuluh test
+   `about-*-icon-aria-hidden` tidak mengunci kelas tautan dan tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada TOC);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` subdirektori tulis-able
-di `/home`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel
-— PR #290 memakai 9821/9823; lint 0 warning); commit bahasa Indonesia
-`feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode`; pilih
+`CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel — PR #291 memakai
+9831/9833; lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -244,8 +237,9 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      jangan diulang): dua tautan **How your data is handled**
      `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` selesai lewat PR
      #290, lalu tiga tautan auth `forgot-password.tsx` (~91) dan
-     `reset-password.tsx` (~51/~59) (lihat Tugas berikutnya), tautan TOC
-     `about.tsx` (~158, template `sections.map`), tiga tautan quick actions
+     `reset-password.tsx` (~51/~59) selesai lewat PR #291, lalu tautan TOC
+     `about.tsx` (~158, template `sections.map`) (lihat Tugas berikutnya),
+     tiga tautan quick actions
      `status.tsx` (~593/~600/~607), tautan **Set up my learning plan**
      `profile.tsx` (~830), **View in Graph** `data-entry.tsx` (~684),
      tautan `/gaps` `edu-psychology.tsx` (~715), dan tautan **Review di
@@ -330,14 +324,28 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dashboard `src/routes/index.tsx` (PR #289), serta dua tautan **How your
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
-   Kandidat berikutnya: tiga tautan auth `forgot-password.tsx` (~91) dan
-   `reset-password.tsx` (~51/~59) (lihat Tugas berikutnya).
+   Kandidat berikutnya: tautan TOC `about.tsx` (~158, template
+   `sections.map`) (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-04: PR #291 — **Fokus keyboard pada tiga tautan footer halaman
+  password `/forgot-password` dan `/reset-password`** — **Back to sign in**
+  (`forgot-password.tsx` ~91), **Ask for a new one** (~51), dan **Sign in**
+  (~59, `reset-password.tsx`) kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-2 focus-visible:outline-primary` (kelas lama utuh,
+  tanpa `focus:outline-none`), jadi pengguna keyboard melihat indikator fokus.
+  Tanpa perubahan `to`, label, paragraf `role="alert"`/`role="status"`,
+  tombol submit, handler, atau struktur. Hitungan sesudah: forgot
+  `focus-visible` 4, `<Link` 1, `<button` 1; reset 6, `<Link` 2, `<button` 1.
+  Test baru `tests/auth-footer-link-focus.test.ts`;
+  `tests/auth-button-focus.test.ts` hanya menyesuaikan dua hitungan
+  (forgot 2→4, reset 2→6). Tanpa query/RPC/migrasi/dependensi baru.
+  `npm run ci` hijau (install, typecheck, lint 0/0, tests, build, anggaran
+  bundel, CSP, smoke Playwright + PGlite).
 - 2026-12-04: PR #290 — **Fokus keyboard pada dua tautan "How your data is
   handled" panel akun `/profile`** — tautan `<Link to="/privacy"
   className="font-medium text-primary hover:underline">` (kelas literal
