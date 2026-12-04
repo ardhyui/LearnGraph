@@ -101,7 +101,7 @@ describe('/status: the reload flow stays intact', () => {
 
 describe('/status: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 2, 'one focus pair on the single button');
+    assert.equal(count(page, /focus-visible/g), 8, 'one focus pair on the button and three quick action links');
     assert.equal(count(page, /<button/g), 1, 'the single button stays');
     assert.equal(count(page, /type="button"/g), 1, 'the button stays a plain button');
     assert.equal(count(page, /aria-busy/g), 1, 'the single busy marker stays');
