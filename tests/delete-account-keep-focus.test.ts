@@ -143,7 +143,7 @@ describe('DeleteAccount: the status, alert and shell stay locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(account, /focus-visible/g), 11, 'nine existing focus classes plus the new pair');
+    assert.equal(count(account, /focus-visible/g), 13, 'the existing focus classes plus the privacy link pair');
     assert.equal(count(account, /<button/g), 3, 'three literal buttons');
     assert.equal(count(account, /type="button"/g), 2, 'the trigger and the cancel button stay plain');
     assert.equal(count(account, /type="submit"/g), 1, 'the submit stays a submit');

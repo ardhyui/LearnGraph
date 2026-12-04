@@ -151,7 +151,7 @@ describe('ApiAccess: the surrounding structure stays locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 8, 'two in the key-name input plus the three focus pairs');
+    assert.equal(count(page, /focus-visible/g), 10, 'the key-name input, the three button pairs and the privacy link');
     assert.equal(count(page, /<button/g), 3, 'create, copy and revoke stay');
     assert.equal(count(page, /type="button"/g), 2, 'copy and revoke stay plain buttons');
     assert.equal(count(page, /type="submit"/g), 1, 'create stays a submit button');
