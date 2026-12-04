@@ -174,7 +174,7 @@ function LessonPage() {
       <Sidebar />
       <main className="min-w-0 flex-1">
         <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8 sm:py-10">
-          <Link to="/" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+          <Link to="/" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Today
           </Link>
 
@@ -188,7 +188,7 @@ function LessonPage() {
               <h1 className="mt-4 text-3xl font-bold text-foreground">Lesson</h1>
               <p className="mt-2 text-muted-foreground">
                 Create your learning plan on the{' '}
-                <Link to="/" className="font-medium text-primary underline">
+                <Link to="/" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
                   dashboard
                 </Link>{' '}
                 first.
@@ -286,7 +286,7 @@ function LessonPage() {
                             <Link
                               to="/learn/$conceptId"
                               params={{ conceptId: p.conceptId }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 hover:bg-primary/5"
+                              className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
                             >
                               {p.mastery >= 80 ? (
                                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
@@ -371,7 +371,7 @@ function LessonPage() {
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline"
+                          className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary"
                         >
                           {item.kind === 'video' ? <PlayCircle className="h-4 w-4" aria-hidden="true" /> : <ExternalLink className="h-4 w-4" aria-hidden="true" />}
                           {item.kind === 'video' ? 'Watch the video' : 'Open the link'}
@@ -421,7 +421,7 @@ function LessonPage() {
                     {lesson.concept.domain === 'japanese' && (
                       <>
                         {' '}—{' '}
-                        <Link to="/japanese" className="font-medium text-primary underline">
+                        <Link to="/japanese" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
                           open the Japanese page
                         </Link>
                       </>
@@ -463,14 +463,14 @@ function LessonPage() {
               {learnerId && <TutorContext learnerId={learnerId} conceptId={conceptId} />}
 
               <nav aria-label="Next step" className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                <Link to="/" className="text-sm font-medium text-primary hover:underline">
+                <Link to="/" className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
                   Back to Today
                 </Link>
                 {lesson.next && (
                   <Link
                     to="/learn/$conceptId"
                     params={{ conceptId: lesson.next.conceptId }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     Next: {lesson.next.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>

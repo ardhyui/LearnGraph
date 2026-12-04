@@ -160,7 +160,7 @@ describe('/learn lesson: the surrounding structure stays locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 12, 'six existing plus the three focus pairs');
+    assert.equal(count(page, /focus-visible/g), 26, 'six existing plus the three focus pairs and the seven link pairs');
     assert.equal(count(page, /<button/g), 5, 'try again, both self-report buttons, solution and quiz stay');
     assert.equal(count(page, /type="button"/g), 5, 'all five buttons stay plain buttons');
     assert.equal(count(page, /type="submit"/g), 0, 'the lesson page has no submit button');
