@@ -1,90 +1,87 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (tiga field form `/admin/learners`
-dihubungkan ke label terlihatnya lewat `useId` + `htmlFor`/`id`, PR #305;
-berikutnya: tiga field form `/admin/prerequisites` — From, To, Reason —
-dihubungkan ke label terlihatnya)
+Terakhir diperbarui: 2026-12-05 (tiga field form `/admin/prerequisites`
+— From, To, Reason — dihubungkan ke label terlihatnya lewat `useId` +
+`htmlFor`/`id`, PR #306; berikutnya: select **Select Learner:** toolbar
+`/admin/psychometrics` dihubungkan ke label terlihatnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **hubungkan tiga field form
-`/admin/prerequisites` ke label terlihatnya**
-`src/routes/admin/prerequisites.tsx`. Audit 2026-12-05 (setelah PR #305):
-form **New Prerequisite** merender tiga kontrol field — **From
-(Prerequisite)** select, **To (Dependent)** select, dan **Reason
-(optional)** input — yang hanya mengandalkan `<label className="form-label">`
-saudara tanpa `htmlFor`, sementara kontrolnya tanpa `id`, sehingga pembaca
-layar mengumumkan "combo box"/"edit text" tanpa nama dan mengeklik label tidak
-memfokuskan field (WCAG 1.3.1/4.1.2). Grup radio **Strength** sudah terhubung
-secara implisit (tiga `<label>` membungkus `<input type="radio"
-name="strength" className="sr-only">`), dan label grup `<label
-className="form-label">Strength ...</label>` bukan kontrol field — semuanya
-**tidak disentuh**.
+Poles aksesibilitas terlihat admin: **hubungkan select "Select Learner:"
+toolbar `/admin/psychometrics` ke label terlihatnya**
+`src/routes/admin/psychometrics.tsx`. Audit 2026-12-05 (setelah PR #306,
+semua field form halaman admin lain sudah ter-wire): toolbar atas halaman
+merender satu pasangan label/select — label **Select Learner:** (~385,
+`className="text-sm font-medium text-foreground"`) hanya menjadi saudara
+select tanpa `htmlFor`, sementara select (~387) tanpa `id`, sehingga pembaca
+layar mengumumkan "combo box" tanpa nama dan mengeklik label tidak
+memfokuskan select (WCAG 1.3.1/4.1.2). Ikon `User` di kotak biru sebelum
+label sudah `aria-hidden` (PR #273) dan slider skor domain **Save Scores**
+sudah bernama via `aria-label` (PR #302) — keduanya **tidak disentuh**.
+Audit 2026-12-05 dengan skrip pencari kontrol tanpa nama aksesibel
+(input/select/textarea tanpa `id`/`aria-label`/`aria-labelledby`/pembungkus
+`<label>`; hati-hati regex berhenti di `=>` — netralkan dulu): hanya dua
+kontrol tersisa di seluruh `src` di luar kontrak Michi — select ini dan
+input angka psikometrik `data-entry.tsx` (~1109, satu template per domain
+kategori psikometrik, kandidat siklus setelah ini).
 
-1. **From (Prerequisite)** select (~234), `value={formData.from}`,
-   `onChange={(e) => setFormData({ ...formData, from: e.target.value })}`,
-   `required`, `className="form-input"`, opsi `Select concept...` lalu
-   `concepts.map`.
-2. **To (Dependent)** select (~259), `value={formData.to}`,
-   `onChange={(e) => setFormData({ ...formData, to: e.target.value })}`,
-   `required`, `className="form-input"`, opsi `Select concept...` lalu
-   `concepts.filter((c) => c.conceptId !== formData.from).map`.
-3. **Reason (optional)** input (~318), `type="text"`,
-   `value={formData.reason}`,
-   `onChange={(e) => setFormData({ ...formData, reason: e.target.value })}`,
-   `className="form-input"`,
-   `placeholder="e.g., Needed for understanding variable manipulation"`.
+1. **Select Learner:** select (~387), `value={selectedUserId}`,
+   `onChange={(e) => setSelectedUserId(e.target.value)}`,
+   `className="form-input flex-1 max-w-md"`, opsi `Choose a learner...`
+   lalu `learners.map((l) => ...)` dengan `{l.name || l.userId}`.
 
 Aturan:
 
-1. Tambahkan import `useId` ke baris `import { useState } from 'react';`
-   (menjadi `import { useState, useId } from 'react';`), lalu satu baris objek
-   `const ids = { from: useId(), to: useId(), reason: useId() };` tepat
-   sesudah deklarasi state terakhir `const [deleting, setDeleting] =
-   useState<string | null>(null);` (sebelum `const loading =`/`handleSubmit`),
-   pola rumah `admin/learners.tsx` PR #305.
-2. Setiap `<label className="form-label">` From/To/Reason mendapat
-   `htmlFor={ids.x}` sebagai atribut **pertama** sebelum `className`; setiap
-   select/input field mendapat `id={ids.x}` sebagai atribut **pertama** sebelum
-   `value`/`type`. Label grup **Strength** dan ketiga `<label>` radio tidak
-   diberi `htmlFor`/`id`.
-3. Jangan menambah/mengubah `type`/`value`/`onChange`/`required`/`disabled`/
-   `className`/`placeholder`/teks label (termasuk `*` pada From/To/Strength),
-   opsi/filter, blok ringkasan "must be learned before", grup radio, tombol,
-   tabel, notice, dan copy. Jangan menambah `aria-label`/`aria-labelledby`/
+1. Tambahkan `useId` ke baris `import { useState, useEffect, useCallback }
+   from 'react';` (menjadi `import { useState, useEffect, useCallback,
+   useId } from 'react';`), lalu satu baris `const learnerSelectId =
+   useId();` tepat sesudah deklarasi state terakhir `const [editedScores,
+   setEditedScores] = useState<Record<string, number>>({});` (sebelum
+   `const fetchPsychometricData`), pola rumah `filterSelectId`
+   `admin/concepts.tsx` PR #299.
+2. Label **Select Learner:** mendapat `htmlFor={learnerSelectId}` sebagai
+   atribut **pertama** sebelum `className`; select mendapat
+   `id={learnerSelectId}` sebagai atribut **pertama** sebelum `value`.
+3. Jangan menambah/mengubah `value`/`onChange`/`className`/opsi/
+   `learners.map`, kotak ikon `User`, teks label, banner, slider **Save
+   Scores** (PR #302), header akordeon kategori, tombol, struktur kartu,
+   handler, atau copy. Jangan menambah `aria-label`/`aria-labelledby`/
    `role`/`name`/`tabIndex` baru.
 4. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
    `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `htmlFor` 3, `id=` 3, `useId` 4 (1 import + 3 panggilan), `useId()`
-3, `<label` 5 (3 field + label grup Strength + 1 template radio),
-`<input` 2, `<select` 2, `type="radio"` 1, `type="text"` 1,
-`type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
-`disabled=` 5, `aria-label=` 3.
+Setelah: `htmlFor` 1, `id=` 1, `useId` 2 (1 import + 1 panggilan),
+`useId()` 1, `<label` 1, `<select` 1, `<input` 1, `type="range"` 1,
+`type="button"` 5, `type="submit"` 0, `aria-busy` 2, `aria-live` 1,
+`disabled=` 2, `aria-label=` 3.
 
 Rancangan:
 
-1. Ubah import, tambah baris `ids`, lalu ketiga pasangan label/kontrol.
-2. **Test** — buat `tests/admin-prerequisites-form-field-labels.test.ts`
-   (penjaga statis: ketiga label memakai kunci `ids` yang sama dengan
-   `htmlFor`/`id` sebagai atribut pertama, satu baris objek `const ids` berisi
-   tepat tiga `useId()` sesudah state `deleting` sebelum `const loading`/
-   `handleSubmit`, import `useId` tunggal, inti
-   `value`/`onChange`/`required`/`className`/`placeholder`/opsi+filter utuh per
-   field, teks label termasuk `*` dan format `From (Prerequisite)`/
-   `To (Dependent)`/`Reason (optional)` tetap, grup radio Strength + label
-   grupnya tidak berubah, ketiga field tanpa `aria-label`/`aria-labelledby`/
-   `role`/`name`/`tabIndex` baru, hitungan berkas, serta tanpa `createServerFn`/
-   `graphCall`/`rpc-schemas`/migrasi).
-3. **Test penjaga hitungan** — audit 2026-12-05: test halaman prerequisites
-   yang ada (`tests/admin-prerequisites-button-focus.test.ts`,
-   `tests/prerequisite-delete-status.test.ts`,
-   `tests/prerequisite-save-status.test.ts`) tidak mengunci
-   `htmlFor`/`id=`/`useId`, jadi kemungkinan tidak perlu diubah; sesuaikan
-   hanya bila gerbang menemukan penjaga yang bentrok.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/prerequisites`
-   dan mengisi form lewat placeholder/label terlihat, bukan atribut); penjaga
-   baris smoke 2758 tetap.
+1. Ubah import, tambah baris `learnerSelectId`, lalu pasangan label/select.
+2. **Test** — buat `tests/admin-psychometrics-learner-select-label.test.ts`
+   (penjaga statis: label memuat `htmlFor={learnerSelectId}` sebagai atribut
+   pertama dan select memuat `id={learnerSelectId}` sebagai atribut pertama
+   dengan kunci yang sama, satu baris `const learnerSelectId = useId();`
+   sesudah state `editedScores` sebelum `fetchPsychometricData`, import
+   `useId` tunggal, inti `value`/`onChange`/`className`/opsi+`learners.map`
+   utuh, teks label `Select Learner:` tetap, slider PR #302 tidak berubah,
+   select tanpa `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi).
+3. **Test penjaga hitungan** — `tests/admin-psychometrics-range-slider-labels.test.ts`
+   mengunci `htmlFor` 0 dan ` id=` 0 (penjaga "no htmlFor is introduced"/"no
+   id is introduced" ~133-134) serta penjaga slider "no htmlFor is added"/"no
+   id is added" — sesuaikan 0 → 1 dan pastikan penjaga slider tetap hanya
+   memeriksa elemen slider itu; test psikometrik lain
+   (`tests/admin-psychometrics-accordion-a11y.test.ts`,
+   `tests/admin-psychometrics-banner-close-aria.test.ts`,
+   `tests/admin-psychometrics-button-focus.test.ts`,
+   `tests/admin-psychometrics-icon-aria-hidden.test.ts`,
+   `tests/psychometrics-save-status.test.ts`) tidak mengunci `htmlFor`/
+   `id=`/`useId`, jadi kemungkinan tidak perlu diubah; sesuaikan hanya bila
+   gerbang menemukan penjaga yang bentrok.
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/psychometrics`);
+   penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -286,13 +283,22 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      selesai lewat PR #294, lalu tautan `/gaps` `edu-psychology.tsx` (~715)
      dan **Review di Michi** `japanese.tsx` (~128) selesai lewat PR #295 —
      antrean fokus tautan habis; nama aksesibel tiga slider `type="range"`
-     `/profile` selesai lewat PR #297 lalu tiga slider form konsep
-     `/admin/concepts` selesai lewat PR #298 (lihat Riwayat); label enam
-     field teks form konsep yang sama selesai lewat PR #301, lalu kandidat
-     berikutnya slider serupa `admin/psychometrics.tsx`
-     (~634, satu template per domain di seksi **Save Scores**, saudaranya
-     `<span>`; lihat Tugas berikutnya) dan `admin/states.tsx` (~388,
-     **Mastery Level**), sedangkan
+     `/profile` selesai lewat PR #297, tiga slider form konsep
+     `/admin/concepts` lewat PR #298 (lihat Riwayat); label enam
+     field teks form konsep yang sama lewat PR #301, slider skor domain
+     `admin/psychometrics.tsx` lewat PR #302, slider **Mastery Level**
+     `admin/states.tsx` lewat PR #303, lima select `/admin/states` lewat
+     PR #304, tiga field `/admin/learners` lewat PR #305, dan tiga field
+     `/admin/prerequisites` (From/To/Reason) lewat PR #306. Audit
+     2026-12-05 (setelah PR #306, skrip pencari kontrol tanpa nama
+     aksesibel): hanya dua kontrol tersisa di luar kontrak Michi — select
+     **Select Learner:** `admin/psychometrics.tsx` (~387, lihat Tugas
+     berikutnya) dan input angka psikometrik per domain `data-entry.tsx`
+     (~1109; label {domain.name} + elemen p deskripsi adalah saudara yang
+     menutup sebelum input, satu template melayani ~39 domain — kandidat
+     siklus setelah itu; useId tak boleh dipanggil dalam loop, jadi pakai
+     id statis bermesin domain seperti
+     data-entry-psychometric-{domain.id}), sedangkan
      **View in Graph**
      `data-entry.tsx` (~684) bersarang di dalam `<motion.button>` (nested
      interactive) dan dikecualikan sampai ada keputusan desain.
@@ -377,13 +383,48 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
    Kandidat berikutnya: slider skor domain `/admin/psychometrics` sudah
-   selesai (PR #302); selanjutnya nama aksesibel slider
-   **Mastery Level** `/admin/states` (lihat Tugas berikutnya).
+   selesai (PR #302), slider **Mastery Level** `/admin/states` juga selesai
+   (PR #303), dan antrean label form admin ditutup oleh PR #304/#305/#306;
+   kandidat aksesibilitas berikutnya ada di Tugas berikutnya dan kandidat 1.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #306 — **Tiga field form `/admin/prerequisites` dihubungkan
+  ke label terlihatnya** — select **From (Prerequisite)** (~234), select
+  **To (Dependent)** (~260), dan input **Reason (optional)** (~321) di form
+  **New Prerequisite** `src/routes/admin/prerequisites.tsx` kini ter-wire
+  lewat satu baris `const ids = { from: useId(), to: useId(), reason:
+  useId() };` sesudah state `deleting` sebelum `const loading` (import
+  `useId` ditambahkan ke baris `react`): ketiga label mendapat
+  `htmlFor={ids.x}` sebagai atribut pertama sebelum `className` dan ketiga
+  kontrol mendapat `id={ids.x}` sebagai atribut pertama sebelum
+  `value`/`type`, sehingga pembaca layar mengumumkan nama field dan
+  mengeklik label memfokuskan field (WCAG 1.3.1/4.1.2). `value`/`onChange`/
+  `required`/`className`/`placeholder`, opsi + filter To
+  (`concepts.filter((c) => c.conceptId !== formData.from)`), blok ringkasan
+  "must be learned before", grup radio **Strength** yang sudah implisit
+  (label grup + tiga `<label>` pembungkus `<input type="radio"
+  name="strength" className="sr-only">`), tombol, tabel, notice, dan copy
+  tetap utuh. Hitungan berkas: `htmlFor` 3, `id=` 3, `useId` 4 (1 import +
+  3 panggilan), `useId()` 3, `<label` 5, `<input` 2, `<select` 2,
+  `type="radio"` 1, `type="text"` 1, `type="button"` 6, `type="submit"` 1,
+  `aria-busy` 2, `aria-live` 2, `disabled=` 5, `aria-label=` 3. Test baru
+  `tests/admin-prerequisites-form-field-labels.test.ts` (penjaga statis:
+  pasangan label/kontrol memakai kunci `ids` yang sama dengan `htmlFor`/
+  `id` sebagai atribut pertama, satu baris `const ids` tepat tiga
+  `useId()` di posisi yang dikunci, inti perilaku + opsi + filter per
+  field, label terlihat termasuk `*`, blok ringkasan, dan grup radio
+  Strength tak tersentuh, ketiga field tanpa `aria-label`/`aria-labelledby`/
+  `role`/`name`/`tabIndex` baru, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); test prerequisites
+  lain (`admin-prerequisites-button-focus`, `prerequisite-save-status`,
+  `prerequisite-delete-status`, `admin-prerequisites-icon-*`) tidak mengunci
+  `htmlFor`/`id=`/`useId` sehingga tetap hijau tanpa perubahan. Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-05: PR #305 — **Tiga field form `/admin/learners` dihubungkan ke
   label terlihatnya** — field **User ID** (~279), **Name** (~293), dan
