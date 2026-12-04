@@ -1,63 +1,82 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (nama aksesibel slider skor domain
-`/admin/psychometrics` lewat `aria-label` dinamis, PR #302;
-berikutnya: nama aksesibel slider **Mastery Level** `/admin/states`)
+Terakhir diperbarui: 2026-12-05 (nama aksesibel slider **Mastery Level**
+`/admin/states` lewat `aria-label` statis, PR #303; berikutnya: lima select
+`/admin/states` dihubungkan ke label terlihatnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **nama aksesibel untuk slider Mastery
-Level `/admin/states`** `src/routes/admin/states.tsx`. Audit 2026-12-05
-(setelah PR #302): satu-satunya `<input>` di berkas (~387,
-`type="range"`, di form **Track Knowledge State**) hanya mengandalkan
-`<label className="form-label">` saudara yang tidak terhubung (tanpa
-`htmlFor`, input tanpa `id`/`aria-label`), sehingga pembaca layar mengumumkan
-"slider" tanpa nama bidang (WCAG 4.1.2).
+Poles aksesibilitas terlihat admin: **hubungkan lima select `/admin/states`
+ke label terlihatnya** `src/routes/admin/states.tsx`. Audit 2026-12-05
+(setelah PR #303): berkas merender lima `<select>` — dua filter toolbar
+(**Learner:**, **Concept:**) dan tiga field form **Track Knowledge State**
+(**Learner**, **Concept**, **Bloom Level**) — yang semuanya hanya
+mengandalkan `<label>` saudara tanpa `htmlFor`, sementara select tanpa `id`,
+sehingga pembaca layar mengumumkan "combo box" tanpa nama dan mengeklik
+label tidak memfokuskan select (WCAG 1.3.1/4.1.2). Slider **Mastery Level**
+sudah bernama lewat `aria-label` (PR #303) dan tidak disentuh.
 
-1. **Slider Mastery Level** (~387), `type="range"`, `min="0"`, `max="100"`,
-   `value={formData.mastery}`,
-   `onChange={(e) => setFormData({ ...formData, mastery: parseInt(e.target.value) })}`,
-   kelas literal persis `w-full h-2 bg-muted rounded-lg appearance-none
-   cursor-pointer accent-amber-500`.
+1. **Select filter Learner:** (~279), `value={filterUser}`,
+   `onChange={(e) => setFilterUser(e.target.value)}`, kelas literal persis
+   `form-input py-2 min-w-[160px]`; label `Learner:` (~278).
+2. **Select filter Concept:** (~295), `value={filterConcept}`,
+   `onChange={(e) => setFilterConcept(e.target.value)}`, kelas literal persis
+   `form-input py-2 min-w-[160px]`; label `Concept:` (~294).
+3. **Select form Learner** (~341), `value={formData.userId}`,
+   `onChange={(e) => setFormData({ ...formData, userId: e.target.value })}`,
+   `required`, kelas literal persis `form-input`; label `Learner
+   <span className="text-destructive">*</span>`.
+4. **Select form Concept** (~360), `value={formData.conceptId}`,
+   `onChange={(e) => setFormData({ ...formData, conceptId: e.target.value })}`,
+   `required`, kelas literal persis `form-input`; label `Concept
+   <span className="text-destructive">*</span>`.
+5. **Select form Bloom Level** (~405), `value={formData.bloomLevel}`,
+   `onChange={(e) => setFormData({ ...formData, bloomLevel: e.target.value })}`,
+   kelas literal persis `form-input`; label `Bloom Level`.
 
 Aturan:
 
-1. Tambahkan tepat satu `aria-label="Mastery level"` sesudah `onChange` dan
-   sebelum `className` (posisi rumah label input, pola PR #297/#298/#299).
-   Nilai persentase sudah diumumkan slider itu sendiri, jadi label statis
-   cukup; jangan menyalin teks dinamis `Mastery Level: {formData.mastery}%`
-   ke `aria-label`.
-2. Jangan menambah/mengubah `type`/`min`/`max`/`value`/`onChange`/`className`,
-   tambah `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/`tabIndex`, atau ubah
-   `<label className="form-label">` + badge `getMasteryBadgeStyle`/
-   `getMasteryLabel`, teks `0% (No Knowledge)`/`100% (Mastered)`, select
-   Concept/Bloom, form, tabel, tombol, dan copy.
-3. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
+1. Tambahkan import `useId` ke baris `from 'react'` yang sudah ada, lalu satu
+   baris objek `const ids = { filterLearner: useId(), filterConcept:
+   useId(), learner: useId(), concept: useId(), bloomLevel: useId() };`
+   tepat sesudah deklarasi state terakhir (sebelum `useEffect`/fungsi apa
+   pun), pola rumah `admin/concepts.tsx`/`admin/questions.tsx`.
+2. Setiap `<label>` mendapat `htmlFor={ids.x}` sebagai atribut **pertama**
+   sebelum `className`; setiap `<select>` mendapat `id={ids.x}` sebagai
+   atribut **pertama** sebelum `value`.
+3. Jangan menambah/mengubah `value`/`onChange`/`required`/`className`/
+   `<option>`/teks label (termasuk `*` dan titik dua), `aria-label` slider
+   Mastery Level, badge/teks mastery, form, tabel, tombol, dan copy. Jangan
+   menambah `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru.
+4. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
    `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `aria-label=` 4 (3 lama tombol ikon-only + 1 baru), `type="range"` 1,
-`<input` 1, `htmlFor` 0, `id=` 0, `type="button"` 6, `type="submit"` 1,
-`aria-busy` 2, `aria-live` 2, `disabled=` 4.
+Setelah: `htmlFor` 5, `id=` 5, `useId()` 6 panggilan (1 import + 5 dalam
+baris `ids`), `aria-label=` 4, `type="range"` 1, `<input` 1, `<select` 5,
+`type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
+`disabled=` 4.
 
 Rancangan:
 
-1. Ubah satu tag slider.
-2. **Test** — buat `tests/admin-states-range-slider-labels.test.ts` (penjaga
-   statis: tepat satu `<input>` dan satu `<input type="range">`, slider memuat
-   tepat satu `aria-label="Mastery level"` di antara `onChange` dan
-   `className`, teks itu muncul tepat sekali di berkas, inti
-   `type`/`min`/`max`/`value`/`onChange`/`className` utuh, label terlihat +
-   badge + teks 0%/100% + select Concept/Bloom tetap, tanpa
-   `id`/`htmlFor`/`aria-labelledby`/`role`/`name`/`tabIndex`, hitungan berkas,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. **Test penjaga hitungan** — sesuaikan `aria-label=` 3 → 4 di
+1. Ubah import, tambah baris `ids`, lalu kelima pasangan label/select.
+2. **Test** — buat `tests/admin-states-select-field-labels.test.ts` (penjaga
+   statis: kelima select memakai kunci `ids` yang sama dengan `htmlFor`/`id`
+   sebagai atribut pertama, satu baris objek `const ids` berisi tepat lima
+   `useId()`, import `useId` tunggal, inti `value`/`onChange`/`required`/
+   `className`/`<option>` utuh per select, teks label termasuk `*`/titik dua
+   tetap, slider Mastery Level PR #303 dan labelnya tidak berubah, kelima
+   select tanpa `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi).
+3. **Test penjaga hitungan** — sesuaikan `htmlFor`/`id=` 0 → 5 dan
+   `useId()` 0 → 6 di `tests/admin-states-range-slider-labels.test.ts`,
    `tests/admin-states-button-focus.test.ts`,
    `tests/admin-states-icon-aria-hidden.test.ts`,
    `tests/admin-states-icon-button-aria.test.ts`,
    `tests/knowledge-state-delete-status.test.ts`, dan
-   `tests/knowledge-state-save-status.test.ts`.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/states` dan
-   tidak memeriksa nama aksesibel slider); penjaga baris smoke 2758 tetap.
+   `tests/knowledge-state-save-status.test.ts` bila mengunci hitungan itu.
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/states`);
+   penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -357,6 +376,27 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #303 — **Nama aksesibel slider Mastery Level
+  `/admin/states`** — satu-satunya `<input type="range">` (~387, form
+  **Track Knowledge State**) di `src/routes/admin/states.tsx` kini membawa
+  tepat satu `aria-label="Mastery level"` di antara `onChange` dan
+  `className`, jadi pembaca layar mengumumkan "slider" bersama nama bidang
+  (WCAG 4.1.2). `type`/`min`/`max`/`value`/`onChange`/`className`, label
+  terlihat + badge `getMasteryBadgeStyle`/`getMasteryLabel`, teks
+  `0% (No Knowledge)`/`100% (Mastered)`, select Concept/Bloom, form, tabel,
+  tombol, dan copy tetap; tanpa `id`/`htmlFor`/`aria-labelledby`/`role`/
+  `name`/`tabIndex` baru. Hitungan berkas: `aria-label=` 4 (3 tombol tutup
+  ikon-only + slider), `type="range"` 1, `<input` 1, `htmlFor` 0, `id=` 0,
+  `type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
+  `disabled=` 4. Test baru `tests/admin-states-range-slider-labels.test.ts`
+  (penjaga statis ekspresi persis + posisi, inti slider, label/badge/metadata,
+  hitungan, tanpa jalur data baru); lima test penjaga hitungan hanya
+  menyesuaikan `aria-label=` 3 → 4 (`admin-states-button-focus`,
+  `admin-states-icon-aria-hidden`, `admin-states-icon-button-aria`,
+  `knowledge-state-delete-status`, `knowledge-state-save-status`). Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-05: PR #302 — **Nama aksesibel slider skor domain
   `/admin/psychometrics`** — satu-satunya `<input type="range">` (~633, di

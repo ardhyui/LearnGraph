@@ -245,7 +245,7 @@ describe('/admin/states: the file counts stay locked', () => {
     assert.equal(count(page, /disabled=\{!canCreateState\}/g), 1, 'the header Add keeps its guard');
     assert.equal(count(page, /disabled=\{saving\}/g), 2, 'the submit and Cancel keep their guard');
     assert.equal(count(page, /disabled=\{deleting !== null\}/g), 1, 'Delete keeps its guard');
-    assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
+    assert.equal(count(page, /aria-label=/g), 4, 'the three icon-only buttons plus the slider are named');
   });
 
   it('adds no server function, RPC schema or migration', () => {
