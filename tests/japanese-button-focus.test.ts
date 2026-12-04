@@ -92,9 +92,9 @@ describe('/japanese: both class constants end in the focus pair', () => {
     assert.equal(count(page, /const outline =/g), 1);
   });
 
-  it('adds exactly the focus pair twice to the two constants', () => {
-    assert.equal(count(page, /focus-visible/g), 4, 'two focus utilities per constant');
-    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 2, 'one pair per constant');
+  it('adds the focus pair to both constants and the Michi review link', () => {
+    assert.equal(count(page, /focus-visible/g), 6, 'two focus utilities per constant plus the review link');
+    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 3, 'one pair per constant plus the review link');
     assert.equal(
       count(page, /focus-visible:outline-2 focus-visible:outline-primary';/g),
       2,

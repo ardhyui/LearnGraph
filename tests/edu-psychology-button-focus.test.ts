@@ -198,7 +198,7 @@ describe('EduPsychology: the page structure stays', () => {
 
 describe('EduPsychology: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 4, 'one focus pair per button');
+    assert.equal(count(page, /focus-visible/g), 6, 'one focus pair per button plus the /gaps link');
     assert.equal(count(page, /<button/g), 2, 'the two buttons stay');
     assert.equal(count(page, /type="button"/g), 2, 'both buttons stay plain buttons');
     assert.equal(count(page, /aria-expanded/g), 2, 'both expanded states stay');

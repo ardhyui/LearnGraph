@@ -712,7 +712,7 @@ function EduPsychologyPage() {
                   <span className="font-medium">✓ Implemented in Phase 5</span>
                 </div>
                 <p className="text-sm text-green-600 dark:text-green-400 mt-1">
-                  Visit <a href="/gaps" className="underline font-medium hover:text-green-800 dark:hover:text-green-200">/gaps</a> to see the dashboard
+                  Visit <a href="/gaps" className="underline font-medium hover:text-green-800 dark:hover:text-green-200 focus-visible:outline-2 focus-visible:outline-primary">/gaps</a> to see the dashboard
                 </p>
               </div>
             </div>

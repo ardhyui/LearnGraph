@@ -130,7 +130,7 @@ describe('EduPsychology: the surrounding behaviour stays locked', () => {
       assert.ok(page.includes(name), `${name} stays`);
     }
     assert.ok(
-      page.includes('<a href="/gaps" className="underline font-medium hover:text-green-800 dark:hover:text-green-200">/gaps</a>'),
+      page.includes('<a href="/gaps" className="underline font-medium hover:text-green-800 dark:hover:text-green-200 focus-visible:outline-2 focus-visible:outline-primary">/gaps</a>'),
       'the /gaps link stays',
     );
     assert.ok(page.includes('<Sidebar />'), 'the sidebar stays');
@@ -145,7 +145,7 @@ describe('EduPsychology: the surrounding behaviour stays locked', () => {
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
     assert.equal(count(page, /aria-pressed/g), 0, 'no pressed toggle is added');
-    assert.equal(count(page, /focus-visible/g), 4, 'the two focus pairs stay');
+    assert.equal(count(page, /focus-visible/g), 6, 'the two button focus pairs plus the /gaps link pair stay');
   });
 
   it('matches the file-wide counts', () => {
