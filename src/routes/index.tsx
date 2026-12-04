@@ -138,7 +138,7 @@ function HomePage() {
                 </p>
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-primary hover:underline"
+                  className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   Learn what makes LearnGraph different
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -155,7 +155,7 @@ function HomePage() {
                       <Link
                         to={l.href as any}
                         title={l.description}
-                        className="inline-flex items-center min-h-10 px-3 py-2 text-sm rounded-xl border border-border/60 bg-background/60 text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+                        className="inline-flex items-center min-h-10 px-3 py-2 text-sm rounded-xl border border-border/60 bg-background/60 text-foreground hover:border-primary/40 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                       >
                         {l.label}
                       </Link>
