@@ -377,6 +377,27 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-05: PR #303 — **Nama aksesibel slider Mastery Level
+  `/admin/states`** — satu-satunya `<input type="range">` (~387, form
+  **Track Knowledge State**) di `src/routes/admin/states.tsx` kini membawa
+  tepat satu `aria-label="Mastery level"` di antara `onChange` dan
+  `className`, jadi pembaca layar mengumumkan "slider" bersama nama bidang
+  (WCAG 4.1.2). `type`/`min`/`max`/`value`/`onChange`/`className`, label
+  terlihat + badge `getMasteryBadgeStyle`/`getMasteryLabel`, teks
+  `0% (No Knowledge)`/`100% (Mastered)`, select Concept/Bloom, form, tabel,
+  tombol, dan copy tetap; tanpa `id`/`htmlFor`/`aria-labelledby`/`role`/
+  `name`/`tabIndex` baru. Hitungan berkas: `aria-label=` 4 (3 tombol tutup
+  ikon-only + slider), `type="range"` 1, `<input` 1, `htmlFor` 0, `id=` 0,
+  `type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
+  `disabled=` 4. Test baru `tests/admin-states-range-slider-labels.test.ts`
+  (penjaga statis ekspresi persis + posisi, inti slider, label/badge/metadata,
+  hitungan, tanpa jalur data baru); lima test penjaga hitungan hanya
+  menyesuaikan `aria-label=` 3 → 4 (`admin-states-button-focus`,
+  `admin-states-icon-aria-hidden`, `admin-states-icon-button-aria`,
+  `knowledge-state-delete-status`, `knowledge-state-save-status`). Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
 - 2026-12-05: PR #302 — **Nama aksesibel slider skor domain
   `/admin/psychometrics`** — satu-satunya `<input type="range">` (~633, di
   dalam `domains.map` seksi **Save Scores**) di
