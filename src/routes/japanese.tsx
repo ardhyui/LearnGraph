@@ -125,7 +125,7 @@ function JapanesePage() {
               <li className="rounded-2xl border border-border bg-card p-5">
                 <p className="text-sm text-muted-foreground">Kanji jatuh tempo</p>
                 <p className="mt-2 text-3xl font-semibold">{data.michi?.due ?? 0}</p>
-                <a className="mt-3 inline-block underline" href="http://127.0.0.1:17831/ulang">
+                <a className="mt-3 inline-block underline focus-visible:outline-2 focus-visible:outline-primary" href="http://127.0.0.1:17831/ulang">
                   Review di Michi →
                 </a>
               </li>
