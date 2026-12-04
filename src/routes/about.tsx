@@ -157,7 +157,7 @@ function TableOfContents() {
           <li key={section.id}>
             <a
               href={`#${section.id}`}
-              className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+              className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-primary"
             >
               <ChevronRight className="w-3 h-3" aria-hidden="true" />
               {section.label}
