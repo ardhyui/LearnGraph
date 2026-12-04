@@ -164,7 +164,7 @@ describe('/profile motion buttons: behaviour and copy stay locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 49, '43 old focus classes plus the three new pairs');
+    assert.equal(count(page, /focus-visible/g), 51, '43 old focus classes plus the three new pairs plus the setup link\'s two');
     assert.equal(count(page, /<button/g), 20, 'the plain buttons stay');
     assert.equal(count(page, /<motion\.button/g), 3, 'the mode card, Surprise Me! and Save stay');
     assert.equal(count(page, /type="button"/g), 23, '20 old plus the three motion buttons');

@@ -126,8 +126,8 @@ describe('/profile assessment flow: type="button" comes first', () => {
 
 describe('/profile assessment flow: every button ends in the focus pair', () => {
   it('adds exactly two focus utilities to each of the twenty buttons', () => {
-    assert.equal(count(page, /focus-visible/g), 49, 'one summary with three + twenty buttons with two + three motion buttons');
-    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 23, 'one pair per button or motion button');
+    assert.equal(count(page, /focus-visible/g), 51, 'one summary with three + twenty buttons with two + three motion buttons + the setup link with two');
+    assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 24, 'one pair per button or motion button, plus the setup link');
   });
 
   it('ends the nine literal-class buttons with the pair before the closing quote', () => {

@@ -156,7 +156,7 @@ describe('/profile assessment status: existing contract unchanged', () => {
 
   it('matches the file-wide counts', () => {
     assert.equal(count(page, /className="sr-only"/g), 5, 'three old saving texts plus two new status texts');
-    assert.equal(count(page, /focus-visible/g), 49, 'no focus pair is touched');
+    assert.equal(count(page, /focus-visible/g), 51, 'the focus pairs stay, plus the setup link\'s two');
     assert.equal(count(page, /type="button"/g), 23, 'no button type is touched');
     assert.equal(count(page, /aria-live/g), 3, 'no live region is added');
     assert.equal(count(page, /<button/g), 20, 'no button is added');

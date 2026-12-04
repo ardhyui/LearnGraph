@@ -829,7 +829,7 @@ function ProfilePage() {
             </p>
             <Link
               to="/"
-              className="inline-flex min-h-10 items-center rounded-lg bg-amber-500 px-4 py-2 font-medium text-white hover:bg-amber-600 transition-colors"
+              className="inline-flex min-h-10 items-center rounded-lg bg-amber-500 px-4 py-2 font-medium text-white hover:bg-amber-600 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
             >
               Set up my learning plan
             </Link>
