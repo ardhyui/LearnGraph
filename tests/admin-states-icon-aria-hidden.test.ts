@@ -233,7 +233,7 @@ describe('/admin/states: the page around the icons stays locked', () => {
     assert.equal(count(page, /aria-hidden/g), 13, 'all thirteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
-    assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
+    assert.equal(count(page, /aria-label=/g), 4, 'the three icon-only buttons plus the slider are named');
     assert.equal(count(page, /title="Delete"/g), 1, 'Delete keeps its title');
     assert.equal(count(page, /focus-visible/g), 14, 'the focus pairs of the seven buttons stay');
     assert.equal(count(page, /<button/g), 7, 'the seven buttons stay');

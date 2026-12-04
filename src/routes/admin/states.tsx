@@ -390,6 +390,7 @@ function StatesPage() {
                         max="100"
                         value={formData.mastery}
                         onChange={(e) => setFormData({ ...formData, mastery: parseInt(e.target.value) })}
+                        aria-label="Mastery level"
                         className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500"
                       />
                       <div className="flex justify-between text-xs text-muted-foreground mt-1">
