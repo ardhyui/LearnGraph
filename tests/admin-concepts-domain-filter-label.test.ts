@@ -170,7 +170,7 @@ describe('/admin/concepts: the page around the label stays locked', () => {
     assert.equal(count(page, /aria-hidden/g), 14, 'the fourteen icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
-    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons stay named; the label is not an aria-label');
+    assert.equal(count(page, /aria-label=/g), 7, 'the four icon-only buttons plus the three slider names stay; the label is not an aria-label');
     assert.equal(count(page, /htmlFor=/g), 1, 'the filter label is the only htmlFor');
     assert.equal(count(page, /focus-visible/g), 16, 'the focus pairs of the eight buttons stay');
     assert.equal(count(page, /<button/g), 8, 'the eight buttons stay');

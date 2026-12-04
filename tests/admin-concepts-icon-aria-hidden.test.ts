@@ -117,8 +117,8 @@ describe('/admin/concepts: the labelled domain select stays', () => {
     );
     assert.equal(
       count(page, /aria-label=/g),
-      4,
-      'the four icon-only buttons are named; the select is labelled by its label element',
+      7,
+      'the four icon-only buttons plus the three slider names stay; the select is labelled by its label element',
     );
   });
 });
@@ -158,7 +158,7 @@ describe('/admin/concepts: the page around the icons stays locked', () => {
     assert.equal(count(page, /aria-hidden/g), 14, 'the fourteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
-    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
+    assert.equal(count(page, /aria-label=/g), 7, 'the four icon-only buttons plus the three slider names stay');
     assert.equal(count(page, /focus-visible/g), 16, 'the focus pairs of the eight buttons stay');
     assert.equal(count(page, /<button/g), 8, 'the eight buttons stay');
     assert.equal(count(page, /type="button"/g), 7, 'seven plain buttons');
