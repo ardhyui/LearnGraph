@@ -1885,6 +1885,7 @@ function ProfilePage() {
                                             max="100"
                                             value={score?.score || 50}
                                             onChange={(e) => handleScoreChange(domain.id, parseInt(e.target.value))}
+                                            aria-label={`${domain.name} score`}
                                             className="w-full h-3 rounded-full cursor-pointer appearance-none bg-secondary
                                               [&::-webkit-slider-thumb]:appearance-none
                                               [&::-webkit-slider-thumb]:w-5
@@ -1954,6 +1955,7 @@ function ProfilePage() {
                                             max="100"
                                             value={Math.round((score?.confidence ?? 0.5) * 100)}
                                             onChange={(e) => handleConfidenceChange(domain.id, parseInt(e.target.value) / 100)}
+                                            aria-label={`Confidence in ${domain.name}`}
                                             className="w-full h-3 rounded-full cursor-pointer appearance-none bg-secondary
                                               [&::-webkit-slider-thumb]:appearance-none
                                               [&::-webkit-slider-thumb]:w-5
@@ -2052,6 +2054,7 @@ function ProfilePage() {
                                                     };
                                                   });
                                                 }}
+                                                aria-label={`${subscale.label} in ${domain.name}`}
                                                 className="w-full h-2 rounded-full cursor-pointer appearance-none bg-secondary
                                                   [&::-webkit-slider-thumb]:appearance-none
                                                   [&::-webkit-slider-thumb]:w-4
