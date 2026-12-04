@@ -1,64 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard tujuh tautan halaman pelajaran
-`/learn/$conceptId` selesai lewat PR #288; berikutnya: fokus keyboard dua
-tautan panel **About LearnGraph & your data** halaman `/`
-`src/routes/index.tsx`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard dua tautan panel **About
+LearnGraph & your data** dashboard `/` selesai lewat PR #289; berikutnya:
+fokus keyboard dua tautan **How your data is handled** panel **Connect an AI
+assistant** dan **Delete your account** halaman `/profile`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **fokus keyboard pada dua tautan
-`src/routes/index.tsx`** yang belum punya pasangan `focus-visible`. Audit
-2026-12-04 (setelah PR #288): dashboard ini memuat tiga `<Link>` dan satu
-`<summary>`; kartu shortcut **Keep exploring** (`.map`) dan `<summary>`
-**About LearnGraph & your data** sudah memakai
-`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`,
-tetapi dua tautan di dalam panel About hanya mengandalkan outline bawaan
-peramban, sementara `src/styles.css` tidak punya aturan `:focus-visible`
-global — jangan menyentuh kedua elemen yang sudah berfokus itu.
-
-1. **Learn what makes LearnGraph different** (~139), `to="/about"`, kelas
-   literal persis `inline-flex items-center gap-1 mt-2 text-sm font-medium
-   text-primary hover:underline`.
-2. tautan **Manage data** yang dirender `MANAGE_LINKS.map` (~155),
-   `to={l.href as any}` + `title={l.description}`, kelas literal persis
-   `inline-flex items-center min-h-10 px-3 py-2 text-sm rounded-xl border
-   border-border/60 bg-background/60 text-foreground hover:border-primary/40
-   hover:text-primary transition-colors`. Satu kelas template melayani kelima
-   tautan data, jadi cukup satu perubahan.
+"How your data is handled"** `src/components/ApiAccess.tsx` (~89) dan
+`src/components/DeleteAccount.tsx` (~57), keduanya dirender di seksi akun
+halaman `/profile` (~2252–2253). Audit 2026-12-04 (setelah PR #289): kedua
+panel memuat tepat satu `<Link to="/privacy" className="font-medium
+text-primary hover:underline">` berlabel **How your data is handled** —
+kelas literal identik di dua berkas — yang hanya mengandalkan outline bawaan
+peramban; `src/styles.css` tidak punya aturan `:focus-visible` global,
+sementara semua tombol dan input kedua panel sudah berfokus. Tautan
+`/privacy` di `sign-in.tsx` dan halaman `/privacy` sendiri sudah selesai
+(PR #216/#241) — jangan disentuh.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kedua kelas literal (tanpa menghapus/mengurutkan ulang kelas
-   lama, tanpa menambah `focus:outline-none`).
-2. Jangan mengubah `to`/`title`/label, ikon `aria-hidden`, data `MANAGE_LINKS`
-   (`src/lib/dashboard.ts`), kelas kartu shortcut dan `<summary>` yang sudah
-   berfokus, kondisi render, atau struktur panel `<details>`.
+   **akhir** kelas literal kedua tautan (tanpa menghapus/mengurutkan ulang
+   kelas lama, tanpa menambah `focus:outline-none`).
+2. Jangan mengubah `to="/privacy"`, label, paragraf pendamping, tombol,
+   handler, `data-testid`, atau struktur panel.
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `focus-visible` 10 (6 lama + 4 baru), `<Link` 3, `<summary` 1,
-`MANAGE_LINKS.map` 1, `focus-visible:ring-2` 2, `focus-visible:outline-none`
-2, `<button` 0.
+Setelah: `ApiAccess.tsx` `focus-visible` 10 (8 lama + 2 baru), `<Link` 1,
+`<button` 3; `DeleteAccount.tsx` `focus-visible` 13 (11 lama + 2 baru),
+`<Link` 1, `<button` 3.
 
 Rancangan:
 
-1. Ubah dua `className` literal.
-2. **Test** — buat `tests/dashboard-link-focus.test.ts` (penjaga statis kedua
-   kelas persis yang berakhir pasangan fokus dan masing-masing tepat satu
-   atribut kelas, `to`/`title`/label/ikon utuh, kartu shortcut + `<summary>`
-   yang sudah berfokus tidak berubah, `MANAGE_LINKS` tetap lima entri, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/dashboard-direct.test.ts`/`tests/dashboard.test.ts` tidak mengunci
-   kelas tautan; jangan mengubahnya kecuali ada literal yang memang bergeser.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada panel About);
+1. Ubah dua `className` literal (kelas identik, dua berkas).
+2. **Test** — buat `tests/privacy-explainer-link-focus.test.ts` (penjaga
+   statis: kedua tautan memuat kelas persis yang berakhir pasangan fokus dan
+   masing-masing tepat satu atribut kelas tanpa `focus:outline-none`,
+   `to="/privacy"`/label/paragraf pendamping utuh, tombol-tombol yang sudah
+   berfokus tidak berubah, hitungan kedua berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/api-access-button-focus.test.ts` hanya menyesuaikan penjaga
+   hitungan `focus-visible` 8 → 10; `tests/delete-account-keep-focus.test.ts`
+   hanya menyesuaikan penjaga hitungan `focus-visible` 11 → 13;
+   `tests/api-access-create-status.test.ts`/
+   `tests/api-access-revoke-status.test.ts`/
+   `tests/delete-account-pending-status.test.ts` tidak mengunci kelas tautan
+   dan tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada kedua panel);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode` atau
 subdirektori tulis-able di `/home`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang
-tidak dipakai sesi paralel — PR #288 memakai 9941/9943; lint 0 warning);
+tidak dipakai sesi paralel — PR #289 memakai 9791/9793; lint 0 warning);
 commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
@@ -226,9 +223,20 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      kartu **Today** `src/components/StudyToday.tsx` (~632) selesai lewat
      PR #286 (`aria-valuetext`), dan tujuh tautan teks kartu yang sama
      selesai lewat PR #287, lalu tujuh tautan halaman pelajaran
-     `src/routes/learn.$conceptId.tsx` selesai lewat PR #288. Kandidat
-     berikutnya: dua tautan panel **About LearnGraph & your data**
-     `src/routes/index.tsx` — lihat Tugas berikutnya.
+     `src/routes/learn.$conceptId.tsx` selesai lewat PR #288, lalu dua
+     tautan panel **About LearnGraph & your data** `src/routes/index.tsx`
+     selesai lewat PR #289. Kandidat tautan tanpa fokus berikutnya (audit
+     2026-12-04 setelah PR #289 — semua `<Link>`/`<a>` tanpa pasangan fokus
+     di luar kontrak Michi; kelas `btn`/konstanta `outline` sudah berfokus,
+     jangan diulang): dua tautan **How your data is handled**
+     `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` (lihat Tugas
+     berikutnya), lalu tiga tautan auth `forgot-password.tsx` (~91) dan
+     `reset-password.tsx` (~51/~59), tautan TOC `about.tsx` (~158, template
+     `sections.map`), tiga tautan quick actions `status.tsx`
+     (~593/~600/~607), tautan **Set up my learning plan** `profile.tsx`
+     (~830), **View in Graph** `data-entry.tsx` (~684), tautan `/gaps`
+     `edu-psychology.tsx` (~715), dan tautan **Review di Michi**
+     `japanese.tsx` (~128).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -305,14 +313,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    **My learning** `LearningOverview.tsx` (PR #236), empat tombol
    literal `admin/questions.tsx` (PR #237), serta dua tombol per-item
    **Edit**/**Delete** `admin/content.tsx` (PR #238), tujuh tautan halaman
-   pelajaran `learn.$conceptId` (PR #288).
-   Kandidat berikutnya: dua tautan panel **About LearnGraph & your data**
-   `src/routes/index.tsx` (lihat Tugas berikutnya).
+   pelajaran `learn.$conceptId` (PR #288), dan dua tautan panel About
+   dashboard `src/routes/index.tsx` (PR #289).
+   Kandidat berikutnya: dua tautan **How your data is handled**
+   `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` (lihat Tugas
+   berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #289 — **Fokus keyboard pada dua tautan panel "About
+  LearnGraph & your data" dashboard `/`** — tautan **Learn what makes
+  LearnGraph different** (~139, `to="/about"`) dan lima tautan **Manage
+  data** yang dirender `MANAGE_LINKS.map` (~155, satu kelas template dengan
+  `to={l.href as any}` + `title={l.description}`) di `src/routes/index.tsx`
+  kini mengakhiri kelas literalnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary` (tanpa `focus:outline-none`), jadi pengguna
+  keyboard melihat indikator fokus saat menekan Tab melalui panel About yang
+  terlipat. `to`/`title`, label, ikon `aria-hidden` (`ArrowRight`/`Info`/
+  `ChevronDown`), data `MANAGE_LINKS` (`src/lib/dashboard.ts`), kelas kartu
+  shortcut dan `<summary>` yang sudah berfokus, struktur panel
+  `<details>`/`aria-labelledby="manage-heading"`, dan copy tetap. Hitungan
+  berkas: `focus-visible` 10 (6 lama + 4 baru), `<Link` 3, `<summary` 1,
+  `MANAGE_LINKS.map` 1, `focus-visible:ring-2` 2,
+  `focus-visible:outline-none` 2, `<button` 0. Test baru
+  `tests/dashboard-link-focus.test.ts` (penjaga statis kelas persis + satu
+  atribut kelas, `to`/`title`/label/ikon/struktur panel, elemen yang sudah
+  berfokus, `MANAGE_LINKS` lima entri, hitungan berkas, tanpa jalur data
+  baru); `tests/dashboard-direct.test.ts`/`tests/dashboard.test.ts` tidak
+  mengunci kelas tautan dan tidak diubah. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge (`TMPDIR=/tmp/opencode`;
+  `CI_PORT=9791 CI_PREVIEW_PORT=9793`).
 
 - 2026-12-04: PR #288 — **Fokus keyboard pada tujuh tautan halaman pelajaran
   `/learn/$conceptId`** — **Back to Today** atas (~177), **dashboard** (~191),
