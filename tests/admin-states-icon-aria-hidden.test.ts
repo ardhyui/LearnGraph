@@ -221,8 +221,8 @@ describe('/admin/states: the text companions stay', () => {
   });
 
   it('keeps the school-facing combobox copy around the filters', () => {
-    assert.ok(page.includes('<label className="text-sm text-muted-foreground">Learner:</label>'), 'the learner label stays');
-    assert.ok(page.includes('<label className="text-sm text-muted-foreground">Concept:</label>'), 'the concept label stays');
+    assert.ok(page.includes('<label htmlFor={ids.filterLearner} className="text-sm text-muted-foreground">Learner:</label>'), 'the learner label stays');
+    assert.ok(page.includes('<label htmlFor={ids.filterConcept} className="text-sm text-muted-foreground">Concept:</label>'), 'the concept label stays');
     assert.ok(page.includes('<option value="">All Learners</option>'), 'the learner empty option stays');
     assert.ok(page.includes('<option value="">All Concepts</option>'), 'the concept empty option stays');
   });

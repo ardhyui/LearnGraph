@@ -16,9 +16,10 @@
  * announced by the slider itself, so the visible `Mastery Level: {n}%` text
  * stays out of the name. This file locks the single range input with its
  * exact label, the untouched `type`/`min`/`max`/`value`/`onChange`/`className`
- * core, the visible label/badge/metadata around it, the fact that no `id`,
- * `htmlFor`, `aria-labelledby`, `role`, `name` or `tabIndex` was added, the
- * file-wide counts, and that no data path was added.
+ * core, the visible label/badge/metadata around it, the fact that the slider
+ * itself gains no `id`, `htmlFor`, `aria-labelledby`, `role`, `name` or
+ * `tabIndex` (the five selects now carry the generated ids), the file-wide
+ * counts, and that no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -121,7 +122,10 @@ describe('/admin/states: the slider behaviour stays locked', () => {
       'the low end of the range stays',
     );
     assert.ok(page.includes('<span>100% (Mastered)</span>'), 'the high end of the range stays');
-    assert.ok(page.includes('<label className="form-label">Bloom Level</label>'), 'Bloom Level stays');
+    assert.ok(
+      page.includes('<label htmlFor={ids.bloomLevel} className="form-label">Bloom Level</label>'),
+      'Bloom Level stays wired to its select',
+    );
     assert.ok(page.includes('Select concept...'), 'the concept select stays');
   });
 
@@ -129,8 +133,9 @@ describe('/admin/states: the slider behaviour stays locked', () => {
     assert.equal(count(page, /aria-label=/g), 4, 'three icon-only buttons plus the slider name');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
-    assert.equal(count(page, /htmlFor/g), 0, 'no htmlFor is introduced');
-    assert.equal(count(page, / id=/g), 0, 'no id is introduced');
+    assert.equal(count(page, /htmlFor/g), 5, 'the five select labels carry htmlFor');
+    assert.equal(count(page, / id=/g), 5, 'the five selects carry an id');
+    assert.equal(count(page, /useId/g), 6, 'one import plus five useId calls');
     assert.equal(count(page, /type="button"/g), 6, 'six plain buttons stay');
     assert.equal(count(page, /type="submit"/g), 1, 'the single submit button stays');
     assert.equal(count(page, /aria-busy/g), 2, 'the save and delete busy markers stay');
