@@ -2,14 +2,14 @@
 
 Terakhir diperbarui: 2026-12-05 (label enam field teks form konsep
 `/admin/concepts` — Concept ID/Name/Domain/Subdomain/Description/Tags —
-terhubung lewat `useId` + `htmlFor` + `id`, PR #<n>; berikutnya: nama
+terhubung lewat `useId` + `htmlFor` + `id`, PR #301; berikutnya: nama
 aksesibel slider skor domain `/admin/psychometrics`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **nama aksesibel untuk slider skor domain
 `/admin/psychometrics`** `src/routes/admin/psychometrics.tsx`. Audit 2026-12-05
-(setelah PR #<n>): satu-satunya `<input type="range">` di berkas (~633, di
+(setelah PR #301): satu-satunya `<input type="range">` di berkas (~633, di
 dalam `domains.map` seksi **Save Scores**, dirender sekali per domain) hanya
 mengandalkan `<span className="font-medium text-foreground">{getDomainName(domain)}</span>`
 saudara yang tidak terhubung (tanpa `<label htmlFor>`, `id`, atau `aria-label`),
@@ -261,7 +261,7 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      antrean fokus tautan habis; nama aksesibel tiga slider `type="range"`
      `/profile` selesai lewat PR #297 lalu tiga slider form konsep
      `/admin/concepts` selesai lewat PR #298 (lihat Riwayat); label enam
-     field teks form konsep yang sama selesai lewat PR #<n>, lalu kandidat
+     field teks form konsep yang sama selesai lewat PR #301, lalu kandidat
      berikutnya slider serupa `admin/psychometrics.tsx`
      (~634, satu template per domain di seksi **Save Scores**, saudaranya
      `<span>`; lihat Tugas berikutnya) dan `admin/states.tsx` (~388,
@@ -350,7 +350,7 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
    Kandidat berikutnya: label terhubung enam field form konsep
-   `/admin/concepts` sudah selesai (PR #<n>); selanjutnya nama aksesibel
+   `/admin/concepts` sudah selesai (PR #301); selanjutnya nama aksesibel
    slider skor domain `/admin/psychometrics` (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
@@ -358,7 +358,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-05: PR #<n> — **Enam field teks form konsep `/admin/concepts`
+- 2026-12-05: PR #301 — **Enam field teks form konsep `/admin/concepts`
   dihubungkan ke label terlihatnya** — field **Concept ID** (~316), **Name**
   (~331), **Domain** (~347), **Subdomain** (~363), **Description** (~375), dan
   **Tags** (~445) di `src/routes/admin/concepts.tsx` kini memakai satu objek
