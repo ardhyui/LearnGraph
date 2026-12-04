@@ -785,7 +785,7 @@ export function StudyToday() {
                   </>
                 )}{' '}
                 ·{' '}
-                <Link to="/gaps" className="font-medium text-primary underline underline-offset-2">
+                <Link to="/gaps" className="font-medium text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary">
                   See snoozed reviews
                 </Link>
               </p>
@@ -835,7 +835,7 @@ export function StudyToday() {
               {current.progress.total === 0 ? (
                 <>
                   No concepts yet.{' '}
-                  <Link to="/admin/concepts" className="font-medium text-primary underline">
+                  <Link to="/admin/concepts" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
                     Add your first concept
                   </Link>
                   .
@@ -846,7 +846,7 @@ export function StudyToday() {
                 ) : (
                 <>
                   Nothing is ready to learn right now — see the{' '}
-                  <Link to="/recommendations" className="font-medium text-primary underline">
+                  <Link to="/recommendations" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
                     full learning path
                   </Link>{' '}
                   for what comes later.
@@ -876,7 +876,7 @@ export function StudyToday() {
                   <Link
                     to="/learn/$conceptId"
                     params={{ conceptId: rec.concept.conceptId }}
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <BookOpen className="h-3 w-3" aria-hidden="true" />
                     {current.lessonMinutes[rec.concept.conceptId]
@@ -933,7 +933,7 @@ export function StudyToday() {
           )}
           <Link
             to="/recommendations"
-            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" /> Why these? See the full learning path
           </Link>
@@ -1154,7 +1154,7 @@ function SessionPlanCard({
                 <Link
                   to="/learn/$conceptId"
                   params={{ conceptId: step.conceptId }}
-                  className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
+                  className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   {step.kind === 'review' ? 'Review' : 'Learn'} {step.name}
                 </Link>
@@ -1180,7 +1180,7 @@ function EvidenceElsewhere({ domain }: { domain: string }) {
       {domain === 'japanese' ? (
         <>
           {' '}—{' '}
-          <Link to="/japanese" className="font-medium text-primary underline">
+          <Link to="/japanese" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
             open the Japanese page
           </Link>
         </>
