@@ -1,62 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard dua tautan panel **About
-LearnGraph & your data** dashboard `/` selesai lewat PR #289; berikutnya:
-fokus keyboard dua tautan **How your data is handled** panel **Connect an AI
-assistant** dan **Delete your account** halaman `/profile`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard dua tautan **How your data
+is handled** panel **Connect an AI assistant** dan **Your account**
+`/profile` selesai lewat PR #290; berikutnya: fokus keyboard tiga tautan
+auth **Back to sign in** `/forgot-password` serta **Ask for a new one** dan
+**Sign in** `/reset-password`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada dua tautan
-"How your data is handled"** `src/components/ApiAccess.tsx` (~89) dan
-`src/components/DeleteAccount.tsx` (~57), keduanya dirender di seksi akun
-halaman `/profile` (~2252–2253). Audit 2026-12-04 (setelah PR #289): kedua
-panel memuat tepat satu `<Link to="/privacy" className="font-medium
-text-primary hover:underline">` berlabel **How your data is handled** —
-kelas literal identik di dua berkas — yang hanya mengandalkan outline bawaan
-peramban; `src/styles.css` tidak punya aturan `:focus-visible` global,
-sementara semua tombol dan input kedua panel sudah berfokus. Tautan
-`/privacy` di `sign-in.tsx` dan halaman `/privacy` sendiri sudah selesai
-(PR #216/#241) — jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tautan auth
+`/forgot-password` dan `/reset-password`** — tautan **Back to sign in**
+`src/routes/forgot-password.tsx` (~91, satu-satunya `<Link>`, footer
+`<p className="mt-6 text-center text-sm">` di bawah form/konfirmasi), tautan
+**Ask for a new one** `src/routes/reset-password.tsx` (~51, dalam paragraf
+`role="alert"` "This reset link is not valid any more…"), dan tautan
+**Sign in** `reset-password.tsx` (~59, dalam paragraf `role="status"`
+"Your password is changed…"). Audit 2026-12-04 (setelah PR #290): ketiga
+tautan hanya mengandalkan outline bawaan peramban — kelas literal
+`font-medium text-foreground hover:underline` (Back to sign in) dan
+`font-medium text-primary underline` (dua tautan reset) — sementara
+`src/styles.css` tidak punya aturan `:focus-visible` global dan kedua tombol
+submit serta semua input (`form-input`/`btn` memberi `focus:ring`) sudah
+berfokus. Tautan auth `/sign-in` sudah selesai (PR #216) — jangan disentuh.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal kedua tautan (tanpa menghapus/mengurutkan ulang
+   **akhir** kelas literal ketiga tautan (tanpa menghapus/mengurutkan ulang
    kelas lama, tanpa menambah `focus:outline-none`).
-2. Jangan mengubah `to="/privacy"`, label, paragraf pendamping, tombol,
-   handler, `data-testid`, atau struktur panel.
+2. Jangan mengubah `to="/sign-in"`/`to="/forgot-password"`, label, paragraf
+   `role="alert"`/`role="status"` pendamping, tombol, handler, atau struktur.
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `ApiAccess.tsx` `focus-visible` 10 (8 lama + 2 baru), `<Link` 1,
-`<button` 3; `DeleteAccount.tsx` `focus-visible` 13 (11 lama + 2 baru),
-`<Link` 1, `<button` 3.
+Setelah: `forgot-password.tsx` `focus-visible` 4 (2 lama + 2 baru), `<Link` 1,
+`<button` 1; `reset-password.tsx` `focus-visible` 6 (2 lama + 4 baru),
+`<Link` 2, `<button` 1.
 
 Rancangan:
 
-1. Ubah dua `className` literal (kelas identik, dua berkas).
-2. **Test** — buat `tests/privacy-explainer-link-focus.test.ts` (penjaga
-   statis: kedua tautan memuat kelas persis yang berakhir pasangan fokus dan
+1. Ubah tiga `className` literal (dua berkas).
+2. **Test** — buat `tests/auth-footer-link-focus.test.ts` (penjaga statis:
+   ketiga tautan memuat kelas persis yang berakhir pasangan fokus dan
    masing-masing tepat satu atribut kelas tanpa `focus:outline-none`,
-   `to="/privacy"`/label/paragraf pendamping utuh, tombol-tombol yang sudah
-   berfokus tidak berubah, hitungan kedua berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/api-access-button-focus.test.ts` hanya menyesuaikan penjaga
-   hitungan `focus-visible` 8 → 10; `tests/delete-account-keep-focus.test.ts`
-   hanya menyesuaikan penjaga hitungan `focus-visible` 11 → 13;
-   `tests/api-access-create-status.test.ts`/
-   `tests/api-access-revoke-status.test.ts`/
-   `tests/delete-account-pending-status.test.ts` tidak mengunci kelas tautan
+   `to`/label/paragraf pendamping utuh, kedua tombol submit yang sudah
+   berfokus (kelas `btn btn-primary …`) tidak berubah, hitungan kedua
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/auth-button-focus.test.ts` hanya menyesuaikan dua penjaga hitungan
+   `focus-visible` (forgot 2 → 4, reset 2 → 6 — sekitar baris 200/204);
+   `tests/password-reset-pending-status.test.ts` tidak mengunci kelas tautan
    dan tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada kedua panel);
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada tautan ini);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode` atau
-subdirektori tulis-able di `/home`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang
-tidak dipakai sesi paralel — PR #289 memakai 9791/9793; lint 0 warning);
-commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` subdirektori tulis-able
+di `/home`; pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel
+— PR #290 memakai 9821/9823; lint 0 warning); commit bahasa Indonesia
+`feat:`.
 
 ## Catatan lingkungan
 
@@ -84,6 +85,18 @@ commit bahasa Indonesia `feat:`.
   /tmp/opencode/ci-*.log`) membebaskan ~2,2G dan CI berikutnya hijau utuh.
   `/tmp/node-compile-cache` (default, ~1,8G) dibiarkan karena bisa dipakai
   proses lain.
+- Mesin ini dipakai banyak sesi paralel (worktree opencode lain): percobaan
+  pertama PR #290 (2026-12-04, `TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`,
+  port 9821/9823) gagal **hanya di smoke** — tiga cek kartu rekomendasi
+  `/recommendations` gagal race (kartu belum termuat: "no recommendation
+  cards", "0 item(s)")) padahal cek `each recommendation card opens its
+  lesson` PASS di run yang sama, dan log dev server penuh `Failed to fetch` —
+  karena sesi paralel lain menjalankan `vite build` (CPU ±194%) saat smoke
+  berjalan. Bukan kode (perubahan hanya dua kelas CSS tautan di `/profile`).
+  Setelah build paralel selesai, mengulang `npm run ci` utuh di port yang sama
+  → hijau utuh. Bila smoke gagal dengan pola race serupa, cek dulu
+  `ps aux | grep vite` / `uptime` sebelum menyimpulkan kode; jangan menunggu
+  di tengah smoke — tunggu sesi paralel reda lalu ulangi gerbang utuh.
 
 ## Kandidat fitur (untuk siklus-siklus berikutnya, pilih satu per sesi)
 
@@ -229,14 +242,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      2026-12-04 setelah PR #289 — semua `<Link>`/`<a>` tanpa pasangan fokus
      di luar kontrak Michi; kelas `btn`/konstanta `outline` sudah berfokus,
      jangan diulang): dua tautan **How your data is handled**
-     `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` (lihat Tugas
-     berikutnya), lalu tiga tautan auth `forgot-password.tsx` (~91) dan
-     `reset-password.tsx` (~51/~59), tautan TOC `about.tsx` (~158, template
-     `sections.map`), tiga tautan quick actions `status.tsx`
-     (~593/~600/~607), tautan **Set up my learning plan** `profile.tsx`
-     (~830), **View in Graph** `data-entry.tsx` (~684), tautan `/gaps`
-     `edu-psychology.tsx` (~715), dan tautan **Review di Michi**
-     `japanese.tsx` (~128).
+     `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` selesai lewat PR
+     #290, lalu tiga tautan auth `forgot-password.tsx` (~91) dan
+     `reset-password.tsx` (~51/~59) (lihat Tugas berikutnya), tautan TOC
+     `about.tsx` (~158, template `sections.map`), tiga tautan quick actions
+     `status.tsx` (~593/~600/~607), tautan **Set up my learning plan**
+     `profile.tsx` (~830), **View in Graph** `data-entry.tsx` (~684),
+     tautan `/gaps` `edu-psychology.tsx` (~715), dan tautan **Review di
+     Michi** `japanese.tsx` (~128).
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -314,15 +327,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    literal `admin/questions.tsx` (PR #237), serta dua tombol per-item
    **Edit**/**Delete** `admin/content.tsx` (PR #238), tujuh tautan halaman
    pelajaran `learn.$conceptId` (PR #288), dan dua tautan panel About
-   dashboard `src/routes/index.tsx` (PR #289).
-   Kandidat berikutnya: dua tautan **How your data is handled**
-   `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile` (lihat Tugas
-   berikutnya).
+   dashboard `src/routes/index.tsx` (PR #289), serta dua tautan **How your
+   data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
+   (PR #290).
+   Kandidat berikutnya: tiga tautan auth `forgot-password.tsx` (~91) dan
+   `reset-password.tsx` (~51/~59) (lihat Tugas berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #290 — **Fokus keyboard pada dua tautan "How your data is
+  handled" panel akun `/profile`** — tautan `<Link to="/privacy"
+  className="font-medium text-primary hover:underline">` (kelas literal
+  identik) di `src/components/ApiAccess.tsx` (~89, panel **Connect an AI
+  assistant**) dan `src/components/DeleteAccount.tsx` (~57, panel **Your
+  account**) kini mengakhiri kelasnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary`, jadi pengguna keyboard melihat indikator
+  fokus saat menekan Tab dari paragraf pendamping ke satu-satunya penjelasan
+  privasi di panel itu. Tanpa perubahan `to="/privacy"`, label, paragraf,
+  tombol, handler, `data-testid`, atau struktur panel; tanpa
+  `focus:outline-none`; tautan `/privacy` di `sign-in.tsx` dan
+  `src/routes/privacy.tsx` (PR #216/#241) tidak disentuh; kontrak Michi
+  tidak disentuh. Hitungan berkas: `ApiAccess.tsx` `focus-visible` 10
+  (8 lama + 2 baru), `<Link` 1, `<button` 3; `DeleteAccount.tsx`
+  `focus-visible` 13 (11 lama + 2 baru), `<Link` 1, `<button` 3. Test baru
+  `tests/privacy-explainer-link-focus.test.ts` (penjaga statis kelas persis +
+  satu atribut kelas + perilaku + struktur + hitungan, tanpa jalur data
+  baru); `tests/api-access-button-focus.test.ts` hanya menyesuaikan penjaga
+  hitungan `focus-visible` 8 → 10; `tests/delete-account-keep-focus.test.ts`
+  hanya 11 → 13. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (run pertama gagal hanya di smoke karena sesi paralel lain menjalankan
+  `vite build` — lihat Catatan lingkungan; diulang utuh dan hijau).
 
 - 2026-12-04: PR #289 — **Fokus keyboard pada dua tautan panel "About
   LearnGraph & your data" dashboard `/`** — tautan **Learn what makes

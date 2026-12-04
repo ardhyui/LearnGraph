@@ -86,7 +86,7 @@ export function ApiAccess() {
         A key lets an assistant or tool you trust <strong>read</strong> the same brief as “Ask an AI tutor”: what you
         know, where you struggle and what is next. It can never change anything, and you can revoke it at any time.
       {' '}
-        <Link to="/privacy" className="font-medium text-primary hover:underline">
+        <Link to="/privacy" className="font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
           How your data is handled
         </Link>
       </p>

@@ -54,7 +54,7 @@ export function DeleteAccount() {
         Deleting your account removes your sign-in and everything in this workspace: learners, concepts, progress,
         quiz results, lessons and the activity log. This cannot be undone.
       {' '}
-        <Link to="/privacy" className="font-medium text-primary hover:underline">
+        <Link to="/privacy" className="font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
           How your data is handled
         </Link>
       </p>
