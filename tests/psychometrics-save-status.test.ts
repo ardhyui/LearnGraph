@@ -238,8 +238,8 @@ describe('Psychometrics: the flows stay intact and no data path is added', () =>
     assert.ok(page.includes('toggleCategory'), 'the accordion stays');
   });
 
-  it('adds no extra aria-label, aria-labelledby or aria-atomic beyond the banner closes', () => {
-    assert.equal(count(page, /aria-label=/g), 2, 'the two banner-close buttons are named');
+  it('keeps the slider name and adds no aria-labelledby or aria-atomic beyond the banner closes', () => {
+    assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
     assert.equal(count(page, /aria-label="Dismiss/g), 2, 'both names come from the banner-close-aria cycle');
     assert.equal(count(page, /aria-labelledby=/g), 0);
     assert.equal(count(page, /aria-atomic=/g), 0);

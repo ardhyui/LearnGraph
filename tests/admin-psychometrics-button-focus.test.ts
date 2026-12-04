@@ -201,7 +201,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /className="sr-only"/g), 1, 'the single sr-only node stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
-    assert.equal(count(page, /aria-label=/g), 2, 'the two banner-close buttons are named');
+    assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
     assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
   });
 

@@ -116,8 +116,8 @@ describe('/admin/psychometrics: the banner-close buttons carry an accessible nam
     );
   });
 
-  it('adds no other aria-label than the two close buttons', () => {
-    assert.equal(count(page, /aria-label=/g), 2, 'only the two close buttons are named');
+  it('keeps the two close-button names alongside the score slider name', () => {
+    assert.equal(count(page, /aria-label=/g), 3, 'the two close buttons and the slider are named');
     for (const { label } of BUTTONS) {
       assert.equal(page.split(label).length - 1, 1, `${label} appears exactly once`);
     }
@@ -173,7 +173,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /aria-hidden/g), 15, 'every lucide icon of the page is now hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
-    assert.equal(count(page, /aria-label=/g), 2, 'the two close buttons carry their names');
+    assert.equal(count(page, /aria-label=/g), 3, 'the two close buttons and the score slider carry their names');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /focus-visible/g), 10, 'the focus pairs of the five buttons stay');
     assert.equal(count(page, /<button/g), 5, 'the five buttons stay');
