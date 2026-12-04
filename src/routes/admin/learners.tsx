@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -43,6 +43,7 @@ function LearnersPage() {
   const [importing, setImporting] = useState(false);
   const [importNotice, setImportNotice] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const ids = { userId: useId(), name: useId(), email: useId() };
 
   async function handleImport(file: File) {
     setError('');
@@ -270,13 +271,14 @@ function LearnersPage() {
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <label className="form-label">
+                    <label htmlFor={ids.userId} className="form-label">
                       User ID{' '}
                       {!editingLearner && (
                         <span className="text-muted-foreground font-normal">(auto-generated if empty)</span>
                       )}
                     </label>
                     <input
+                      id={ids.userId}
                       type="text"
                       value={formData.userId}
                       onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
@@ -287,10 +289,11 @@ function LearnersPage() {
                   </div>
 
                   <div>
-                    <label className="form-label">
+                    <label htmlFor={ids.name} className="form-label">
                       Name <span className="text-destructive">*</span>
                     </label>
                     <input
+                      id={ids.name}
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -301,8 +304,9 @@ function LearnersPage() {
                   </div>
 
                   <div>
-                    <label className="form-label">Email</label>
+                    <label htmlFor={ids.email} className="form-label">Email</label>
                     <input
+                      id={ids.email}
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
