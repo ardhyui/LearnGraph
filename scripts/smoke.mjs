@@ -749,6 +749,16 @@ try {
     await mastered.waitFor({ timeout: 30000 });
     const masteredBefore = Number(await mastered.innerText());
     check(masteredBefore > 0, 'dashboard shows the demo learner progress', `${masteredBefore} mastered`);
+    // Screen readers hear the same mastered counts as the visible line above the
+    // bar, not a bare percentage.
+    const masteredProgressText = await today.getByRole('progressbar').getAttribute('aria-valuetext');
+    check(
+      masteredProgressText !== null &&
+        /^\d+ of \d+ concepts? mastered$/.test(masteredProgressText) &&
+        masteredProgressText.startsWith(`${masteredBefore} of `),
+      'dashboard: the mastered progress bar announces the count to screen readers',
+      masteredProgressText ?? 'missing',
+    );
 
     const reviews = today.getByRole('list', { name: 'Reviews due' }).getByRole('listitem');
     const reviewsBefore = await reviews.count();

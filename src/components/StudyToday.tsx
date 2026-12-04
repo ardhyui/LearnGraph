@@ -28,6 +28,7 @@ import type { WeeklyFocusConcept } from '@/lib/evidence/progress';
 import { weekRecapLines, type WeekRecap } from '@/lib/evidence/week';
 import { streakLine, type LearningStreak } from '@/lib/evidence/streak';
 import type { LastLesson } from '@/lib/evidence/last-lesson';
+import { masteredLine } from '@/lib/profile';
 import { getQuizOverview, getWeekRecap, recordStudyOutcome } from '@/server/evidence.functions';
 import { getContentOverview } from '@/server/content.functions';
 import {
@@ -636,6 +637,7 @@ export function StudyToday() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress?.percentMastered ?? 0}
+          aria-valuetext={progress ? masteredLine(progress) : 'Progress'}
           className="mt-3 h-2 overflow-hidden rounded-full bg-primary/10"
         >
           <div
