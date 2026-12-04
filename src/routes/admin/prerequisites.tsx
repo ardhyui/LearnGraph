@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -43,6 +43,7 @@ function PrerequisitesPage() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const ids = { from: useId(), to: useId(), reason: useId() };
 
   const loading = dbLoading || edgesLoading || conceptsLoading;
 
@@ -228,10 +229,11 @@ function PrerequisitesPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="flex items-end gap-4">
                     <div className="flex-1">
-                      <label className="form-label">
+                      <label htmlFor={ids.from} className="form-label">
                         From (Prerequisite) <span className="text-destructive">*</span>
                       </label>
                       <select
+                        id={ids.from}
                         value={formData.from}
                         onChange={(e) => setFormData({ ...formData, from: e.target.value })}
                         required
@@ -253,10 +255,11 @@ function PrerequisitesPage() {
                     </div>
 
                     <div className="flex-1">
-                      <label className="form-label">
+                      <label htmlFor={ids.to} className="form-label">
                         To (Dependent) <span className="text-destructive">*</span>
                       </label>
                       <select
+                        id={ids.to}
                         value={formData.to}
                         onChange={(e) => setFormData({ ...formData, to: e.target.value })}
                         required
@@ -314,8 +317,9 @@ function PrerequisitesPage() {
                   </div>
 
                   <div>
-                    <label className="form-label">Reason (optional)</label>
+                    <label htmlFor={ids.reason} className="form-label">Reason (optional)</label>
                     <input
+                      id={ids.reason}
                       type="text"
                       value={formData.reason}
                       onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
