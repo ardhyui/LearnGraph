@@ -1,57 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-04 (fokus keyboard tiga tautan quick actions
-halaman `/status` selesai lewat PR #293; berikutnya: fokus keyboard tautan
-**Set up my learning plan** halaman `/profile`)
+Terakhir diperbarui: 2026-12-04 (fokus keyboard tautan **Set up my learning
+plan** `/profile` selesai lewat PR #294; berikutnya: fokus keyboard dua tautan
+literal tersisa — `/gaps` di halaman Educational Psychology dan **Review di
+Michi** di `/japanese`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tautan Set up my
-learning plan halaman `/profile`** `src/routes/profile.tsx`. Audit 2026-12-04
-(setelah PR #293): berkas itu memuat tepat satu `<Link>` — **Set up my
-learning plan** (~830) di dalam kartu empty state `{hasNoUsers && (...)}`
-**No learner yet** — dan tautan itu masih hanya mengandalkan outline bawaan
-peramban, sementara `src/styles.css` tidak punya aturan `:focus-visible`
-global dan seluruh 49 kelas fokus berkas ini sudah dipakai 20 `<button>` +
-tiga `<motion.button>` + `<summary>`. Tautan persis:
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada dua tautan literal
+tersisa di luar kontrak Michi** — `/gaps` di `src/routes/edu-psychology.tsx`
+dan **Review di Michi** di `src/routes/japanese.tsx`. Audit 2026-12-04 (setelah
+PR #294): hanya dua tautan ini yang masih hanya mengandalkan outline bawaan
+peramban; `status.tsx` selesai PR #293 dan `profile.tsx` PR #294. Tautan
+**View in Graph** `data-entry.tsx` (~684) **sengaja dikecualikan**: ia
+bersarang di dalam `<motion.button>` (nested interactive) sehingga perlu
+keputusan desain terpisah, bukan sekadar kelas fokus.
 
-- `type` bukan atribut (ini `<Link>`), `to="/"`, label **Set up my learning
-  plan**, kelas literal persis `inline-flex min-h-10 items-center rounded-lg
-  bg-amber-500 px-4 py-2 font-medium text-white hover:bg-amber-600
-  transition-colors`.
+1. `/gaps` (~715) `src/routes/edu-psychology.tsx`: `<a href="/gaps">` di dalam
+   paragraf "Visit … to see the dashboard", kelas literal persis
+   `underline font-medium hover:text-green-800 dark:hover:text-green-200`.
+2. **Review di Michi** (~128) `src/routes/japanese.tsx`: `<a
+   href="http://127.0.0.1:17831/ulang">` di kartu **Kanji jatuh tempo**, kelas
+   literal persis `mt-3 inline-block underline`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal tautan (tanpa menghapus/mengurutkan ulang kelas
-   lama, tanpa `focus:outline-none`).
-2. Jangan mengubah `to="/"`, label, heading **No learner yet**, ikon
-   `AlertCircle` (`aria-hidden`), paragraf "Set up your learning plan first —
-   it takes less than a minute.", kartu `glass-card`, atau tombol/tautan lain.
+   **akhir** kelas literal kedua tautan (tanpa menghapus/mengurutkan ulang
+   kelas lama, tanpa `focus:outline-none`).
+2. Jangan mengubah `href`, label, paragraf pendamping, ikon/`aria-hidden`,
+   kartu, struktur, atau `MichiSkillEvidence` (kontrak Michi
+   `src/components/michi/` jangan disentuh).
 3. Tanpa atribut/state/handler/query/RPC/migrasi/dependensi baru.
 
-Setelah: `focus-visible` 51 (49 lama + 2 baru), `<Link` 1, `<a` 0, `<button`
-20, `<motion.button` 3, `type="button"` 23, `aria-busy` 6, `aria-live` 3,
-`aria-pressed` 7, `disabled=` 9.
+Setelah: `edu-psychology.tsx` `focus-visible` 6 (4 lama + 2 baru), `<a` 1,
+`<button` 2, `type="button"` 2, `aria-expanded` 2, `aria-controls` 2;
+`japanese.tsx` `focus-visible` 6 (4 lama + 2 baru), `<a` 4, `<button` 10,
+`type="button"` 8, `type="submit"` 2, `aria-busy` 5, `aria-pressed` 1,
+`disabled=` 5.
 
 Rancangan:
 
-1. Ubah satu kelas literal tautan.
-2. **Test** — buat `tests/profile-setup-plan-link-focus.test.ts` (penjaga
-   statis: tautan memuat kelas persis yang berakhir pasangan fokus dan tepat
-   satu atribut kelas tanpa `focus:outline-none`, `to="/"`/label/heading/
-   paragraf/ikon utuh, kartu empty state dan tombol/tautan lain yang sudah
-   berfokus tidak berubah, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Lima test penjaga
-   hitungan `focus-visible` 49 → 51: `tests/profile-assessment-button-focus.test.ts`,
-   `tests/profile-assessment-status-sr-only.test.ts`,
-   `tests/profile-icon-aria-hidden.test.ts`,
-   `tests/profile-motion-button-focus.test.ts`, dan
-   `tests/profile-remaining-button-focus.test.ts`; `tests/profile-quiz-toggles.test.ts`
-   dan `tests/profile.test.ts` tidak mengunci hitungan fokus dan tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada empty state
-   `/profile`); penjaga baris smoke 2758 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+1. Ubah dua kelas literal tautan.
+2. **Test** — buat `tests/edu-psychology-gaps-link-focus.test.ts` dan
+   `tests/japanese-michi-review-link-focus.test.ts` (penjaga statis: tautan
+   memuat kelas persis yang berakhir pasangan fokus dan tepat satu atribut
+   kelas tanpa `focus:outline-none`, `href`/label/paragraf/kartu/ikon utuh,
+   kontrol lain yang sudah berfokus tidak berubah, hitungan berkas, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi; untuk
+   `japanese.tsx` batasi penjaga inventaris ke blok kartu yang memuat tautan
+   agar tidak bentrok dengan `MichiSkillEvidence`).
+3. **Test penjaga hitungan** — `tests/edu-psychology-button-focus.test.ts` dan
+   `tests/edu-psychology-icon-aria-hidden.test.ts` menyesuaikan
+   `focus-visible` 4 → 6; `tests/japanese-button-focus.test.ts` menyesuaikan
+   `focus-visible` 4 → 6 (penjaga konstanta `className={button}`/`outline`
+   tidak berubah).
+4. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada kedua tautan);
+   penjaga baris smoke 2758 tetap.
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
@@ -247,12 +253,13 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      #290, lalu tiga tautan auth `forgot-password.tsx` (~91) dan
      `reset-password.tsx` (~51/~59) selesai lewat PR #291, lalu tautan TOC
      `about.tsx` (~158, template `sections.map`) selesai lewat PR #292, lalu
-     tiga tautan quick actions
-     `status.tsx` (~593/~600/~607) (lihat Tugas berikutnya), tautan
-     **Set up my learning plan**
-     `profile.tsx` (~830), **View in Graph** `data-entry.tsx` (~684),
-     tautan `/gaps` `edu-psychology.tsx` (~715), dan tautan **Review di
-     Michi** `japanese.tsx` (~128).
+     tiga tautan quick actions `status.tsx` (~593/~600/~607) selesai lewat
+     PR #293, lalu tautan **Set up my learning plan** `profile.tsx` (~830)
+     selesai lewat PR #294; berikutnya tautan `/gaps`
+     `edu-psychology.tsx` (~715) dan **Review di Michi** `japanese.tsx`
+     (~128) (lihat Tugas berikutnya), sedangkan **View in Graph**
+     `data-entry.tsx` (~684) bersarang di dalam `<motion.button>` (nested
+     interactive) dan dikecualikan sampai ada keputusan desain.
    Tombol **Try again**
    `StudyToday.tsx` sengaja dibiarkan tanpa penanda oleh PR #183 dan dikunci
    `tests/study-today-refresh-status.test.ts`; `src/components/michi/`
@@ -340,6 +347,25 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-04: PR #294 — **Fokus keyboard pada tautan "Set up my learning
+  plan" halaman `/profile`** — satu-satunya `<Link>` `src/routes/profile.tsx`
+  (~830) di kartu empty state `{hasNoUsers && (...)}` **No learner yet** kini
+  mengakhiri kelas literalnya dengan `focus-visible:outline-2
+  focus-visible:outline-primary`, jadi pengguna keyboard melihat indikator
+  saat menekan Tab ke satu-satunya langkah setup di kartu itu. `to="/"`,
+  label, heading, paragraf "Set up your learning plan first — it takes less
+  than a minute.", ikon `AlertCircle` (`aria-hidden`), kartu, dan kontrol lain
+  yang sudah berfokus tetap; tanpa atribut/state/handler baru. Hitungan berkas:
+  `focus-visible` 51, pasangan utuh 24, `<Link` 1, `<a` 0, `<button` 20,
+  `<motion.button` 3, `type="button"` 23, `type="submit"` 0, `aria-busy` 6,
+  `aria-live` 3, `aria-pressed` 7, `disabled=` 9. Test baru
+  `tests/profile-setup-plan-link-focus.test.ts`; lima test penjaga hitungan
+  `focus-visible` 49 → 51 (dua juga menyesuaikan pasangan utuh 23 → 24). Tanpa
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9931
+  CI_PREVIEW_PORT=9933`).
 
 - 2026-12-04: PR #293 — **Fokus keyboard pada tiga tautan quick actions
   halaman `/status`** — ketiga `<a>` literal di blok `{/* Quick Actions */}`
