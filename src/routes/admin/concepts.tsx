@@ -394,6 +394,7 @@ function ConceptsPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, difficulty: parseInt(e.target.value) })
                         }
+                        aria-label="Difficulty (1-10)"
                         className="w-full accent-emerald-500"
                       />
                     </div>
@@ -413,6 +414,7 @@ function ConceptsPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, cognitiveLoad: parseInt(e.target.value) / 100 })
                         }
+                        aria-label="Cognitive load"
                         className="w-full accent-emerald-500"
                       />
                     </div>
@@ -432,6 +434,7 @@ function ConceptsPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, abstractness: parseInt(e.target.value) / 100 })
                         }
+                        aria-label="Abstractness"
                         className="w-full accent-emerald-500"
                       />
                     </div>

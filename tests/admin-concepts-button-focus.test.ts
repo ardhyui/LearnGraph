@@ -250,7 +250,7 @@ describe('/admin/concepts: the file counts stay locked', () => {
     assert.equal(count(page, /aria-live/g), 2, 'the two status lines stay');
     assert.equal(count(page, /role=/g), 2, 'the two status roles stay');
     assert.equal(count(page, /className="sr-only"/g), 2, 'the two sr-only lines stay');
-    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
+    assert.equal(count(page, /aria-label=/g), 7, 'the four icon-only buttons plus the three slider names stay');
     assert.equal(count(page, /title="Edit"/g), 1, 'Edit keeps its title');
     assert.equal(count(page, /title="Delete"/g), 1, 'Delete keeps its title');
   });

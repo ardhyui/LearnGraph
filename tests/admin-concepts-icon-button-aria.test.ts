@@ -213,7 +213,7 @@ describe('/admin/concepts: the previous shards stay locked', () => {
 
 describe('/admin/concepts: the page stays locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
+    assert.equal(count(page, /aria-label=/g), 7, 'the four icon-only buttons plus the three slider names stay');
     assert.equal(count(page, /aria-hidden/g), 14, 'the fourteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
