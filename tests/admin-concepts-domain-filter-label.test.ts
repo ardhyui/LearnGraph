@@ -14,9 +14,10 @@
  * and **Domain** text sits between the Filter icon and the select, the
  * select gains `id={filterSelectId}` as its first attribute before
  * `value={filterDomain}` while keeping its handler, class and options, the
- * `useId` import and its single call right after the `filterDomain` state,
- * the Filter icon hidden exactly once with the attribute last and the
- * un-hidden version gone, the thirteen icons hidden by PR #275/#276
+ * `useId` import and its call right after the `filterDomain` state, the six
+ * form-field labels that later shards wired through their own ids, the Filter
+ * icon hidden exactly once with the attribute last and the un-hidden version
+ * gone, the thirteen icons hidden by PR #275/#276
  * unchanged, the icon inventory (14 usages, 14 hidden, 0 visible), the
  * file-wide counts and that no data path was added. Keyboard focus is
  * locked separately by `tests/admin-concepts-button-focus.test.ts`, the
@@ -60,8 +61,8 @@ describe('/admin/concepts: the domain filter select is labelled', () => {
     );
     assert.equal(
       count(page, /<label htmlFor=/g),
-      1,
-      'exactly one label points at the select',
+      7,
+      'the filter label plus the six form-field labels are wired',
     );
   });
 
@@ -89,12 +90,12 @@ describe('/admin/concepts: the domain filter select is labelled', () => {
     assert.ok(page.includes('const filteredConcepts = useMemo(() => {'), 'the filter logic stays');
   });
 
-  it('declares the id with a single useId call after the filterDomain state', () => {
+  it('declares the id with a useId call after the filterDomain state', () => {
     assert.ok(
       page.includes("import { useState, useMemo, useId } from 'react';"),
       'useId is imported from react',
     );
-    assert.equal(page.split('useId()').length - 1, 1, 'useId is called exactly once');
+    assert.equal(page.split('useId()').length - 1, 7, 'the filter id plus the six form-field ids');
     assert.equal(
       page.split('const filterSelectId = useId();').length - 1,
       1,
@@ -171,7 +172,7 @@ describe('/admin/concepts: the page around the label stays locked', () => {
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 14, 'fourteen lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 7, 'the four icon-only buttons plus the three slider names stay; the label is not an aria-label');
-    assert.equal(count(page, /htmlFor=/g), 1, 'the filter label is the only htmlFor');
+    assert.equal(count(page, /htmlFor=/g), 7, 'the filter label plus six form-field labels are wired');
     assert.equal(count(page, /focus-visible/g), 16, 'the focus pairs of the eight buttons stay');
     assert.equal(count(page, /<button/g), 8, 'the eight buttons stay');
     assert.equal(count(page, /type="button"/g), 7, 'seven plain buttons');
