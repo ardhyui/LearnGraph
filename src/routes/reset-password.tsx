@@ -48,7 +48,7 @@ function ResetPasswordPage() {
         {linkError || !token ? (
           <p role="alert" className="mt-3 text-sm text-foreground">
             This reset link is not valid any more. Links work once, for one hour.{' '}
-            <Link to="/forgot-password" className="font-medium text-primary underline">
+            <Link to="/forgot-password" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
               Ask for a new one
             </Link>
             .
@@ -56,7 +56,7 @@ function ResetPasswordPage() {
         ) : done ? (
           <p role="status" className="mt-3 text-sm text-foreground">
             Your password is changed.{' '}
-            <Link to="/sign-in" className="font-medium text-primary underline">
+            <Link to="/sign-in" className="font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-primary">
               Sign in
             </Link>{' '}
             with the new one. Other devices are signed out within a few minutes.
