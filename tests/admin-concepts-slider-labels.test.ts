@@ -20,8 +20,9 @@
  * `type`/`min`/`max`/`value`/`onChange`/`className` core, the fact that no
  * `htmlFor`, `aria-labelledby`, `id`, `role` or `name` was added to them,
  * that the form's four text inputs, the Domain select and the Description
- * textarea stay unwired (their label gap is saved for later cycles), the
- * file-wide counts, and that no data path was added. The icon-only button
+ * textarea are labelled by sibling `<label htmlFor>` in a later cycle (so no
+ * `aria-label` was added to them), the file-wide counts, and that no data path
+ * was added. The icon-only button
  * names and the filter select label are locked separately by
  * `tests/admin-concepts-icon-button-aria.test.ts` and
  * `tests/admin-concepts-domain-filter-label.test.ts`.
@@ -249,32 +250,25 @@ describe('/admin/concepts: the slider behaviour stays locked', () => {
     assert.ok(page.includes('<div className="grid grid-cols-3 gap-4">'), 'the slider grid stays');
   });
 
-  it('keeps the other form fields unwired, as before this cycle', () => {
+  it('keeps the other form fields labelled by their sibling labels, not aria-label', () => {
     for (const tag of [
       textInput('value={formData.conceptId}'),
       textInput('value={formData.name}'),
       textInput('value={formData.subdomain}'),
       textInput('value={formData.tags}'),
     ]) {
-      assert.equal(tag.includes(' id='), false, 'no text input gained an id');
       assert.equal(tag.includes('aria-label='), false, 'no text input gained an aria-label');
       assert.equal(tag.includes('aria-labelledby='), false, 'no text input gained an aria-labelledby');
     }
-    assert.equal(domainSelect.includes(' id='), false, 'the form Domain select gained no id');
     assert.equal(domainSelect.includes('aria-label='), false, 'the form Domain select gained no label');
     assert.equal(domainSelect.includes('htmlFor='), false, 'the form Domain select gained no htmlFor');
-    assert.equal(
-      descriptionTextarea.includes(' id='),
-      false,
-      'the Description textarea gained no id',
-    );
     assert.equal(
       descriptionTextarea.includes('aria-label='),
       false,
       'the Description textarea gained no label',
     );
-    assert.equal(count(page, /htmlFor/g), 1, 'the filter label stays the only htmlFor');
-    assert.equal(count(page, / id=/g), 1, 'the filter select id stays the only id');
+    assert.equal(count(page, /htmlFor/g), 7, 'the filter label plus the six form field labels');
+    assert.equal(count(page, / id=/g), 7, 'the filter select id plus the six form field ids');
     assert.ok(page.includes('<label htmlFor={filterSelectId}'), 'the filter label keeps wiring the select');
   });
 
