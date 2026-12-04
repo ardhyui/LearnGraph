@@ -592,21 +592,21 @@ function StatusPage() {
             <div className="mt-8 flex flex-wrap gap-4">
               <a
                 href="/tests"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Activity size={16} aria-hidden="true" />
                 Run Functional Tests
               </a>
               <a
                 href="/gaps"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <AlertTriangle size={16} aria-hidden="true" />
                 View Gap Analysis
               </a>
               <a
                 href="/recommendations"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 hover:bg-purple-500/20 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Sparkles size={16} aria-hidden="true" />
                 View Recommendations
