@@ -1,80 +1,90 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (lima select `/admin/states` dihubungkan ke
-label terlihatnya lewat `useId` + `htmlFor`/`id`, PR #304; berikutnya: tiga
-field form `/admin/learners` dihubungkan ke label terlihatnya)
+Terakhir diperbarui: 2026-12-05 (tiga field form `/admin/learners`
+dihubungkan ke label terlihatnya lewat `useId` + `htmlFor`/`id`, PR #305;
+berikutnya: tiga field form `/admin/prerequisites` — From, To, Reason —
+dihubungkan ke label terlihatnya)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **hubungkan tiga field form
-`/admin/learners` ke label terlihatnya** `src/routes/admin/learners.tsx`.
-Audit 2026-12-05 (setelah PR #304): form **New Learner**/**Edit Learner**
-merender tiga field — **User ID**, **Name**, **Email** — yang hanya
-mengandalkan `<label className="form-label">` saudara tanpa `htmlFor`,
-sementara input tanpa `id`, sehingga pembaca layar mengumumkan "edit text"
-tanpa nama dan mengeklik label tidak memfokuskan input (WCAG 1.3.1/4.1.2).
-Kontrol impor berkas (`<label ... aria-busy={importing}>` yang membungkus
-`<input type="file" className="sr-only">`) sudah terhubung secara implisit dan
+`/admin/prerequisites` ke label terlihatnya**
+`src/routes/admin/prerequisites.tsx`. Audit 2026-12-05 (setelah PR #305):
+form **New Prerequisite** merender tiga kontrol field — **From
+(Prerequisite)** select, **To (Dependent)** select, dan **Reason
+(optional)** input — yang hanya mengandalkan `<label className="form-label">`
+saudara tanpa `htmlFor`, sementara kontrolnya tanpa `id`, sehingga pembaca
+layar mengumumkan "combo box"/"edit text" tanpa nama dan mengeklik label tidak
+memfokuskan field (WCAG 1.3.1/4.1.2). Grup radio **Strength** sudah terhubung
+secara implisit (tiga `<label>` membungkus `<input type="radio"
+name="strength" className="sr-only">`), dan label grup `<label
+className="form-label">Strength ...</label>` bukan kontrol field — semuanya
 **tidak disentuh**.
 
-1. **User ID** (~273), `<input type="text" value={formData.userId}
-   onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
-   disabled={!!editingLearner} className="form-input disabled:opacity-50"
-   placeholder="e.g., user-123">`; label memuat `User ID{' '}` dan
-   `{!editingLearner && (<span className="text-muted-foreground
-   font-normal">(auto-generated if empty)</span>)}`.
-2. **Name** (~290), `<input type="text" value={formData.name}
-   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-   required className="form-input" placeholder="e.g., John Doe">`; label
-   `Name <span className="text-destructive">*</span>`.
-3. **Email** (~304), `<input type="email" value={formData.email}
-   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-   className="form-input" placeholder="e.g., john@example.com">`; label
-   `Email`.
+1. **From (Prerequisite)** select (~234), `value={formData.from}`,
+   `onChange={(e) => setFormData({ ...formData, from: e.target.value })}`,
+   `required`, `className="form-input"`, opsi `Select concept...` lalu
+   `concepts.map`.
+2. **To (Dependent)** select (~259), `value={formData.to}`,
+   `onChange={(e) => setFormData({ ...formData, to: e.target.value })}`,
+   `required`, `className="form-input"`, opsi `Select concept...` lalu
+   `concepts.filter((c) => c.conceptId !== formData.from).map`.
+3. **Reason (optional)** input (~318), `type="text"`,
+   `value={formData.reason}`,
+   `onChange={(e) => setFormData({ ...formData, reason: e.target.value })}`,
+   `className="form-input"`,
+   `placeholder="e.g., Needed for understanding variable manipulation"`.
 
 Aturan:
 
 1. Tambahkan import `useId` ke baris `import { useState } from 'react';`
    (menjadi `import { useState, useId } from 'react';`), lalu satu baris objek
-   `const ids = { userId: useId(), name: useId(), email: useId() };` tepat
+   `const ids = { from: useId(), to: useId(), reason: useId() };` tepat
    sesudah deklarasi state terakhir `const [deleting, setDeleting] =
-   useState<string | null>(null);` (sebelum fungsi `handleImport`), pola
-   rumah `admin/concepts.tsx`/`admin/states.tsx`.
-2. Setiap `<label className="form-label">` mendapat `htmlFor={ids.x}` sebagai
-   atribut **pertama** sebelum `className`; setiap input form mendapat
-   `id={ids.x}` sebagai atribut **pertama** sebelum `type`.
+   useState<string | null>(null);` (sebelum `const loading =`/`handleSubmit`),
+   pola rumah `admin/learners.tsx` PR #305.
+2. Setiap `<label className="form-label">` From/To/Reason mendapat
+   `htmlFor={ids.x}` sebagai atribut **pertama** sebelum `className`; setiap
+   select/input field mendapat `id={ids.x}` sebagai atribut **pertama** sebelum
+   `value`/`type`. Label grup **Strength** dan ketiga `<label>` radio tidak
+   diberi `htmlFor`/`id`.
 3. Jangan menambah/mengubah `type`/`value`/`onChange`/`required`/`disabled`/
-   `className`/`placeholder`/teks label (termasuk `*`, petunjuk
-   auto-generated, dan komentar), `<label>` pembungkus impor berkas + input
-   `type="file"`, tombol, tabel, notice, dan copy. Jangan menambah
-   `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru.
+   `className`/`placeholder`/teks label (termasuk `*` pada From/To/Strength),
+   opsi/filter, blok ringkasan "must be learned before", grup radio, tombol,
+   tabel, notice, dan copy. Jangan menambah `aria-label`/`aria-labelledby`/
+   `role`/`name`/`tabIndex` baru.
 4. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
    `src/components/michi/` tetap jangan disentuh.
 
 Setelah: `htmlFor` 3, `id=` 3, `useId` 4 (1 import + 3 panggilan), `useId()`
-3, `<label` 4 (3 form + 1 pembungkus impor), `<input` 4, `type="file"` 1,
-`type="text"` 2, `type="email"` 1, `type="button"` 7, `type="submit"` 1.
+3, `<label` 5 (3 field + label grup Strength + 1 template radio),
+`<input` 2, `<select` 2, `type="radio"` 1, `type="text"` 1,
+`type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
+`disabled=` 5, `aria-label=` 3.
 
 Rancangan:
 
-1. Ubah import, tambah baris `ids`, lalu ketiga pasangan label/input.
-2. **Test** — buat `tests/admin-learners-form-field-labels.test.ts` (penjaga
-   statis: ketiga label memakai kunci `ids` yang sama dengan `htmlFor`/`id`
-   sebagai atribut pertama, satu baris objek `const ids` berisi tepat tiga
-   `useId()` sesudah state `deleting` sebelum `handleImport`, import `useId`
-   tunggal, inti `type`/`value`/`onChange`/`required`/`disabled`/`className`/
-   `placeholder` utuh per field, teks label termasuk `*` dan petunjuk
-   auto-generated tetap, kontrol impor berkas dan `<label>` pembungkusnya
-   tidak berubah, ketiga field tanpa `aria-label`/`aria-labelledby`/`role`/
-   `name`/`tabIndex` baru, hitungan berkas, serta tanpa `createServerFn`/
+1. Ubah import, tambah baris `ids`, lalu ketiga pasangan label/kontrol.
+2. **Test** — buat `tests/admin-prerequisites-form-field-labels.test.ts`
+   (penjaga statis: ketiga label memakai kunci `ids` yang sama dengan
+   `htmlFor`/`id` sebagai atribut pertama, satu baris objek `const ids` berisi
+   tepat tiga `useId()` sesudah state `deleting` sebelum `const loading`/
+   `handleSubmit`, import `useId` tunggal, inti
+   `value`/`onChange`/`required`/`className`/`placeholder`/opsi+filter utuh per
+   field, teks label termasuk `*` dan format `From (Prerequisite)`/
+   `To (Dependent)`/`Reason (optional)` tetap, grup radio Strength + label
+   grupnya tidak berubah, ketiga field tanpa `aria-label`/`aria-labelledby`/
+   `role`/`name`/`tabIndex` baru, hitungan berkas, serta tanpa `createServerFn`/
    `graphCall`/`rpc-schemas`/migrasi).
-3. **Test penjaga hitungan** — audit 2026-12-05: test halaman learners yang
-   ada (`tests/admin-learners-button-focus.test.ts`,
-   `tests/learner-delete-status.test.ts`, `tests/learners-import-status.test.ts`)
-   tidak mengunci `htmlFor`/`id=`/`useId`, jadi kemungkinan tidak perlu
-   diubah; sesuaikan hanya bila gerbang menemukan penjaga yang bentrok.
-4. **Smoke** — tidak ada cek baru (smoke mengisi form lewat placeholder/label
-   terlihat, bukan atribut); penjaga baris smoke 2758 tetap.
+3. **Test penjaga hitungan** — audit 2026-12-05: test halaman prerequisites
+   yang ada (`tests/admin-prerequisites-button-focus.test.ts`,
+   `tests/prerequisite-delete-status.test.ts`,
+   `tests/prerequisite-save-status.test.ts`) tidak mengunci
+   `htmlFor`/`id=`/`useId`, jadi kemungkinan tidak perlu diubah; sesuaikan
+   hanya bila gerbang menemukan penjaga yang bentrok.
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/prerequisites`
+   dan mengisi form lewat placeholder/label terlihat, bukan atribut); penjaga
+   baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -374,6 +384,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #305 — **Tiga field form `/admin/learners` dihubungkan ke
+  label terlihatnya** — field **User ID** (~279), **Name** (~293), dan
+  **Email** (~305) di `src/routes/admin/learners.tsx` kini memakai satu baris
+  `const ids = { userId: useId(), name: useId(), email: useId() }` sesudah
+  state `deleting` sebelum `handleImport`, dengan `htmlFor={ids.x}` sebagai
+  atribut pertama label dan `id={ids.x}` sebagai atribut pertama input,
+  sehingga pembaca layar mengumumkan nama bidang dan mengeklik label
+  memfokuskan input. `type`/`value`/`onChange`/`required`/`disabled`/
+  `className`/`placeholder`, teks label termasuk `*` dan petunjuk
+  auto-generated, kontrol impor berkas yang sudah terhubung implisit, tombol,
+  tabel, notice, dan copy tetap; tanpa `aria-label`/`aria-labelledby`/`role`/
+  `name`/`tabIndex` baru. Hitungan berkas: `htmlFor` 3, `id=` 3, `useId` 4,
+  `useId()` 3, `<label` 4, `<input` 4, `type="file"` 1, `type="text"` 2,
+  `type="email"` 1, `type="button"` 7, `type="submit"` 1, `aria-busy` 2,
+  `aria-live` 3, `disabled=` 3, `aria-label=` 4. Test baru
+  `tests/admin-learners-form-field-labels.test.ts` (penjaga statis wiring +
+  urutan atribut, perilaku field, kontrol impor, hitungan, tanpa jalur data
+  baru); `tests/admin-learners-button-focus.test.ts`,
+  `tests/learner-delete-status.test.ts`, dan
+  `tests/learners-import-status.test.ts` tidak mengunci atribut itu sehingga
+  tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9861
+  CI_PREVIEW_PORT=9863`; lint 0 warning, smoke Playwright + PGlite).
 
 - 2026-12-05: PR #304 — **Lima select `/admin/states` dihubungkan ke label
   terlihatnya** — dua filter toolbar (**Learner:**, **Concept:**) dan tiga
