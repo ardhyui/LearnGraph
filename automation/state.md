@@ -1,59 +1,51 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (grup radio **Strength** form **New
-Prerequisite** `/admin/prerequisites` diberi nama kelompok lewat
-`<fieldset>`/`<legend>` lewat PR #311; berikutnya: `type="button"` pada tombol
-**Refresh** `/gaps`, tombol non-Michi terakhir yang belum punya `type`)
+Terakhir diperbarui: 2026-12-05 (tombol **Refresh** `/gaps` diberi
+`type="button"` lewat PR #312; berikutnya: `aria-busy` pada tombol per-review
+**Review it now** `/gaps`)
 
 ## Tugas berikutnya
 
-Poles HTML terlihat pelajar: **`type="button"` pada tombol Refresh `/gaps`**
-`src/routes/gaps.tsx` (~432). Audit 2026-12-05 (setelah PR #311, skrip pencari
-`<button>` tanpa atribut `type` di `src/**/*.tsx`): tombol `<motion.button>`
-**Refresh** di kartu pemilih learner adalah satu-satunya tombol non-Michi yang
-belum punya `type` (tombol biasa per-review sudah `type="button"`;
-`src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
-disentuh). Tombol ini memakai kelas `btn btn-primary flex items-center gap-2`
-(sudah berfokus lewat `btn`) dan `aria-busy`; tanpa `type` ia akan menjadi
-submit bila suatu hari dibungkus `<form>`, dan tidak konsisten dengan tombol
-lain.
+Poles aksesibilitas terlihat pelajar: **`aria-busy` pada tombol per-review
+Review it now `src/routes/gaps.tsx`** (~785). Audit 2026-12-05 (setelah PR #312):
+tombol per-review di daftar **Snoozed reviews** menjalankan `reviewNow(item)`
+(async), sudah `type="button"`, `disabled={!!unsnoozing}`, `aria-label`, dan
+menampilkan spinner `Loader2` saat `unsnoozing === item.conceptId`, tetapi tidak
+punya `aria-busy` — berbeda dari tombol sejenis **Review it now** di
+`src/components/StudyToday.tsx` (~803) yang memakai
+`aria-busy={busy === item.conceptId}`. Akibatnya pembaca layar tidak mendengar
+bahwa tombol yang difokus sedang menyimpan.
 
 Rancangan:
 
-1. Sisipkan `type="button"` sebagai atribut **pertama** `<motion.button>`
-   sebelum `whileHover`, `whileTap`, `onClick`, `disabled`, `aria-busy`, dan
-   `className`. Jangan mengubah `whileHover={{ scale: 1.02 }}`/
-   `whileTap={{ scale: 0.98 }}`, handler
-   `onClick={() => fetchGapData(selectedLearnerId)}`, `disabled={loading}`,
-   `aria-busy={loading}`, kelas persis `btn btn-primary flex items-center
-   gap-2`, ikon `<RefreshCw size={16} className={loading ? 'animate-spin' :
-   ''} aria-hidden="true" />`, atau label **Refresh**.
-2. Jangan menyentuh tombol per-review, select learner, status
-   `Refreshing gaps…`, atau copy lain.
+1. Sisipkan `aria-busy={unsnoozing === item.conceptId}` tepat sesudah
+   `disabled={!!unsnoozing}` dan sebelum `aria-label`, tanpa mengubah
+   `type="button"`, handler `onClick={() => reviewNow(item)}`, `disabled`,
+   `aria-label`, kelas persis, spinner, atau label **Review it now**.
+2. Jangan menambah live region, teks status, `aria-live`, `role`, `aria-pressed`,
+   `tabIndex`, state, handler, atau kelas baru.
 
 Aturan:
 
-1. Tanpa `aria-label`/`aria-labelledby`/`aria-controls`/`role`/`tabIndex`/
-   state/handler/query/RPC/migrasi/dependensi baru.
-2. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
+1. Jangan menyentuh tombol Refresh, pemilih learner, status **Refreshing gaps…**,
+   copy lain, atau kontrak Michi `src/components/michi/`.
 
-Setelah: `type="button"` 2 (tombol per-review + Refresh), `<button` 1,
-`<motion.button` 1, `type="submit"` 0, `focus-visible` 28, `aria-busy` 1,
-`aria-label=` 4, `disabled=` 2.
+Setelah: `aria-busy` 2, `aria-busy=` 2, `type="button"` 2, `<button` 1,
+`<motion.button` 1, `type="submit"` 0, `focus-visible` 28, `aria-label=` 4,
+`disabled=` 2.
 
 Rancangan test:
 
-1. **Test baru** `tests/gaps-refresh-button-type.test.ts` (penjaga statis:
-   tombol `<motion.button>` dimulai `type="button"` sebelum `whileHover`/
-   `whileTap`/`onClick`/`disabled`/`aria-busy`/`className`, perilaku/ikon/
-   label/kelas utuh, tombol per-review tetap `type="button"`, hitungan berkas,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. Sesuaikan `tests/gaps-icon-aria-hidden.test.ts`: hitungan `type="button"`
-   1 → 2 dan pesan "the Refresh button keeps its type" menjadi "both buttons
-   carry type"; penjaga `aria-hidden`/`focus-visible`/`<button`/
-   `<motion.button` tidak berubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut `type`);
-   penjaga baris smoke 2758 tetap.
+1. **Test baru** `tests/gaps-review-now-busy.test.ts` (penjaga statis: tombol
+   per-review memuat `aria-busy={unsnoozing === item.conceptId}` tepat sesudah
+   `disabled={!!unsnoozing}` dan sebelum `aria-label`, `type="button"` tetap
+   pertama, handler/kelas/spinner/label utuh, tombol Refresh tidak berubah,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi).
+2. Sesuaikan `tests/gaps-icon-aria-hidden.test.ts` dan
+   `tests/gaps-refresh-button-type.test.ts`: hitungan `aria-busy` 1 → 2.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-busy`); penjaga
+   baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -363,6 +355,25 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #312 — **Tombol Refresh `/gaps` diberi `type="button"`** —
+  `<motion.button>` **Refresh** (~432) di kartu pemilih learner
+  `src/routes/gaps.tsx` kini memakai `type="button"` sebagai atribut pertama
+  sebelum `whileHover`/`whileTap`/`onClick`/`disabled`/`aria-busy`/`className`,
+  jadi tombol non-Michi terakhir tanpa `type` tidak lagi akan menjadi submit bila
+  kelak dibungkus `<form>` dan konsisten dengan tombol per-review di halaman
+  yang sama. Handler `fetchGapData(selectedLearnerId)`, animasi, `disabled`/
+  `aria-busy`, kelas `btn btn-primary flex items-center gap-2`, ikon
+  `RefreshCw` spin, label **Refresh**, status `Refreshing gaps…`, select
+  learner, dan tombol per-review (**Review it now**) tetap. Hitungan berkas:
+  `type="button"` 2, `<button` 1, `<motion.button` 1, `type="submit"` 0,
+  `focus-visible` 28, `aria-busy` 1, `aria-label=` 4, `disabled=` 2. Test baru
+  `tests/gaps-refresh-button-type.test.ts` (penjaga statis urutan atribut,
+  perilaku/ikon/label/kelas, tombol per-review, hitungan, tanpa jalur data
+  baru); `tests/gaps-icon-aria-hidden.test.ts` hanya menyesuaikan hitungan
+  `type="button"` 1 → 2. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge.
 
 - 2026-12-05: PR #311 — **Nama kelompok untuk grup radio Strength form New
   Prerequisite `/admin/prerequisites`** — pembungkus luar grup radio
