@@ -84,10 +84,11 @@ function Section({ id, title, icon: Icon, children, badge }: { id: string; title
 }
 
 // Table component
-function Table({ headers, rows }: { headers: string[]; rows: (string | React.ReactNode)[][] }) {
+function Table({ caption, headers, rows }: { caption: string; headers: string[]; rows: (string | React.ReactNode)[][] }) {
   return (
     <div className="overflow-x-auto my-4">
       <table className="w-full border-collapse text-sm">
+        <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="bg-muted/50">
             {headers.map((header, i) => (
@@ -731,6 +732,7 @@ function AboutPage() {
                   </p>
                   <div className="mt-3 ml-11">
                     <Table
+                      caption="How psychometric traits adjust recommendations"
                       headers={['If You Are...', 'Effect on Recommendations']}
                       rows={[
                         ['High anxiety (neuroticism)', 'More cautious progression, gentler challenges'],
@@ -1162,6 +1164,7 @@ function AboutPage() {
               </p>
 
               <Table
+                caption="Traditional assessment compared with LearnGraph"
                 headers={['Aspect', 'Traditional', 'LearnGraph']}
                 rows={[
                   [
@@ -1549,6 +1552,7 @@ const gaps = await db.detectGaps('student-1');`}</CodeBlock>
                 There is no public REST API. The UI calls TanStack Start server functions; every one requires a signed-in session and only touches that account&apos;s data.
               </p>
               <Table
+                caption="Server entry points"
                 headers={['Entry point', 'Type', 'Purpose']}
                 rows={[
                   [<code key="1">graphCall({'{ method, args }'})</code>, 'Server function (POST)', 'Run one whitelisted EducationGraphDB method (learners, concepts, edges, states, ZPD, gaps, decay, review schedule, remediation)'],

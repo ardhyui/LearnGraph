@@ -151,8 +151,8 @@ describe('/admin/states: one polite status line after the buttons', () => {
     assert.equal(count(page, /aria-atomic=/g), 0, 'no aria-atomic is added');
     assert.equal(
       count(page, /className="sr-only"/g),
-      2,
-      'the save line and the delete line are sr-only',
+      3,
+      'the caption, save line and delete line are sr-only',
     );
   });
 

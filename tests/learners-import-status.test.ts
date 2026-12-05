@@ -95,8 +95,8 @@ describe('/admin/learners: one polite status line announces the import', () => {
     assert.equal(count(page, /aria-atomic=/g), 0, 'no aria-atomic is added');
     assert.equal(
       count(page, /className="sr-only"/g),
-      3,
-      'the hidden file input, the import line and the deleting line are the only sr-only nodes',
+      4,
+      'the caption, hidden file input, import line and deleting line are the only sr-only nodes',
     );
   });
 
