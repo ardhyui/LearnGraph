@@ -248,11 +248,11 @@ describe('/data-entry: the page around the accordion stays locked', () => {
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');
     assert.equal(count(page, /aria-busy/g), 4, 'no busy state is added');
     assert.equal(count(page, /aria-live/g), 5, 'no live region is added');
-    assert.equal(count(page, /<button/g), 9, 'no button is added');
+    assert.equal(count(page, /<button/g), 10, 'only the Clear scores button is added');
     assert.equal(count(page, /<motion\.button/g), 5, 'no motion button is added');
-    assert.equal(count(page, /type="button"/g), 10, 'no plain-button type is added');
+    assert.equal(count(page, /type="button"/g), 11, 'only the Clear scores button adds a plain-button type');
     assert.equal(count(page, /type="submit"/g), 4, 'the four submit buttons stay submits');
-    assert.equal(count(page, /focus-visible/g), 28, 'the focus pairs of the nine buttons and five motion buttons stay');
+    assert.equal(count(page, /focus-visible/g), 30, 'the focus pairs of the ten buttons and five motion buttons stay');
   });
 
   it('leaves the admin psychometrics accordion on its own wiring', () => {

@@ -1,80 +1,59 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (input skor psikometrik per domain
-`/data-entry` dihubungkan ke label nama domainnya lewat pasangan template
-`htmlFor`/`id`, PR #308; berikutnya: tombol **Clear scores** untuk
-mengosongkan draf skor psikometrik di seksi yang sama)
+Terakhir diperbarui: 2026-12-05 (tombol **Clear scores** untuk mengosongkan
+draf skor psikometrik `/data-entry` selesai lewat PR #309; berikutnya:
+pluralisasi hitungan skor psikometrik di baris ringkasan yang sama)
 
 ## Tugas berikutnya
 
-Poles produk terlihat admin: **tombol "Clear scores" untuk mengosongkan draf
-skor psikometrik di `/data-entry`** `src/routes/data-entry.tsx`. Setelah PR
-#308 setiap baris domain punya label+input berpasangan, tetapi admin yang
-telanjur mengisi banyak skor (satu per domain, sampai 39) hanya bisa
-menghapusnya satu per satu dengan mengosongkan tiap input. Halaman sudah
-memiliki state `psychometricScores` dan baris ringkasan
-`{Object.keys(psychometricScores).length} score(s) set` di dalam kondisi
-`{Object.keys(psychometricScores).length > 0 && (...)}` (~1136–1140, seksi
-**Psychometric Scores (Optional) — 39 Domains**, form **Create learner**,
-tab Learners).
+Poles copy terlihat admin: **pluralisasi hitungan skor psikometrik
+`/data-entry`** `src/routes/data-entry.tsx`. Setelah PR #309 baris ringkasan di
+seksi **Psychometric Scores (Optional) — 39 Domains** (form **Create learner**,
+tab Learners) menampilkan teks literal `{n} score(s) set`, sehingga satu skor
+terbaca janggal ("1 score(s) set") dan bentuk kurung itu terasa seperti pesan
+debug. Baris flex `mt-2 flex flex-wrap items-center gap-2 text-xs` yang sama
+memuat `<span className="text-emerald-500">` berisi hitungan, lalu tombol
+**Clear scores** (`type="button"`, handler `() => setPsychometricScores({})`,
+pasangan fokus) yang tidak boleh berubah.
 
-Rancangan (satu perubahan tampilan + satu tombol sinkron; hanya menyentuh
-draf di state, bukan data tersimpan):
+Rancangan (satu perubahan copy di dalam `<span>` yang ada):
 
-1. Ganti blok ringkasan (~1136–1140) menjadi satu baris flex yang memuat
-   hitungan dan tombol, dengan teks hitungan tetap sama:
+1. Ganti isi span hitungan dari
+   `{Object.keys(psychometricScores).length} score(s) set` menjadi ekspresi
+   yang memilih bentuk tunggal/jamak, misalnya:
    ```tsx
-   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-     <span className="text-emerald-500">
-       {Object.keys(psychometricScores).length} score(s) set
-     </span>
-     <button
-       type="button"
-       onClick={() => setPsychometricScores({})}
-       className="rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-     >
-       Clear scores
-     </button>
-   </div>
+   {Object.keys(psychometricScores).length}{' '}
+   {Object.keys(psychometricScores).length === 1 ? 'score' : 'scores'} set
    ```
-2. Pertahankan kondisi `Object.keys(psychometricScores).length > 0` (tombol
-   hanya muncul bila ada skor) dan teks `{n} score(s) set` persis.
+   Hasil render: **1 score set**, **2 scores set**, **39 scores set**.
+2. Pertahankan kondisi `Object.keys(psychometricScores).length > 0`
+   (ringkasan tetap hanya muncul bila ada skor), `className` span, tombol
+   **Clear scores** beserta handler dan kelasnya, dan seluruh struktur baris.
 
 Aturan:
 
-1. Jangan menambah `aria-busy`/live region/`role`/`aria-label`/`confirm`
-   (`window.confirm`)/state/handler/query/RPC/migrasi/dependensi baru;
-   tombol hanya memanggil `setPsychometricScores({})` dan `type="button"`
-   jadi atribut pertama. Tanpa hapus data tersimpan: klik hanya
-   mengosongkan draf form sebelum **Add Learner**.
-2. Jangan mengubah label/input psikometrik hasil PR #308, `type="number"`/
-   `min`/`max`/`value`/`onChange`/`className`/`placeholder`, teks
-   `{domain.name}`/`title`/`{domain.desc}`, `updatePsychometricScore`,
-   `handleAddLearner`, tombol header kategori (`toggleCategory`/
-   `aria-expanded`/kelas fokus), akordeon `AnimatePresence`, atau copy lain.
+1. Jangan menambah state/konstanta/handler/query/RPC/migrasi/dependensi baru;
+   hitung `Object.keys(psychometricScores).length` inline (boleh berulang),
+   jangan mengubah `psychometricScores` atau `updatePsychometricScore`.
+2. Jangan mengubah label/input psikometrik PR #308, tombol **Clear scores**
+   PR #309, header kategori (`toggleCategory`/`aria-expanded`/kelas fokus),
+   akordeon `AnimatePresence`, keempat submit, atau copy lain.
 3. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `focus-visible` 30 (28 + 2), `<button` 10 (9 + 1), `type="button"`
-11 (10 + 1), `aria-busy` 4, `aria-live` 5, `disabled=` 4,
-`<motion.button` 5 (tidak berubah), `type="submit"` 4. `htmlFor` 27 dan
-`id=` 33 tetap.
+Setelah: `focus-visible` 30, `<button` 10, `type="button"` 11,
+`type="submit"` 4, `aria-busy` 4, `aria-live` 5, `disabled=` 4,
+`<motion.button` 5, `htmlFor` 27, `id=` 33 (semua tidak berubah).
 
 Rancangan test:
 
-1. **Test baru** `tests/data-entry-psychometric-clear-scores.test.ts`
-   (penjaga statis: tombol memuat `type="button"` sebagai atribut pertama,
-   handler tepat `() => setPsychometricScores({})`, label **Clear scores**
-   sekali, kelas literal berakhir pasangan fokus, hanya dirender di dalam
-   kondisi skor > 0, teks hitungan tetap, tanpa `confirm`/`aria-busy`/
-   `aria-label`/server function/RPC/migrasi).
-2. **Sesuaikan hitungan berkas** di enam penjaga yang mengunci `<button` 9
-   (dan `data-entry-button-focus` juga `focus-visible` 28 → 30 serta
-   `type="button"` 10 → 11): `tests/data-entry-button-focus.test.ts`,
-   `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts`,
-   `tests/data-entry-psychometric-accordion-a11y.test.ts`,
-   `tests/data-entry-section-heading-icon-aria-hidden.test.ts`,
-   `tests/data-entry-summary-card-icon-aria-hidden.test.ts`, dan
-   `tests/data-entry-top-icon-aria-hidden.test.ts`.
+1. **Test baru** `tests/data-entry-psychometric-score-count-plural.test.ts`
+   (penjaga statis: ekspresi tunggal/jamak persis, tidak ada lagi literal
+   `score(s)`, span hitungan tetap di dalam kondisi skor > 0, tombol **Clear
+   scores**/handler/kelas fokus utuh, hitungan berkas, tanpa server function/
+   RPC/migrasi).
+2. **Sesuaikan** `tests/data-entry-psychometric-score-label.test.ts` dan
+   `tests/data-entry-psychometric-clear-scores.test.ts` yang mengunci teks
+   `... score(s) set`; hitungan atribut tidak berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak mengisi skor psikometrik);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -377,15 +356,42 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dashboard `src/routes/index.tsx` (PR #289), serta dua tautan **How your
    data is handled** `ApiAccess.tsx`/`DeleteAccount.tsx` di `/profile`
    (PR #290).
-   Kandidat berikutnya: slider skor domain `/admin/psychometrics` sudah
-   selesai (PR #302), slider **Mastery Level** `/admin/states` juga selesai
-   (PR #303), dan antrean label form admin ditutup oleh PR #304/#305/#306;
-   kandidat aksesibilitas berikutnya ada di Tugas berikutnya dan kandidat 1.
+   Kandidat berikutnya: tombol **Clear scores** draf psikometrik `/data-entry`
+   selesai lewat PR #309, dan tugas sesi berikutnya adalah pluralisasi
+   hitungan skor psikometrik di baris ringkasan yang sama (lihat Tugas
+   berikutnya).
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #309 — **Tombol draf "Clear scores" di seksi psikometrik
+  `/data-entry`** — baris ringkasan `{n} score(s) set` (~1137) kini menjadi baris
+  flex yang memuat `<span className="text-emerald-500">` dengan teks hitungan
+  yang sama plus tombol sinkron **Clear scores** (`type="button"` atribut
+  pertama, handler tepat `() => setPsychometricScores({})`, kelas literal
+  `rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-accent
+  hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary`),
+  jadi admin yang mengisi banyak dari 39 skor bisa mengosongkan draf form
+  sekaligus sebelum **Add Learner** tanpa menghapus data tersimpan dan tanpa
+  `window.confirm`. Keduanya tetap hanya dirender di dalam kondisi
+  `Object.keys(psychometricScores).length > 0`; label/input PR #308, tombol
+  header kategori, akordeon, keempat submit, dan reset pasca-submit
+  `setPsychometricScores({})` yang lama tidak berubah. Hitungan berkas:
+  `focus-visible` 30, `<button` 10, `type="button"` 11, `type="submit"` 4,
+  `aria-busy` 4, `aria-live` 5, `disabled=` 4, `<motion.button` 5, `htmlFor`
+  27, `id=` 33. Test baru
+  `tests/data-entry-psychometric-clear-scores.test.ts`; tujuh penjaga hitungan
+  disesuaikan (`tests/data-entry-button-focus.test.ts` juga `focus-visible`
+  28 → 30 dan deskripsi sepuluh tombol, `tests/data-entry-motion-button-focus`
+  `focus-visible` 28 → 30, plus `data-entry-intro-toggle-icon-aria-hidden`,
+  `data-entry-psychometric-accordion-a11y` (`focus-visible` 28 → 30),
+  `data-entry-section-heading-icon-aria-hidden`,
+  `data-entry-summary-card-icon-aria-hidden`, dan
+  `data-entry-top-icon-aria-hidden`). Tanpa cek smoke baru; penjaga baris smoke
+  2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci`
+  utuh hijau sebelum merge.
 
 - 2026-12-05: PR #308 — **Input skor psikometrik per domain `/data-entry`
   dihubungkan ke label terlihatnya** — label nama domain (~1104) kini diawali

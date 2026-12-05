@@ -1,19 +1,19 @@
 /**
- * Keyboard focus is visible on all nine buttons of the data entry page
+ * Keyboard focus is visible on all ten buttons of the data entry page
  * (`src/routes/data-entry.tsx`).
  *
- * The page renders nine buttons: the two empty-state shortcuts **Add your
+ * The page renders ten buttons: the two empty-state shortcuts **Add your
  * first learner** and **Add your first concept**, the Form and JSON input mode
- * toggles, the psychometric category accordion header and the four form
- * submits (learner, concept, prerequisite and knowledge state). None of them
- * had a `:focus-visible` style, while `src/styles.css` has no global rule, so a
- * keyboard user tabbing through the page saw no focus indicator. The two empty
- * state buttons also had no `type`, which would make them submit buttons if
- * they ever moved inside a form. This file locks **type** first on all nine,
- * the exact class string or `cn(...)` argument with the two focus classes
- * appended at the end, each handler, icon and label, the existing
- * `disabled`/`aria-busy` wiring and the file-wide counts. No server function,
- * RPC schema or migration is added.
+ * toggles, the psychometric category accordion header, the **Clear scores**
+ * draft shortcut and the four form submits (learner, concept, prerequisite and
+ * knowledge state). None of them had a `:focus-visible` style, while
+ * `src/styles.css` has no global rule, so a keyboard user tabbing through the
+ * page saw no focus indicator. The two empty state buttons also had no `type`,
+ * which would make them submit buttons if they ever moved inside a form. This
+ * file locks **type** first on all ten, the exact class string or `cn(...)`
+ * argument with the two focus classes appended at the end, each handler, icon
+ * and label, the existing `disabled`/`aria-busy` wiring and the file-wide
+ * counts. No server function, RPC schema or migration is added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,6 +48,7 @@ const ADD_CONCEPT = buttonAt('Add your first concept');
 const FORM_TOGGLE = buttonAt("onClick={() => setLearnerInputMode('form')}");
 const JSON_TOGGLE = buttonAt("onClick={() => setLearnerInputMode('json')}");
 const CATEGORY = buttonAt('onClick={() => toggleCategory(category)}');
+const CLEAR_SCORES = buttonAt('onClick={() => setPsychometricScores({})}');
 const LEARNER_SUBMIT = buttonAt('disabled={savingLearner}');
 const CONCEPT_SUBMIT = buttonAt('disabled={savingConcept}');
 const PREREQ_SUBMIT = buttonAt('disabled={savingPrerequisite}');
@@ -71,6 +72,12 @@ const LITERAL_BUTTONS: Array<{ name: string; element: string; className: string;
     name: 'psychometric category header',
     element: CATEGORY,
     className: `w-full px-3 py-2 flex items-center justify-between text-left hover:bg-accent transition-colors ${FOCUS_PAIR}`,
+    type: 'button',
+  },
+  {
+    name: 'clear scores shortcut',
+    element: CLEAR_SCORES,
+    className: `rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS_PAIR}`,
     type: 'button',
   },
   {
@@ -245,9 +252,9 @@ describe('/data-entry: the page structure stays', () => {
 
 describe('/data-entry: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 28, 'a focus pair on the nine buttons and five motion buttons');
-    assert.equal(count(page, /<button/g), 9, 'the nine buttons stay');
-    assert.equal(count(page, /type="button"/g), 10, 'five plain buttons and five motion buttons');
+    assert.equal(count(page, /focus-visible/g), 30, 'a focus pair on the ten buttons and five motion buttons');
+    assert.equal(count(page, /<button/g), 10, 'the ten buttons stay');
+    assert.equal(count(page, /type="button"/g), 11, 'six plain buttons and five motion buttons');
     assert.equal(count(page, /type="submit"/g), 4, 'four submit buttons');
     assert.equal(count(page, /aria-busy/g), 4, 'the four submit markers stay');
     assert.equal(count(page, /aria-live/g), 5, 'the five status lines stay');
