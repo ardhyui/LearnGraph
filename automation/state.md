@@ -1,73 +1,59 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (grup radio **Strength** form **Create
-prerequisite** `/data-entry` diberi nama kelompok lewat
-`<fieldset>`/`<legend>` lewat PR #310; berikutnya: grup radio **Strength**
-form **New Prerequisite** `/admin/prerequisites` diberi nama kelompok yang
-sama)
+Terakhir diperbarui: 2026-12-05 (grup radio **Strength** form **New
+Prerequisite** `/admin/prerequisites` diberi nama kelompok lewat
+`<fieldset>`/`<legend>` lewat PR #311; berikutnya: `type="button"` pada tombol
+**Refresh** `/gaps`, tombol non-Michi terakhir yang belum punya `type`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **nama kelompok untuk grup radio
-"Strength" form New Prerequisite `/admin/prerequisites`**
-`src/routes/admin/prerequisites.tsx`. Grup itu (~285–317) dirender sebagai
-`<div>` yang memuat `<label className="form-label">Strength <span
-className="text-destructive">*</span></label>` lalu `<div className="flex
-gap-4">` berisi template `STRENGTH_OPTIONS.map((option) => ...)` dengan
-`<label key={option.value}>` pembungkus radio `name="strength"`
-(`option.label`), bukan label **Strength** yang terhubung. Label itu hanya
-saudara grup, sehingga pembaca layar mengumumkan tiap radio tanpa nama
-kelompoknya (WCAG 1.3.1/4.1.2). Cermin PR #310 pada `/data-entry`.
+Poles HTML terlihat pelajar: **`type="button"` pada tombol Refresh `/gaps`**
+`src/routes/gaps.tsx` (~432). Audit 2026-12-05 (setelah PR #311, skrip pencari
+`<button>` tanpa atribut `type` di `src/**/*.tsx`): tombol `<motion.button>`
+**Refresh** di kartu pemilih learner adalah satu-satunya tombol non-Michi yang
+belum punya `type` (tombol biasa per-review sudah `type="button"`;
+`src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
+disentuh). Tombol ini memakai kelas `btn btn-primary flex items-center gap-2`
+(sudah berfokus lewat `btn`) dan `aria-busy`; tanpa `type` ia akan menjadi
+submit bila suatu hari dibungkus `<form>`, dan tidak konsisten dengan tombol
+lain.
 
 Rancangan:
 
-1. Ganti pembungkus luar `<div>` grup Strength menjadi `<fieldset>` dan
-   `<label className="form-label">Strength <span
-   className="text-destructive">*</span></label>` menjadi `<legend
-   className="form-label">Strength <span
-   className="text-destructive">*</span></legend>`. Jangan menambah kelas,
-   atribut, atau elemen baru; `<div className="flex gap-4">`, template
-   `<label key={option.value} className={cn(...)}>`, radio, dan
-   `<span className="text-sm font-medium">{option.label}</span>` tetap.
-2. Sisanya tidak berubah: `type="radio"`, `name="strength"`,
-   `value={option.value}`, `checked={formData.strength === option.value}`,
-   `onChange`, `className="sr-only"`, kelas kondisional
-   `option.color`/`bg-transparent border-border hover:bg-muted/50`, label
-   From/To, input Reason, tombol submit, dan copy.
+1. Sisipkan `type="button"` sebagai atribut **pertama** `<motion.button>`
+   sebelum `whileHover`, `whileTap`, `onClick`, `disabled`, `aria-busy`, dan
+   `className`. Jangan mengubah `whileHover={{ scale: 1.02 }}`/
+   `whileTap={{ scale: 0.98 }}`, handler
+   `onClick={() => fetchGapData(selectedLearnerId)}`, `disabled={loading}`,
+   `aria-busy={loading}`, kelas persis `btn btn-primary flex items-center
+   gap-2`, ikon `<RefreshCw size={16} className={loading ? 'animate-spin' :
+   ''} aria-hidden="true" />`, atau label **Refresh**.
+2. Jangan menyentuh tombol per-review, select learner, status
+   `Refreshing gaps…`, atau copy lain.
 
 Aturan:
 
-1. Tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/`id`/`htmlFor`/
-   state/handler/query/RPC/migrasi/dependensi baru pada grup ini.
-2. Jangan menyentuh label select From/To/Reason, tabel, tombol, atau copy
-   lain.
-3. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
+1. Tanpa `aria-label`/`aria-labelledby`/`aria-controls`/`role`/`tabIndex`/
+   state/handler/query/RPC/migrasi/dependensi baru.
+2. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `<label` 4 (5 − 1 label Strength), `<legend` 1, `<fieldset` 1,
-`<input` 2, `type="radio"` 1, `name="strength"` 1, `htmlFor` 3, `id=` 3,
-`focus-visible` 14, `<button` 7, `type="button"` 6, `aria-label=` 3.
+Setelah: `type="button"` 2 (tombol per-review + Refresh), `<button` 1,
+`<motion.button` 1, `type="submit"` 0, `focus-visible` 28, `aria-busy` 1,
+`aria-label=` 4, `disabled=` 2.
 
 Rancangan test:
 
-1. **Test baru** `tests/admin-prerequisites-strength-group-label.test.ts`
-   (penjaga statis: tepat satu `<fieldset>` membungkus grup Strength,
-   `<legend className="form-label">Strength <span
-   className="text-destructive">*</span></legend>` tepat sekali sesudah
-   `<fieldset>` dan sebelum `div.flex gap-4`, template label pembungkus +
-   radio `name="strength"`/`value`/`checked`/`onChange`/`className="sr-only"`
-   utuh, teks `{option.label}` dan kelas kondisional tetap, tanpa
-   `aria-label`/`aria-labelledby`/`role`/`tabIndex`/`id`/`htmlFor` baru pada
-   grup, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. Sesuaikan `tests/admin-prerequisites-form-field-labels.test.ts`: penjaga
-   teks **Strength** memeriksa `<legend>` (bukan `<label>`), penjaga "hanya
-   label grup Strength yang memakai bare `<label className="form-label">`"
-   menjadi "tidak ada lagi bare label grup", dan hitungan `<label` 5 → 4
-   plus `<legend`/`<fieldset` 1. Tiga test penjaga hitungan lain
-   (`admin-prerequisites-button-focus`, `admin-prerequisites-icon-aria-hidden`,
-   `admin-prerequisites-icon-button-aria`) mengunci `aria-label`/`role`, bukan
-   `<label`, jadi tidak diubah.
-3. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
+1. **Test baru** `tests/gaps-refresh-button-type.test.ts` (penjaga statis:
+   tombol `<motion.button>` dimulai `type="button"` sebelum `whileHover`/
+   `whileTap`/`onClick`/`disabled`/`aria-busy`/`className`, perilaku/ikon/
+   label/kelas utuh, tombol per-review tetap `type="button"`, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. Sesuaikan `tests/gaps-icon-aria-hidden.test.ts`: hitungan `type="button"`
+   1 → 2 dan pesan "the Refresh button keeps its type" menjadi "both buttons
+   carry type"; penjaga `aria-hidden`/`focus-visible`/`<button`/
+   `<motion.button` tidak berubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut `type`);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -377,6 +363,36 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #311 — **Nama kelompok untuk grup radio Strength form New
+  Prerequisite `/admin/prerequisites`** — pembungkus luar grup radio
+  `name="strength"` (`STRENGTH_OPTIONS` = Required/Recommended/Helpful) kini
+  `<fieldset>` dan judul **Strength** (`<span className="text-destructive">*</span>`
+  tetap) kini `<legend className="form-label">`, jadi pembaca layar
+  mengumumkan nama kelompok untuk ketiga radio (WCAG 1.3.1/4.1.2). Tanpa
+  kelas/atribut/elemen/state/handler/query/RPC/migrasi/dependensi baru;
+  `<div className="flex gap-4">`, template `<label key={option.value}
+  className={cn(...)}>`, radio `type="radio"`/`name="strength"`/
+  `value={option.value}`/`checked={formData.strength === option.value}`/
+  `onChange`/`className="sr-only"`, `<span className="text-sm
+  font-medium">{option.label}</span>`, dan warna kondisional `option.color`/
+  `bg-transparent border-border hover:bg-muted/50` tetap; label/select
+  From/To, input Reason, blok ringkasan, tombol, tabel, dan copy lain tidak
+  berubah; kontrak Michi `src/components/michi/` tidak disentuh. Hitungan
+  berkas: `<label` 4, `<legend` 1, `<fieldset` 1, `<input` 2, `type="radio"`
+  1, `name="strength"` 1, `htmlFor` 3, `id=` 3, `focus-visible` 14,
+  `<button` 7, `type="button"` 6, `aria-label=` 3. Test baru
+  `tests/admin-prerequisites-strength-group-label.test.ts` (penjaga statis:
+  tepat satu fieldset/legend, legend sesudah `<fieldset>` dan sebelum
+  `div.flex gap-4`, template label pembungkus + radio beserta atribut/kelas/
+  warna utuh, grup tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/
+  `id`/`htmlFor` baru, form sekitar tetap, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/admin-prerequisites-form-field-labels.test.ts` memeriksa
+  `<fieldset>`/`<legend>` alih-alih bare label grup dan menyesuaikan `<label`
+  5 → 4 plus `<legend`/`<fieldset` 1. Tidak ada cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-05: PR #310 — **Nama kelompok untuk grup radio Strength form
   Create prerequisite `/data-entry`** — pembungkus luar grup radio

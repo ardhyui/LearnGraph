@@ -19,13 +19,13 @@
  * - every select/input gains `id={ids.x}` as its first attribute before
  *   `value`/`type`.
  *
- * The **Strength** radio group was already connected implicitly (three
- * `<label>`s wrapping `<input type="radio" name="strength"
- * className="sr-only">`) and stays untouched, as do the field behaviour
+ * The **Strength** radio group is named by its own visible `<legend>` inside a
+ * `<fieldset>` (three `<label>`s wrapping `<input type="radio" name="strength"
+ * className="sr-only">`). The field behaviour
  * (`type`/`value`/`onChange`/`required`/`className`/`placeholder`/options and
  * the To filter), the visible label copy (including the `*`), the "must be
  * learned before" summary, the buttons, the table and the absent new data
- * path.
+ * path stay untouched.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -212,12 +212,18 @@ describe('/admin/prerequisites: form field behaviour stays locked', () => {
     }
   });
 
-  it('leaves the implicit Strength radio group untouched', () => {
+  it('names the Strength radio group with its legend and keeps the implicit radios', () => {
     assert.equal(
       page.split('<label className="form-label">').length - 1,
-      1,
-      'only the Strength group label keeps a bare form-label',
+      0,
+      'no bare form-label group label is left',
     );
+    assert.equal(
+      page.split('<legend className="form-label">').length - 1,
+      1,
+      'the Strength group is named by its legend',
+    );
+    assert.equal(page.split('<fieldset>').length - 1, 1, 'the Strength group is a fieldset');
     const open = page.search(/<label\s+key=\{option\.value\}/);
     assert.ok(open >= 0, 'the radio label template stays');
     const close = page.indexOf('</label>', open);
@@ -241,7 +247,9 @@ describe('/admin/prerequisites: file-wide counts and no new data path', () => {
     assert.equal(count(page, / id=/g), 3, 'three fields carry a generated id');
     assert.equal(count(page, /useId/g), 4, 'one import plus three useId calls');
     assert.equal(count(page, /useId\(\)/g), 3, 'three useId calls live in the ids object');
-    assert.equal(count(page, /<label/g), 5, 'three field labels plus the Strength group and radio template stay');
+    assert.equal(count(page, /<label/g), 4, 'three field labels plus the radio template stay');
+    assert.equal(count(page, /<legend/g), 1, 'the Strength group legend stays');
+    assert.equal(count(page, /<fieldset/g), 1, 'the Strength group fieldset stays');
     assert.equal(count(page, /<input/g), 2, 'the reason input plus the radio input stay');
     assert.equal(count(page, /<select/g), 2, 'the two selects stay');
     assert.equal(count(page, /type="radio"/g), 1, 'the single radio input stays');
