@@ -1,53 +1,67 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (tombol **Refresh** `/gaps` diberi
-`type="button"` lewat PR #313; berikutnya: `scope="col"` pada tujuh belas
-sel header tabel `/admin/learners`, `/admin/prerequisites`, `/admin/states`,
-dan `/about`)
+Terakhir diperbarui: 2026-12-06 (`scope="col"` pada tujuh belas header tabel
+lewat PR #314; berikutnya: `<caption className="sr-only">` pada enam tabel
+yang dirender — tiga halaman admin dan tiga tabel komponen `Table` di
+`/about`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar/admin: **`scope="col"` pada tujuh belas
-`<th>` empat tabel**. Audit 2026-12-06: seluruh `<th>` di `<thead>` belum
-punya `scope`, sehingga pembaca layar harus menebak hubungan header dengan
-kolomnya; `scope="col"` membuatnya eksplisit (WCAG 1.3.1). Lokasi dan jumlah:
-`src/routes/admin/learners.tsx` (5, `role="columnheader"`),
-`src/routes/admin/prerequisites.tsx` (5), `src/routes/admin/states.tsx` (6),
-dan `src/routes/about.tsx` (1 template `headers.map` di komponen `Table`).
-`<td>`, `<thead role="rowgroup">`, `role="columnheader"`, kelas, dan copy
-tidak berubah.
+Poles aksesibilitas terlihat pelajar/admin: **`<caption className="sr-only">`
+pada enam tabel yang dirender**. Audit 2026-12-06 (setelah PR #314): setiap
+`<th>` sudah punya `scope="col"`, tetapi tabelnya belum punya nama aksesibel —
+pembaca layar mengumumkan "table, 5 columns" tanpa konteks saat menjelajah
+tabel di luar alur teks (WCAG 1.3.1). Lokasi:
+
+1. `src/routes/admin/learners.tsx` (satu tabel) — caption **Learners**.
+2. `src/routes/admin/prerequisites.tsx` (satu tabel) — caption
+   **Prerequisites**.
+3. `src/routes/admin/states.tsx` (satu tabel) — caption **Knowledge States**.
+4. `src/routes/about.tsx` — komponen `Table` (`headers`/`rows`) dipakai tiga
+   kali (sekitar baris 733/1164/1551). Tambahkan prop wajib `caption: string`
+   dan render `<caption className="sr-only">{caption}</caption>` sebagai anak
+   pertama `<table className="w-full border-collapse text-sm">`; kirim caption
+   per pemakaian: **How psychometric traits adjust recommendations** (blok
+   Apply Psychometric Adjustments), **Traditional assessment compared with
+   LearnGraph** (bagian comparison), **Server entry points** (bagian Server
+   Entry Points).
 
 Rancangan:
 
-1. Sisipkan `scope="col"` sebagai atribut **pertama** sesudah `<th` pada
-   ketiga berkas admin, sebelum `role="columnheader"` dan `className`.
-2. Di `about.tsx`, sisipkan sesudah `key={i}` dan sebelum `className`
-   (`<th key={i} scope="col" className=...>`); template tetap satu.
-3. Jangan menyentuh `<td>`, `<thead>`, `<tbody>`, `key`, kelas, isi header,
-   atau tabel lain di luar empat berkas itu.
+1. Ketiga tabel admin: sisipkan caption sebagai anak pertama `<table
+   className="stack-table w-full" role="table">`, sebelum `<thead
+   role="rowgroup">`; teks persis seperti di atas.
+2. `about.tsx`: ubah tanda tangan komponen menjadi
+   `function Table({ caption, headers, rows }: { caption: string; headers:
+   string[]; rows: (string | React.ReactNode)[][] })` lalu render caption;
+   tambahkan `caption="..."` sebagai atribut pertama tiap `<Table` di tiga
+   pemakaian.
+3. Jangan menyentuh `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, template
+   `headers.map`, `key={i}`, kelas tabel/`th`/`td`, isi tabel, atau copy lain.
 
 Aturan:
 
-1. Tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/state/handler/
-   query/RPC/migrasi/dependensi baru.
+1. Caption hanya `className="sr-only"`; tanpa `aria-label`/`aria-labelledby`/
+   `role`/`tabIndex`/state/handler/query/RPC/migrasi/dependensi baru.
 2. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `scope="col"` 17 (5 + 5 + 6 + 1), `<th` 17, `role="columnheader"`
-16, `<td` tidak berubah; tidak ada perubahan pada `<button`/`type`/
-`aria-busy`/`disabled=`.
+Setelah: `<caption` 4 di sumber (3 literal admin + 1 template About),
+`caption="` 3 (pemakaian About), `<table` 4, `<th` 17, `scope="col"` 17;
+tidak ada perubahan pada `<button`/`type`/`aria-busy`/`disabled=`.
 
 Rancangan test:
 
-1. **Test baru** `tests/table-header-scope.test.ts` (penjaga statis: setiap
-   tag `<th>` di empat berkas memuat `scope="col"` tepat sekali dan sebelum
-   `role`/`className`; `key={i}` di about tetap; hitungan `scope="col"`/
-   `<th`/`role="columnheader"` per berkas; tidak ada `scope` pada `<td>`;
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. Tidak ada test lama yang menyebut `<th>`, jadi tidak diharapkan
-   penyesuaian; bila hitungan ikon/aria di berkas admin bergeser, jangan
-   melonggarkan penjaga — cukup sesuaikan angka yang memang berubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `scope`);
-   penjaga baris smoke 2758 tetap.
+1. **Test baru** `tests/table-caption.test.ts` (penjaga statis: caption adalah
+   anak pertama setiap `<table>` di empat berkas, teks persis, komponen About
+   menerima `caption: string` dan ketiga pemakaian mengirim caption unik;
+   hitungan `<caption`/`caption="`/`<table`; tanpa `aria-label`/
+   `aria-labelledby` pada `<table>`; serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. Tidak ada test lama yang mengunci isi `<table>` selain tag pembukanya;
+   `tests/admin-prerequisites-button-focus.test.ts` dan
+   `tests/admin-states-button-focus.test.ts` tetap hijau tanpa perubahan.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa caption); penjaga
+   baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -357,6 +371,27 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #314 — **`scope="col"` pada tujuh belas header tabel empat
+  halaman** — seluruh `<th>` di `<thead>` `src/routes/admin/learners.tsx` (5),
+  `src/routes/admin/prerequisites.tsx` (5), `src/routes/admin/states.tsx` (6),
+  dan template `headers.map` `src/routes/about.tsx` (1) kini diawali
+  `scope="col"` sebagai atribut pertama sesudah `<th` (di About: sesudah
+  `key={i}` dan sebelum `className`), sehingga pembaca layar tidak lagi
+  menebak header mana yang menamai kolomnya (WCAG 1.3.1). `<td>`, `<thead
+  role="rowgroup">`, `<table>`, `role="columnheader"`, `key={i}`, kelas,
+  urutan kolom, isi header, dan copy tidak berubah; tombol/`type`/
+  `aria-busy`/`disabled=` tidak tersentuh; kontrak Michi tidak disentuh.
+  Hitungan berkas: `scope="col"` 17 (5 + 5 + 6 + 1), tag `<th>` 17,
+  `role="columnheader"` 16, `<td>` 17 tanpa `scope`. Test baru
+  `tests/table-header-scope.test.ts` (penjaga statis: setiap tag `<th>`
+  memuat `scope="col"` tepat sekali dan sebelum `role`/`className`, `key={i}`
+  pada template About tetap, hitungan per berkas, tidak ada `scope` pada
+  `<td>`, wrapper tabel/rowgroup tetap, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); tidak ada test lama
+  yang mengunci `<th>` sehingga tidak diubah. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-06: PR #313 — **Tombol Refresh `/gaps` diberi `type="button"`** —
   `<motion.button>` **Refresh** di kartu pemilih learner

@@ -91,7 +91,7 @@ function Table({ headers, rows }: { headers: string[]; rows: (string | React.Rea
         <thead>
           <tr className="bg-muted/50">
             {headers.map((header, i) => (
-              <th key={i} className="border border-border/50 px-4 py-2 text-left font-semibold">
+              <th key={i} scope="col" className="border border-border/50 px-4 py-2 text-left font-semibold">
                 {header}
               </th>
             ))}
