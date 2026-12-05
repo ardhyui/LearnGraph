@@ -1101,12 +1101,13 @@ function DataEntryPage() {
                                       {domains.map((domain) => (
                                         <div key={domain.id} className="flex items-center gap-2 mt-2">
                                           <div className="flex-1 min-w-0">
-                                            <label className="block text-xs font-medium text-foreground truncate" title={domain.desc}>
+                                            <label htmlFor={`data-entry-psychometric-${domain.id}`} className="block text-xs font-medium text-foreground truncate" title={domain.desc}>
                                               {domain.name}
                                             </label>
                                             <p className="text-[10px] text-muted-foreground truncate">{domain.desc}</p>
                                           </div>
                                           <input
+                                            id={`data-entry-psychometric-${domain.id}`}
                                             type="number"
                                             min="0"
                                             max="100"

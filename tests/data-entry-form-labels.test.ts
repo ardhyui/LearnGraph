@@ -8,8 +8,10 @@
  * `htmlFor`/`id` pairs: one stable `data-entry-` id per control, the label
  * pointing at the same value, the original label text (including the required
  * marker and the live slider value), and no replaced name through
- * `aria-label`. The Strength radios and the psychometric score labels stay
- * implicit/unpaired, and the page gains no server function, RPC or migration.
+ * `aria-label`. The Strength radios stay implicitly wrapped; the per-domain
+ * psychometric score labels are paired through a templated `htmlFor`/`id`
+ * (locked by `data-entry-psychometric-score-label.test.ts`), and the page
+ * gains no server function, RPC or migration.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -231,14 +233,14 @@ describe('data-entry form labels: implicit groups stay implicit', () => {
     assert.equal(count(slice, /htmlFor=/g), 3, 'only the three prerequisite fields are paired');
   });
 
-  it('leaves the psychometric score labels and Strength title unpaired', () => {
+  it('keeps the Strength title unpaired and the psychometric labels paired', () => {
     assert.equal(count(page, /<label/g), 29, 'the page keeps 29 label elements');
-    assert.equal(count(page, /<label htmlFor=/g), 26, 'exactly the 26 paired labels');
+    assert.equal(count(page, /<label htmlFor=/g), 27, 'the 26 static pairs plus the templated pair');
     assert.equal(count(page, /<label className="form-label">Strength<\/label>/g), 1);
     assert.equal(
-      count(page, /<label className="block text-xs font-medium text-foreground truncate" title=\{domain\.desc\}>/g),
+      count(page, /<label htmlFor=\{`data-entry-psychometric-\$\{domain\.id\}`\} className="block text-xs font-medium text-foreground truncate" title=\{domain\.desc\}>/g),
       1,
-      'the psychometric score label is unchanged',
+      'the psychometric score label keeps its look and points at its input',
     );
   });
 });
