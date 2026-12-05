@@ -198,7 +198,7 @@ describe('/admin/prerequisites: the save status and page counts stay locked', ()
     assert.equal(count(page, /aria-label=/g), 3, 'the three icon-only buttons are named');
     assert.equal(count(page, /aria-labelledby/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic/g), 0, 'no aria-atomic is added');
-    assert.equal(count(page, /className="sr-only"/g), 3, 'the Strength radio and both status lines');
+    assert.equal(count(page, /className="sr-only"/g), 4, 'the caption, Strength radio and both status lines');
     assert.equal(count(page, /role="/g), 17, 'the table semantics plus the two status lines');
   });
 

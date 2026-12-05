@@ -188,7 +188,7 @@ describe('/admin/learners: the import status and page counts stay locked', () =>
     assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
     assert.equal(count(page, /aria-labelledby/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic/g), 0, 'no aria-atomic is added');
-    assert.equal(count(page, /className="sr-only"/g), 3, 'file input, import line and deleting line');
+    assert.equal(count(page, /className="sr-only"/g), 4, 'caption, file input, import line and deleting line');
     assert.equal(count(page, /role="/g), 18, 'the table semantics plus the three status lines');
   });
 

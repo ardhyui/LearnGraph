@@ -145,8 +145,8 @@ describe('/admin/prerequisites: one polite status line after the buttons', () =>
     assert.equal(count(page, /aria-atomic=/g), 0, 'no aria-atomic is added');
     assert.equal(
       count(page, /className="sr-only"/g),
-      3,
-      'the Strength radio and the two status lines are the only sr-only nodes',
+      4,
+      'the caption, Strength radio and the two status lines are the only sr-only nodes',
     );
   });
 

@@ -395,6 +395,7 @@ function PrerequisitesPage() {
             >
               <div className="overflow-x-auto">
                 <table className="stack-table w-full" role="table">
+                  <caption className="sr-only">Prerequisites</caption>
                   <thead role="rowgroup">
                     <tr role="row" className="border-b border-border/50">
                       <th scope="col" role="columnheader" className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">

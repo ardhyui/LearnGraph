@@ -1,66 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (`scope="col"` pada tujuh belas header tabel
-lewat PR #314; berikutnya: `<caption className="sr-only">` pada enam tabel
-yang dirender — tiga halaman admin dan tiga tabel komponen `Table` di
-`/about`)
+Terakhir diperbarui: 2026-12-06 (`<caption className="sr-only">` pada empat
+tabel lewat PR #315; berikutnya: `scope="row"` pada sel pertama baris tabel
+admin Learners)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar/admin: **`<caption className="sr-only">`
-pada enam tabel yang dirender**. Audit 2026-12-06 (setelah PR #314): setiap
-`<th>` sudah punya `scope="col"`, tetapi tabelnya belum punya nama aksesibel —
-pembaca layar mengumumkan "table, 5 columns" tanpa konteks saat menjelajah
-tabel di luar alur teks (WCAG 1.3.1). Lokasi:
+Poles aksesibilitas terlihat admin: **header baris tabel admin Learners
+(`scope="row"`)** `src/routes/admin/learners.tsx`. Audit 2026-12-06 (setelah
+PR #315): caption dan `scope="col"` sudah ada, tetapi sel pertama setiap baris
+masih `<td role="cell">`, jadi saat pembaca layar menjelajah per sel, nama
+learner di kolom pertama hanya diumumkan sebagai data, bukan nama baris
+(WCAG 1.3.1). Tabel Prerequisites dan Knowledge States sengaja tidak ikut:
+identitas barisnya terdiri dari dua kolom (from→to; learner+concept), jadi
+jangan mengubah sel pertamanya menjadi header tanpa desain baru.
 
-1. `src/routes/admin/learners.tsx` (satu tabel) — caption **Learners**.
-2. `src/routes/admin/prerequisites.tsx` (satu tabel) — caption
-   **Prerequisites**.
-3. `src/routes/admin/states.tsx` (satu tabel) — caption **Knowledge States**.
-4. `src/routes/about.tsx` — komponen `Table` (`headers`/`rows`) dipakai tiga
-   kali (sekitar baris 733/1164/1551). Tambahkan prop wajib `caption: string`
-   dan render `<caption className="sr-only">{caption}</caption>` sebagai anak
-   pertama `<table className="w-full border-collapse text-sm">`; kirim caption
-   per pemakaian: **How psychometric traits adjust recommendations** (blok
-   Apply Psychometric Adjustments), **Traditional assessment compared with
-   LearnGraph** (bagian comparison), **Server entry points** (bagian Server
-   Entry Points).
+1. Satu-satunya sel pertama template baris `learners.map` (~400, sebelum
+   `<div className="flex items-center gap-3">` berisi avatar `User` dan
+   `{learner.name}`) diubah dari `<td role="cell" className="px-6 py-4
+   whitespace-nowrap">…</td>` menjadi `<th scope="row" role="rowheader"
+   className="px-6 py-4 whitespace-nowrap">…</th>`; atribut persis
+   `scope="row" role="rowheader"` sebelum `className`, isi (avatar, ikon
+   `User` `aria-hidden`, `<span className="font-medium
+   text-foreground">{learner.name}</span>`) tetap.
+2. `src/styles.css` blok `@media (max-width: 639.98px)` untuk `.stack-table`:
+   tambahkan `.stack-table > tbody > tr > th` pada dua tempat yang sekarang
+   memuat `> td` — daftar `display: block; width: 100%` dan aturan flex
+   (`display: flex; align-items: center; ... white-space: normal`) — tanpa
+   mengubah aturan `td`/`thead`/`[data-label]`/`last-child` dan tanpa aturan
+   baru di luar blok itu.
+3. Jangan ubah kolom lain, header, caption, tombol Edit/Delete, handler,
+   `aria-label`, `aria-busy`, `disabled`, query/RPC/migrasi, atau copy.
+   Kontrak Michi `src/components/michi/` tidak disentuh.
 
-Rancangan:
-
-1. Ketiga tabel admin: sisipkan caption sebagai anak pertama `<table
-   className="stack-table w-full" role="table">`, sebelum `<thead
-   role="rowgroup">`; teks persis seperti di atas.
-2. `about.tsx`: ubah tanda tangan komponen menjadi
-   `function Table({ caption, headers, rows }: { caption: string; headers:
-   string[]; rows: (string | React.ReactNode)[][] })` lalu render caption;
-   tambahkan `caption="..."` sebagai atribut pertama tiap `<Table` di tiga
-   pemakaian.
-3. Jangan menyentuh `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, template
-   `headers.map`, `key={i}`, kelas tabel/`th`/`td`, isi tabel, atau copy lain.
-
-Aturan:
-
-1. Caption hanya `className="sr-only"`; tanpa `aria-label`/`aria-labelledby`/
-   `role`/`tabIndex`/state/handler/query/RPC/migrasi/dependensi baru.
-2. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
-
-Setelah: `<caption` 4 di sumber (3 literal admin + 1 template About),
-`caption="` 3 (pemakaian About), `<table` 4, `<th` 17, `scope="col"` 17;
-tidak ada perubahan pada `<button`/`type`/`aria-busy`/`disabled=`.
+Aturan: `scope="row"` hanya pada satu template itu; tanpa
+`headers`/`id`/`aria-label`/`aria-labelledby`/`tabIndex`/state/handler baru.
+Setelah: `<th` learners 6 (5 header kolom + 1 template baris), `scope="col"`
+learners 5, `scope="row"` learners 1, `<td` learners 4, `role="cell"`
+learners 4, `role="rowheader"` 1; tiga berkas lain
+(prerequisites/states/about) tidak berubah (`scope="col"` total tetap 17,
+`scope="row"` total 1).
 
 Rancangan test:
 
-1. **Test baru** `tests/table-caption.test.ts` (penjaga statis: caption adalah
-   anak pertama setiap `<table>` di empat berkas, teks persis, komponen About
-   menerima `caption: string` dan ketiga pemakaian mengirim caption unik;
-   hitungan `<caption`/`caption="`/`<table`; tanpa `aria-label`/
-   `aria-labelledby` pada `<table>`; serta tanpa
+1. **Test baru** `tests/admin-learners-row-header.test.ts` (penjaga statis:
+   template sel pertama persis `<th scope="row" role="rowheader"
+   className="px-6 py-4 whitespace-nowrap">` dan tidak ada `<td role="cell">`
+   pertama tersisa, isi avatar/ikon/name utuh, empat `<td>` lain tetap
+   `role="cell"`, caption/header kolom tidak berubah, `src/styles.css` memuat
+   `th` di dua selector mobile, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. Tidak ada test lama yang mengunci isi `<table>` selain tag pembukanya;
-   `tests/admin-prerequisites-button-focus.test.ts` dan
-   `tests/admin-states-button-focus.test.ts` tetap hijau tanpa perubahan.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa caption); penjaga
+2. `tests/table-header-scope.test.ts` disesuaikan seminimal mungkin: learners
+   `headers` 5→6, `scope="col"` tetap 5, tambah penjaga `scope="row"` 1 dan
+   `role="rowheader"` 1; tiga berkas lain tidak berubah.
+   `tests/table-caption.test.ts` dan `tests/admin-learners-button-focus.test.ts`
+   tidak mengunci sel pertama dan tetap hijau.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -371,6 +366,37 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #315 — **`<caption className="sr-only">` pada empat tabel
+  yang dirender** — `src/routes/admin/learners.tsx` (**Learners**),
+  `src/routes/admin/prerequisites.tsx` (**Prerequisites**), dan
+  `src/routes/admin/states.tsx` (**Knowledge States**) kini memulai `<table
+  className="stack-table w-full" role="table">` dengan caption sebagai anak
+  pertama sebelum `<thead role="rowgroup">`; komponen `Table`
+  `src/routes/about.tsx` menerima prop wajib `caption: string` dan merender
+  `<caption className="sr-only">{caption}</caption>` sebagai anak pertama,
+  dengan ketiga pemakaian mengirim caption unik **How psychometric traits
+  adjust recommendations**, **Traditional assessment compared with
+  LearnGraph**, dan **Server entry points** sebagai atribut pertama.
+  `<thead>`/`<tbody>`/`<tr>`/`<th>`/`<td>`, template `headers.map`/
+  `rows.map`, `key={i}`, `scope="col"`, `role`, kelas, isi tabel, dan copy
+  tidak berubah; tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`
+  baru pada `<table>`; kontrak Michi tidak disentuh. Hitungan berkas:
+  `<caption` 4 (3 literal admin + 1 template About), `caption="` 3,
+  `<table` 4, tag `<th>` 17, `scope="col"` 17. Test baru
+  `tests/table-caption.test.ts` (penjaga statis: caption anak pertama tiap
+  `<table>`, teks persis, prop `caption` wajib dan tiga nilai unik sebelum
+  `headers`, template header/row tetap, hitungan, tanpa
+  `aria-label`/`aria-labelledby` pada `<table>`, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/table-header-scope.test.ts` tidak diubah dan tetap hijau; lima belas
+  test penjaga hitungan `className="sr-only"` di tiga halaman admin
+  (`admin-learners-*`, `admin-prerequisites-*`, `admin-states-*`,
+  `knowledge-state-*`, `learner-delete-status`, `learners-import-status`,
+  `prerequisite-*`) hanya menyesuaikan hitungan 2→3/3→4 dan pesannya agar
+  menyebut caption. Tidak ada
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal
+  di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-06: PR #314 — **`scope="col"` pada tujuh belas header tabel empat
   halaman** — seluruh `<th>` di `<thead>` `src/routes/admin/learners.tsx` (5),

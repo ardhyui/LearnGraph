@@ -209,7 +209,7 @@ describe('/admin/states: the save status and page counts stay locked', () => {
     assert.equal(count(page, /aria-label=/g), 4, 'the three icon-only buttons plus the slider are named');
     assert.equal(count(page, /aria-labelledby/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic/g), 0, 'no aria-atomic is added');
-    assert.equal(count(page, /className="sr-only"/g), 2, 'saving line and deleting line');
+    assert.equal(count(page, /className="sr-only"/g), 3, 'caption, saving line and deleting line');
     assert.equal(count(page, /role="/g), 19, 'the table semantics plus the two status lines');
   });
 
