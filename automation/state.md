@@ -1,61 +1,72 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (tombol **Clear scores** mengosongkan draf
-skor psikometrik `/data-entry` lewat PR #309; berikutnya: grup radio
-**Strength** form **Create prerequisite** di berkas yang sama diberi nama
-kelompok lewat `<fieldset>`/`<legend>`)
+Terakhir diperbarui: 2026-12-05 (grup radio **Strength** form **Create
+prerequisite** `/data-entry` diberi nama kelompok lewat
+`<fieldset>`/`<legend>` lewat PR #310; berikutnya: grup radio **Strength**
+form **New Prerequisite** `/admin/prerequisites` diberi nama kelompok yang
+sama)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **nama kelompok untuk grup radio
-"Strength" form Create prerequisite `/data-entry`**
-`src/routes/data-entry.tsx`. Grup itu (~1549–1572) dirender sebagai `<div>`
-yang memuat `<label className="form-label">Strength</label>` lalu `<div
-className="flex gap-4">` berisi tiga `<label>` pembungkus radio
-`name="strength"` (`required`/`recommended`/`helpful`). Label **Strength**
-hanya saudara grup, tidak terhubung ke radio mana pun, sehingga pembaca
-layar mengumumkan tiap radio tanpa nama kelompoknya (WCAG 1.3.1/4.1.2).
+"Strength" form New Prerequisite `/admin/prerequisites`**
+`src/routes/admin/prerequisites.tsx`. Grup itu (~285–317) dirender sebagai
+`<div>` yang memuat `<label className="form-label">Strength <span
+className="text-destructive">*</span></label>` lalu `<div className="flex
+gap-4">` berisi template `STRENGTH_OPTIONS.map((option) => ...)` dengan
+`<label key={option.value}>` pembungkus radio `name="strength"`
+(`option.label`), bukan label **Strength** yang terhubung. Label itu hanya
+saudara grup, sehingga pembaca layar mengumumkan tiap radio tanpa nama
+kelompoknya (WCAG 1.3.1/4.1.2). Cermin PR #310 pada `/data-entry`.
 
 Rancangan:
 
 1. Ganti pembungkus luar `<div>` grup Strength menjadi `<fieldset>` dan
-   `<label className="form-label">Strength</label>` menjadi `<legend
-   className="form-label">Strength</legend>`. Jangan menambah kelas,
-   atribut, atau elemen baru; `<div className="flex gap-4">`, ketiga
-   `<label key={s} className="flex items-center cursor-pointer">`, radio,
-   dan teks `{s}` tetap.
-2. Sisanya tidak berubah: `type="radio"`, `name="strength"`, `value={s}`,
-   `checked={prereqForm.strength === s}`, `onChange`, kelas
-   `mr-2 accent-amber-500`, warna teks kondisional, label/select
+   `<label className="form-label">Strength <span
+   className="text-destructive">*</span></label>` menjadi `<legend
+   className="form-label">Strength <span
+   className="text-destructive">*</span></legend>`. Jangan menambah kelas,
+   atribut, atau elemen baru; `<div className="flex gap-4">`, template
+   `<label key={option.value} className={cn(...)}>`, radio, dan
+   `<span className="text-sm font-medium">{option.label}</span>` tetap.
+2. Sisanya tidak berubah: `type="radio"`, `name="strength"`,
+   `value={option.value}`, `checked={formData.strength === option.value}`,
+   `onChange`, `className="sr-only"`, kelas kondisional
+   `option.color`/`bg-transparent border-border hover:bg-muted/50`, label
    From/To, input Reason, tombol submit, dan copy.
 
 Aturan:
 
 1. Tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/`id`/`htmlFor`/
    state/handler/query/RPC/migrasi/dependensi baru pada grup ini.
-2. Jangan menyentuh label/input psikometrik hasil PR #308, tombol
-   **Clear scores** (PR #309), tombol header kategori, akordeon, atau copy
+2. Jangan menyentuh label select From/To/Reason, tabel, tombol, atau copy
    lain.
 3. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `<label` 28 (29 − 1 label Strength), `<legend` 1, `<fieldset` 1,
-`<input` 13, `type="radio"` 1, `name="strength"` 1, `htmlFor` 27, `id=` 33,
-`focus-visible` 30, `<button` 10, `type="button"` 11.
+Setelah: `<label` 4 (5 − 1 label Strength), `<legend` 1, `<fieldset` 1,
+`<input` 2, `type="radio"` 1, `name="strength"` 1, `htmlFor` 3, `id=` 3,
+`focus-visible` 14, `<button` 7, `type="button"` 6, `aria-label=` 3.
 
 Rancangan test:
 
-1. **Test baru** `tests/data-entry-strength-group-label.test.ts` (penjaga
-   statis: tepat satu `<fieldset>` membungkus grup Strength, `<legend
-   className="form-label">Strength</legend>` tepat sekali sesudah
-   `<fieldset>` dan sebelum `div.flex gap-4`, ketiga label pembungkus + radio
-   `name="strength"`/`value`/`checked`/`onChange`/kelas utuh, teks warna
-   kondisional tetap, tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/
-   `id`/`htmlFor` baru pada grup, hitungan berkas, serta tanpa
+1. **Test baru** `tests/admin-prerequisites-strength-group-label.test.ts`
+   (penjaga statis: tepat satu `<fieldset>` membungkus grup Strength,
+   `<legend className="form-label">Strength <span
+   className="text-destructive">*</span></legend>` tepat sekali sesudah
+   `<fieldset>` dan sebelum `div.flex gap-4`, template label pembungkus +
+   radio `name="strength"`/`value`/`checked`/`onChange`/`className="sr-only"`
+   utuh, teks `{option.label}` dan kelas kondisional tetap, tanpa
+   `aria-label`/`aria-labelledby`/`role`/`tabIndex`/`id`/`htmlFor` baru pada
+   grup, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. Sesuaikan dua penjaga hitungan: `tests/data-entry-form-labels.test.ts`
-   (blok Strength kini memeriksa `<fieldset>`/`<legend>`, `<label` 29 → 28,
-   dan nama blok tidak lagi mengklaim Strength "unpaired") dan
-   `tests/data-entry-psychometric-score-label.test.ts` (`<label` 29 → 28).
+2. Sesuaikan `tests/admin-prerequisites-form-field-labels.test.ts`: penjaga
+   teks **Strength** memeriksa `<legend>` (bukan `<label>`), penjaga "hanya
+   label grup Strength yang memakai bare `<label className="form-label">`"
+   menjadi "tidak ada lagi bare label grup", dan hitungan `<label` 5 → 4
+   plus `<legend`/`<fieldset` 1. Tiga test penjaga hitungan lain
+   (`admin-prerequisites-button-focus`, `admin-prerequisites-icon-aria-hidden`,
+   `admin-prerequisites-icon-button-aria`) mengunci `aria-label`/`role`, bukan
+   `<label`, jadi tidak diubah.
 3. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -366,6 +377,32 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #310 — **Nama kelompok untuk grup radio Strength form
+  Create prerequisite `/data-entry`** — pembungkus luar grup radio
+  `name="strength"` (`required`/`recommended`/`helpful`) kini `<fieldset>`
+  dan judul **Strength** kini `<legend className="form-label">Strength
+  </legend>`, jadi pembaca layar mengumumkan nama kelompok untuk ketiga
+  radio (WCAG 1.3.1/4.1.2). Tanpa kelas/atribut/elemen/state/handler baru;
+  `<div className="flex gap-4">`, tiga label pembungkus radio, `type`,
+  `name`, `value`, `checked`, `onChange`, `className="mr-2
+  accent-amber-500"`, teks `{s}`, dan warna kondisional tetap; label/select
+  From/To, input Reason, tombol submit, label psikometrik PR #308, dan
+  tombol **Clear scores** PR #309 tidak berubah. Hitungan berkas: `<label`
+  28, `<legend` 1, `<fieldset` 1, `<input` 13, `type="radio"` 1,
+  `name="strength"` 1, `htmlFor` 27, `id=` 33, `focus-visible` 30,
+  `<button` 10, `type="button"` 11. Test baru
+  `tests/data-entry-strength-group-label.test.ts` (penjaga statis: satu
+  fieldset/legend, posisi legend sebelum `div.flex gap-4`, atribut radio dan
+  kelas kondisional utuh, grup tanpa label ARIA/role/id baru, hitungan
+  berkas, tanpa jalur data baru); `tests/data-entry-form-labels.test.ts`
+  memeriksa `<fieldset>`/`<legend>` dan menyesuaikan `<label` 29 → 28;
+  `tests/data-entry-psychometric-score-label.test.ts` hanya `<label` 29 →
+  28. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`, `CI_PORT=9941
+  CI_PREVIEW_PORT=9943`; lint sempat 6 error `no-useless-escape` di regex
+  test baru, diperbaiki sebelum gerbang penuh).
 
 - 2026-12-05: PR #309 — **Tombol Clear scores mengosongkan draf skor
   psikometrik `/data-entry`** — blok ringkasan `{n} score(s) set` (~1137)

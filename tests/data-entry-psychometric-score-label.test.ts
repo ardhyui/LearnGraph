@@ -147,7 +147,7 @@ describe('data-entry psychometric scores: file-wide counts and no new data path'
     assert.equal(count(page, /id="data-entry-/g), 31, 'static ids unchanged');
     assert.equal(count(page, /id=\{`/g), 2, 'the tab panel plus the new row');
     assert.equal(count(page, /<input/g), 13, 'no input added');
-    assert.equal(count(page, /<label/g), 29, 'no label added');
+    assert.equal(count(page, /<label/g), 28, 'no label added');
     assert.equal(count(page, /type="number"/g), 1, 'still one number input');
   });
 
