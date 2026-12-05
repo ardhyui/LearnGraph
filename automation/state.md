@@ -1,82 +1,62 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (input skor psikometrik per domain
-`/data-entry` dihubungkan ke label nama domainnya lewat pasangan template
-`htmlFor`/`id`, PR #308; berikutnya: tombol **Clear scores** untuk
-mengosongkan draf skor psikometrik di seksi yang sama)
+Terakhir diperbarui: 2026-12-05 (tombol **Clear scores** mengosongkan draf
+skor psikometrik `/data-entry` lewat PR #309; berikutnya: grup radio
+**Strength** form **Create prerequisite** di berkas yang sama diberi nama
+kelompok lewat `<fieldset>`/`<legend>`)
 
 ## Tugas berikutnya
 
-Poles produk terlihat admin: **tombol "Clear scores" untuk mengosongkan draf
-skor psikometrik di `/data-entry`** `src/routes/data-entry.tsx`. Setelah PR
-#308 setiap baris domain punya label+input berpasangan, tetapi admin yang
-telanjur mengisi banyak skor (satu per domain, sampai 39) hanya bisa
-menghapusnya satu per satu dengan mengosongkan tiap input. Halaman sudah
-memiliki state `psychometricScores` dan baris ringkasan
-`{Object.keys(psychometricScores).length} score(s) set` di dalam kondisi
-`{Object.keys(psychometricScores).length > 0 && (...)}` (~1136–1140, seksi
-**Psychometric Scores (Optional) — 39 Domains**, form **Create learner**,
-tab Learners).
+Poles aksesibilitas terlihat admin: **nama kelompok untuk grup radio
+"Strength" form Create prerequisite `/data-entry`**
+`src/routes/data-entry.tsx`. Grup itu (~1549–1572) dirender sebagai `<div>`
+yang memuat `<label className="form-label">Strength</label>` lalu `<div
+className="flex gap-4">` berisi tiga `<label>` pembungkus radio
+`name="strength"` (`required`/`recommended`/`helpful`). Label **Strength**
+hanya saudara grup, tidak terhubung ke radio mana pun, sehingga pembaca
+layar mengumumkan tiap radio tanpa nama kelompoknya (WCAG 1.3.1/4.1.2).
 
-Rancangan (satu perubahan tampilan + satu tombol sinkron; hanya menyentuh
-draf di state, bukan data tersimpan):
+Rancangan:
 
-1. Ganti blok ringkasan (~1136–1140) menjadi satu baris flex yang memuat
-   hitungan dan tombol, dengan teks hitungan tetap sama:
-   ```tsx
-   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-     <span className="text-emerald-500">
-       {Object.keys(psychometricScores).length} score(s) set
-     </span>
-     <button
-       type="button"
-       onClick={() => setPsychometricScores({})}
-       className="rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-     >
-       Clear scores
-     </button>
-   </div>
-   ```
-2. Pertahankan kondisi `Object.keys(psychometricScores).length > 0` (tombol
-   hanya muncul bila ada skor) dan teks `{n} score(s) set` persis.
+1. Ganti pembungkus luar `<div>` grup Strength menjadi `<fieldset>` dan
+   `<label className="form-label">Strength</label>` menjadi `<legend
+   className="form-label">Strength</legend>`. Jangan menambah kelas,
+   atribut, atau elemen baru; `<div className="flex gap-4">`, ketiga
+   `<label key={s} className="flex items-center cursor-pointer">`, radio,
+   dan teks `{s}` tetap.
+2. Sisanya tidak berubah: `type="radio"`, `name="strength"`, `value={s}`,
+   `checked={prereqForm.strength === s}`, `onChange`, kelas
+   `mr-2 accent-amber-500`, warna teks kondisional, label/select
+   From/To, input Reason, tombol submit, dan copy.
 
 Aturan:
 
-1. Jangan menambah `aria-busy`/live region/`role`/`aria-label`/`confirm`
-   (`window.confirm`)/state/handler/query/RPC/migrasi/dependensi baru;
-   tombol hanya memanggil `setPsychometricScores({})` dan `type="button"`
-   jadi atribut pertama. Tanpa hapus data tersimpan: klik hanya
-   mengosongkan draf form sebelum **Add Learner**.
-2. Jangan mengubah label/input psikometrik hasil PR #308, `type="number"`/
-   `min`/`max`/`value`/`onChange`/`className`/`placeholder`, teks
-   `{domain.name}`/`title`/`{domain.desc}`, `updatePsychometricScore`,
-   `handleAddLearner`, tombol header kategori (`toggleCategory`/
-   `aria-expanded`/kelas fokus), akordeon `AnimatePresence`, atau copy lain.
+1. Tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/`id`/`htmlFor`/
+   state/handler/query/RPC/migrasi/dependensi baru pada grup ini.
+2. Jangan menyentuh label/input psikometrik hasil PR #308, tombol
+   **Clear scores** (PR #309), tombol header kategori, akordeon, atau copy
+   lain.
 3. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `focus-visible` 30 (28 + 2), `<button` 10 (9 + 1), `type="button"`
-11 (10 + 1), `aria-busy` 4, `aria-live` 5, `disabled=` 4,
-`<motion.button` 5 (tidak berubah), `type="submit"` 4. `htmlFor` 27 dan
-`id=` 33 tetap.
+Setelah: `<label` 28 (29 − 1 label Strength), `<legend` 1, `<fieldset` 1,
+`<input` 13, `type="radio"` 1, `name="strength"` 1, `htmlFor` 27, `id=` 33,
+`focus-visible` 30, `<button` 10, `type="button"` 11.
 
 Rancangan test:
 
-1. **Test baru** `tests/data-entry-psychometric-clear-scores.test.ts`
-   (penjaga statis: tombol memuat `type="button"` sebagai atribut pertama,
-   handler tepat `() => setPsychometricScores({})`, label **Clear scores**
-   sekali, kelas literal berakhir pasangan fokus, hanya dirender di dalam
-   kondisi skor > 0, teks hitungan tetap, tanpa `confirm`/`aria-busy`/
-   `aria-label`/server function/RPC/migrasi).
-2. **Sesuaikan hitungan berkas** di enam penjaga yang mengunci `<button` 9
-   (dan `data-entry-button-focus` juga `focus-visible` 28 → 30 serta
-   `type="button"` 10 → 11): `tests/data-entry-button-focus.test.ts`,
-   `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts`,
-   `tests/data-entry-psychometric-accordion-a11y.test.ts`,
-   `tests/data-entry-section-heading-icon-aria-hidden.test.ts`,
-   `tests/data-entry-summary-card-icon-aria-hidden.test.ts`, dan
-   `tests/data-entry-top-icon-aria-hidden.test.ts`.
-3. **Smoke** — tidak ada cek baru (smoke tidak mengisi skor psikometrik);
-   penjaga baris smoke 2758 tetap.
+1. **Test baru** `tests/data-entry-strength-group-label.test.ts` (penjaga
+   statis: tepat satu `<fieldset>` membungkus grup Strength, `<legend
+   className="form-label">Strength</legend>` tepat sekali sesudah
+   `<fieldset>` dan sebelum `div.flex gap-4`, ketiga label pembungkus + radio
+   `name="strength"`/`value`/`checked`/`onChange`/kelas utuh, teks warna
+   kondisional tetap, tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/
+   `id`/`htmlFor` baru pada grup, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. Sesuaikan dua penjaga hitungan: `tests/data-entry-form-labels.test.ts`
+   (blok Strength kini memeriksa `<fieldset>`/`<legend>`, `<label` 29 → 28,
+   dan nama blok tidak lagi mengklaim Strength "unpaired") dan
+   `tests/data-entry-psychometric-score-label.test.ts` (`<label` 29 → 28).
+3. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -386,6 +366,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #309 — **Tombol Clear scores mengosongkan draf skor
+  psikometrik `/data-entry`** — blok ringkasan `{n} score(s) set` (~1137)
+  di seksi **Psychometric Scores (Optional) — 39 Domains** form **Create
+  learner** kini menjadi satu baris flex yang memuat teks hitungan tetap
+  sama dan tombol baru **Clear scores** (`type="button"` sebagai atribut
+  pertama, `onClick={() => setPsychometricScores({})}`, kelas literal
+  berakhir pasangan fokus). Tombol hanya muncul di dalam kondisi
+  `Object.keys(psychometricScores).length > 0`, hanya mengosongkan draf
+  form di state sebelum **Add Learner** (tidak menghapus data tersimpan),
+  tanpa `aria-busy`/live region/`role`/`aria-label`/`confirm`/state/handler
+  baru. Label/input psikometrik PR #308, `handleAddLearner`, tombol header
+  kategori, akordeon, dan copy lain tidak berubah. Hitungan berkas:
+  `focus-visible` 30 (28 + 2), `<button` 10 (9 + 1), `type="button"` 11
+  (10 + 1), `aria-busy` 4, `aria-live` 5, `disabled=` 4, `<motion.button`
+  5, `type="submit"` 4, `htmlFor` 27, `id=` 33. Test baru
+  `tests/data-entry-psychometric-clear-scores.test.ts`; tujuh penjaga
+  hitungan menyesuaikan `<button` 9 → 10, `type="button"` 10 → 11, dan
+  `focus-visible` 28 → 30 (termasuk `data-entry-motion-button-focus` di
+  luar daftar spek semula). Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-05: PR #308 — **Input skor psikometrik per domain `/data-entry`
   dihubungkan ke label terlihatnya** — label nama domain (~1104) kini diawali

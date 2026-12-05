@@ -1135,8 +1135,17 @@ function DataEntryPage() {
                           </div>
 
                           {Object.keys(psychometricScores).length > 0 && (
-                            <div className="text-xs text-emerald-500 mt-2">
-                              {Object.keys(psychometricScores).length} score(s) set
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                              <span className="text-emerald-500">
+                                {Object.keys(psychometricScores).length} score(s) set
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setPsychometricScores({})}
+                                className="rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+                              >
+                                Clear scores
+                              </button>
                             </div>
                           )}
                         </div>
