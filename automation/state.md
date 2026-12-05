@@ -44,9 +44,14 @@ Rancangan test:
    migrasi).
 2. Sesuaikan `tests/gaps-icon-aria-hidden.test.ts` dan
    `tests/gaps-refresh-button-type.test.ts`: hitungan `aria-busy` 1 → 2.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-busy`); penjaga
+3. **Ganti penjaga lama** `tests/gaps-refresh-status.test.ts`: blok
+   "leaves the per-review button without aria-busy" yang mengunci
+   `button.includes('aria-busy') === false` harus diubah menjadi penjaga
+   kebalikannya (`aria-busy={unsnoozing === item.conceptId}` ada sesudah
+   `disabled={!!unsnoozing}`), dan hitungan `aria-busy` seluruh halaman 1 → 2.
+4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-busy`); penjaga
    baris smoke 2758 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
