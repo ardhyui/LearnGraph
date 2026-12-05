@@ -1,61 +1,56 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (`<caption className="sr-only">` pada empat
-tabel lewat PR #315; berikutnya: `scope="row"` pada sel pertama baris tabel
-admin Learners)
+Terakhir diperbarui: 2026-12-06 (`<th scope="row" role="rowheader">` pada sel
+pertama baris tabel admin Learners lewat PR #316; berikutnya: `scope="row"`
+pada sel pertama baris ketiga tabel komponen `Table` `/about`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **header baris tabel admin Learners
-(`scope="row"`)** `src/routes/admin/learners.tsx`. Audit 2026-12-06 (setelah
-PR #315): caption dan `scope="col"` sudah ada, tetapi sel pertama setiap baris
-masih `<td role="cell">`, jadi saat pembaca layar menjelajah per sel, nama
-learner di kolom pertama hanya diumumkan sebagai data, bukan nama baris
-(WCAG 1.3.1). Tabel Prerequisites dan Knowledge States sengaja tidak ikut:
-identitas barisnya terdiri dari dua kolom (from→to; learner+concept), jadi
-jangan mengubah sel pertamanya menjadi header tanpa desain baru.
+Poles aksesibilitas terlihat pelajar: **header baris pada tiga tabel komponen
+`Table` `/about` (`scope="row"`)** `src/routes/about.tsx`. Audit 2026-12-06
+(setelah PR #316): `Table({ caption, headers, rows })` merender header kolom
+`<th key={i} scope="col" …>` tetapi semua sel data masih `<td key={j} …>`,
+termasuk sel pertama setiap baris yang berisi label baris (**If You Are...**,
+**Aspect**, **Entry point**), sehingga pembaca layar mengumumkan label itu
+sebagai data biasa (WCAG 1.3.1). Ketiga pemakaian (**How psychometric traits
+adjust recommendations**, **Traditional assessment compared with LearnGraph**,
+**Server entry points**) memakai template yang sama, jadi satu ternary di
+template memperbaiki ketiganya. Tabel admin Prerequisites/Knowledge States
+tetap tidak disentuh (identitas barisnya dua kolom).
 
-1. Satu-satunya sel pertama template baris `learners.map` (~400, sebelum
-   `<div className="flex items-center gap-3">` berisi avatar `User` dan
-   `{learner.name}`) diubah dari `<td role="cell" className="px-6 py-4
-   whitespace-nowrap">…</td>` menjadi `<th scope="row" role="rowheader"
-   className="px-6 py-4 whitespace-nowrap">…</th>`; atribut persis
-   `scope="row" role="rowheader"` sebelum `className`, isi (avatar, ikon
-   `User` `aria-hidden`, `<span className="font-medium
-   text-foreground">{learner.name}</span>`) tetap.
-2. `src/styles.css` blok `@media (max-width: 639.98px)` untuk `.stack-table`:
-   tambahkan `.stack-table > tbody > tr > th` pada dua tempat yang sekarang
-   memuat `> td` — daftar `display: block; width: 100%` dan aturan flex
-   (`display: flex; align-items: center; ... white-space: normal`) — tanpa
-   mengubah aturan `td`/`thead`/`[data-label]`/`last-child` dan tanpa aturan
-   baru di luar blok itu.
-3. Jangan ubah kolom lain, header, caption, tombol Edit/Delete, handler,
-   `aria-label`, `aria-busy`, `disabled`, query/RPC/migrasi, atau copy.
-   Kontrak Michi `src/components/michi/` tidak disentuh.
+1. Template `rows.map((row, i) => …)` (~102–109) diubah agar `row.map((cell,
+   j) => …)` memakai ternary `j === 0`: cabang pertama persis `<th key={j}
+   scope="row" className="border border-border/50 px-4 py-2">{cell}</th>`,
+   cabang lainnya tetap `<td key={j} className="border border-border/50
+   px-4 py-2">{cell}</td>`. Atribut `key={j}` tetap pertama, `scope="row"`
+   sebelum `className`, tanpa `role`.
+2. Jangan ubah header template `<th key={i} scope="col" …>`, caption, ketiga
+   pemakaian `<Table>` beserta `headers`/`rows`/copy, `<table>`/`<thead>`/
+   `<tbody>`/`<tr>`, kelas sel, atau `src/styles.css` (tabel About bukan
+   `.stack-table`). Tanpa `role`/`headers`/`id`/`aria-*`/`tabIndex`/state/
+   handler/query/RPC/migrasi baru; kontrak Michi `src/components/michi/`
+   tidak disentuh.
 
-Aturan: `scope="row"` hanya pada satu template itu; tanpa
-`headers`/`id`/`aria-label`/`aria-labelledby`/`tabIndex`/state/handler baru.
-Setelah: `<th` learners 6 (5 header kolom + 1 template baris), `scope="col"`
-learners 5, `scope="row"` learners 1, `<td` learners 4, `role="cell"`
-learners 4, `role="rowheader"` 1; tiga berkas lain
-(prerequisites/states/about) tidak berubah (`scope="col"` total tetap 17,
-`scope="row"` total 1).
+Setelah: `src/routes/about.tsx` `<th` 2 (1 header kolom + 1 template baris),
+`scope="col"` 1, `scope="row"` 1, `<td` 1, `key={j}` 1, `rows.map` 1;
+learners tidak berubah (`<th` 6, `scope="row"` 1); total empat berkas tabel
+`scope="col"` tetap 17 dan `scope="row"` menjadi 2.
 
 Rancangan test:
 
-1. **Test baru** `tests/admin-learners-row-header.test.ts` (penjaga statis:
-   template sel pertama persis `<th scope="row" role="rowheader"
-   className="px-6 py-4 whitespace-nowrap">` dan tidak ada `<td role="cell">`
-   pertama tersisa, isi avatar/ikon/name utuh, empat `<td>` lain tetap
-   `role="cell"`, caption/header kolom tidak berubah, `src/styles.css` memuat
-   `th` di dua selector mobile, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. `tests/table-header-scope.test.ts` disesuaikan seminimal mungkin: learners
-   `headers` 5→6, `scope="col"` tetap 5, tambah penjaga `scope="row"` 1 dan
-   `role="rowheader"` 1; tiga berkas lain tidak berubah.
-   `tests/table-caption.test.ts` dan `tests/admin-learners-button-focus.test.ts`
-   tidak mengunci sel pertama dan tetap hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
+1. **Test baru** `tests/about-table-row-header.test.ts` (penjaga statis:
+   ternary `j === 0` dengan cabang `<th key={j} scope="row" …>` persis dan
+   cabang `<td key={j} …>` persis, header kolom `key={i} scope="col"` utuh,
+   ketiga `<Table>` beserta caption/headers/rows tetap, `rows.map`/`key={j}`
+   tetap, tanpa `role`/`headers`/`id`/`aria-*` baru pada template baris,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi).
+2. `tests/table-header-scope.test.ts` disesuaikan seminimal mungkin: about
+   `headers` 1→2 dan `rowHeaders` 1; penjaga `/about` kini mengharapkan dua
+   template header dan `key={j} scope="row"`; tiga berkas admin tidak
+   berubah. `tests/table-caption.test.ts` tidak mengunci jumlah `<th>`/`<td>`
+   dan tetap hijau.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/about`); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -366,6 +361,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #316 — **`<th scope="row" role="rowheader">` pada sel
+  pertama tabel admin Learners** — sel pertama template baris `learners.map`
+  `src/routes/admin/learners.tsx` kini `<th scope="row" role="rowheader"
+  className="px-6 py-4 whitespace-nowrap">` (sebelumnya `<td role="cell">`),
+  sehingga pembaca layar mengumumkan nama learner sebagai nama baris
+  (WCAG 1.3.1); empat sel data lain tetap `<td role="cell">`, caption
+  **Learners**, lima header kolom `scope="col" role="columnheader"`, isi avatar
+  `User` `aria-hidden`/nama, tombol Edit/Delete, dan copy tidak berubah.
+  `src/styles.css` menambahkan `.stack-table > tbody > tr > th` pada dua
+  selector mobile (`display: block; width: 100%` dan aturan flex), tanpa
+  mengubah aturan `td`/`thead`/`[data-label]`/`last-child`. Hitungan berkas:
+  `<th` learners 6 (5 kolom + 1 baris), `scope="col"` 5, `scope="row"` 1,
+  `<td` 4, `role="cell"` 4, `role="rowheader"` 1; `.stack-table > tbody > tr >
+  th` 2. Test baru `tests/admin-learners-row-header.test.ts` (penjaga statis
+  template, isi, empat sel data, caption/header, dua selector CSS, hitungan,
+  tiga tabel lain tanpa `scope="row"`, tanpa data path); `tests/table-header-
+  scope.test.ts` menyesuaikan learners `headers` 5→6, memisahkan header kolom
+  dari header baris, dan menambah penjaga `scope="row"`/`role="rowheader"`;
+  `tests/table-caption.test.ts` dan `tests/admin-learners-button-focus.test.ts`
+  tidak diubah. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge.
 
 - 2026-12-06: PR #315 — **`<caption className="sr-only">` pada empat tabel
   yang dirender** — `src/routes/admin/learners.tsx` (**Learners**),
