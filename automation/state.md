@@ -1,97 +1,83 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (select **Select Learner:** toolbar
-`/admin/psychometrics` dihubungkan ke label terlihatnya lewat `useId` +
-`htmlFor`/`id`, PR #307; berikutnya: input angka skor psikometrik per
-domain `/data-entry` dihubungkan ke label terlihatnya)
+Terakhir diperbarui: 2026-12-05 (input skor psikometrik per domain
+`/data-entry` dihubungkan ke label nama domainnya lewat pasangan template
+`htmlFor`/`id`, PR #308; berikutnya: tombol **Clear scores** untuk
+mengosongkan draf skor psikometrik di seksi yang sama)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar/admin: **hubungkan input angka skor
-psikometrik per domain `/data-entry` ke label terlihatnya**
-`src/routes/data-entry.tsx`. Audit 2026-12-05 (setelah PR #307, skrip
-pencari kontrol tanpa nama aksesibel): ini satu-satunya kontrol di
-seluruh `src` di luar kontrak Michi yang masih tanpa nama aksesibel.
-Seksi **Psychometric Scores (Optional) — 39 Domains** (form **Create
-learner**, tab Learners) merender satu baris per domain di dalam
-`domains.map((domain) => ...)` (kunci `domain.id`, di dalam
-`Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains]) =>
-...)`): label `<label className="block text-xs font-medium
-text-foreground truncate" title={domain.desc}>{domain.name}</label>`
-(~1104) hanya menjadi saudara input tanpa `htmlFor`, sementara input
-skor (~1109) tanpa `id`, sehingga pembaca layar mengumumkan "spin
-button" tanpa nama domain dan mengeklik label tidak memfokuskan input
-(WCAG 1.3.1/4.1.2).
+Poles produk terlihat admin: **tombol "Clear scores" untuk mengosongkan draf
+skor psikometrik di `/data-entry`** `src/routes/data-entry.tsx`. Setelah PR
+#308 setiap baris domain punya label+input berpasangan, tetapi admin yang
+telanjur mengisi banyak skor (satu per domain, sampai 39) hanya bisa
+menghapusnya satu per satu dengan mengosongkan tiap input. Halaman sudah
+memiliki state `psychometricScores` dan baris ringkasan
+`{Object.keys(psychometricScores).length} score(s) set` di dalam kondisi
+`{Object.keys(psychometricScores).length > 0 && (...)}` (~1136–1140, seksi
+**Psychometric Scores (Optional) — 39 Domains**, form **Create learner**,
+tab Learners).
 
-Berkas ini memakai konvensi id statis `data-entry-*` (26 pasangan
-`htmlFor`/`id` statis; **bukan** `useId`) — mis.
-`data-entry-learner-modality`; hook tidak boleh dipanggil dalam loop,
-jadi pakai pasangan template literal bermesin domain (pola
-``id={`solution-${item.id}`}`` `learn.$conceptId.tsx`; id domain
-psikometrik unik antar kategori sehingga id tetap unik saat beberapa
-kategori terbuka):
+Rancangan (satu perubahan tampilan + satu tombol sinkron; hanya menyentuh
+draf di state, bukan data tersimpan):
 
-1. Label (~1104): tambahkan ``htmlFor={`data-entry-psychometric-
-   ${domain.id}`}`` sebagai atribut **pertama** sebelum `className`.
-2. Input (~1109): tambahkan ``id={`data-entry-psychometric-
-   ${domain.id}`}`` sebagai atribut **pertama** sebelum `type="number"`.
+1. Ganti blok ringkasan (~1136–1140) menjadi satu baris flex yang memuat
+   hitungan dan tombol, dengan teks hitungan tetap sama:
+   ```tsx
+   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+     <span className="text-emerald-500">
+       {Object.keys(psychometricScores).length} score(s) set
+     </span>
+     <button
+       type="button"
+       onClick={() => setPsychometricScores({})}
+       className="rounded px-1.5 py-0.5 font-medium text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+     >
+       Clear scores
+     </button>
+   </div>
+   ```
+2. Pertahankan kondisi `Object.keys(psychometricScores).length > 0` (tombol
+   hanya muncul bila ada skor) dan teks `{n} score(s) set` persis.
 
 Aturan:
 
-1. Jangan menambah/mengubah `type="number"`/`min="0"`/`max="100"`/
-   `value={psychometricScores[domain.id]?.score ?? ''}`/`onChange`
-   (termasuk cabang `val === ''` yang menghapus skor dan
-   `updatePsychometricScore(domain.id, parseInt(val) || 0)`),
-   `className="w-16 form-input text-xs text-center py-1 px-2"`,
-   `placeholder="0-100"`, teks `{domain.name}`, `title={domain.desc}`,
-   paragraf `{domain.desc}`, tombol header kategori
-   (`toggleCategory(category)`/`aria-expanded`/kelas fokus), hitungan
-   skor kategori, akordeon `AnimatePresence`, atau copy.
-2. Jangan menambah `aria-label`/`aria-labelledby`/`role`/`name`/
-   `tabIndex`/`useId`/state/handler baru; tanpa query/RPC/migrasi/
-   dependensi baru; kontrak Michi `src/components/michi/` tetap jangan
-   disentuh.
+1. Jangan menambah `aria-busy`/live region/`role`/`aria-label`/`confirm`
+   (`window.confirm`)/state/handler/query/RPC/migrasi/dependensi baru;
+   tombol hanya memanggil `setPsychometricScores({})` dan `type="button"`
+   jadi atribut pertama. Tanpa hapus data tersimpan: klik hanya
+   mengosongkan draf form sebelum **Add Learner**.
+2. Jangan mengubah label/input psikometrik hasil PR #308, `type="number"`/
+   `min`/`max`/`value`/`onChange`/`className`/`placeholder`, teks
+   `{domain.name}`/`title`/`{domain.desc}`, `updatePsychometricScore`,
+   `handleAddLearner`, tombol header kategori (`toggleCategory`/
+   `aria-expanded`/kelas fokus), akordeon `AnimatePresence`, atau copy lain.
+3. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `htmlFor` 27 (26 statis + 1 template), `id=` 33, `htmlFor={` 1,
-`id={` 2 (bertambah satu dari template tab yang sudah ada),
-`type="number"` 1, `<input` 13, `<label` 29, `useId` 0; hitungan statis
-`htmlFor="data-entry-` tetap 26 dan `id="data-entry-` tetap 31 (regex
-test untuk pasangan statis tidak cocok dengan template literal).
+Setelah: `focus-visible` 30 (28 + 2), `<button` 10 (9 + 1), `type="button"`
+11 (10 + 1), `aria-busy` 4, `aria-live` 5, `disabled=` 4,
+`<motion.button` 5 (tidak berubah), `type="submit"` 4. `htmlFor` 27 dan
+`id=` 33 tetap.
 
-Rancangan:
+Rancangan test:
 
-1. Ubah pasangan label/input domain (satu template melayani ~39 domain).
-2. **Test** — buat `tests/data-entry-psychometric-score-label.test.ts`
-   (penjaga statis: label memuat `htmlFor={`data-entry-psychometric-
-   ${domain.id}`}` sebagai atribut pertama dan input memuat
-   `id={`data-entry-psychometric-${domain.id}`}` sebagai atribut pertama
-   dengan mesin yang sama, baris dirender dari satu template di dalam
-   `domains.map` (bukan 39 literal), inti `type`/`min`/`max`/`value`/
-   `onChange`/`className`/`placeholder` utuh, `{domain.name}`/
-   `title={domain.desc}`/paragraf `{domain.desc}` tetap, tombol header
-   kategori + akordeon tidak berubah, input tanpa `aria-label`/
-   `aria-labelledby`/`role`/`name`/`tabIndex` baru, hitungan berkas,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. **Test penjaga bentrok** — `tests/data-entry-form-labels.test.ts`
-   menyesuaikan tiga hal: penjaga ``<label htmlFor=`` 26 → 27 (regex
-   cocok untuk template juga; penjaga 26 pasangan statis
-   `/htmlFor="([^"]+)"/g` TIDAK berubah karena tidak cocok dengan
-   template), literal label psikometrik pada blok "leaves the
-   psychometric score labels and Strength title unpaired" (~238)
-   menjadi literal ber-`htmlFor` plus ganti nama bloknya dan frasa
-   komentar dokumen "the psychometric score labels stay
-   implicit/unpaired" (~11-12; Strength tetap implisit, label
-   psikometrik kini berpasangan); penjaga `<label` 29 tetap 29.
-   `tests/data-entry-psychometric-accordion-a11y.test.ts` tidak
-   mengunci `htmlFor`/`id=`/`<label`/`<input>` dan tetap hijau; test
-   data-entry lain (`data-entry-tabs`, `data-entry-data-lists`, empat
-   `data-entry-*-save-status`, `data-entry-message-banner`) tidak
-   mengunci pasangan ini — sesuaikan hanya bila gerbang menemukan
-   penjaga bentrok.
-4. **Smoke** — tidak ada cek baru (smoke mengisi form lewat placeholder/
-   label terlihat, tidak memeriksa atribut); penjaga baris smoke 2758
-   tetap.
-5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+1. **Test baru** `tests/data-entry-psychometric-clear-scores.test.ts`
+   (penjaga statis: tombol memuat `type="button"` sebagai atribut pertama,
+   handler tepat `() => setPsychometricScores({})`, label **Clear scores**
+   sekali, kelas literal berakhir pasangan fokus, hanya dirender di dalam
+   kondisi skor > 0, teks hitungan tetap, tanpa `confirm`/`aria-busy`/
+   `aria-label`/server function/RPC/migrasi).
+2. **Sesuaikan hitungan berkas** di enam penjaga yang mengunci `<button` 9
+   (dan `data-entry-button-focus` juga `focus-visible` 28 → 30 serta
+   `type="button"` 10 → 11): `tests/data-entry-button-focus.test.ts`,
+   `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts`,
+   `tests/data-entry-psychometric-accordion-a11y.test.ts`,
+   `tests/data-entry-section-heading-icon-aria-hidden.test.ts`,
+   `tests/data-entry-summary-card-icon-aria-hidden.test.ts`, dan
+   `tests/data-entry-top-icon-aria-hidden.test.ts`.
+3. **Smoke** — tidak ada cek baru (smoke tidak mengisi skor psikometrik);
+   penjaga baris smoke 2758 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
@@ -400,6 +386,34 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #308 — **Input skor psikometrik per domain `/data-entry`
+  dihubungkan ke label terlihatnya** — label nama domain (~1104) kini diawali
+  ``htmlFor={`data-entry-psychometric-${domain.id}`}`` dan input skor
+  (~1109) diawali ``id={`data-entry-psychometric-${domain.id}`}`` dengan
+  mesin `domain.id` yang sama, satu template untuk seluruh ~39 domain (tanpa
+  `useId` di dalam loop), sehingga pembaca layar mengumumkan nama domain
+  sebagai nama spin button dan mengeklik label memfokuskan input
+  (WCAG 1.3.1/4.1.2). `type="number"`/`min="0"`/`max="100"`/`value`/
+  `onChange` (termasuk cabang kosong dan `updatePsychometricScore`)/kelas/
+  `placeholder`/`{domain.name}`/`title={domain.desc}`/paragraf
+  `{domain.desc}`, tombol header kategori + `aria-expanded` + kelas fokus,
+  akordeon `AnimatePresence`, dan copy lain tidak berubah; tanpa
+  `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex`/`useId` baru.
+  Hitungan berkas: `htmlFor` 27 (26 statis + 1 template), `htmlFor="data-entry-`
+  26 tetap, `htmlFor={` 1, `id=` 33 (32 + 1), `id="data-entry-` 31 tetap,
+  `id={` 2, `<input` 13, `<label` 29, `type="number"` 1, `useId` 0. Test
+  baru `tests/data-entry-psychometric-score-label.test.ts` (penjaga statis:
+  kedua template sebagai atribut pertama, satu template di dalam
+  `domains.map` tanpa 39 literal, inti input/perilaku/teks sekitar utuh,
+  tanpa atribut nama pengganti, hitungan, tanpa jalur data baru);
+  `tests/data-entry-form-labels.test.ts` menyesuaikan `<label htmlFor=`
+  26 → 27, mengganti nama blok penjaga psikometrik menjadi "keeps the
+  Strength title unpaired and the psychometric labels paired", dan
+  memperbarui literal label menjadi tag ber-`htmlFor`. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-playful-comet`, port 9971/9973).
 
 - 2026-12-05: PR #307 — **Select learner toolbar `/admin/psychometrics`
   dihubungkan ke label terlihatnya** — label **Select Learner:** (~385) dan
