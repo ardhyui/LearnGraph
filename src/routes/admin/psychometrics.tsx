@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -90,6 +90,7 @@ function PsychometricsPage() {
   const [success, setSuccess] = useState('');
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['Big Five', 'Cognitive']));
   const [editedScores, setEditedScores] = useState<Record<string, number>>({});
+  const learnerSelectId = useId();
 
   const fetchPsychometricData = useCallback(async (userId: string) => {
     if (!db) return;
@@ -383,8 +384,9 @@ function PsychometricsPage() {
               <div className="p-2 rounded-lg bg-blue-500/10">
                 <User className="w-5 h-5 text-blue-500" aria-hidden="true" />
               </div>
-              <label className="text-sm font-medium text-foreground">Select Learner:</label>
+              <label htmlFor={learnerSelectId} className="text-sm font-medium text-foreground">Select Learner:</label>
               <select
+                id={learnerSelectId}
                 value={selectedUserId}
                 onChange={(e) => setSelectedUserId(e.target.value)}
                 className="form-input flex-1 max-w-md"
