@@ -138,7 +138,9 @@ describe('/admin/psychometrics: the text companions stay', () => {
       'the success message stays',
     );
     assert.ok(
-      page.includes('<label className="text-sm font-medium text-foreground">Select Learner:</label>'),
+      page.includes(
+        '<label htmlFor={learnerSelectId} className="text-sm font-medium text-foreground">Select Learner:</label>',
+      ),
       'the learner label stays',
     );
     assert.ok(page.includes('Loading psychometric data...'), 'the loading copy stays');
