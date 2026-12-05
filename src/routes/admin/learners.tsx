@@ -400,14 +400,14 @@ function LearnersPage() {
                         transition={{ duration: 0.4, delay: index * 0.05 }}
                         className="hover:bg-muted/30 transition-colors"
                       >
-                        <td role="cell" className="px-6 py-4 whitespace-nowrap">
+                        <th scope="row" role="rowheader" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
                               <User className="w-5 h-5 text-white" aria-hidden="true" />
                             </div>
                             <span className="font-medium text-foreground">{learner.name}</span>
                           </div>
-                        </td>
+                        </th>
                         <td role="cell" data-label="User ID" className="px-6 py-4 whitespace-nowrap">
                           <code className="text-sm text-muted-foreground bg-muted px-2 py-1 rounded">
                             {learner.userId}

@@ -32,10 +32,11 @@ interface TableFile {
   path: string;
   headers: number;
   roleHeaders: number;
+  rowHeaders?: number;
 }
 
 const FILES: TableFile[] = [
-  { path: 'src/routes/admin/learners.tsx', headers: 5, roleHeaders: 5 },
+  { path: 'src/routes/admin/learners.tsx', headers: 6, roleHeaders: 5, rowHeaders: 1 },
   { path: 'src/routes/admin/prerequisites.tsx', headers: 5, roleHeaders: 5 },
   { path: 'src/routes/admin/states.tsx', headers: 6, roleHeaders: 6 },
   { path: 'src/routes/about.tsx', headers: 1, roleHeaders: 0 },
@@ -48,13 +49,19 @@ describe('table headers: scope="col" on every header', () => {
     it(`${file.path} has ${file.headers} headers, each scoped once`, () => {
       const tags = headerTags(text);
       assert.equal(tags.length, file.headers, 'the header count stays');
-      for (const tag of tags) {
+      const columnTags = tags.filter((tag) => tag.includes('scope="col"'));
+      const rowTags = tags.filter((tag) => tag.includes('scope="row"'));
+      assert.equal(
+        columnTags.length + rowTags.length,
+        file.headers,
+        'every header carries exactly one scope',
+      );
+      for (const tag of columnTags) {
         assert.equal(
           (tag.match(/scope=/g) ?? []).length,
           1,
           `exactly one scope on "${tag}"`,
         );
-        assert.ok(tag.includes('scope="col"'), `scope="col" on "${tag}"`);
         const scopeAt = tag.indexOf('scope="col"');
         for (const later of ['role=', 'className=']) {
           const laterAt = tag.indexOf(later);
@@ -63,7 +70,35 @@ describe('table headers: scope="col" on every header', () => {
           }
         }
       }
-      assert.equal(count(text, /scope="col"/g), file.headers, 'one scope per header');
+      for (const tag of rowTags) {
+        assert.equal(
+          (tag.match(/scope=/g) ?? []).length,
+          1,
+          `exactly one scope on "${tag}"`,
+        );
+        const scopeAt = tag.indexOf('scope="row"');
+        for (const later of ['role=', 'className=']) {
+          const laterAt = tag.indexOf(later);
+          if (laterAt >= 0) {
+            assert.ok(scopeAt < laterAt, `scope comes before ${later} on "${tag}"`);
+          }
+        }
+      }
+      assert.equal(
+        count(text, /scope="col"/g),
+        file.headers - (file.rowHeaders ?? 0),
+        'one scope per column header',
+      );
+      assert.equal(
+        count(text, /scope="row"/g),
+        file.rowHeaders ?? 0,
+        'one scope per row header',
+      );
+      assert.equal(
+        count(text, /role="rowheader"/g),
+        file.rowHeaders ?? 0,
+        'the row role stays unchanged',
+      );
       assert.equal(
         count(text, /role="columnheader"/g),
         file.roleHeaders,
