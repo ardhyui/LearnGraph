@@ -107,7 +107,7 @@ describe('/gaps: decorative icons are hidden from screen readers', () => {
     assert.equal(count(page, /focus-visible/g), 28, 'the focus pairs stay');
     assert.equal(count(page, /<button/g), 1, 'the one plain button stays');
     assert.equal(count(page, /<motion\.button/g), 1, 'the one Refresh button stays');
-    assert.equal(count(page, /type="button"/g), 1, 'the Refresh button keeps its type');
+    assert.equal(count(page, /type="button"/g), 2, 'both buttons carry type');
     assert.equal(count(page, /aria-busy/g), 1, 'the Refresh busy marker stays');
     assert.equal(count(page, /aria-live/g), 2, 'the two polite status lines stay');
   });
