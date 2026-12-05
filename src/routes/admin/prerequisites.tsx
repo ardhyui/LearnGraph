@@ -282,10 +282,10 @@ function PrerequisitesPage() {
                     before &quot;{formData.to ? getConceptName(formData.to) : '...'}&quot;
                   </div>
 
-                  <div>
-                    <label className="form-label">
+                  <fieldset>
+                    <legend className="form-label">
                       Strength <span className="text-destructive">*</span>
-                    </label>
+                    </legend>
                     <div className="flex gap-4">
                       {STRENGTH_OPTIONS.map((option) => (
                         <label
@@ -314,7 +314,7 @@ function PrerequisitesPage() {
                         </label>
                       ))}
                     </div>
-                  </div>
+                  </fieldset>
 
                   <div>
                     <label htmlFor={ids.reason} className="form-label">Reason (optional)</label>
