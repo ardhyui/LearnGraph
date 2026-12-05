@@ -1,58 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (grup radio **Strength** form **New
-Prerequisite** `/admin/prerequisites` diberi nama kelompok lewat
-`<fieldset>`/`<legend>` lewat PR #311; berikutnya: `type="button"` pada tombol
-**Refresh** `/gaps`, tombol non-Michi terakhir yang belum punya `type`)
+Terakhir diperbarui: 2026-12-06 (tombol **Refresh** `/gaps` diberi
+`type="button"` lewat PR #313; berikutnya: `scope="col"` pada tujuh belas
+sel header tabel `/admin/learners`, `/admin/prerequisites`, `/admin/states`,
+dan `/about`)
 
 ## Tugas berikutnya
 
-Poles HTML terlihat pelajar: **`type="button"` pada tombol Refresh `/gaps`**
-`src/routes/gaps.tsx` (~432). Audit 2026-12-05 (setelah PR #311, skrip pencari
-`<button>` tanpa atribut `type` di `src/**/*.tsx`): tombol `<motion.button>`
-**Refresh** di kartu pemilih learner adalah satu-satunya tombol non-Michi yang
-belum punya `type` (tombol biasa per-review sudah `type="button"`;
-`src/components/michi/SkillEvidence.tsx` adalah kontrak Michi — jangan
-disentuh). Tombol ini memakai kelas `btn btn-primary flex items-center gap-2`
-(sudah berfokus lewat `btn`) dan `aria-busy`; tanpa `type` ia akan menjadi
-submit bila suatu hari dibungkus `<form>`, dan tidak konsisten dengan tombol
-lain.
+Poles aksesibilitas terlihat pelajar/admin: **`scope="col"` pada tujuh belas
+`<th>` empat tabel**. Audit 2026-12-06: seluruh `<th>` di `<thead>` belum
+punya `scope`, sehingga pembaca layar harus menebak hubungan header dengan
+kolomnya; `scope="col"` membuatnya eksplisit (WCAG 1.3.1). Lokasi dan jumlah:
+`src/routes/admin/learners.tsx` (5, `role="columnheader"`),
+`src/routes/admin/prerequisites.tsx` (5), `src/routes/admin/states.tsx` (6),
+dan `src/routes/about.tsx` (1 template `headers.map` di komponen `Table`).
+`<td>`, `<thead role="rowgroup">`, `role="columnheader"`, kelas, dan copy
+tidak berubah.
 
 Rancangan:
 
-1. Sisipkan `type="button"` sebagai atribut **pertama** `<motion.button>`
-   sebelum `whileHover`, `whileTap`, `onClick`, `disabled`, `aria-busy`, dan
-   `className`. Jangan mengubah `whileHover={{ scale: 1.02 }}`/
-   `whileTap={{ scale: 0.98 }}`, handler
-   `onClick={() => fetchGapData(selectedLearnerId)}`, `disabled={loading}`,
-   `aria-busy={loading}`, kelas persis `btn btn-primary flex items-center
-   gap-2`, ikon `<RefreshCw size={16} className={loading ? 'animate-spin' :
-   ''} aria-hidden="true" />`, atau label **Refresh**.
-2. Jangan menyentuh tombol per-review, select learner, status
-   `Refreshing gaps…`, atau copy lain.
+1. Sisipkan `scope="col"` sebagai atribut **pertama** sesudah `<th` pada
+   ketiga berkas admin, sebelum `role="columnheader"` dan `className`.
+2. Di `about.tsx`, sisipkan sesudah `key={i}` dan sebelum `className`
+   (`<th key={i} scope="col" className=...>`); template tetap satu.
+3. Jangan menyentuh `<td>`, `<thead>`, `<tbody>`, `key`, kelas, isi header,
+   atau tabel lain di luar empat berkas itu.
 
 Aturan:
 
-1. Tanpa `aria-label`/`aria-labelledby`/`aria-controls`/`role`/`tabIndex`/
-   state/handler/query/RPC/migrasi/dependensi baru.
+1. Tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex`/state/handler/
+   query/RPC/migrasi/dependensi baru.
 2. Kontrak Michi `src/components/michi/` tetap jangan disentuh.
 
-Setelah: `type="button"` 2 (tombol per-review + Refresh), `<button` 1,
-`<motion.button` 1, `type="submit"` 0, `focus-visible` 28, `aria-busy` 1,
-`aria-label=` 4, `disabled=` 2.
+Setelah: `scope="col"` 17 (5 + 5 + 6 + 1), `<th` 17, `role="columnheader"`
+16, `<td` tidak berubah; tidak ada perubahan pada `<button`/`type`/
+`aria-busy`/`disabled=`.
 
 Rancangan test:
 
-1. **Test baru** `tests/gaps-refresh-button-type.test.ts` (penjaga statis:
-   tombol `<motion.button>` dimulai `type="button"` sebelum `whileHover`/
-   `whileTap`/`onClick`/`disabled`/`aria-busy`/`className`, perilaku/ikon/
-   label/kelas utuh, tombol per-review tetap `type="button"`, hitungan berkas,
+1. **Test baru** `tests/table-header-scope.test.ts` (penjaga statis: setiap
+   tag `<th>` di empat berkas memuat `scope="col"` tepat sekali dan sebelum
+   `role`/`className`; `key={i}` di about tetap; hitungan `scope="col"`/
+   `<th`/`role="columnheader"` per berkas; tidak ada `scope` pada `<td>`;
    serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. Sesuaikan `tests/gaps-icon-aria-hidden.test.ts`: hitungan `type="button"`
-   1 → 2 dan pesan "the Refresh button keeps its type" menjadi "both buttons
-   carry type"; penjaga `aria-hidden`/`focus-visible`/`<button`/
-   `<motion.button` tidak berubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut `type`);
+2. Tidak ada test lama yang menyebut `<th>`, jadi tidak diharapkan
+   penyesuaian; bila hitungan ikon/aria di berkas admin bergeser, jangan
+   melonggarkan penjaga — cukup sesuaikan angka yang memang berubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `scope`);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -363,6 +357,32 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #313 — **Tombol Refresh `/gaps` diberi `type="button"`** —
+  `<motion.button>` **Refresh** di kartu pemilih learner
+  `src/routes/gaps.tsx` (~432) kini diawali `type="button"` sebagai atribut
+  pertama sebelum `whileHover={{ scale: 1.02 }}`/`whileTap={{ scale: 0.98 }}`/
+  `onClick={() => fetchGapData(selectedLearnerId)}`/`disabled={loading}`/
+  `aria-busy={loading}`/`className="btn btn-primary flex items-center gap-2"`,
+  jadi tombol tidak lagi berperilaku sebagai submit default bila toolbar kelak
+  dibungkus `<form>` dan konsisten dengan tombol non-Michi lain. Handler,
+  animasi, kelas `btn` (sudah berfokus), ikon `<RefreshCw size={16}
+  className={loading ? 'animate-spin' : ''} aria-hidden="true" />`, label
+  **Refresh**, status `Refreshing gaps…`, tombol per-review, select learner,
+  dan copy lain tidak berubah; kontrak Michi tidak disentuh. Hitungan berkas:
+  `type="button"` 2 (tombol per-review + Refresh), `<button` 1,
+  `<motion.button` 1, `type="submit"` 0, `focus-visible` 28, `aria-busy` 1,
+  `aria-label=` 4, `disabled=` 2. Test baru
+  `tests/gaps-refresh-button-type.test.ts` (penjaga statis: `<motion.button>`
+  dimulai `type="button"` sebelum motion props/handler/`disabled`/
+  `aria-busy`/`className`, handler/animasi/kelas/ikon/label/busy utuh, tombol
+  per-review tetap `type="button"` beserta handler/`disabled`/`aria-label`,
+  hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+  migrasi); `tests/gaps-icon-aria-hidden.test.ts` hanya menyesuaikan hitungan
+  `type="button"` 1 → 2 dan pesannya. Tidak ada cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge (`TMPDIR=$HOME/.cache/
+  learngraph-ci-tmp-cfe24f`, `CI_PORT=9961 CI_PREVIEW_PORT=9963`; 448 test).
 
 - 2026-12-05: PR #311 — **Nama kelompok untuk grup radio Strength form New
   Prerequisite `/admin/prerequisites`** — pembungkus luar grup radio
