@@ -1,87 +1,96 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-05 (tiga field form `/admin/prerequisites`
-— From, To, Reason — dihubungkan ke label terlihatnya lewat `useId` +
-`htmlFor`/`id`, PR #306; berikutnya: select **Select Learner:** toolbar
-`/admin/psychometrics` dihubungkan ke label terlihatnya)
+Terakhir diperbarui: 2026-12-05 (select **Select Learner:** toolbar
+`/admin/psychometrics` dihubungkan ke label terlihatnya lewat `useId` +
+`htmlFor`/`id`, PR #307; berikutnya: input angka skor psikometrik per
+domain `/data-entry` dihubungkan ke label terlihatnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **hubungkan select "Select Learner:"
-toolbar `/admin/psychometrics` ke label terlihatnya**
-`src/routes/admin/psychometrics.tsx`. Audit 2026-12-05 (setelah PR #306,
-semua field form halaman admin lain sudah ter-wire): toolbar atas halaman
-merender satu pasangan label/select — label **Select Learner:** (~385,
-`className="text-sm font-medium text-foreground"`) hanya menjadi saudara
-select tanpa `htmlFor`, sementara select (~387) tanpa `id`, sehingga pembaca
-layar mengumumkan "combo box" tanpa nama dan mengeklik label tidak
-memfokuskan select (WCAG 1.3.1/4.1.2). Ikon `User` di kotak biru sebelum
-label sudah `aria-hidden` (PR #273) dan slider skor domain **Save Scores**
-sudah bernama via `aria-label` (PR #302) — keduanya **tidak disentuh**.
-Audit 2026-12-05 dengan skrip pencari kontrol tanpa nama aksesibel
-(input/select/textarea tanpa `id`/`aria-label`/`aria-labelledby`/pembungkus
-`<label>`; hati-hati regex berhenti di `=>` — netralkan dulu): hanya dua
-kontrol tersisa di seluruh `src` di luar kontrak Michi — select ini dan
-input angka psikometrik `data-entry.tsx` (~1109, satu template per domain
-kategori psikometrik, kandidat siklus setelah ini).
+Poles aksesibilitas terlihat pelajar/admin: **hubungkan input angka skor
+psikometrik per domain `/data-entry` ke label terlihatnya**
+`src/routes/data-entry.tsx`. Audit 2026-12-05 (setelah PR #307, skrip
+pencari kontrol tanpa nama aksesibel): ini satu-satunya kontrol di
+seluruh `src` di luar kontrak Michi yang masih tanpa nama aksesibel.
+Seksi **Psychometric Scores (Optional) — 39 Domains** (form **Create
+learner**, tab Learners) merender satu baris per domain di dalam
+`domains.map((domain) => ...)` (kunci `domain.id`, di dalam
+`Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains]) =>
+...)`): label `<label className="block text-xs font-medium
+text-foreground truncate" title={domain.desc}>{domain.name}</label>`
+(~1104) hanya menjadi saudara input tanpa `htmlFor`, sementara input
+skor (~1109) tanpa `id`, sehingga pembaca layar mengumumkan "spin
+button" tanpa nama domain dan mengeklik label tidak memfokuskan input
+(WCAG 1.3.1/4.1.2).
 
-1. **Select Learner:** select (~387), `value={selectedUserId}`,
-   `onChange={(e) => setSelectedUserId(e.target.value)}`,
-   `className="form-input flex-1 max-w-md"`, opsi `Choose a learner...`
-   lalu `learners.map((l) => ...)` dengan `{l.name || l.userId}`.
+Berkas ini memakai konvensi id statis `data-entry-*` (26 pasangan
+`htmlFor`/`id` statis; **bukan** `useId`) — mis.
+`data-entry-learner-modality`; hook tidak boleh dipanggil dalam loop,
+jadi pakai pasangan template literal bermesin domain (pola
+``id={`solution-${item.id}`}`` `learn.$conceptId.tsx`; id domain
+psikometrik unik antar kategori sehingga id tetap unik saat beberapa
+kategori terbuka):
+
+1. Label (~1104): tambahkan ``htmlFor={`data-entry-psychometric-
+   ${domain.id}`}`` sebagai atribut **pertama** sebelum `className`.
+2. Input (~1109): tambahkan ``id={`data-entry-psychometric-
+   ${domain.id}`}`` sebagai atribut **pertama** sebelum `type="number"`.
 
 Aturan:
 
-1. Tambahkan `useId` ke baris `import { useState, useEffect, useCallback }
-   from 'react';` (menjadi `import { useState, useEffect, useCallback,
-   useId } from 'react';`), lalu satu baris `const learnerSelectId =
-   useId();` tepat sesudah deklarasi state terakhir `const [editedScores,
-   setEditedScores] = useState<Record<string, number>>({});` (sebelum
-   `const fetchPsychometricData`), pola rumah `filterSelectId`
-   `admin/concepts.tsx` PR #299.
-2. Label **Select Learner:** mendapat `htmlFor={learnerSelectId}` sebagai
-   atribut **pertama** sebelum `className`; select mendapat
-   `id={learnerSelectId}` sebagai atribut **pertama** sebelum `value`.
-3. Jangan menambah/mengubah `value`/`onChange`/`className`/opsi/
-   `learners.map`, kotak ikon `User`, teks label, banner, slider **Save
-   Scores** (PR #302), header akordeon kategori, tombol, struktur kartu,
-   handler, atau copy. Jangan menambah `aria-label`/`aria-labelledby`/
-   `role`/`name`/`tabIndex` baru.
-4. Tanpa query/RPC/migrasi/dependensi/state/handler baru; kontrak Michi
-   `src/components/michi/` tetap jangan disentuh.
+1. Jangan menambah/mengubah `type="number"`/`min="0"`/`max="100"`/
+   `value={psychometricScores[domain.id]?.score ?? ''}`/`onChange`
+   (termasuk cabang `val === ''` yang menghapus skor dan
+   `updatePsychometricScore(domain.id, parseInt(val) || 0)`),
+   `className="w-16 form-input text-xs text-center py-1 px-2"`,
+   `placeholder="0-100"`, teks `{domain.name}`, `title={domain.desc}`,
+   paragraf `{domain.desc}`, tombol header kategori
+   (`toggleCategory(category)`/`aria-expanded`/kelas fokus), hitungan
+   skor kategori, akordeon `AnimatePresence`, atau copy.
+2. Jangan menambah `aria-label`/`aria-labelledby`/`role`/`name`/
+   `tabIndex`/`useId`/state/handler baru; tanpa query/RPC/migrasi/
+   dependensi baru; kontrak Michi `src/components/michi/` tetap jangan
+   disentuh.
 
-Setelah: `htmlFor` 1, `id=` 1, `useId` 2 (1 import + 1 panggilan),
-`useId()` 1, `<label` 1, `<select` 1, `<input` 1, `type="range"` 1,
-`type="button"` 5, `type="submit"` 0, `aria-busy` 2, `aria-live` 1,
-`disabled=` 2, `aria-label=` 3.
+Setelah: `htmlFor` 27 (26 statis + 1 template), `id=` 33, `htmlFor={` 1,
+`id={` 2 (bertambah satu dari template tab yang sudah ada),
+`type="number"` 1, `<input` 13, `<label` 29, `useId` 0; hitungan statis
+`htmlFor="data-entry-` tetap 26 dan `id="data-entry-` tetap 31 (regex
+test untuk pasangan statis tidak cocok dengan template literal).
 
 Rancangan:
 
-1. Ubah import, tambah baris `learnerSelectId`, lalu pasangan label/select.
-2. **Test** — buat `tests/admin-psychometrics-learner-select-label.test.ts`
-   (penjaga statis: label memuat `htmlFor={learnerSelectId}` sebagai atribut
-   pertama dan select memuat `id={learnerSelectId}` sebagai atribut pertama
-   dengan kunci yang sama, satu baris `const learnerSelectId = useId();`
-   sesudah state `editedScores` sebelum `fetchPsychometricData`, import
-   `useId` tunggal, inti `value`/`onChange`/`className`/opsi+`learners.map`
-   utuh, teks label `Select Learner:` tetap, slider PR #302 tidak berubah,
-   select tanpa `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi).
-3. **Test penjaga hitungan** — `tests/admin-psychometrics-range-slider-labels.test.ts`
-   mengunci `htmlFor` 0 dan ` id=` 0 (penjaga "no htmlFor is introduced"/"no
-   id is introduced" ~133-134) serta penjaga slider "no htmlFor is added"/"no
-   id is added" — sesuaikan 0 → 1 dan pastikan penjaga slider tetap hanya
-   memeriksa elemen slider itu; test psikometrik lain
-   (`tests/admin-psychometrics-accordion-a11y.test.ts`,
-   `tests/admin-psychometrics-banner-close-aria.test.ts`,
-   `tests/admin-psychometrics-button-focus.test.ts`,
-   `tests/admin-psychometrics-icon-aria-hidden.test.ts`,
-   `tests/psychometrics-save-status.test.ts`) tidak mengunci `htmlFor`/
-   `id=`/`useId`, jadi kemungkinan tidak perlu diubah; sesuaikan hanya bila
-   gerbang menemukan penjaga yang bentrok.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/psychometrics`);
-   penjaga baris smoke 2758 tetap.
+1. Ubah pasangan label/input domain (satu template melayani ~39 domain).
+2. **Test** — buat `tests/data-entry-psychometric-score-label.test.ts`
+   (penjaga statis: label memuat `htmlFor={`data-entry-psychometric-
+   ${domain.id}`}` sebagai atribut pertama dan input memuat
+   `id={`data-entry-psychometric-${domain.id}`}` sebagai atribut pertama
+   dengan mesin yang sama, baris dirender dari satu template di dalam
+   `domains.map` (bukan 39 literal), inti `type`/`min`/`max`/`value`/
+   `onChange`/`className`/`placeholder` utuh, `{domain.name}`/
+   `title={domain.desc}`/paragraf `{domain.desc}` tetap, tombol header
+   kategori + akordeon tidak berubah, input tanpa `aria-label`/
+   `aria-labelledby`/`role`/`name`/`tabIndex` baru, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+3. **Test penjaga bentrok** — `tests/data-entry-form-labels.test.ts`
+   menyesuaikan tiga hal: penjaga ``<label htmlFor=`` 26 → 27 (regex
+   cocok untuk template juga; penjaga 26 pasangan statis
+   `/htmlFor="([^"]+)"/g` TIDAK berubah karena tidak cocok dengan
+   template), literal label psikometrik pada blok "leaves the
+   psychometric score labels and Strength title unpaired" (~238)
+   menjadi literal ber-`htmlFor` plus ganti nama bloknya dan frasa
+   komentar dokumen "the psychometric score labels stay
+   implicit/unpaired" (~11-12; Strength tetap implisit, label
+   psikometrik kini berpasangan); penjaga `<label` 29 tetap 29.
+   `tests/data-entry-psychometric-accordion-a11y.test.ts` tidak
+   mengunci `htmlFor`/`id=`/`<label`/`<input>` dan tetap hijau; test
+   data-entry lain (`data-entry-tabs`, `data-entry-data-lists`, empat
+   `data-entry-*-save-status`, `data-entry-message-banner`) tidak
+   mengunci pasangan ini — sesuaikan hanya bila gerbang menemukan
+   penjaga bentrok.
+4. **Smoke** — tidak ada cek baru (smoke mengisi form lewat placeholder/
+   label terlihat, tidak memeriksa atribut); penjaga baris smoke 2758
+   tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -289,14 +298,14 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
      `admin/psychometrics.tsx` lewat PR #302, slider **Mastery Level**
      `admin/states.tsx` lewat PR #303, lima select `/admin/states` lewat
      PR #304, tiga field `/admin/learners` lewat PR #305, dan tiga field
-     `/admin/prerequisites` (From/To/Reason) lewat PR #306. Audit
-     2026-12-05 (setelah PR #306, skrip pencari kontrol tanpa nama
-     aksesibel): hanya dua kontrol tersisa di luar kontrak Michi — select
-     **Select Learner:** `admin/psychometrics.tsx` (~387, lihat Tugas
-     berikutnya) dan input angka psikometrik per domain `data-entry.tsx`
+     `/admin/prerequisites` (From/To/Reason) lewat PR #306, lalu select
+     **Select Learner:** `admin/psychometrics.tsx` lewat PR #307. Audit
+     2026-12-05 (setelah PR #307, skrip pencari kontrol tanpa nama
+     aksesibel): hanya satu kontrol tersisa di luar kontrak Michi — input
+     angka psikometrik per domain `data-entry.tsx`
      (~1109; label {domain.name} + elemen p deskripsi adalah saudara yang
-     menutup sebelum input, satu template melayani ~39 domain — kandidat
-     siklus setelah itu; useId tak boleh dipanggil dalam loop, jadi pakai
+     menutup sebelum input, satu template melayani ~39 domain — lihat
+     Tugas berikutnya; useId tak boleh dipanggil dalam loop, jadi pakai
      id statis bermesin domain seperti
      data-entry-psychometric-{domain.id}), sedangkan
      **View in Graph**
@@ -391,6 +400,34 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-05: PR #307 — **Select learner toolbar `/admin/psychometrics`
+  dihubungkan ke label terlihatnya** — label **Select Learner:** (~385) dan
+  select learner (~387) di `src/routes/admin/psychometrics.tsx` kini ter-wire
+  lewat satu baris `const learnerSelectId = useId();` sesudah state terakhir
+  `editedScores` sebelum `const fetchPsychometricData` (import `useId`
+  ditambahkan ke baris `react`): label mendapat `htmlFor={learnerSelectId}`
+  sebagai atribut pertama sebelum `className` dan select mendapat
+  `id={learnerSelectId}` sebagai atribut pertama sebelum `value`, sehingga
+  pembaca layar mengumumkan nama select dan mengeklik label memfokuskan
+  select (WCAG 1.3.1/4.1.2). `value`/`onChange`/`className`/opsi
+  `Choose a learner...` + `learners.map` dengan `{l.name || l.userId}`, kotak
+  ikon `User` (`aria-hidden`, PR #273), teks label, slider **Save Scores**
+  (`aria-label`, PR #302), banner, header akordeon kategori, tombol, dan copy
+  tetap; tanpa `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru.
+  Hitungan berkas: `htmlFor` 1, `id=` 1, `useId` 2 (1 import + 1 panggilan),
+  `useId()` 1, `<label` 1, `<select` 1, `<input` 1, `type="range"` 1,
+  `type="button"` 5, `type="submit"` 0, `aria-busy` 2, `aria-live` 1,
+  `disabled=` 2, `aria-label=` 3. Test baru
+  `tests/admin-psychometrics-learner-select-label.test.ts` (penjaga statis
+  pasangan label/select, posisi `learnerSelectId`, perilaku select, slider
+  tak berubah, hitungan, tanpa jalur data baru);
+  `tests/admin-psychometrics-range-slider-labels.test.ts` hanya menyesuaikan
+  `htmlFor`/` id=` 0 → 1, dan
+  `tests/admin-psychometrics-icon-aria-hidden.test.ts` hanya literal label
+  **Select Learner:**. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge.
 
 - 2026-12-05: PR #306 — **Tiga field form `/admin/prerequisites` dihubungkan
   ke label terlihatnya** — select **From (Prerequisite)** (~234), select
