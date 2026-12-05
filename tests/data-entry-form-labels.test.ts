@@ -225,7 +225,8 @@ describe('data-entry form labels: names, required markers and sliders stay', () 
 describe('data-entry form labels: implicit groups stay implicit', () => {
   it('keeps the Strength radios wrapped in their own labels', () => {
     const slice = blockSlice('<form onSubmit={handleAddPrerequisite}');
-    assert.ok(slice.includes('<label className="form-label">Strength</label>'), 'group label untouched');
+    assert.ok(slice.includes('<fieldset>'), 'group is wrapped in a fieldset');
+    assert.ok(slice.includes('<legend className="form-label">Strength</legend>'), 'group legend untouched');
     onceIn(page, '<label key={s} className="flex items-center cursor-pointer">', 'the page');
     assert.equal(count(slice, /type="radio"/g), 1);
     assert.equal(count(slice, /name="strength"/g), 1);
@@ -233,10 +234,10 @@ describe('data-entry form labels: implicit groups stay implicit', () => {
     assert.equal(count(slice, /htmlFor=/g), 3, 'only the three prerequisite fields are paired');
   });
 
-  it('keeps the Strength title unpaired and the psychometric labels paired', () => {
-    assert.equal(count(page, /<label/g), 29, 'the page keeps 29 label elements');
+  it('keeps the Strength title on a legend and the psychometric labels paired', () => {
+    assert.equal(count(page, /<label/g), 28, 'the page keeps 28 label elements');
     assert.equal(count(page, /<label htmlFor=/g), 27, 'the 26 static pairs plus the templated pair');
-    assert.equal(count(page, /<label className="form-label">Strength<\/label>/g), 1);
+    assert.equal(count(page, /<legend className="form-label">Strength<\/legend>/g), 1);
     assert.equal(
       count(page, /<label htmlFor=\{`data-entry-psychometric-\$\{domain\.id\}`\} className="block text-xs font-medium text-foreground truncate" title=\{domain\.desc\}>/g),
       1,

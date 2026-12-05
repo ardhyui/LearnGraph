@@ -1546,8 +1546,8 @@ function DataEntryPage() {
                       </p>
                     </div>
 
-                    <div>
-                      <label className="form-label">Strength</label>
+                    <fieldset>
+                      <legend className="form-label">Strength</legend>
                       <div className="flex gap-4">
                         {(['required', 'recommended', 'helpful'] as const).map((s) => (
                           <label key={s} className="flex items-center cursor-pointer">
@@ -1569,7 +1569,7 @@ function DataEntryPage() {
                           </label>
                         ))}
                       </div>
-                    </div>
+                    </fieldset>
 
                     <div>
                       <label htmlFor="data-entry-prereq-reason" className="form-label">Reason (optional)</label>
