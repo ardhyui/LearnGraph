@@ -1,71 +1,62 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (dua sel identitas tabel admin Prerequisites
-menjadi nama baris lewat PR #320; berikutnya: dua sel identitas tabel admin
-Knowledge States menjadi nama baris `<th scope="row">`)
+Terakhir diperbarui: 2026-12-06 (dua sel identitas tabel admin Knowledge States
+menjadi nama baris lewat PR #321; berikutnya: empat bilah progres dekoratif
+halaman `/profile` disembunyikan dari pembaca layar)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **dua sel identitas setiap baris tabel
-`/admin/states` menjadi nama baris** `src/routes/admin/states.tsx`.
-Audit 2026-12-06 (setelah PR #320): tabel ini sudah punya caption **Knowledge
-States**, enam header kolom `scope="col"`, dan baris `filteredStates.map` dengan
-enam sel `<td role="cell">`; identitas baris adalah pasangan **Learner + Concept**
-(sel pertama tanpa `data-label`, sel kedua `data-label="Concept"`), tetapi
-keduanya masih sel data, sehingga pembaca layar yang menjelajah per sel hanya
-mendengar nama learner/konsep sebagai data (WCAG 1.3.1). Dua sel itu menjadi dua
-row header dalam satu baris (dua `scope="row"` sah dan membuat setiap sel data
-terasosiasi dengan kedua ujung identitas).
+Poles aksesibilitas terlihat pelajar: **empat bilah progres dekoratif halaman
+`/profile`** `src/routes/profile.tsx`. Audit 2026-12-06 (setelah PR #321):
+keempat bilah `<div>` hanya mengulang angka yang sudah tertulis di teks
+pendampingnya, tetapi tidak `aria-hidden`, sehingga pembaca layar dapat
+menjangkanya sebagai elemen tanpa nama/makna; jadikan dekoratif. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-1. Sel pertama (~523, tanpa `data-label`) menjadi `<th scope="row"
-   role="rowheader" className="px-6 py-4 whitespace-nowrap">` — `scope`/`role`
-   sebelum `className`; isi `div className="flex items-center gap-3"` (avatar
-   gradien + ikon `User` `aria-hidden="true"` + `<span className="font-medium
-   text-foreground">{getLearnerName(state.userId)}</span>`) tetap.
-2. Sel kedua (`data-label="Concept"`, ~531) menjadi `<th scope="row"
-   role="rowheader" data-label="Concept" className="px-6 py-4
-   whitespace-nowrap">` — `scope`/`role` sebelum `data-label`/`className`;
-   `data-label="Concept"` dan isi `<span className="text-foreground">
-   {getConceptName(state.conceptId)}</span>` tetap.
-3. Empat sel lain tetap `<td role="cell">`: Mastery (`data-label`), Bloom level
-   (`data-label`), Last accessed (`data-label`), Actions (tanpa `data-label`);
-   bar progres mastery, badge/teks Bloom, tanggal, tombol Delete beserta
-   `aria-label`/`disabled={deleting !== null}`/`aria-busy={deleting ===
-   `${state.userId}:${state.conceptId}`}`/ikon `Trash2` `aria-hidden`,
-   `motion.tr`/`key`, enam header kolom, caption, filter learner/concept, dan
-   copy tidak berubah.
-4. **Tidak perlu ubah `src/styles.css`**: aturan pasangan
-   `.stack-table > tbody > tr > th[data-label]::before` dari PR #320 sudah ada,
-   jadi label **Concept** tetap tampil di kartu ponsel; jangan ubah selector
-   `th`/`td` bertumpuk, `thead`, atau `last-child`.
+1. Bilah progres kuis asesmen (~1098), kelas persis `h-2 bg-secondary
+   rounded-full overflow-hidden`, di bawah header **Progress** dan teks
+   `{…} / {…} answered`.
+2. Bilah progres ringkasan (~1293), kelas persis `flex-1 h-2 bg-secondary
+   rounded-full overflow-hidden`, di samping teks **Progress:** dan `{…} / {…}
+   topics done`.
+3. Bilah progres batch (~1432), kelas persis `mt-3 h-2 bg-secondary
+   rounded-full overflow-hidden`, di bawah angka
+   `{getBatchProgress().answered} / {getBatchProgress().total}` dan
+   **questions answered**.
+4. Bilah progres baca-saja skor (~1916), kelas persis `h-3 bg-secondary
+   rounded-full overflow-hidden`, tepat setelah komentar `// Read-only progress
+   bar for view mode`, di samping angka `{score?.score ?? 50}` dan label skala
+   **Low (0)**/**Average (50)**/**High (100)**.
 
-Aturan: tanpa `aria-label`/`aria-labelledby`/`tabIndex`/`role` baru pada
-`<table>`/`<td>`; tanpa state/handler/query/RPC/migrasi/dependensi baru.
-Setelah: `states.tsx` `<th` 8, `scope="col"` 6, `scope="row"` 2,
-`role="rowheader"` 2, `<td` 4, `role="cell"` 4, `data-label` 4 (`th` 1 + `td`
-3); total empat berkas tabel `<th` 23, `scope="col"` 17, `scope="row"` 6,
-`role="rowheader"` 6; `styles.css` `th[data-label]::before` tetap 1.
+Aturan:
 
-Rancangan test:
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum `>` pada
+   keempat `<div>` itu (tanpa menghapus/mengurutkan ulang kelas lain).
+2. Jangan menambah `role`, `aria-label`/`aria-labelledby`,
+   `aria-valuenow`/`aria-valuemin`/`aria-valuemax`/`aria-valuetext`,
+   `tabIndex`, `type`, `aria-busy`, live region, state, atau handler baru.
+3. Jangan ubah anak `motion.div` (width animasi + kelas warna), angka/teks
+   pendamping, slider `type="range"`, tombol, label skala, `getBatchProgress`,
+   atau copy.
 
-1. **Test baru** `tests/admin-states-row-header.test.ts` (penjaga statis: kedua
-   sel identitas persis dengan `scope`/`role` sebelum `data-label`/`className`
-   dan masing-masing sekali di dalam `filteredStates.map`, sel pertama tanpa
-   `data-label` dan sel kedua mempertahankannya, tidak ada `role="cell"` pada
-   keduanya, empat `<td role="cell">` lain beserta label Mastery/Bloom/Last
-   accessed dan tombol Delete utuh, enam header kolom + caption tidak berubah,
-   `motion.tr`/`key`/`getLearnerName`/`getConceptName`/ikon `User`/bar progres
-   tetap, hitungan berkas, tabel lain tetap, serta tanpa
+Setelah: `profile.tsx` `aria-hidden` 30→34, empat literal bilah persis di atas
+masing-masing sekali, `role="progressbar"` tetap 0, `type="range"` tetap 3,
+`<button` tetap 20, `aria-busy` tetap 6.
+
+Rancangan:
+
+1. Ubah keempat bilah.
+2. **Test baru** `tests/profile-progress-bars-decorative.test.ts` (penjaga
+   statis: keempat literal bilah persis dengan `aria-hidden="true"` di akhir dan
+   masing-masing sekali, anak `motion.div` width/kelas tidak berubah, teks
+   pendamping dan label skala utuh, tidak ada `role="progressbar"`/aria-value/
+   `tabIndex` baru, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. `tests/table-header-scope.test.ts` menyesuaikan states `headers` 6→8 dan
-   `rowHeaders` 0→2; penjaga per-tag sudah menerima `scope="row"
-   role="rowheader"`.
-3. `tests/admin-learners-row-header.test.ts` menyesuaikan penjaga tabel lain
-   (States kini 2 `scope="row"`), total `scope="row"` 4→6; `styles.css` `th`
-   tetap 3. Test hitungan lain yang mengunci `<td`/`<th>`/`data-label`/
-   `role=` states hanya menyesuaikan literal bila ada (`role=` total tetap 19
-   karena `role="cell"` berganti `role="rowheader"`).
-4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
+3. `tests/profile-assessment-status-sr-only.test.ts`,
+   `tests/profile-icon-aria-hidden.test.ts`, dan
+   `tests/profile-motion-button-focus.test.ts` hanya menyesuaikan hitungan
+   `aria-hidden` 30→34.
+4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `aria-hidden`); penjaga
    baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -376,6 +367,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #321 — **Dua sel identitas setiap baris tabel admin
+  Knowledge States menjadi nama baris** — pasangan **Learner** + **Concept** di
+  `src/routes/admin/states.tsx` kini menjadi dua row header dalam satu baris:
+  `<th scope="row" role="rowheader" className="px-6 py-4 whitespace-nowrap">`
+  (sel pertama, tanpa `data-label`) dan `<th scope="row" role="rowheader"
+  data-label="Concept" className="px-6 py-4 whitespace-nowrap">` (sel kedua),
+  dengan `scope`/`role` sebelum `data-label`/`className`; isi avatar + ikon
+  `User` `aria-hidden` + `getLearnerName(state.userId)` dan
+  `getConceptName(state.conceptId)` tetap. Empat sel lain tetap `<td
+  role="cell">` (Mastery/Bloom level/Last accessed ber-`data-label`, Actions
+  tanpa), tombol Delete beserta `aria-label`/`disabled`/`aria-busy`/`title`/ikon
+  `Trash2` `aria-hidden` utuh, dan `motion.tr`/`key`, caption, enam header
+  kolom, filter, serta copy tidak berubah. `src/styles.css` tidak diubah karena
+  aturan `th[data-label]::before` dari PR #320 sudah ada. Hitungan berkas:
+  `<th` 8, `scope="col"` 6, `scope="row"` 2, `role="rowheader"` 2, `<td` 4,
+  `role="cell"` 4, `data-label` 4, `role=` 19; total empat tabel `<th` 23,
+  `scope="col"` 17, `scope="row"` 6, `role="rowheader"` 6. Test baru
+  `tests/admin-states-row-header.test.ts` (penjaga statis);
+  `tests/table-header-scope.test.ts` menyesuaikan states `headers` 6→8 dan
+  `rowHeaders` 0→2, `tests/admin-learners-row-header.test.ts` total
+  `scope="row"` 4→6, dan `tests/admin-prerequisites-row-header.test.ts` total
+  empat tabel (`<th` 21→23, `scope="row"` 4→6, `role="rowheader"` 4→6). Tanpa
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-06: PR #320 — **Dua sel identitas setiap baris tabel admin
   Prerequisites menjadi nama baris** — dua ujung relasi
