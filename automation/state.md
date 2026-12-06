@@ -1,13 +1,13 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-06 (dua sel identitas tabel admin Knowledge States
-menjadi nama baris lewat PR #__PR__; berikutnya: empat bilah progres dekoratif
+menjadi nama baris lewat PR #321; berikutnya: empat bilah progres dekoratif
 halaman `/profile` disembunyikan dari pembaca layar)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **empat bilah progres dekoratif halaman
-`/profile`** `src/routes/profile.tsx`. Audit 2026-12-06 (setelah PR #__PR__):
+`/profile`** `src/routes/profile.tsx`. Audit 2026-12-06 (setelah PR #321):
 keempat bilah `<div>` hanya mengulang angka yang sudah tertulis di teks
 pendampingnya, tetapi tidak `aria-hidden`, sehingga pembaca layar dapat
 menjangkanya sebagai elemen tanpa nama/makna; jadikan dekoratif. Kontrak Michi
@@ -368,7 +368,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-06: PR #__PR__ — **Dua sel identitas setiap baris tabel admin
+- 2026-12-06: PR #321 — **Dua sel identitas setiap baris tabel admin
   Knowledge States menjadi nama baris** — pasangan **Learner** + **Concept** di
   `src/routes/admin/states.tsx` kini menjadi dua row header dalam satu baris:
   `<th scope="row" role="rowheader" className="px-6 py-4 whitespace-nowrap">`
