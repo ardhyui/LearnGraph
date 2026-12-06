@@ -37,7 +37,7 @@ interface TableFile {
 
 const FILES: TableFile[] = [
   { path: 'src/routes/admin/learners.tsx', headers: 6, roleHeaders: 5, rowHeaders: 1 },
-  { path: 'src/routes/admin/prerequisites.tsx', headers: 5, roleHeaders: 5, rowHeaders: 0 },
+  { path: 'src/routes/admin/prerequisites.tsx', headers: 7, roleHeaders: 5, rowHeaders: 2 },
   { path: 'src/routes/admin/states.tsx', headers: 6, roleHeaders: 6, rowHeaders: 0 },
   { path: 'src/routes/about.tsx', headers: 2, roleHeaders: 0, rowHeaders: 1 },
 ];

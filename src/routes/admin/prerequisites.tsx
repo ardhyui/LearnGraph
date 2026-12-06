@@ -425,14 +425,14 @@ function PrerequisitesPage() {
                         transition={{ duration: 0.4, delay: index * 0.05 }}
                         className="hover:bg-muted/30 transition-colors"
                       >
-                        <td role="cell" data-label="Prerequisite" className="px-6 py-4 whitespace-nowrap">
+                        <th scope="row" role="rowheader" data-label="Prerequisite" className="px-6 py-4 whitespace-nowrap">
                           <div>
                             <div className="font-medium text-foreground">
                               {getConceptName(edge.from)}
                             </div>
                             <code className="text-xs text-muted-foreground">{edge.from}</code>
                           </div>
-                        </td>
+                        </th>
                         <td role="cell" data-label="Relationship" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center justify-center gap-2">
                             <span
@@ -446,14 +446,14 @@ function PrerequisitesPage() {
                             <ArrowRight className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                           </div>
                         </td>
-                        <td role="cell" data-label="Dependent" className="px-6 py-4 whitespace-nowrap">
+                        <th scope="row" role="rowheader" data-label="Dependent" className="px-6 py-4 whitespace-nowrap">
                           <div>
                             <div className="font-medium text-foreground">
                               {getConceptName(edge.to)}
                             </div>
                             <code className="text-xs text-muted-foreground">{edge.to}</code>
                           </div>
-                        </td>
+                        </th>
                         <td role="cell" data-label="Reason" className="px-6 py-4 text-sm text-muted-foreground max-w-xs truncate">
                           {edge.reason || '—'}
                         </td>
