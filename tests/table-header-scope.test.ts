@@ -32,13 +32,14 @@ interface TableFile {
   path: string;
   headers: number;
   roleHeaders: number;
+  rowHeaders: number;
 }
 
 const FILES: TableFile[] = [
-  { path: 'src/routes/admin/learners.tsx', headers: 5, roleHeaders: 5 },
-  { path: 'src/routes/admin/prerequisites.tsx', headers: 5, roleHeaders: 5 },
-  { path: 'src/routes/admin/states.tsx', headers: 6, roleHeaders: 6 },
-  { path: 'src/routes/about.tsx', headers: 1, roleHeaders: 0 },
+  { path: 'src/routes/admin/learners.tsx', headers: 6, roleHeaders: 5, rowHeaders: 1 },
+  { path: 'src/routes/admin/prerequisites.tsx', headers: 5, roleHeaders: 5, rowHeaders: 0 },
+  { path: 'src/routes/admin/states.tsx', headers: 6, roleHeaders: 6, rowHeaders: 0 },
+  { path: 'src/routes/about.tsx', headers: 1, roleHeaders: 0, rowHeaders: 0 },
 ];
 
 describe('table headers: scope="col" on every header', () => {
@@ -54,8 +55,9 @@ describe('table headers: scope="col" on every header', () => {
           1,
           `exactly one scope on "${tag}"`,
         );
-        assert.ok(tag.includes('scope="col"'), `scope="col" on "${tag}"`);
-        const scopeAt = tag.indexOf('scope="col"');
+        const scope = tag.match(/scope="(col|row)"/)?.[1];
+        assert.ok(scope, `a column or row scope on "${tag}"`);
+        const scopeAt = tag.indexOf(`scope="${scope}"`);
         for (const later of ['role=', 'className=']) {
           const laterAt = tag.indexOf(later);
           if (laterAt >= 0) {
@@ -63,12 +65,20 @@ describe('table headers: scope="col" on every header', () => {
           }
         }
       }
-      assert.equal(count(text, /scope="col"/g), file.headers, 'one scope per header');
+      assert.equal(count(text, /scope="col"/g), file.headers - file.rowHeaders, 'one column scope per column header');
+      assert.equal(count(text, /scope="row"/g), file.rowHeaders, 'one row scope per row header');
       assert.equal(
         count(text, /role="columnheader"/g),
         file.roleHeaders,
         'the existing role stays unchanged',
       );
+      assert.equal(count(text, /role="rowheader"/g), file.rowHeaders, 'the row header role stays');
+      if (file.rowHeaders > 0) {
+        assert.ok(
+          tags.some((tag) => tag.includes('scope="row" role="rowheader"')),
+          'the row header carries scope and role together',
+        );
+      }
     });
   }
 
@@ -122,6 +132,7 @@ describe('table headers: the tables and data paths stay', () => {
     for (const file of [MIGRATIONS_FILE, SCHEMAS_FILE]) {
       const text = readFileSync(file, 'utf8');
       assert.equal(text.includes('scope="col"'), false, `${file} gained a table scope`);
+      assert.equal(text.includes('scope="row"'), false, `${file} gained a row scope`);
     }
   });
 });

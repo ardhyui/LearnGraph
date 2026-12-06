@@ -333,7 +333,8 @@
   table.stack-table,
   .stack-table > tbody,
   .stack-table > tbody > tr,
-  .stack-table > tbody > tr > td {
+  .stack-table > tbody > tr > td,
+  .stack-table > tbody > tr > th {
     display: block;
     width: 100%;
   }
@@ -351,7 +352,8 @@
   .stack-table > tbody > tr {
     padding: 0.75rem 1rem;
   }
-  .stack-table > tbody > tr > td {
+  .stack-table > tbody > tr > td,
+  .stack-table > tbody > tr > th {
     display: flex;
     align-items: center;
     justify-content: space-between;
