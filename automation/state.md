@@ -1,57 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (`lang="id"` pada `<main>` `/japanese` lewat
-PR #318; berikutnya: sel pertama setiap baris tabel `/about` menjadi nama baris
-`<th scope="row">`)
+Terakhir diperbarui: 2026-12-06 (sel pertama tabel `/about` menjadi nama baris
+lewat PR #319; berikutnya: dua sel identitas tabel admin Prerequisites menjadi
+nama baris `<th scope="row">`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **sel pertama setiap baris tabel
-`/about` menjadi nama baris** `src/routes/about.tsx`. Audit 2026-12-06
-(setelah PR #318): komponen `Table` (~87) merender `rows.map` dengan semua sel
-`<td>`, padahal ketiga tabel memakai kolom pertama sebagai label baris —
-**How psychometric traits adjust recommendations** (If You Are... / Effect on
-Recommendations), **Traditional assessment compared with LearnGraph**
-(Aspect / Traditional / LearnGraph), dan **Server entry points** (Entry point /
-Type / Purpose) — sehingga pembaca layar yang menjelajah per sel mengumumkan
-label baris sebagai data biasa (WCAG 1.3.1).
+Poles aksesibilitas terlihat admin: **dua sel identitas setiap baris tabel
+`/admin/prerequisites` menjadi nama baris** `src/routes/admin/prerequisites.tsx`.
+Audit 2026-12-06 (setelah PR #319): tabel ini sudah punya caption
+**Prerequisites**, lima header kolom `scope="col"`, dan baris `edges.map` dengan
+lima sel `<td role="cell">`; identitas baris adalah pasangan konsep
+**Prerequisite → Dependent**, tetapi keduanya masih sel data, sehingga pembaca
+layar yang menjelajah per sel hanya mendengar nama konsep sebagai data
+(WCAG 1.3.1). Dua sel itu menjadi dua row header dalam satu baris (dua
+`scope="row"` sah dan membuat setiap sel data terasosiasi dengan kedua ujung
+relasi).
 
-1. Header kolom tetap `<th key={i} scope="col" className="border
-   border-border/50 px-4 py-2 text-left font-semibold">`; di template baris,
-   sel pertama `j === 0` menjadi `<th key={j} scope="row" role="rowheader"
-   className="border border-border/50 px-4 py-2 text-left font-normal">` dan
-   sel lainnya tetap `<td key={j} className="border border-border/50 px-4
-   py-2">`. Ternary `j === 0 ? (...) : (...)` berada di dalam `row.map` yang
-   sudah ada; `font-normal` menjaga bobot visual sel pertama seperti `<td>`
-   semula (`<th>` bawaan tebal), tanpa mengubah padding/border/alignment.
-2. Jangan menyentuh caption ketiga tabel, `headers.map`, data `rows` ketiga
-   pemakaian `<Table`, wrapper `<div className="overflow-x-auto my-4">`,
-   `<table>`/`<thead>`/`<tbody>`, key/kelas sel lain, teks, atau copy.
+1. Sel pertama (`data-label="Prerequisite"`, ~428) menjadi `<th scope="row"
+   role="rowheader" data-label="Prerequisite" className="px-6 py-4
+   whitespace-nowrap">` — `scope`/`role` sebelum `data-label`/`className`;
+   kelas, `data-label`, isi `<div className="font-medium text-foreground">`
+   + `<code className="text-xs text-muted-foreground">{edge.from}</code>`
+   tetap.
+2. Sel ketiga (`data-label="Dependent"`, ~449) menjadi `<th scope="row"
+   role="rowheader" data-label="Dependent" className="px-6 py-4
+   whitespace-nowrap">` — isi `getConceptName(edge.to)` + `<code>{edge.to}</code>`
+   tetap.
+3. Tiga sel lain tetap `<td role="cell">`: Relationship (`data-label`), Reason
+   (`data-label`), Actions (tanpa `data-label`); tombol Delete beserta
+   `aria-label`/`disabled`/`aria-busy`/ikon, `motion.tr`/`key`, header lima
+   kolom, caption, dan copy tidak berubah.
+4. `src/styles.css` blok `@media (max-width: 639.98px)` menambahkan selector
+   `.stack-table > tbody > tr > th[data-label]::before` berdampingan dengan
+   `.stack-table > tbody > tr > td[data-label]::before` (deklarasi tidak
+   berubah), sehingga label **Prerequisite**/**Dependent** tetap tampil pada
+   kartu ponsel. Jangan ubah selector `th`/`td` bertumpuk PR #317 atau aturan
+   `last-child`.
 
-Aturan: hanya `<th>` baru di template baris; tanpa `aria-label`/
-`aria-labelledby`/`role`/`tabIndex` baru pada `<table>`/`<td>`, tanpa
-state/handler/query/RPC/migrasi/dependensi baru. Setelah: `about.tsx` `<th` 2,
-`scope="col"` 1, `scope="row"` 1, `role="rowheader"` 1, `<td` 1, `<caption` 1,
-`<table` 1; total empat berkas tabel `<th` 18, `scope="col"` 17, `scope="row"`
-2, `role="rowheader"` 2.
+Aturan: tanpa `aria-label`/`aria-labelledby`/`tabIndex`/`role` baru pada
+`<table>`/`<td>`; tanpa state/handler/query/RPC/migrasi/dependensi baru.
+Setelah: `prerequisites.tsx` `<th` 7, `scope="col"` 5, `scope="row"` 2,
+`role="rowheader"` 2, `<td` 3, `role="cell"` 3, `data-label` 4 (`th` 2 + `td`
+2); total empat berkas tabel `<th` 21, `scope="col"` 17, `scope="row"` 4,
+`role="rowheader"` 4; `styles.css` `th[data-label]::before` 1.
 
 Rancangan test:
 
-1. **Test baru** `tests/about-table-row-header.test.ts` (penjaga statis:
-   template `Table` memuat tag `<th>` baris persis sekali dengan `scope`/`role`
-   sebelum `className` dan `font-normal`, berasal dari cabang `j === 0` di
-   dalam `row.map`, tidak ada sel pertama `<td>` tersisa, header kolom +
-   `key={i} scope="col"` utuh, ketiga caption/data/teks tabel tetap, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. `tests/table-header-scope.test.ts` menyesuaikan `/about` `headers` 1→2 dan
-   `rowHeaders` 0→1, lalu mengganti penjaga "single header template" menjadi
-   dua template (`<th key={i} scope="col"` dan `<th key={j} scope="row"
-   role="rowheader"`) dengan hitungan `<th>` 2; penjaga per-tag yang sudah
-   menerima `scope="col"`/`scope="row"` tetap. `tests/table-caption.test.ts`
-   tidak diubah dan tetap hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
+1. **Test baru** `tests/admin-prerequisites-row-header.test.ts` (penjaga
+   statis: kedua sel identitas persis dengan `scope`/`role` sebelum
+   `data-label`/`className` dan masing-masing sekali di dalam `edges.map`,
+   `data-label` dipertahankan, tidak ada `role="cell"` pada keduanya, tiga
+   `<td role="cell">` lain beserta `data-label` Relationship/Reason dan tombol
+   Delete utuh, lima header kolom + caption tidak berubah,
+   `motion.tr`/`key`/`getConceptName`/`<code>` tetap, `styles.css` memuat
+   `th[data-label]::before` tanpa mengubah aturan lain, hitungan berkas, tabel
+   lain tetap, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. `tests/table-header-scope.test.ts` menyesuaikan prerequisites `headers`
+   5→7 dan `rowHeaders` 0→2; penjaga per-tag sudah menerima `scope="row"`
+   `role="rowheader"`.
+3. `tests/admin-learners-row-header.test.ts` menyesuaikan penjaga tabel lain
+   (Prerequisites kini 2 `scope="row"`, States 0, About 1) dan total
+   `scope="row"` 2→4. Test hitungan lain yang mengunci `<td`/`<th>`/
+   `data-label` prerequisites hanya menyesuaikan literal bila ada.
+4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
    baris smoke 2758 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
@@ -360,6 +374,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #319 — **Sel pertama setiap baris tabel `/about` menjadi
+  nama baris** — template baris komponen `Table` `src/routes/about.tsx` kini
+  memakai ternary `j === 0 ? (...) : (...)` di dalam `row.map`; sel pertama
+  menjadi `<th key={j} scope="row" role="rowheader" className="border
+  border-border/50 px-4 py-2 text-left font-normal">…</th>` dengan
+  `scope`/`role` sebelum `className` dan `font-normal` menjaga bobot visual
+  seperti `<td>` semula, sel lain tetap `<td key={j} className="border
+  border-border/50 px-4 py-2">`. Header kolom `key={i} scope="col"`,
+  caption ketiga tabel, data/teks/kelas sel lain, wrapper, dan copy tidak
+  berubah; tanpa `aria-label`/`aria-labelledby`/`role`/`tabIndex` baru pada
+  `<table>`/`<td>`, tanpa query/RPC/migrasi/dependensi baru. Hitungan
+  `/about`: `<th>` 2, `scope="col"` 1, `scope="row"` 1, `role="rowheader"`
+  1, `<td>` 1, `<caption>` 1; total empat berkas tabel `<th>` 19,
+  `scope="col"` 17, `scope="row"` 2, `role="rowheader"` 2. Test baru
+  `tests/about-table-row-header.test.ts` (penjaga statis lengkap);
+  `tests/table-header-scope.test.ts` menyesuaikan About `headers` 1→2 +
+  `rowHeaders` 0→1 dan dua template header; sepuluh test ikon About hanya
+  menyesuaikan penjaga `role=` 0→1 agar satu `role="rowheader"` diizinkan;
+  `tests/admin-learners-row-header.test.ts` menyesuaikan row scope About dan
+  total 1→2. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri
+  log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-06: PR #318 — **Halaman `/japanese` menandai bahasanya sebagai
   Indonesia** — satu-satunya `<main>` `src/routes/japanese.tsx` kini `<main
