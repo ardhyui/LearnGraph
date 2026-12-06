@@ -1,61 +1,47 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (`<caption className="sr-only">` pada empat
-tabel lewat PR #315; berikutnya: `scope="row"` pada sel pertama baris tabel
-admin Learners)
+Terakhir diperbarui: 2026-12-06 (`scope="row"` pada sel pertama baris tabel
+admin Learners lewat PR #317; berikutnya: `lang="id"` pada `<main>`
+`/japanese`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **header baris tabel admin Learners
-(`scope="row"`)** `src/routes/admin/learners.tsx`. Audit 2026-12-06 (setelah
-PR #315): caption dan `scope="col"` sudah ada, tetapi sel pertama setiap baris
-masih `<td role="cell">`, jadi saat pembaca layar menjelajah per sel, nama
-learner di kolom pertama hanya diumumkan sebagai data, bukan nama baris
-(WCAG 1.3.1). Tabel Prerequisites dan Knowledge States sengaja tidak ikut:
-identitas barisnya terdiri dari dua kolom (from→to; learner+concept), jadi
-jangan mengubah sel pertamanya menjadi header tanpa desain baru.
+Poles aksesibilitas terlihat pelajar: **bahasa halaman `/japanese`
+(`lang="id"`)** `src/routes/japanese.tsx`. Audit 2026-12-06 (setelah PR #317):
+UI `/japanese` berbahasa Indonesia (keputusan D2), tetapi `src/routes/__root.tsx`
+memasang `<html lang="en" suppressHydrationWarning>` untuk semua halaman dan
+`/japanese` tidak menandai bahasa kontennya, sehingga pembaca layar melafalkan
+teks Indonesia dengan aturan bahasa Inggris. Dua kutipan Jepang di halaman itu
+sudah memakai `lang="ja"` dan harus tetap menang atas bahasa halaman.
 
-1. Satu-satunya sel pertama template baris `learners.map` (~400, sebelum
-   `<div className="flex items-center gap-3">` berisi avatar `User` dan
-   `{learner.name}`) diubah dari `<td role="cell" className="px-6 py-4
-   whitespace-nowrap">…</td>` menjadi `<th scope="row" role="rowheader"
-   className="px-6 py-4 whitespace-nowrap">…</th>`; atribut persis
-   `scope="row" role="rowheader"` sebelum `className`, isi (avatar, ikon
-   `User` `aria-hidden`, `<span className="font-medium
-   text-foreground">{learner.name}</span>`) tetap.
-2. `src/styles.css` blok `@media (max-width: 639.98px)` untuk `.stack-table`:
-   tambahkan `.stack-table > tbody > tr > th` pada dua tempat yang sekarang
-   memuat `> td` — daftar `display: block; width: 100%` dan aturan flex
-   (`display: flex; align-items: center; ... white-space: normal`) — tanpa
-   mengubah aturan `td`/`thead`/`[data-label]`/`last-child` dan tanpa aturan
-   baru di luar blok itu.
-3. Jangan ubah kolom lain, header, caption, tombol Edit/Delete, handler,
-   `aria-label`, `aria-busy`, `disabled`, query/RPC/migrasi, atau copy.
-   Kontrak Michi `src/components/michi/` tidak disentuh.
+1. Satu-satunya `<main className="mx-auto w-full max-w-5xl space-y-6 p-5
+   sm:p-9">` (~81) diubah menjadi `<main lang="id" className="mx-auto w-full
+   max-w-5xl space-y-6 p-5 sm:p-9">`; `lang="id"` tepat sebelum `className`
+   dan kelas literal lama tidak diubah/diurutkan ulang.
+2. Jangan menyentuh wadah luar `<div className="min-h-screen bg-background
+   text-foreground lg:flex">`, `Sidebar` (UI Inggris), `<html lang="en">` di
+   `__root.tsx`, kedua `lang="ja"` pada prompt kuis (~217, ~253), komponen
+   kontrak Michi `MichiSkillEvidence`, handler, tombol, status `aria-live`,
+   atau copy.
 
-Aturan: `scope="row"` hanya pada satu template itu; tanpa
-`headers`/`id`/`aria-label`/`aria-labelledby`/`tabIndex`/state/handler baru.
-Setelah: `<th` learners 6 (5 header kolom + 1 template baris), `scope="col"`
-learners 5, `scope="row"` learners 1, `<td` learners 4, `role="cell"`
-learners 4, `role="rowheader"` 1; tiga berkas lain
-(prerequisites/states/about) tidak berubah (`scope="col"` total tetap 17,
-`scope="row"` total 1).
+Aturan: `lang="id"` hanya satu di `<main>`; tanpa atribut `lang` lain, tanpa
+`dir`, `aria-label`/`aria-labelledby`, state, handler, query/RPC/migrasi, atau
+dependensi baru. Setelah: `japanese.tsx` `lang="id"` 1, `lang="ja"` 2,
+`<main` 1, `<Sidebar` 1, `<MichiSkillEvidence` 1; `__root.tsx`
+`<html lang="en"` 1.
 
 Rancangan test:
 
-1. **Test baru** `tests/admin-learners-row-header.test.ts` (penjaga statis:
-   template sel pertama persis `<th scope="row" role="rowheader"
-   className="px-6 py-4 whitespace-nowrap">` dan tidak ada `<td role="cell">`
-   pertama tersisa, isi avatar/ikon/name utuh, empat `<td>` lain tetap
-   `role="cell"`, caption/header kolom tidak berubah, `src/styles.css` memuat
-   `th` di dua selector mobile, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. `tests/table-header-scope.test.ts` disesuaikan seminimal mungkin: learners
-   `headers` 5→6, `scope="col"` tetap 5, tambah penjaga `scope="row"` 1 dan
-   `role="rowheader"` 1; tiga berkas lain tidak berubah.
-   `tests/table-caption.test.ts` dan `tests/admin-learners-button-focus.test.ts`
-   tidak mengunci sel pertama dan tetap hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
+1. **Test baru** `tests/japanese-page-lang.test.ts` (penjaga statis: `<main
+   lang="id" className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-9">`
+   tepat sekali dan `lang="id"` sebelum `className`, tidak ada `lang=` lain
+   pada wadah luar, kedua `lang="ja"` utuh di dalam prompt/kuis, `__root.tsx`
+   tetap `<html lang="en"`, Sidebar/`MichiSkillEvidence`/copy/handler tidak
+   berubah, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi).
+2. Test Japanese lain (`tests/japanese-button-focus.test.ts`, test kuis/praktik
+   Indonesian) tidak diubah dan tetap hijau.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `lang`); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -366,6 +352,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #317 — **Sel pertama setiap baris tabel admin Learners
+  menjadi nama baris** — sel pertama template `learners.map` di
+  `src/routes/admin/learners.tsx` kini `<th scope="row" role="rowheader"
+  className="px-6 py-4 whitespace-nowrap">…</th>` (atribut `scope`/`role`
+  sebelum `className`), sehingga pembaca layar mengumumkan nama learner
+  sebagai nama baris, bukan data biasa (WCAG 1.3.1). Isi sel (avatar
+  `User` `aria-hidden` + `{learner.name}`), empat `<td role="cell">` lain
+  beserta `data-label` User ID/Email/Created, caption **Learners**, dan lima
+  header kolom tidak berubah. `src/styles.css` di blok `@media (max-width:
+  639.98px)` kini menyertakan `.stack-table > tbody > tr > th` pada dua
+  selector bertumpuk (`display: block; width: 100%` dan flex), tanpa
+  mengubah aturan `td`/`thead`/`[data-label]`/`last-child`. Tiga tabel lain
+  (prerequisites/states/about) tidak berubah, jadi `scope="col"` total tetap
+  17 dan `scope="row"` total 1. Hitungan learners: `<th` 6, `scope="col"` 5,
+  `scope="row"` 1, `<td` 4, `role="cell"` 4, `role="rowheader"` 1. Test baru
+  `tests/admin-learners-row-header.test.ts` (penjaga statis lengkap);
+  `tests/table-header-scope.test.ts` hanya menyesuaikan learners
+  `headers` 5→6 + `rowHeaders` 1 dan penjaga scope per tag;
+  `tests/table-caption.test.ts`/`tests/admin-learners-button-focus.test.ts`
+  tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge.
 
 - 2026-12-06: PR #315 — **`<caption className="sr-only">` pada empat tabel
   yang dirender** — `src/routes/admin/learners.tsx` (**Learners**),
