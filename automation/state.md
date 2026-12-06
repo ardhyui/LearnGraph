@@ -377,6 +377,29 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-06: PR #320 — **Dua sel identitas setiap baris tabel admin
+  Prerequisites menjadi nama baris** — dua ujung relasi
+  **Prerequisite**/**Dependent** di `src/routes/admin/prerequisites.tsx` kini
+  `<th scope="row" role="rowheader" data-label="…" className="px-6 py-4
+  whitespace-nowrap">` dengan `scope`/`role` sebelum `data-label`/`className`
+  dan isi `getConceptName`/`<code>` tetap; tiga sel lain tetap
+  `<td role="cell">` (Relationship/Reason ber-`data-label`, Actions tanpa),
+  tombol Delete beserta `aria-label`/`disabled`/`aria-busy`/ikon, caption,
+  lima header kolom, `motion.tr`/`key`, dan copy tidak berubah.
+  `src/styles.css` aturan `data-label::before` ponsel kini mencakup
+  `th[data-label]` dengan deklarasi yang sama sehingga label tetap tampil di
+  kartu ponsel. Hitungan: `<th` 7, `scope="col"` 5, `scope="row"` 2,
+  `role="rowheader"` 2, `<td` 3, `role="cell"` 3, `data-label` 4; total empat
+  tabel `<th` 21, `scope="col"` 17, `scope="row"` 4, `role="rowheader"` 4.
+  Test baru `tests/admin-prerequisites-row-header.test.ts` (penjaga statis);
+  `tests/table-header-scope.test.ts` menyesuaikan headers 5→7/rowHeaders 0→2,
+  `tests/admin-learners-row-header.test.ts` menyesuaikan tabel lain (total
+  `scope="row"` 2→4) dan hitungan selector `th` CSS 2→3. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (`TMPDIR` di
+  `$HOME/.cache/learngraph-ci-tmp-cfe24f-20261206`; `CI_PORT=9971
+  CI_PREVIEW_PORT=9973`).
+
 - 2026-12-06: PR #319 — **Sel pertama setiap baris tabel `/about` menjadi
   nama baris** — template baris komponen `Table` `src/routes/about.tsx` kini
   memakai ternary `j === 0 ? (...) : (...)` di dalam `row.map`; sel pertama
