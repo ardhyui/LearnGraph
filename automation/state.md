@@ -372,8 +372,10 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/admin-states-row-header.test.ts` (penjaga statis);
   `tests/table-header-scope.test.ts` menyesuaikan states headers 6→8/
   rowHeaders 0→2; `tests/admin-learners-row-header.test.ts` menyesuaikan tabel
-  lain (States kini 2 `scope="row"`) dan total `scope="row"` 4→6. Tanpa cek
-  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  lain (States kini 2 `scope="row"`) dan total `scope="row"` 4→6;
+  `tests/admin-prerequisites-row-header.test.ts` menyesuaikan total empat tabel
+  (`<th` 21→23, `scope="row"` 4→6, `role="rowheader"` 4→6). Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
   `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (`TMPDIR` di
   `$HOME/.cache/learngraph-ci-tmp-cfe24f-20261206b`; `CI_PORT=9981
   CI_PREVIEW_PORT=9983`).
