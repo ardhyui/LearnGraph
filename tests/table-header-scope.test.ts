@@ -39,7 +39,7 @@ const FILES: TableFile[] = [
   { path: 'src/routes/admin/learners.tsx', headers: 6, roleHeaders: 5, rowHeaders: 1 },
   { path: 'src/routes/admin/prerequisites.tsx', headers: 5, roleHeaders: 5, rowHeaders: 0 },
   { path: 'src/routes/admin/states.tsx', headers: 6, roleHeaders: 6, rowHeaders: 0 },
-  { path: 'src/routes/about.tsx', headers: 1, roleHeaders: 0, rowHeaders: 0 },
+  { path: 'src/routes/about.tsx', headers: 2, roleHeaders: 0, rowHeaders: 1 },
 ];
 
 describe('table headers: scope="col" on every header', () => {
@@ -82,13 +82,17 @@ describe('table headers: scope="col" on every header', () => {
     });
   }
 
-  it('/about keeps key={i} before scope and the single header template', () => {
+  it('/about keeps key={i} before scope and both header templates', () => {
     const text = source('src/routes/about.tsx');
     assert.ok(
       text.includes('<th key={i} scope="col" className='),
       'the mapped header keeps its key and gains scope',
     );
-    assert.equal(count(text, /<th\b[^>]*>/g), 1, 'the template stays a single header');
+    assert.ok(
+      text.includes('<th key={j} scope="row" role="rowheader" className='),
+      'the first cell keeps its key and gains a row scope',
+    );
+    assert.equal(count(text, /<th\b[^>]*>/g), 2, 'the file keeps the column and row header templates');
     assert.ok(text.includes('{headers.map((header, i) => ('), 'the header map stays');
   });
 

@@ -6,8 +6,8 @@
  * was a plain `<td role="cell">`. A screen reader browsing cell by cell then
  * announced the name only as data, not as the name of the row (WCAG 1.3.1).
  * This file locks the row-header template, the four remaining data cells, the
- * mobile stacking rules that must include `th`, the per-file counts, and that
- * the other three tables and the data path are untouched.
+ * mobile stacking rules that must include `th`, the per-file counts, the
+ * expected row scope of the other three tables, and the untouched data path.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,16 +85,18 @@ describe('/admin/learners: mobile stacking keeps the row header full width', () 
 });
 
 describe('/admin/learners: the other tables and the data path stay', () => {
-  it('keeps scope="col" on the other three tables and no row scope', () => {
+  it('keeps scope="col" on the other three tables and their expected row scope', () => {
     let columnScopes = 0;
     for (const file of OTHER_TABLES) {
       const text = source(file);
       columnScopes += count(text, /scope="col"/g);
-      assert.equal(count(text, /scope="row"/g), 0, `${file} gains no row scope`);
+      const expectedRowScopes = file.endsWith('about.tsx') ? 1 : 0;
+      assert.equal(count(text, /scope="row"/g), expectedRowScopes, `${file} keeps its expected row scope`);
     }
     assert.equal(columnScopes, 12, 'prerequisites 5 + states 6 + about 1 stay scoped');
     assert.equal(count(learners, /scope="col"/g) + columnScopes, 17, 'seventeen column scopes in total');
-    assert.equal(count(learners, /scope="row"/g), 1, 'exactly one row scope in the repo tables');
+    const about = source(join(ROOT, 'src', 'routes', 'about.tsx'));
+    assert.equal(count(learners, /scope="row"/g) + count(about, /scope="row"/g), 2, 'two row scopes in the repo tables');
   });
 
   it('matches the learners file-wide counts', () => {

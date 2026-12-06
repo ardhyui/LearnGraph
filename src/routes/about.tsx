@@ -101,11 +101,17 @@ function Table({ caption, headers, rows }: { caption: string; headers: string[];
         <tbody>
           {rows.map((row, i) => (
             <tr key={i} className="hover:bg-muted/30">
-              {row.map((cell, j) => (
-                <td key={j} className="border border-border/50 px-4 py-2">
-                  {cell}
-                </td>
-              ))}
+              {row.map((cell, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row" role="rowheader" className="border border-border/50 px-4 py-2 text-left font-normal">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={j} className="border border-border/50 px-4 py-2">
+                    {cell}
+                  </td>
+                ),
+              )}
             </tr>
           ))}
         </tbody>
