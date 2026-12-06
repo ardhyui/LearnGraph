@@ -1,47 +1,55 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (`scope="row"` pada sel pertama baris tabel
-admin Learners lewat PR #317; berikutnya: `lang="id"` pada `<main>`
-`/japanese`)
+Terakhir diperbarui: 2026-12-06 (`lang="id"` pada `<main>` `/japanese` lewat
+PR #318; berikutnya: sel pertama setiap baris tabel `/about` menjadi nama baris
+`<th scope="row">`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **bahasa halaman `/japanese`
-(`lang="id"`)** `src/routes/japanese.tsx`. Audit 2026-12-06 (setelah PR #317):
-UI `/japanese` berbahasa Indonesia (keputusan D2), tetapi `src/routes/__root.tsx`
-memasang `<html lang="en" suppressHydrationWarning>` untuk semua halaman dan
-`/japanese` tidak menandai bahasa kontennya, sehingga pembaca layar melafalkan
-teks Indonesia dengan aturan bahasa Inggris. Dua kutipan Jepang di halaman itu
-sudah memakai `lang="ja"` dan harus tetap menang atas bahasa halaman.
+Poles aksesibilitas terlihat pelajar: **sel pertama setiap baris tabel
+`/about` menjadi nama baris** `src/routes/about.tsx`. Audit 2026-12-06
+(setelah PR #318): komponen `Table` (~87) merender `rows.map` dengan semua sel
+`<td>`, padahal ketiga tabel memakai kolom pertama sebagai label baris —
+**How psychometric traits adjust recommendations** (If You Are... / Effect on
+Recommendations), **Traditional assessment compared with LearnGraph**
+(Aspect / Traditional / LearnGraph), dan **Server entry points** (Entry point /
+Type / Purpose) — sehingga pembaca layar yang menjelajah per sel mengumumkan
+label baris sebagai data biasa (WCAG 1.3.1).
 
-1. Satu-satunya `<main className="mx-auto w-full max-w-5xl space-y-6 p-5
-   sm:p-9">` (~81) diubah menjadi `<main lang="id" className="mx-auto w-full
-   max-w-5xl space-y-6 p-5 sm:p-9">`; `lang="id"` tepat sebelum `className`
-   dan kelas literal lama tidak diubah/diurutkan ulang.
-2. Jangan menyentuh wadah luar `<div className="min-h-screen bg-background
-   text-foreground lg:flex">`, `Sidebar` (UI Inggris), `<html lang="en">` di
-   `__root.tsx`, kedua `lang="ja"` pada prompt kuis (~217, ~253), komponen
-   kontrak Michi `MichiSkillEvidence`, handler, tombol, status `aria-live`,
-   atau copy.
+1. Header kolom tetap `<th key={i} scope="col" className="border
+   border-border/50 px-4 py-2 text-left font-semibold">`; di template baris,
+   sel pertama `j === 0` menjadi `<th key={j} scope="row" role="rowheader"
+   className="border border-border/50 px-4 py-2 text-left font-normal">` dan
+   sel lainnya tetap `<td key={j} className="border border-border/50 px-4
+   py-2">`. Ternary `j === 0 ? (...) : (...)` berada di dalam `row.map` yang
+   sudah ada; `font-normal` menjaga bobot visual sel pertama seperti `<td>`
+   semula (`<th>` bawaan tebal), tanpa mengubah padding/border/alignment.
+2. Jangan menyentuh caption ketiga tabel, `headers.map`, data `rows` ketiga
+   pemakaian `<Table`, wrapper `<div className="overflow-x-auto my-4">`,
+   `<table>`/`<thead>`/`<tbody>`, key/kelas sel lain, teks, atau copy.
 
-Aturan: `lang="id"` hanya satu di `<main>`; tanpa atribut `lang` lain, tanpa
-`dir`, `aria-label`/`aria-labelledby`, state, handler, query/RPC/migrasi, atau
-dependensi baru. Setelah: `japanese.tsx` `lang="id"` 1, `lang="ja"` 2,
-`<main` 1, `<Sidebar` 1, `<MichiSkillEvidence` 1; `__root.tsx`
-`<html lang="en"` 1.
+Aturan: hanya `<th>` baru di template baris; tanpa `aria-label`/
+`aria-labelledby`/`role`/`tabIndex` baru pada `<table>`/`<td>`, tanpa
+state/handler/query/RPC/migrasi/dependensi baru. Setelah: `about.tsx` `<th` 2,
+`scope="col"` 1, `scope="row"` 1, `role="rowheader"` 1, `<td` 1, `<caption` 1,
+`<table` 1; total empat berkas tabel `<th` 18, `scope="col"` 17, `scope="row"`
+2, `role="rowheader"` 2.
 
 Rancangan test:
 
-1. **Test baru** `tests/japanese-page-lang.test.ts` (penjaga statis: `<main
-   lang="id" className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-9">`
-   tepat sekali dan `lang="id"` sebelum `className`, tidak ada `lang=` lain
-   pada wadah luar, kedua `lang="ja"` utuh di dalam prompt/kuis, `__root.tsx`
-   tetap `<html lang="en"`, Sidebar/`MichiSkillEvidence`/copy/handler tidak
-   berubah, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi).
-2. Test Japanese lain (`tests/japanese-button-focus.test.ts`, test kuis/praktik
-   Indonesian) tidak diubah dan tetap hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `lang`); penjaga
+1. **Test baru** `tests/about-table-row-header.test.ts` (penjaga statis:
+   template `Table` memuat tag `<th>` baris persis sekali dengan `scope`/`role`
+   sebelum `className` dan `font-normal`, berasal dari cabang `j === 0` di
+   dalam `row.map`, tidak ada sel pertama `<td>` tersisa, header kolom +
+   `key={i} scope="col"` utuh, ketiga caption/data/teks tabel tetap, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. `tests/table-header-scope.test.ts` menyesuaikan `/about` `headers` 1→2 dan
+   `rowHeaders` 0→1, lalu mengganti penjaga "single header template" menjadi
+   dua template (`<th key={i} scope="col"` dan `<th key={j} scope="row"
+   role="rowheader"`) dengan hitungan `<th>` 2; penjaga per-tag yang sudah
+   menerima `scope="col"`/`scope="row"` tetap. `tests/table-caption.test.ts`
+   tidak diubah dan tetap hijau.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -352,6 +360,24 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #318 — **Halaman `/japanese` menandai bahasanya sebagai
+  Indonesia** — satu-satunya `<main>` `src/routes/japanese.tsx` kini `<main
+  lang="id" className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-9">`
+  (`lang="id"` sebelum `className`), sehingga pembaca layar melafalkan copy
+  Indonesia (keputusan D2) dengan aturan bahasa Indonesia alih-alih mewarisi
+  `<html lang="en">` dari `src/routes/__root.tsx`. Wadah luar, Sidebar (UI
+  Inggris), `<html lang="en" suppressHydrationWarning>`, kedua kutipan Jepang
+  `lang="ja"` (`<p lang="ja">{f.prompt}</p>` dan `<span
+  lang="ja">{q.prompt}</span>`), komponen kontrak Michi `MichiSkillEvidence`,
+  handler, tombol, status `aria-live`, dan copy tidak berubah. Hitungan:
+  `japanese.tsx` `lang="id"` 1, `lang="ja"` 2, `<main` 1, `<Sidebar` 1,
+  `<MichiSkillEvidence` 1; `__root.tsx` `<html lang="en"` 1. Test baru
+  `tests/japanese-page-lang.test.ts` (penjaga statis: tag main persis,
+  urutan atribut, wadah/root/dua kutipan/Sidebar/Michi/copy/handler utuh,
+  hitungan, tanpa jalur data baru); test Japanese lain tidak diubah. Tanpa
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-06: PR #317 — **Sel pertama setiap baris tabel admin Learners
   menjadi nama baris** — sel pertama template `learners.map` di

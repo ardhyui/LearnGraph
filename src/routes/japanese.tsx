@@ -78,7 +78,7 @@ function JapanesePage() {
   return (
     <div className="min-h-screen bg-background text-foreground lg:flex">
       <Sidebar />
-      <main className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-9">
+      <main lang="id" className="mx-auto w-full max-w-5xl space-y-6 p-5 sm:p-9">
         <header>
           <p className="text-sm font-medium text-primary">道 · Jalur belajar pribadi</p>
           <h1 className="mt-2 text-3xl font-bold">Bahasa Jepang sampai N1</h1>
