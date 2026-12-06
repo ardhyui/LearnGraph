@@ -520,17 +520,17 @@ function StatesPage() {
                         transition={{ duration: 0.4, delay: index * 0.05 }}
                         className="hover:bg-muted/30 transition-colors"
                       >
-                        <td role="cell" className="px-6 py-4 whitespace-nowrap">
+                        <th scope="row" role="rowheader" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
                               <User className="w-4 h-4 text-white" aria-hidden="true" />
                             </div>
                             <span className="font-medium text-foreground">{getLearnerName(state.userId)}</span>
                           </div>
-                        </td>
-                        <td role="cell" data-label="Concept" className="px-6 py-4 whitespace-nowrap">
+                        </th>
+                        <th scope="row" role="rowheader" data-label="Concept" className="px-6 py-4 whitespace-nowrap">
                           <span className="text-foreground">{getConceptName(state.conceptId)}</span>
-                        </td>
+                        </th>
                         <td role="cell" data-label="Mastery" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
                             <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
