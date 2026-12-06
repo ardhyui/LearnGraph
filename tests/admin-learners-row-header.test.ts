@@ -94,17 +94,18 @@ describe('/admin/learners: the other tables and the data path stay', () => {
     for (const file of OTHER_TABLES) {
       const text = source(file);
       columnScopes += count(text, /scope="col"/g);
-      const expectedRowScopes = file.endsWith('prerequisites.tsx') ? 2 : file.endsWith('about.tsx') ? 1 : 0;
+      const expectedRowScopes = file.endsWith('prerequisites.tsx') || file.endsWith('states.tsx') ? 2 : file.endsWith('about.tsx') ? 1 : 0;
       assert.equal(count(text, /scope="row"/g), expectedRowScopes, `${file} keeps its expected row scope`);
     }
     assert.equal(columnScopes, 12, 'prerequisites 5 + states 6 + about 1 stay scoped');
     assert.equal(count(learners, /scope="col"/g) + columnScopes, 17, 'seventeen column scopes in total');
     const prerequisites = source(join(ROOT, 'src', 'routes', 'admin', 'prerequisites.tsx'));
     const about = source(join(ROOT, 'src', 'routes', 'about.tsx'));
+    const states = source(join(ROOT, 'src', 'routes', 'admin', 'states.tsx'));
     assert.equal(
-      count(learners, /scope="row"/g) + count(prerequisites, /scope="row"/g) + count(about, /scope="row"/g),
-      4,
-      'four row scopes in the repo tables',
+      count(learners, /scope="row"/g) + count(prerequisites, /scope="row"/g) + count(states, /scope="row"/g) + count(about, /scope="row"/g),
+      6,
+      'six row scopes in the repo tables',
     );
   });
 
