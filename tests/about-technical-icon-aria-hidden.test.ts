@@ -152,7 +152,8 @@ describe('/about Technical Deep Dive icons: the surrounding page stays locked', 
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 55, 'fifty-five lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
-    assert.equal(count(page, /role=/g), 0, 'no role is added');
+    assert.equal(count(page, /role=/g), 1, 'only the table row header carries a role');
+    assert.equal(count(page, /role="rowheader"/g), 1, 'the row header role is the one role');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
     assert.equal(count(page, /aria-busy/g), 0, 'no busy state is added');
     assert.equal(count(page, /aria-live/g), 0, 'no live region is added');
