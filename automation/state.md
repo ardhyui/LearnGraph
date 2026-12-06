@@ -1,68 +1,70 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (sel pertama tabel `/about` menjadi nama baris
-lewat PR #319; berikutnya: dua sel identitas tabel admin Prerequisites menjadi
-nama baris `<th scope="row">`)
+Terakhir diperbarui: 2026-12-06 (dua sel identitas tabel admin Prerequisites
+menjadi nama baris lewat PR #320; berikutnya: dua sel identitas tabel admin
+Knowledge States menjadi nama baris `<th scope="row">`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **dua sel identitas setiap baris tabel
-`/admin/prerequisites` menjadi nama baris** `src/routes/admin/prerequisites.tsx`.
-Audit 2026-12-06 (setelah PR #319): tabel ini sudah punya caption
-**Prerequisites**, lima header kolom `scope="col"`, dan baris `edges.map` dengan
-lima sel `<td role="cell">`; identitas baris adalah pasangan konsep
-**Prerequisite → Dependent**, tetapi keduanya masih sel data, sehingga pembaca
-layar yang menjelajah per sel hanya mendengar nama konsep sebagai data
-(WCAG 1.3.1). Dua sel itu menjadi dua row header dalam satu baris (dua
-`scope="row"` sah dan membuat setiap sel data terasosiasi dengan kedua ujung
-relasi).
+`/admin/states` menjadi nama baris** `src/routes/admin/states.tsx`.
+Audit 2026-12-06 (setelah PR #320): tabel ini sudah punya caption **Knowledge
+States**, enam header kolom `scope="col"`, dan baris `filteredStates.map` dengan
+enam sel `<td role="cell">`; identitas baris adalah pasangan **Learner + Concept**
+(sel pertama tanpa `data-label`, sel kedua `data-label="Concept"`), tetapi
+keduanya masih sel data, sehingga pembaca layar yang menjelajah per sel hanya
+mendengar nama learner/konsep sebagai data (WCAG 1.3.1). Dua sel itu menjadi dua
+row header dalam satu baris (dua `scope="row"` sah dan membuat setiap sel data
+terasosiasi dengan kedua ujung identitas).
 
-1. Sel pertama (`data-label="Prerequisite"`, ~428) menjadi `<th scope="row"
-   role="rowheader" data-label="Prerequisite" className="px-6 py-4
+1. Sel pertama (~523, tanpa `data-label`) menjadi `<th scope="row"
+   role="rowheader" className="px-6 py-4 whitespace-nowrap">` — `scope`/`role`
+   sebelum `className`; isi `div className="flex items-center gap-3"` (avatar
+   gradien + ikon `User` `aria-hidden="true"` + `<span className="font-medium
+   text-foreground">{getLearnerName(state.userId)}</span>`) tetap.
+2. Sel kedua (`data-label="Concept"`, ~531) menjadi `<th scope="row"
+   role="rowheader" data-label="Concept" className="px-6 py-4
    whitespace-nowrap">` — `scope`/`role` sebelum `data-label`/`className`;
-   kelas, `data-label`, isi `<div className="font-medium text-foreground">`
-   + `<code className="text-xs text-muted-foreground">{edge.from}</code>`
-   tetap.
-2. Sel ketiga (`data-label="Dependent"`, ~449) menjadi `<th scope="row"
-   role="rowheader" data-label="Dependent" className="px-6 py-4
-   whitespace-nowrap">` — isi `getConceptName(edge.to)` + `<code>{edge.to}</code>`
-   tetap.
-3. Tiga sel lain tetap `<td role="cell">`: Relationship (`data-label`), Reason
-   (`data-label`), Actions (tanpa `data-label`); tombol Delete beserta
-   `aria-label`/`disabled`/`aria-busy`/ikon, `motion.tr`/`key`, header lima
-   kolom, caption, dan copy tidak berubah.
-4. `src/styles.css` blok `@media (max-width: 639.98px)` menambahkan selector
-   `.stack-table > tbody > tr > th[data-label]::before` berdampingan dengan
-   `.stack-table > tbody > tr > td[data-label]::before` (deklarasi tidak
-   berubah), sehingga label **Prerequisite**/**Dependent** tetap tampil pada
-   kartu ponsel. Jangan ubah selector `th`/`td` bertumpuk PR #317 atau aturan
-   `last-child`.
+   `data-label="Concept"` dan isi `<span className="text-foreground">
+   {getConceptName(state.conceptId)}</span>` tetap.
+3. Empat sel lain tetap `<td role="cell">`: Mastery (`data-label`), Bloom level
+   (`data-label`), Last accessed (`data-label`), Actions (tanpa `data-label`);
+   bar progres mastery, badge/teks Bloom, tanggal, tombol Delete beserta
+   `aria-label`/`disabled={deleting !== null}`/`aria-busy={deleting ===
+   `${state.userId}:${state.conceptId}`}`/ikon `Trash2` `aria-hidden`,
+   `motion.tr`/`key`, enam header kolom, caption, filter learner/concept, dan
+   copy tidak berubah.
+4. **Tidak perlu ubah `src/styles.css`**: aturan pasangan
+   `.stack-table > tbody > tr > th[data-label]::before` dari PR #320 sudah ada,
+   jadi label **Concept** tetap tampil di kartu ponsel; jangan ubah selector
+   `th`/`td` bertumpuk, `thead`, atau `last-child`.
 
 Aturan: tanpa `aria-label`/`aria-labelledby`/`tabIndex`/`role` baru pada
 `<table>`/`<td>`; tanpa state/handler/query/RPC/migrasi/dependensi baru.
-Setelah: `prerequisites.tsx` `<th` 7, `scope="col"` 5, `scope="row"` 2,
-`role="rowheader"` 2, `<td` 3, `role="cell"` 3, `data-label` 4 (`th` 2 + `td`
-2); total empat berkas tabel `<th` 21, `scope="col"` 17, `scope="row"` 4,
-`role="rowheader"` 4; `styles.css` `th[data-label]::before` 1.
+Setelah: `states.tsx` `<th` 8, `scope="col"` 6, `scope="row"` 2,
+`role="rowheader"` 2, `<td` 4, `role="cell"` 4, `data-label` 4 (`th` 1 + `td`
+3); total empat berkas tabel `<th` 23, `scope="col"` 17, `scope="row"` 6,
+`role="rowheader"` 6; `styles.css` `th[data-label]::before` tetap 1.
 
 Rancangan test:
 
-1. **Test baru** `tests/admin-prerequisites-row-header.test.ts` (penjaga
-   statis: kedua sel identitas persis dengan `scope`/`role` sebelum
-   `data-label`/`className` dan masing-masing sekali di dalam `edges.map`,
-   `data-label` dipertahankan, tidak ada `role="cell"` pada keduanya, tiga
-   `<td role="cell">` lain beserta `data-label` Relationship/Reason dan tombol
-   Delete utuh, lima header kolom + caption tidak berubah,
-   `motion.tr`/`key`/`getConceptName`/`<code>` tetap, `styles.css` memuat
-   `th[data-label]::before` tanpa mengubah aturan lain, hitungan berkas, tabel
-   lain tetap, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. `tests/table-header-scope.test.ts` menyesuaikan prerequisites `headers`
-   5→7 dan `rowHeaders` 0→2; penjaga per-tag sudah menerima `scope="row"`
-   `role="rowheader"`.
+1. **Test baru** `tests/admin-states-row-header.test.ts` (penjaga statis: kedua
+   sel identitas persis dengan `scope`/`role` sebelum `data-label`/`className`
+   dan masing-masing sekali di dalam `filteredStates.map`, sel pertama tanpa
+   `data-label` dan sel kedua mempertahankannya, tidak ada `role="cell"` pada
+   keduanya, empat `<td role="cell">` lain beserta label Mastery/Bloom/Last
+   accessed dan tombol Delete utuh, enam header kolom + caption tidak berubah,
+   `motion.tr`/`key`/`getLearnerName`/`getConceptName`/ikon `User`/bar progres
+   tetap, hitungan berkas, tabel lain tetap, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+2. `tests/table-header-scope.test.ts` menyesuaikan states `headers` 6→8 dan
+   `rowHeaders` 0→2; penjaga per-tag sudah menerima `scope="row"
+   role="rowheader"`.
 3. `tests/admin-learners-row-header.test.ts` menyesuaikan penjaga tabel lain
-   (Prerequisites kini 2 `scope="row"`, States 0, About 1) dan total
-   `scope="row"` 2→4. Test hitungan lain yang mengunci `<td`/`<th>`/
-   `data-label` prerequisites hanya menyesuaikan literal bila ada.
+   (States kini 2 `scope="row"`), total `scope="row"` 4→6; `styles.css` `th`
+   tetap 3. Test hitungan lain yang mengunci `<td`/`<th>`/`data-label`/
+   `role=` states hanya menyesuaikan literal bila ada (`role=` total tetap 19
+   karena `role="cell"` berganti `role="rowheader"`).
 4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
    baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -374,6 +376,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-06: PR #320 — **Dua sel identitas setiap baris tabel admin
+  Prerequisites menjadi nama baris** — dua ujung relasi
+  **Prerequisite**/**Dependent** di `src/routes/admin/prerequisites.tsx` kini
+  `<th scope="row" role="rowheader" data-label="…" className="px-6 py-4
+  whitespace-nowrap">` dengan `scope`/`role` sebelum `data-label`/`className`
+  dan isi `getConceptName`/`<code>` tetap; tiga sel lain tetap
+  `<td role="cell">` (Relationship/Reason ber-`data-label`, Actions tanpa),
+  tombol Delete beserta `aria-label`/`disabled`/`aria-busy`/ikon, caption,
+  lima header kolom, `motion.tr`/`key`, dan copy tidak berubah.
+  `src/styles.css` aturan `data-label::before` ponsel kini mencakup
+  `th[data-label]` dengan deklarasi yang sama sehingga label tetap tampil di
+  kartu ponsel. Hitungan: `<th` 7, `scope="col"` 5, `scope="row"` 2,
+  `role="rowheader"` 2, `<td` 3, `role="cell"` 3, `data-label` 4; total empat
+  tabel `<th` 21, `scope="col"` 17, `scope="row"` 4, `role="rowheader"` 4.
+  Test baru `tests/admin-prerequisites-row-header.test.ts` (penjaga statis);
+  `tests/table-header-scope.test.ts` menyesuaikan headers 5→7/rowHeaders 0→2,
+  `tests/admin-learners-row-header.test.ts` menyesuaikan tabel lain (total
+  `scope="row"` 2→4) dan hitungan selector `th` CSS 2→3. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (`TMPDIR` di
+  `$HOME/.cache/learngraph-ci-tmp-cfe24f-20261206`; `CI_PORT=9971
+  CI_PREVIEW_PORT=9973`).
 
 - 2026-12-06: PR #319 — **Sel pertama setiap baris tabel `/about` menjadi
   nama baris** — template baris komponen `Table` `src/routes/about.tsx` kini

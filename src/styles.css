@@ -364,7 +364,8 @@
     text-align: left;
     white-space: normal;
   }
-  .stack-table > tbody > tr > td[data-label]::before {
+  .stack-table > tbody > tr > td[data-label]::before,
+  .stack-table > tbody > tr > th[data-label]::before {
     content: attr(data-label);
     flex-shrink: 0;
     color: var(--color-muted-foreground);

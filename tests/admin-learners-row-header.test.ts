@@ -74,7 +74,11 @@ describe('/admin/learners: mobile stacking keeps the row header full width', () 
       ),
       'the row header is part of the flex rule',
     );
-    assert.equal(count(styles, /\.stack-table > tbody > tr > th/g), 2, 'th appears in exactly the two mobile rules');
+    assert.equal(
+      count(styles, /\.stack-table > tbody > tr > th/g),
+      3,
+      'th appears in the block rule, the flex rule and the data-label prefix',
+    );
   });
 
   it('leaves the other stacking rules alone', () => {
@@ -90,13 +94,18 @@ describe('/admin/learners: the other tables and the data path stay', () => {
     for (const file of OTHER_TABLES) {
       const text = source(file);
       columnScopes += count(text, /scope="col"/g);
-      const expectedRowScopes = file.endsWith('about.tsx') ? 1 : 0;
+      const expectedRowScopes = file.endsWith('prerequisites.tsx') ? 2 : file.endsWith('about.tsx') ? 1 : 0;
       assert.equal(count(text, /scope="row"/g), expectedRowScopes, `${file} keeps its expected row scope`);
     }
     assert.equal(columnScopes, 12, 'prerequisites 5 + states 6 + about 1 stay scoped');
     assert.equal(count(learners, /scope="col"/g) + columnScopes, 17, 'seventeen column scopes in total');
+    const prerequisites = source(join(ROOT, 'src', 'routes', 'admin', 'prerequisites.tsx'));
     const about = source(join(ROOT, 'src', 'routes', 'about.tsx'));
-    assert.equal(count(learners, /scope="row"/g) + count(about, /scope="row"/g), 2, 'two row scopes in the repo tables');
+    assert.equal(
+      count(learners, /scope="row"/g) + count(prerequisites, /scope="row"/g) + count(about, /scope="row"/g),
+      4,
+      'four row scopes in the repo tables',
+    );
   });
 
   it('matches the learners file-wide counts', () => {
