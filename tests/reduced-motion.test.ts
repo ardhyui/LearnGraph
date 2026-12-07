@@ -56,7 +56,6 @@ const matchingBrace = (text: string, open: number) => {
 };
 
 const blockStart = css.indexOf(BLOCK);
-const blockEnd = blockStart >= 0 ? blockStart + BLOCK.length : -1;
 
 const MOBILE_QUERY = '@media (max-width: 639.98px)';
 const mobileStart = css.indexOf(MOBILE_QUERY);
