@@ -1518,7 +1518,7 @@ function DataEntryPage() {
 
                     <div className="flex justify-center py-2">
                       <div className="flex flex-col items-center text-muted-foreground">
-                        <ChevronDown className="w-6 h-6 animate-bounce" />
+                        <ChevronDown className="w-6 h-6 animate-bounce" aria-hidden="true" />
                         <span className="text-xs">leads to</span>
                       </div>
                     </div>
