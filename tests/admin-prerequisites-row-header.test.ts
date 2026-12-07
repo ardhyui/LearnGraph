@@ -173,10 +173,10 @@ describe('/admin/prerequisites rows: counts and the data path stay locked', () =
       rowScopes += count(text, /scope="row"/g);
       rowHeaderRoles += count(text, /role="rowheader"/g);
     }
-    assert.equal(headers, 21, 'twenty-one table headers across the four tables');
+    assert.equal(headers, 23, 'twenty-three table headers across the four tables');
     assert.equal(columnScopes, 17, 'seventeen column scopes across the four tables');
-    assert.equal(rowScopes, 4, 'four row scopes across the four tables');
-    assert.equal(rowHeaderRoles, 4, 'four row header roles across the four tables');
+    assert.equal(rowScopes, 6, 'six row scopes across the four tables');
+    assert.equal(rowHeaderRoles, 6, 'six row header roles across the four tables');
     assert.equal(count(styles, /th\[data-label\]::before/g), 1, 'one th data-label rule');
   });
 
