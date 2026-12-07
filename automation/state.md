@@ -1,7 +1,7 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-07 (enam ikon status terakhir `/profile` dan
-`/data-entry` selesai disembunyikan lewat PR ini; berikutnya: menghormati
+`/data-entry` selesai disembunyikan lewat PR #329; berikutnya: menghormati
 `prefers-reduced-motion` untuk animasi CSS)
 
 ## Tugas berikutnya
@@ -370,7 +370,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-07: PR ini — **Enam ikon status dekoratif terakhir `/profile` dan
+- 2026-12-07: PR #329 — **Enam ikon status dekoratif terakhir `/profile` dan
   `/data-entry` disembunyikan dari pembaca layar** — lima penanda status kartu
   kuis cepat/baris batch `src/routes/profile.tsx` (`CheckCircle`/`Circle` di
   samping `sr-only` **Completed**/**Not started**/**All questions answered**)
