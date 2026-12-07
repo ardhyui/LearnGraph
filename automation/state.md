@@ -356,6 +356,24 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-08: PR #338 — **Animasi JS `framer-motion` menghormati
+  `prefers-reduced-motion`** — `src/routes/__root.tsx` mengimpor `MotionConfig`
+  dari `framer-motion` dan membungkus `children` dengan
+  `<MotionConfig reducedMotion="user">{children}</MotionConfig>` di dalam
+  `<ThemeProvider>`, jadi drawer sidebar, panel detail grafik, `EtherealShadow`,
+  dan semua `motion.div`/`motion.button` mengikuti preferensi kurangi gerak OS
+  tanpa satu komponen `motion.*` disentuh. `SkipLink`, `RouteAnnouncer`,
+  `Scripts`, `NO_FLASH_SCRIPT`, atribut `<html>`/`<body>`, `RootComponent`/
+  `DBProvider`, dan kontrak Michi tetap; tanpa `useReducedMotion`, state,
+  provider, atau dependensi baru. Hitungan `__root.tsx`: baris ber-`MotionConfig`
+  2 (impor + pemakaian), `reducedMotion="user"` 1, `framer-motion` 1,
+  `<ThemeProvider>` 1. Test baru `tests/reduced-motion-motion-config.test.ts`
+  (penjaga statis impor/tag/urutan root, tanpa wiring ganda di `src/` lain atau
+  Michi, tanpa jalur data baru); `tests/skip-link.test.ts` hanya menyesuaikan
+  urutan provider dan jumlah baris 90→93. Tanpa cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
+
 - 2026-12-08: PR #337 — **Animasi CSS menghormati `prefers-reduced-motion`** —
   satu blok `@media (prefers-reduced-motion: reduce)` di akhir
   `src/styles.css`, sesudah blok `.stack-table` dan di luar seluruh `@layer`,
