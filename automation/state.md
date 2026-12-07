@@ -366,7 +366,13 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/remaining-link-focus.test.ts` (penjaga statis kelas persis + route/
   params/teks, jumlah `<Link>`, hitungan, tanpa jalur data baru);
   `tests/admin-content-button-focus.test.ts` (6→8) dan
-  `tests/data-entry-button-focus.test.ts` (30→32) hanya menyesuaikan hitungan.
+  `tests/data-entry-button-focus.test.ts` (30→32) hanya menyesuaikan hitungan;
+  `tests/data-entry-motion-button-focus.test.ts` menyesuaikan literal `tail`
+  kartu **Prerequisites**, hitungan fokus per kartu (2→4 karena tautan
+  bersarang) dan total 30→32; `tests/data-entry-summary-card-icon-aria-hidden.test.ts`
+  menyesuaikan literal `tail`; tiga test data-entry lain
+  (psychometric-accordion-a11y, psychometric-clear-scores, strength-group-label)
+  menyesuaikan total 30→32.
   Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
   bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
