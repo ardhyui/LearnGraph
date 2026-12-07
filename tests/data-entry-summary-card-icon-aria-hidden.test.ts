@@ -110,14 +110,12 @@ const PAGE_ICONS =
   /<(AlertCircle|ArrowRight|BarChart3|BookOpen|Brain|Check|ChevronDown|ChevronRight|Code|Database|FileText|GitBranch|Icon|Info|Network|Plus|Sparkles|Users)\b[^>]*\/>/g;
 
 /**
- * The icons that are still visible to screen readers on purpose — only the
- * bouncing "leads to" connector chevron may not gain the attribute; the two
- * accordion chevrons were hidden by a later cycle and are locked by
+ * No icon is left visible to screen readers: the bouncing "leads to"
+ * connector chevron is hidden by the 2026-12-07 audit; the two accordion
+ * chevrons were hidden by a later cycle and are locked by
  * `tests/data-entry-psychometric-accordion-a11y.test.ts`.
  */
-const LEFT_VISIBLE: Array<[string, number]> = [
-  ['<ChevronDown className="w-6 h-6 animate-bounce" />', 1],
-];
+const LEFT_VISIBLE: Array<[string, number]> = [];
 
 describe('/data-entry: the eight summary-card icons are hidden from screen readers', () => {
   it('hides each icon exactly once, with the attribute last', () => {
@@ -158,8 +156,8 @@ describe('/data-entry: the eight summary-card icons are hidden from screen reade
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 31, 'the hidden usages of all finished fragments are hidden');
-    assert.equal(visible.length, 1, 'the leftover icon stays visible');
+    assert.equal(hidden.length, 32, 'all thirty-two icon usages are hidden');
+    assert.equal(visible.length, 0, 'no icon is left visible to screen readers');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -169,6 +167,7 @@ describe('/data-entry: the eight summary-card icons are hidden from screen reade
     for (const [tag, times] of LEFT_VISIBLE) {
       assert.equal(page.split(tag).length - 1, times, `${tag} stays visible ${times} time(s)`);
     }
+    assert.equal(LEFT_VISIBLE.length, 0, 'the bouncing connector chevron is no longer left visible');
   });
 });
 
@@ -222,9 +221,9 @@ describe('/data-entry: the summary cards around the icons stay locked', () => {
 
 describe('/data-entry: the page around the icons stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 31, 'the nine old, the eight card, the eight heading, the four intro/toggle and the two chevron attributes');
+    assert.equal(count(page, /aria-hidden/g), 32, 'all thirty-two icon usages carry the attribute');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 31, 'thirty-one lines carry the attribute');
+    assert.equal(ariaHiddenLines, 32, 'thirty-two lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');

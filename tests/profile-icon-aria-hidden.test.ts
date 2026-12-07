@@ -12,12 +12,13 @@
  * the quick/full quiz buttons) and the `<Icon>` of the Mode Description block
  * beside `getModeConfig(activeMode).title` — those eleven are hidden now.
  * The remaining five literals (`CheckCircle`/`Circle` on quiz cards and batch
- * rows) are the only status markers with no accompanying text, so they stay
- * visible to assistive technology on purpose. This file locks the eleven tags
- * with `aria-hidden="true"` as their last attribute, the nineteen hidden
- * usages that existed before, the five status icons that stay unhidden, the
- * text next to the icons, the button and aria counts, and that no data path
- * was added.
+ * rows) were the only status markers with no accompanying text and stayed
+ * visible on purpose. Since the 2026-12-04 cycle they sit next to `sr-only`
+ * status text, so the 2026-12-07 cycle hid them too: screen readers hear the
+ * status once instead of the lucide icon name on top of it. This file locks
+ * the sixteen tags with `aria-hidden="true"` as their last attribute, the
+ * nineteen hidden usages that existed before, the text next to the icons, the
+ * button and aria counts, and that no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ const page = source(PAGE_FILE);
 
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
-/** The eleven decorative icons that gained `aria-hidden="true"` this cycle. */
+/** The sixteen decorative icons that gained `aria-hidden="true"` this cycle. */
 const HIDDEN_NOW = [
   '<AlertCircle className="w-8 h-8 mx-auto mb-3" aria-hidden="true" />',
   '<Lock className="w-3 h-3 text-muted-foreground" aria-hidden="true" />',
@@ -47,6 +48,11 @@ const HIDDEN_NOW = [
   '<Info className="w-5 h-5 text-blue-500" aria-hidden="true" />',
   '<Play className="w-3 h-3" aria-hidden="true" />',
   '<Brain className="w-5 h-5 text-purple-500" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" aria-hidden="true" />',
+  '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-amber-500" aria-hidden="true" />',
+  '<Circle className="w-5 h-5 text-muted-foreground" aria-hidden="true" />',
 ];
 
 /** The same tags without the attribute, which must no longer be rendered. */
@@ -62,6 +68,11 @@ const UNHIDDEN_BEFORE = [
   '<Info className="w-5 h-5 text-blue-500" />',
   '<Play className="w-3 h-3" />',
   '<Brain className="w-5 h-5 text-purple-500" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />',
+  '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500" />',
+  '<CheckCircle className="w-5 h-5 text-amber-500" />',
+  '<Circle className="w-5 h-5 text-muted-foreground" />',
 ];
 
 /**
@@ -88,17 +99,17 @@ const ALREADY_HIDDEN: Array<[string, number]> = [
 ];
 
 /**
- * The five status icons that stay visible on purpose: they are the only
- * done/not-done marker on their card or row. Since the 2026-12-04 cycle
- * they sit next to `sr-only` status text, so screen readers hear the
- * status too while the icons stay the visual cue for sighted learners.
+ * The five status icons that used to stay visible. Since the 2026-12-04
+ * cycle they sit next to `sr-only` status text, so the 2026-12-07 cycle
+ * hid them as well: the status is announced once via the text, while the
+ * icons stay the visual cue for sighted learners.
  */
 const STATUS_ICONS = [
-  '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />',
-  '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />',
-  '<CheckCircle className="w-5 h-5 text-emerald-500" />',
-  '<CheckCircle className="w-5 h-5 text-amber-500" />',
-  '<Circle className="w-5 h-5 text-muted-foreground" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" aria-hidden="true" />',
+  '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-amber-500" aria-hidden="true" />',
+  '<Circle className="w-5 h-5 text-muted-foreground" aria-hidden="true" />',
 ];
 
 /** Every literal lucide icon rendered by the page. */
@@ -106,13 +117,13 @@ const LUCIDE_ICONS =
   /<(AlertCircle|User|Settings2|Lock|CheckCircle2|CheckCircle|ClipboardCheck|Zap|FileText|LayoutGrid|List|Circle|Send|Wand2|Shuffle|Save|Info|Play|Brain|ChevronRight)\b[^>]*\/>/g;
 
 describe('/profile icons: decorative icons are hidden from screen readers', () => {
-  it('hides each of the eleven icons that gained aria-hidden exactly once', () => {
+  it('hides each of the sixteen icons that gained aria-hidden exactly once', () => {
     for (const tag of HIDDEN_NOW) {
       assert.equal(page.split(tag).length - 1, 1, `${tag} appears once with its aria-hidden attribute`);
     }
   });
 
-  it('no longer renders the eleven tags without aria-hidden', () => {
+  it('no longer renders the sixteen tags without aria-hidden', () => {
     for (const tag of UNHIDDEN_BEFORE) {
       assert.equal(page.split(tag).length - 1, 0, `${tag} is gone`);
     }
@@ -127,13 +138,15 @@ describe('/profile icons: decorative icons are hidden from screen readers', () =
     assert.equal(total, 19, 'nineteen old hidden usages stay');
   });
 
-  it('leaves exactly the five status icons without aria-hidden', () => {
+  it('hides all thirty-two literal lucide icons', () => {
     const icons = page.match(LUCIDE_ICONS) ?? [];
     assert.equal(icons.length, 32, 'thirty-two literal lucide icons are rendered');
+    const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const unhidden = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.deepEqual(unhidden, STATUS_ICONS, 'only the five status markers stay visible to screen readers');
+    assert.equal(hidden.length, 32, 'all thirty-two literal icons are hidden');
+    assert.deepEqual(unhidden, [], 'no literal icon stays visible to screen readers');
     for (const tag of STATUS_ICONS) {
-      assert.equal(page.split(tag).length - 1, 1, `${tag} stays exactly once and without aria-hidden`);
+      assert.equal(page.split(tag).length - 1, 1, `${tag} stays exactly once with aria-hidden`);
     }
   });
 
@@ -175,9 +188,9 @@ describe('/profile icons: the surrounding behaviour stays locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-hidden/g), 30, 'nineteen old plus eleven new aria-hidden attributes');
+    assert.equal(count(page, /aria-hidden/g), 35, 'nineteen old plus sixteen new aria-hidden attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 30, 'thirty lines carry the attribute');
+    assert.equal(ariaHiddenLines, 35, 'thirty-five lines carry the attribute');
   });
 
   it('adds no server function, RPC schema or migration', () => {

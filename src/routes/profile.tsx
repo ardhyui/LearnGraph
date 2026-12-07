@@ -1349,9 +1349,9 @@ function ProfilePage() {
                         >
                           <div className="flex items-start gap-3">
                             {isCompleted ? (
-                              <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />
+                              <CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
                             ) : (
-                              <Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />
+                              <Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />
                             )}
                             <span className="sr-only">{isCompleted ? 'Completed' : 'Not started'}</span>
                             <div className="flex-1 min-w-0">
@@ -1514,11 +1514,11 @@ function ProfilePage() {
                                 <div className="flex items-start justify-between gap-4 mb-3">
                                   <div className="flex items-center gap-2">
                                     {isCompleted ? (
-                                      <CheckCircle className="w-5 h-5 text-emerald-500" />
+                                      <CheckCircle className="w-5 h-5 text-emerald-500" aria-hidden="true" />
                                     ) : allAnswered ? (
-                                      <CheckCircle className="w-5 h-5 text-amber-500" />
+                                      <CheckCircle className="w-5 h-5 text-amber-500" aria-hidden="true" />
                                     ) : (
-                                      <Circle className="w-5 h-5 text-muted-foreground" />
+                                      <Circle className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                                     )}
                                     <span className="sr-only">{isCompleted ? 'Completed' : allAnswered ? 'All questions answered' : 'Not started'}</span>
                                     <div>
