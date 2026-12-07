@@ -1,48 +1,47 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-07 (dua sel identitas tabel admin Knowledge States
-menjadi nama baris lewat PR #325; berikutnya: fokus keyboard pada dua tautan
-teks terakhir yang belum punya `:focus-visible` di `admin/content.tsx` dan
-`data-entry.tsx`)
+Terakhir diperbarui: 2026-12-07 (dua tautan teks terakhir kini punya fokus
+keyboard lewat PR #326; berikutnya: cincin `focus-within` pada dua label
+checkbox panel **Ask an AI tutor** `src/components/TutorContext.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard pada dua tautan teks
-terakhir yang belum punya `:focus-visible`** — tautan **Open the lesson page**
-di `src/routes/admin/content.tsx` (~227) dan tautan **View in Graph** di
-`src/routes/data-entry.tsx` (~684). Audit 2026-12-07 (setelah PR #321) atas
-seluruh `<Link>` di `src/**/*.tsx`: semua tautan lain sudah memakai pasangan
-`focus-visible:outline-2 focus-visible:outline-primary` atau kelas `btn`
-(`src/styles.css` memberi `focus:ring`), sehingga kedua tautan teks ini
-satu-satunya yang kehilangan indikator fokus saat ditekan Tab.
+Poles aksesibilitas terlihat pelajar: **cincin `focus-within` pada dua label
+checkbox panel Ask an AI tutor** `src/components/TutorContext.tsx` (~231 dan
+~235). Audit 2026-12-07 (setelah PR #326): kelompok checkbox/radio lain sudah
+memberi cincin fokus pada label pembungkusnya (`focus-within:ring-2
+focus-within:ring-primary` di `ConceptQuiz.tsx`, `SubjectChoices.tsx`,
+`FocusEditor.tsx`, `Onboarding.tsx`, label format `learn.$conceptId.tsx`, dan
+toggle `/data-entry`), sedangkan dua label checkbox panel tutor hanya memakai
+`inline-flex items-center gap-1.5` sehingga fokus keyboard pada checkbox-nya
+hanya mengandalkan cincin bawaan peramban yang tipis dan tidak konsisten.
 
-1. **Open the lesson page** (`admin/content.tsx`, ~227):
-   `<Link to="/learn/$conceptId" params={{ conceptId: concept.conceptId }}
-   className="text-sm font-medium text-primary hover:underline">` →
-   tambahkan ` focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** nilai `className` (tanpa menghapus/mengurutkan ulang kelas lama).
-2. **View in Graph** (`data-entry.tsx`, ~684): `<Link to="/graph"
-   className="text-sm text-amber-500 hover:underline">` → tambahkan pasangan
-   fokus yang sama di akhir `className`.
+1. Label **Remember the key in this browser** (~232): `<label className="inline-flex items-center gap-1.5">` → tambahkan ` rounded-lg focus-within:ring-2 focus-within:ring-primary` di **akhir** nilai `className`.
+2. Label **Compare with an answer that doesn’t know me** (~236): kelas yang sama → tambahkan pasangan yang sama di akhir `className`.
 
-Aturan: jangan ubah `to`/`params`, teks, handler, `aria-*`, atau kelas lain;
-jangan menambah elemen/`tabIndex`/`role`/state/query/RPC/migrasi/dependensi
-baru. Jangan sentuh kontrak Michi `src/components/michi/`.
+Aturan: jangan ubah `<input type="checkbox">` (atribut `checked`, `onChange`,
+`className="h-3.5 w-3.5 accent-primary"`), teks label, atau kelas lain; jangan
+menambah `id`/`htmlFor`/`aria-*`/`role`/`tabIndex`/state/handler/query/RPC/
+migrasi/dependensi baru. Panel, ketiga input teks, kelima tombol, dan
+`aria-live`/`role` lain tidak disentuh. Jangan sentuh kontrak Michi
+`src/components/michi/`.
 
-Setelah: `admin/content.tsx` `focus-visible` 6→8, `data-entry.tsx`
-`focus-visible` 30→32; jumlah `<Link` kedua berkas tidak berubah.
+Setelah: `TutorContext.tsx` `focus-within` 0→2, `focus-visible` tetap 16,
+`<button` 5, `type="button"` 4, `type="submit"` 1, `type="checkbox"` 2,
+`aria-busy` 2, `aria-live` 4, `aria-pressed` 0.
 
 Rancangan:
 
-1. Ubah kedua tautan.
-2. **Test baru** `tests/remaining-link-focus.test.ts` (penjaga statis: kedua
-   tag `Link` persis memuat pasangan fokus di akhir kelas dan masing-masing
-   sekali, `to`/`params`/teks **Open the lesson page**/**View in Graph** utuh,
-   tautan lain di kedua berkas tidak berubah, hitungan `focus-visible`, serta
+1. Ubah kedua label.
+2. **Test baru** `tests/tutor-context-checkbox-focus.test.ts` (penjaga statis:
+   kedua label memuat kelas persis yang berakhir pasangan `focus-within` dan
+   masing-masing tepat sekali, `<input type="checkbox">` beserta `checked`/
+   `onChange`/kelas persis utuh dan berada di dalam labelnya, teks label utuh,
+   label lain/kelompok checkbox lain tidak berubah, hitungan berkas, serta
    tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. Test hitungan lama `tests/admin-content-button-focus.test.ts`
-   (`focus-visible` 6→8) dan `tests/data-entry-button-focus.test.ts` (30→32)
-   hanya menyesuaikan literal bila penjaga berkas mengunci total itu.
+3. Test `tests/tutor-context-button-focus.test.ts` dan dua test status panel
+   tutor hanya menyesuaikan hitungan/literal bila penjaganya mengunci
+   `focus-within` atau kelas label.
 4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -353,6 +352,23 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-07: PR #326 — **Fokus keyboard pada dua tautan teks terakhir** —
+  tautan **Open the lesson page** `src/routes/admin/content.tsx` (~227) dan
+  **View in Graph** `src/routes/data-entry.tsx` (~684) kini mengakhiri kelas
+  literalnya dengan `focus-visible:outline-2 focus-visible:outline-primary`,
+  jadi pengguna keyboard melihat indikator fokus saat menekan Tab ke tautan
+  itu (semua `<Link>`/`<a>` lain di luar kontrak Michi sudah berfokus lewat
+  pasangan yang sama atau kelas `btn`). `to`/`params`, teks, handler, `aria-*`,
+  dan kelas lain tetap; tanpa elemen/`tabIndex`/`role`/state/query/RPC/migrasi/
+  dependensi baru. Hitungan berkas: `admin/content.tsx` `focus-visible` 8,
+  `<Link` 1; `data-entry.tsx` `focus-visible` 32, `<Link` 1. Test baru
+  `tests/remaining-link-focus.test.ts` (penjaga statis kelas persis + route/
+  params/teks, jumlah `<Link>`, hitungan, tanpa jalur data baru);
+  `tests/admin-content-button-focus.test.ts` (6→8) dan
+  `tests/data-entry-button-focus.test.ts` (30→32) hanya menyesuaikan hitungan.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-07: PR #325 — **Dua sel identitas setiap baris tabel admin
   Knowledge States menjadi nama baris** — dua ujung identitas
