@@ -7,6 +7,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { NO_FLASH_SCRIPT } from '@/lib/theme';
 import { ThemeProvider } from '@/lib/ThemeProvider';
 import { DBProvider } from '@/lib/DBProvider';
@@ -69,7 +70,9 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen bg-background antialiased">
         <SkipLink />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </ThemeProvider>
         <RouteAnnouncer />
         <Scripts />
       </body>

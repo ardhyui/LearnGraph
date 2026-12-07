@@ -273,17 +273,19 @@ describe('SkipLink wiring', () => {
     assert.ok(bodyIndex >= 0, 'the root document has a body');
     assert.equal(lines[bodyIndex + 1].trim(), '<SkipLink />', 'skip link comes first');
 
-    const themeIndex = lines.findIndex((line) =>
-      line.includes('<ThemeProvider>{children}</ThemeProvider>'),
+    const themeIndex = lines.findIndex((line) => line.trim() === '<ThemeProvider>');
+    const motionConfigIndex = lines.findIndex((line) =>
+      line.includes('<MotionConfig reducedMotion="user">{children}</MotionConfig>'),
     );
     const announcerIndex = lines.findIndex((line) => line.includes('<RouteAnnouncer />'));
     assert.ok(themeIndex > bodyIndex + 1, 'it precedes the theme provider');
-    assert.ok(announcerIndex > themeIndex, 'it precedes the route announcer');
+    assert.equal(motionConfigIndex, themeIndex + 1, 'the motion config is the theme provider child');
+    assert.ok(announcerIndex > motionConfigIndex, 'it precedes the route announcer');
     assert.equal((root.match(/<SkipLink \/>/g) ?? []).length, 1, 'rendered exactly once');
     assert.ok(root.includes("import { SkipLink } from '@/components/SkipLink';"));
 
     // Probe note: the files end with a newline, so `trimEnd()` is required.
-    assert.equal(lines.length, 90);
+    assert.equal(lines.length, 93);
   });
 
   it('keeps the Playwright smoke check for the first Tab stop intact', () => {

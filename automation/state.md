@@ -1,55 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-08 (animasi CSS menghormati
-`prefers-reduced-motion` lewat PR #337; berikutnya: animasi JS `framer-motion`
-lewat `MotionConfig reducedMotion="user"` di akar aplikasi)
+Terakhir diperbarui: 2026-12-08 (animasi JS `framer-motion` menghormati
+`prefers-reduced-motion` lewat `MotionConfig reducedMotion="user"` di akar
+aplikasi; berikutnya: landmark `<main>` pada halaman `/sign-in` — satu-satunya
+rute tanpa `<main>`, sehingga tautan **Skip to content** tidak bekerja di
+sana)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **hormati `prefers-reduced-motion` untuk
-animasi JS `framer-motion`** dari satu titik di akar aplikasi. PR #337
-menambahkan blok CSS yang memendekkan animasi/transisi CSS, tetapi animasi
-`framer-motion` — drawer `src/components/Sidebar.tsx`, panel
-`src/components/GraphDetailPanel.tsx`, `EtherealShadow`, dan
-`motion.div`/`motion.button` di `/graph`, `/domains`, `/combined-graph`,
-`/tests`, `/profile`, `/data-entry`, `/about`, `/edu-psychology`, `/gaps`,
-`/recommendations`, `/status`, serta halaman `admin/*` — tetap berjalan karena
-digerakkan JS, bukan `animation-duration` CSS. Pelajar dengan sensitivitas
-gerak masih melihat animasi itu. `src/components/michi/` adalah kontrak Michi
-— jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **landmark `<main>` pada halaman
+`/sign-in`** `src/routes/sign-in.tsx`. Audit 2026-12-08 setelah PR #337:
+`SkipLink` di `src/routes/__root.tsx` menggerakkan fokus dengan
+`document.querySelector('main')`, dan seluruh rute sudah punya `<main>` kecuali
+`/sign-in` — satu-satunya halaman yang bisa dibuka tanpa akun. Di sana tautan
+**Skip to content** (Tab pertama) tidak menemukan target, dan konten kartu
+login tidak berada di landmark mana pun. Kontrak Michi
+(`src/components/michi/`) tidak relevan dan tetap jangan disentuh.
 
-1. Di `src/routes/__root.tsx`, impor `MotionConfig` dari `framer-motion`, lalu
-   di `RootDocument` bungkus `children` persis:
+1. Di `src/routes/sign-in.tsx`, kartu dalam
+   `<div className="w-full max-w-sm glass-card p-8">` (anak wadah luar
+   `<div className="min-h-screen flex items-center justify-center
+   bg-background px-4">`) diubah menjadi `<main className="w-full max-w-sm
+   glass-card p-8">`, dan penutup `</div>` pasangannya menjadi `</main>`.
+   Kelas literal, wadah luar, dan urutan anak tidak berubah.
+2. Jangan mengubah label, `id`/`name` ketiga input, `type`, handler, mode
+   toggle, `Network`, banner `role="alert"`, status `role="status"`,
+   `aria-busy`/`disabled`, kedua `<Link>`, copy, atau `focus-visible` mana pun.
+   Jangan menambah `id`, `tabIndex`, `aria-*`, state, query/RPC, migrasi, atau
+   dependensi baru.
 
-   ```tsx
-   <ThemeProvider>
-     <MotionConfig reducedMotion="user">{children}</MotionConfig>
-   </ThemeProvider>
-   ```
-
-   Jangan mengubah `SkipLink`, `RouteAnnouncer`, `Scripts`, `NO_FLASH_SCRIPT`,
-   atribut `<html>`/`<body>`, `RootComponent`, atau urutan elemen lain.
-2. Jangan menyentuh satu komponen `motion.*` pun dan jangan menambah
-   `useReducedMotion`, state, provider, atau dependensi baru:
-   `reducedMotion="user"` membuat framer-motion mengikuti preferensi OS
-   pengguna secara global.
-
-Setelah: `MotionConfig` 2 (impor + pemakaian), `reducedMotion="user"` 1,
-`framer-motion` 1, `<ThemeProvider>` tetap 1; tidak ada perubahan di
-`src/components/michi/` atau komponen `motion.*`.
+Setelah: `<main` 1, `</main>` 1, `<div` 7, `</div>` 7, `glass-card` 1,
+`focus-visible` 8, `<button` 2, `type="submit"` 1, `type="button"` 1,
+`aria-busy` 1, `aria-live` 1, `role=` 2, `disabled=` 1,
+`className="sr-only"` 1, `<Link` 2, `<input` 3.
 
 Rancangan:
 
-1. Bungkus `children` dengan `MotionConfig`.
-2. **Test baru** `tests/reduced-motion-motion-config.test.ts` (penjaga statis:
-   impor `MotionConfig` dari `framer-motion`, tag
-   `<MotionConfig reducedMotion="user">` membungkus `{children}` tepat sekali
-   di dalam `<ThemeProvider>` dan di dalam `<body>`, `SkipLink`/
-   `RouteAnnouncer`/`Scripts`/`NO_FLASH_SCRIPT` serta `RootComponent` utuh,
-   tidak ada `useReducedMotion`/state/provider/dependensi baru, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa media query); penjaga
-   baris smoke 2758 tetap.
+1. Ganti kartu login menjadi `<main>`.
+2. **Test baru** `tests/sign-in-main-landmark.test.ts` (penjaga statis: tepat
+   satu `<main>`/`</main>` dengan kelas persis, berada langsung di dalam wadah
+   luar yang tetap `<div>`, memuat `h1`/form/ketiga label+input/tombol
+   submit+toggle/dua tautan/banner galat/status `sr-only`; `SkipLink` masih
+   menargetkan `main` dan dirender sekali di `__root.tsx`; hitungan berkas;
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/auth-button-focus.test.ts` dan
+   `tests/sign-in-pending-status.test.ts` tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke memeriksa Skip to content di `/gaps`,
+   bukan `/sign-in`); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
