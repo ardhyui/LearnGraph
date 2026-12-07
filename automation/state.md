@@ -1,69 +1,67 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-07 (fokus keyboard dua tautan teks terakhir selesai
-lewat PR #327; berikutnya: menyembunyikan enam ikon status dekoratif yang belum
-`aria-hidden` di `/profile` dan `/data-entry`)
+Terakhir diperbarui: 2026-12-07 (enam ikon status terakhir `/profile` dan
+`/data-entry` selesai disembunyikan lewat PR #329; berikutnya: menghormati
+`prefers-reduced-motion` untuk animasi CSS)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **sembunyikan enam ikon dekoratif yang
-belum `aria-hidden`** — lima ikon status kartu kuis `/profile`
-(`src/routes/profile.tsx`) dan satu chevron konektor formulir prerequisite
-`/data-entry` (`src/routes/data-entry.tsx`). Audit 2026-12-07 atas seluruh
-pemakaian ikon lucide di `src/**/*.tsx` menemukan hanya enam literal ini yang
-belum `aria-hidden` dan memang dekoratif: kelimanya sudah didampingi teks
-status `sr-only` (`Completed`/`Not started`/`All questions answered`), dan
-chevron `/data-entry` didampingi teks terlihat `leads to`, sehingga pembaca
-layar saat ini membacakan nama ikon ("check-circle", "circle",
-"chevron-down") dua kali.
+Poles aksesibilitas terlihat pelajar: **hormati `prefers-reduced-motion` untuk
+animasi CSS** di `src/styles.css`. Audit 2026-12-07 menemukan berkas itu belum
+punya satu pun media query `prefers-reduced-motion`, padahal aplikasi memakai
+banyak animasi CSS dekoratif — spinner `animate-spin` di `Loader2`/`RefreshCw`
+di banyak halaman, chevron `animate-bounce` konektor `/data-entry` (~1521), titik
+`animate-pulse` status, dan kelas `scroll-smooth`. Pelajar dengan sensitivitas
+gerak (vestibular) tidak punya cara mematikan animasi itu. Animasi JS
+`framer-motion` di luar lingkup tugas ini (butuh `useReducedMotion` per
+komponen); jangan menyentuhnya.
 
-1. `profile.tsx` kartu kuis cepat (~1352):
-   `<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />`
-2. `profile.tsx` kartu kuis cepat (~1354):
-   `<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />`
-3. `profile.tsx` baris batch (~1517):
-   `<CheckCircle className="w-5 h-5 text-emerald-500" />`
-4. `profile.tsx` baris batch (~1519):
-   `<CheckCircle className="w-5 h-5 text-amber-500" />`
-5. `profile.tsx` baris batch (~1521):
-   `<Circle className="w-5 h-5 text-muted-foreground" />`
-6. `data-entry.tsx` konektor formulir prerequisite (~1521):
-   `<ChevronDown className="w-6 h-6 animate-bounce" />`
+1. Tambahkan satu blok **di akhir** `src/styles.css`, sesudah blok
+   `@media (max-width: 639.98px)` tabel `.stack-table` dan di luar
+   `@layer utilities`, persis:
 
-Aturan:
+   ```css
+   /*
+    * Pelajar dengan sensitivitas gerak: hentikan animasi/transisi CSS
+    * dekoratif tanpa menyembunyikan indikator status. Animasi JS
+    * (framer-motion) diatur terpisah per komponen.
+    */
+   @media (prefers-reduced-motion: reduce) {
+     *,
+     ::before,
+     ::after {
+       animation-duration: 0.01ms !important;
+       animation-iteration-count: 1 !important;
+       transition-duration: 0.01ms !important;
+       scroll-behavior: auto !important;
+     }
+   }
+   ```
 
-1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum `/>`
-   pada keenam tag (tanpa menghapus/mengubah `className`, ukuran, atau nama
-   komponen).
-2. Jangan ubah teks `sr-only`/`leads to`, kondisional status, handler, kelas,
-   `aria-expanded`, `role`, tombol, atau copy lain; jangan menambah
-   `aria-label`/`role`/`tabIndex`/state/query/RPC/migrasi/dependensi baru.
-3. Jangan sentuh kontrak Michi `src/components/michi/`.
+2. Jangan mengubah satu baris CSS lain — blok `.stack-table`, kelas
+   `scroll-smooth`, `@theme`, `@custom-variant`, seluruh aturan `@layer`,
+   dan komentar yang ada tetap persis. Jangan menyentuh `src/**/*.tsx`,
+   khususnya `src/components/michi/`.
 
-Setelah: `profile.tsx` `aria-hidden` 30→35 (35 baris), inventaris 32 ikon
-lucide dengan 35 atribut tersembunyi dan 0 masih terlihat; `data-entry.tsx`
-`aria-hidden` 31→32 (32 baris), inventaris 32 ikon dengan 32 tersembunyi dan 0
-masih terlihat.
+Setelah: `prefers-reduced-motion` 1, `animation-duration` 1,
+`animation-iteration-count` 1, `transition-duration` 1, `scroll-behavior: auto`
+1; blok media query berada sesudah `@media (max-width: 639.98px)` dan tidak di
+dalam `@layer`.
 
 Rancangan:
 
-1. Ubah keenam ikon.
-2. **Test baru** `tests/status-icon-aria-hidden.test.ts` (penjaga statis: enam
-   tag persis memuat `aria-hidden="true"` sebagai atribut terakhir dan
-   masing-masing sekali, versi tanpa atribut hilang, teks `sr-only`/`leads to`
-   dan kondisional status tetap, ikon lain di kedua berkas tidak berubah,
-   hitungan `aria-hidden`/inventaris, serta tanpa
+1. Tambahkan blok media query.
+2. **Test baru** `tests/reduced-motion.test.ts` (penjaga statis: blok persis
+   ada tepat sekali, berada sesudah penutup blok `.stack-table` dan di luar
+   `@layer`, ketiga selector `*`/`::before`/`::after` dan keempat deklarasi
+   persis, `!important` pada ketiga deklarasi animasi/transisi, komentar
+   rationale menyebut `prefers-reduced-motion`, tidak ada media query
+   `prefers-reduced-motion` lain di berkas, seluruh penanda `.stack-table`
+   dan `scroll-smooth` lama tidak berubah, serta tanpa perubahan
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. `tests/profile-icon-aria-hidden.test.ts` dipindahkan kelima tag status dari
-   `STATUS_ICONS`/masih-terlihat ke daftar tersembunyi, hitungan `aria-hidden`
-   30→35, inventaris tersembunyi 30→35 dan terlihat 5→0, plus komentar
-   rationale (sejak 2026-12-04 status sudah diumumkan lewat `sr-only`).
-4. `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts` memindahkan chevron
-   dari `LEFT_VISIBLE` ke daftar tersembunyi, inventaris 31→32 tersembunyi dan
-   1→0 terlihat, hitungan `aria-hidden` 31→32, plus komentar rationale.
-5. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga baris
-   smoke 2758 tetap.
-6. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa media query); penjaga
+   baris smoke 2758 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
@@ -208,12 +206,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       intro, kedua ikon toggle Form/JSON, `Brain` heading psikometrik) lewat
       PR #269, dan penutupnya `aria-expanded` header akordeon kategori
       psikometrik + dua chevronnya `ChevronDown`/`ChevronRight` ~1086/~1088
-      lewat PR #270 — sisa satu belum tersembunyi:
-      `ChevronDown w-6 h-6 animate-bounce` ~1510 (konektor "leads to"
-      antar field prerequisite, di atas teks "leads to" — dekoratif,
-      tetapi sengaja dibiarkan terlihat dan dikunci "may not gain the
-      attribute" oleh lima test `data-entry-*`, jadi jangan disembunyikan
-      tanpa keputusan eksplisit; akordeon serupa `admin/psychometrics.tsx`
+      lewat PR #270 — sisa satu kini selesai lewat PR 2026-12-07:
+      `ChevronDown w-6 h-6 animate-bounce` ~1521 (konektor "leads to"
+      antar field prerequisite, di atas teks "leads to") disembunyikan
+      setelah audit menyetujui teks terlihat sebagai penggantinya;
+      akordeon serupa `admin/psychometrics.tsx`
       ~574–582 selesai lewat PR #272 — `aria-expanded` + dua chevron
       tersembunyi — dan 11 ikon dekoratif lain berkas itu selesai lewat
       PR #273, lalu dua `<X>` tombol tutup banner diberi `aria-label` +
@@ -239,9 +236,9 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       (PR #282–#283).
      Kandidat terpisah (perubahan perilaku, butuh teks bukan
      `aria-hidden`): lima ikon status kartu/baris `profile.tsx`
-     (~1352/~1354/~1517/~1519/~1521) selesai lewat PR #285 (masing-
-     masing kini didampingi `<span className="sr-only">`; ikonnya tetap
-     terlihat sebagai penanda visual). Satu `progress.tsx`
+     (~1352/~1354/~1517/~1519/~1521) diberi `<span className="sr-only">`
+     lewat PR #285, lalu ikonnya sendiri disembunyikan lewat PR 2026-12-07
+     karena status sudah diumumkan teks itu. Satu `progress.tsx`
      (`BarChart3` ~135) berada di dalam pembungkus gradien yang sudah
      `aria-hidden` — tidak perlu diubah. Jangan mengulang
      `/recommendations` dan `/gaps` (ikon literalnya sudah seluruhnya
@@ -372,6 +369,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-07: PR #329 — **Enam ikon status dekoratif terakhir `/profile` dan
+  `/data-entry` disembunyikan dari pembaca layar** — lima penanda status kartu
+  kuis cepat/baris batch `src/routes/profile.tsx` (`CheckCircle`/`Circle` di
+  samping `sr-only` **Completed**/**Not started**/**All questions answered**)
+  dan `ChevronDown` konektor "leads to" `src/routes/data-entry.tsx` kini
+  memuat `aria-hidden="true"` sebagai atribut terakhir, jadi pembaca layar
+  mendengar status sekali, bukan nama ikon lucide di atasnya — tanpa
+  mengubah kelas, animasi, teks, kondisional, handler, `role`, `aria-label`,
+  tombol, atau copy. Hitungan: `profile.tsx` `aria-hidden` 35 (32 literal + 3
+  template `<Icon>`) dan 0 ikon literal terlihat; `data-entry.tsx`
+  `aria-hidden` 32 dan 0 terlihat. Test baru `tests/status-icon-aria-hidden.test.ts`;
+  `tests/profile-icon-aria-hidden.test.ts` dan
+  `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts` menyesuaikan daftar
+  tersembunyi serta hitungan; empat penjaga inventaris `/data-entry` lain
+  (`data-entry-psychometric-accordion-a11y`,
+  `data-entry-section-heading-icon-aria-hidden`,
+  `data-entry-summary-card-icon-aria-hidden`,
+  `data-entry-top-icon-aria-hidden`) dan
+  `tests/profile-assessment-status-sr-only.test.ts` ikut menyesuaikan daftar
+  `LEFT_VISIBLE`/`STATUS_ICONS` dan hitungan, sedangkan
+  `tests/profile-motion-button-focus.test.ts` hanya hitungan `aria-hidden`
+  30→35. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge.
 
 - 2026-12-07: PR #327 — **Fokus keyboard pada dua tautan teks terakhir yang
   belum punya `:focus-visible`** — tautan **Open the lesson page**

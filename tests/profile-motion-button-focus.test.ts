@@ -170,7 +170,7 @@ describe('/profile motion buttons: behaviour and copy stay locked', () => {
     assert.equal(count(page, /type="button"/g), 23, '20 old plus the three motion buttons');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
     assert.equal(count(page, /aria-busy=/g), 6, 'the existing busy markers stay');
-    assert.equal(count(page, /aria-hidden/g), 30, 'nineteen old plus the eleven icons hidden this cycle');
+    assert.equal(count(page, /aria-hidden/g), 35, 'thirty old plus the five status icons hidden by the later audit');
     assert.equal(count(page, /aria-pressed/g), 7, 'the existing pressed states stay');
   });
 

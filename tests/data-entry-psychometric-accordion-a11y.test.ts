@@ -62,13 +62,11 @@ const PAGE_ICONS =
   /<(AlertCircle|ArrowRight|BarChart3|BookOpen|Brain|Check|ChevronDown|ChevronRight|Code|Database|FileText|GitBranch|Icon|Info|Network|Plus|Sparkles|Users)\b[^>]*\/>/g;
 
 /**
- * The icon that is still visible to screen readers on purpose — the
- * bouncing `ChevronDown` is the "leads to" connector between the
- * prerequisite form fields; it may not gain the attribute.
+ * No icon is left visible to screen readers: the bouncing `ChevronDown`
+ * "leads to" connector is hidden by the 2026-12-07 audit because the
+ * visible text next to it already carries its meaning.
  */
-const LEFT_VISIBLE: Array<[string, number]> = [
-  ['<ChevronDown className="w-6 h-6 animate-bounce" />', 1],
-];
+const LEFT_VISIBLE: Array<[string, number]> = [];
 
 /** The whole `<button>...</button>` element around a unique anchor. */
 const buttonAt = (anchor: string) => {
@@ -222,8 +220,8 @@ describe('/data-entry: the icon inventory after the change', () => {
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 31, 'the twenty-nine old plus the two new chevrons are hidden');
-    assert.equal(visible.length, 1, 'only the bouncing connector chevron stays visible');
+    assert.equal(hidden.length, 32, 'all thirty-two icon usages are hidden');
+    assert.equal(visible.length, 0, 'no icon is left visible to screen readers');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
@@ -233,14 +231,15 @@ describe('/data-entry: the icon inventory after the change', () => {
     for (const [tag, times] of LEFT_VISIBLE) {
       assert.equal(page.split(tag).length - 1, times, `${tag} stays visible ${times} time(s)`);
     }
+    assert.equal(LEFT_VISIBLE.length, 0, 'the bouncing connector chevron is no longer left visible');
   });
 });
 
 describe('/data-entry: the page around the accordion stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 31, 'the twenty-nine old plus the two new attributes');
+    assert.equal(count(page, /aria-hidden/g), 32, 'all thirty-two icon usages carry the attribute');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 31, 'thirty-one lines carry the attribute');
+    assert.equal(ariaHiddenLines, 32, 'thirty-two lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /aria-controls/g), 1, 'the tablist aria-controls stays the only one');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
