@@ -252,7 +252,7 @@ describe('/data-entry: the page around the accordion stays locked', () => {
     assert.equal(count(page, /<motion\.button/g), 5, 'no motion button is added');
     assert.equal(count(page, /type="button"/g), 11, 'the plain-button types stay');
     assert.equal(count(page, /type="submit"/g), 4, 'the four submit buttons stay submits');
-    assert.equal(count(page, /focus-visible/g), 30, 'the focus pairs of the ten buttons and five motion buttons stay');
+    assert.equal(count(page, /focus-visible/g), 32, 'the focus pairs of the ten buttons, five motion buttons and graph link stay');
   });
 
   it('leaves the admin psychometrics accordion on its own wiring', () => {
