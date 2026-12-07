@@ -110,7 +110,7 @@ describe('data-entry Strength group: page-wide counts stay locked', () => {
     assert.equal(count(page, /name="strength"/g), 1, 'still one strength group');
     assert.equal(count(page, /htmlFor=/g), 27, 'the 26 static pairs plus the templated pair');
     assert.equal(count(page, /\bid=/g), 33, 'no id added');
-    assert.equal(count(page, /focus-visible/g), 30, 'no focus style added');
+    assert.equal(count(page, /focus-visible/g), 32, 'only the existing focus styles plus the graph link pair');
     assert.equal(count(page, /<button/g), 10, 'no button added');
     assert.equal(count(page, /type="button"/g), 11, 'no button type added');
   });
