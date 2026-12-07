@@ -1,69 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-07 (fokus keyboard dua tautan teks terakhir selesai
-lewat PR #327; berikutnya: menyembunyikan enam ikon status dekoratif yang belum
-`aria-hidden` di `/profile` dan `/data-entry`)
+Terakhir diperbarui: 2026-12-07 (enam ikon status dekoratif `/profile` dan
+`/data-entry` selesai lewat PR #328; berikutnya: nama aksesibel tiga diagram
+SVG `/edu-psychology`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **sembunyikan enam ikon dekoratif yang
-belum `aria-hidden`** — lima ikon status kartu kuis `/profile`
-(`src/routes/profile.tsx`) dan satu chevron konektor formulir prerequisite
-`/data-entry` (`src/routes/data-entry.tsx`). Audit 2026-12-07 atas seluruh
-pemakaian ikon lucide di `src/**/*.tsx` menemukan hanya enam literal ini yang
-belum `aria-hidden` dan memang dekoratif: kelimanya sudah didampingi teks
-status `sr-only` (`Completed`/`Not started`/`All questions answered`), dan
-chevron `/data-entry` didampingi teks terlihat `leads to`, sehingga pembaca
-layar saat ini membacakan nama ikon ("check-circle", "circle",
-"chevron-down") dua kali.
+Poles aksesibilitas terlihat pelajar: **nama aksesibel tiga diagram SVG
+`/edu-psychology`** — `ZPDDiagram`, `ForgettingCurve`, dan visualisasi graph
+prasyarat di `src/routes/edu-psychology.tsx` (~28, ~136, ~816). Audit
+2026-12-07 (setelah PR #328): ketiga `<svg viewBox=... className=...>` belum
+punya `role="img"`/`aria-label`, sedangkan diagram serupa di `/gaps`
+(`src/routes/gaps.tsx` ~903) sudah memakai `role="img"` + `aria-label`,
+sehingga pembaca layar tidak mendapat ringkasan makna ketiga diagram itu.
 
-1. `profile.tsx` kartu kuis cepat (~1352):
-   `<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />`
-2. `profile.tsx` kartu kuis cepat (~1354):
-   `<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />`
-3. `profile.tsx` baris batch (~1517):
-   `<CheckCircle className="w-5 h-5 text-emerald-500" />`
-4. `profile.tsx` baris batch (~1519):
-   `<CheckCircle className="w-5 h-5 text-amber-500" />`
-5. `profile.tsx` baris batch (~1521):
-   `<Circle className="w-5 h-5 text-muted-foreground" />`
-6. `data-entry.tsx` konektor formulir prerequisite (~1521):
-   `<ChevronDown className="w-6 h-6 animate-bounce" />`
+1. `ZPDDiagram` (~28):
+   `<svg viewBox="0 0 400 400" className="w-full h-auto">`
+2. `ForgettingCurve` (~136):
+   `<svg viewBox="0 0 500 250" className="w-full h-auto">`
+3. Visualisasi graph prasyarat (~816):
+   `<svg viewBox="0 0 300 250" className="w-full max-w-sm">`
 
 Aturan:
 
-1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum `/>`
-   pada keenam tag (tanpa menghapus/mengubah `className`, ukuran, atau nama
-   komponen).
-2. Jangan ubah teks `sr-only`/`leads to`, kondisional status, handler, kelas,
-   `aria-expanded`, `role`, tombol, atau copy lain; jangan menambah
-   `aria-label`/`role`/`tabIndex`/state/query/RPC/migrasi/dependensi baru.
-3. Jangan sentuh kontrak Michi `src/components/michi/`.
+1. Sesudah `className` dan sebelum `>`, tambahkan persis
+   `role="img" aria-label="..."` (urutan sama dengan `/gaps`); jangan
+   menghapus/mengubah `viewBox`, `className`, isi `<text>`/`<circle>`/
+   `<path>`/`<line>`/`<defs>`, atau atribut lain.
+2. Label persis:
+   - ZPD: `"Zone of Proximal Development diagram: a 'Too Hard' outer ring, a 'Mastered' inner circle, and the optimal learning zone between them."`
+   - Forgetting curve: `"Retention over time: without review, recall drops quickly; spaced review sessions keep it high."`
+   - Graph: `"Concept graph: Arithmetic and Variables are prerequisites for Algebra; Numbers is a prerequisite for both."`
+3. Jangan ubah komponen, urutan seksi, tombol akordeon, `aria-expanded`/
+   `aria-controls`, ikon `aria-hidden`, copy, handler, state, atau kelas lain;
+   jangan menambah `tabIndex`, live region, query/RPC/migrasi/dependensi baru.
+4. Jangan sentuh kontrak Michi `src/components/michi/`.
 
-Setelah: `profile.tsx` `aria-hidden` 30→35 (35 baris), inventaris 32 ikon
-lucide dengan 35 atribut tersembunyi dan 0 masih terlihat; `data-entry.tsx`
-`aria-hidden` 31→32 (32 baris), inventaris 32 ikon dengan 32 tersembunyi dan 0
-masih terlihat.
+Setelah: `edu-psychology.tsx` `role="img"` 0→3, `aria-label=` 0→3, `<svg` 3;
+`gaps.tsx` tidak berubah (`role="img"` 1, `aria-label=` 4).
 
 Rancangan:
 
-1. Ubah keenam ikon.
-2. **Test baru** `tests/status-icon-aria-hidden.test.ts` (penjaga statis: enam
-   tag persis memuat `aria-hidden="true"` sebagai atribut terakhir dan
-   masing-masing sekali, versi tanpa atribut hilang, teks `sr-only`/`leads to`
-   dan kondisional status tetap, ikon lain di kedua berkas tidak berubah,
-   hitungan `aria-hidden`/inventaris, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. `tests/profile-icon-aria-hidden.test.ts` dipindahkan kelima tag status dari
-   `STATUS_ICONS`/masih-terlihat ke daftar tersembunyi, hitungan `aria-hidden`
-   30→35, inventaris tersembunyi 30→35 dan terlihat 5→0, plus komentar
-   rationale (sejak 2026-12-04 status sudah diumumkan lewat `sr-only`).
-4. `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts` memindahkan chevron
-   dari `LEFT_VISIBLE` ke daftar tersembunyi, inventaris 31→32 tersembunyi dan
-   1→0 terlihat, hitungan `aria-hidden` 31→32, plus komentar rationale.
-5. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga baris
-   smoke 2758 tetap.
-6. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+1. Ubah ketiga tag SVG.
+2. **Test baru** `tests/edu-psychology-svg-labels.test.ts` (penjaga statis:
+   ketiga tag persis memuat `role="img"` + label masing-masing sekali dan
+   berurutan setelah `className`, label unik dan deskriptif, isi diagram
+   (teks ZPD/Retention/Review session/Algebra/Arithmetic/Variables/Numbers)
+   tetap, ketiga seksi/akordeon tetap, hitungan `role`/`aria-label`/`<svg`,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+3. Empat penjaga lama menyesuaikan hitungan: `tests/edu-psychology-a11y.test.ts`
+   `role=` 0→3; `tests/edu-psychology-button-focus.test.ts` `role=` 0→3 dan
+   `aria-label=` 0→3; `tests/edu-psychology-icon-aria-hidden.test.ts` `role=`
+   0→3 dan `aria-label=` 0→3; `tests/edu-psychology-gaps-link-focus.test.ts`
+   `aria-label=` 0→3. Jangan melonggarkan penjaga lain.
+4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut SVG); penjaga
+   baris smoke 2758 tetap.
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
@@ -208,12 +200,11 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
       intro, kedua ikon toggle Form/JSON, `Brain` heading psikometrik) lewat
       PR #269, dan penutupnya `aria-expanded` header akordeon kategori
       psikometrik + dua chevronnya `ChevronDown`/`ChevronRight` ~1086/~1088
-      lewat PR #270 — sisa satu belum tersembunyi:
+      lewat PR #270, lalu chevron terakhir
       `ChevronDown w-6 h-6 animate-bounce` ~1510 (konektor "leads to"
-      antar field prerequisite, di atas teks "leads to" — dekoratif,
-      tetapi sengaja dibiarkan terlihat dan dikunci "may not gain the
-      attribute" oleh lima test `data-entry-*`, jadi jangan disembunyikan
-      tanpa keputusan eksplisit; akordeon serupa `admin/psychometrics.tsx`
+      antar field prerequisite, di atas teks "leads to") disembunyikan
+      lewat PR #328 — audit ikon `data-entry` tertutup 32/32; akordeon
+      serupa `admin/psychometrics.tsx`
       ~574–582 selesai lewat PR #272 — `aria-expanded` + dua chevron
       tersembunyi — dan 11 ikon dekoratif lain berkas itu selesai lewat
       PR #273, lalu dua `<X>` tombol tutup banner diberi `aria-label` +
@@ -372,6 +363,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-07: PR #328 — **Enam ikon status dekoratif terakhir disembunyikan
+  dari pembaca layar** — lima penanda status kartu kuis cepat dan baris batch
+  `/profile` (`src/routes/profile.tsx` ~1352/~1354/~1517/~1519/~1521) serta
+  chevron konektor formulir prerequisite `/data-entry`
+  (`src/routes/data-entry.tsx` ~1521) kini memuat `aria-hidden="true"` sebagai
+  atribut terakhir sebelum `/>`, karena masing-masing sudah didampingi teks
+  `sr-only` **Completed**/**Not started**/**All questions answered** atau
+  label terlihat **leads to** sehingga pembaca layar tidak lagi membacakan
+  nama ikon dua kali. `className`, ukuran, komponen, teks, kondisional status,
+  handler, tombol, dan copy lain tidak berubah; tanpa `aria-label`/`role`/
+  `tabIndex`/state/query/RPC/migrasi/dependensi baru; kontrak Michi tidak
+  disentuh. Hitungan: `profile.tsx` `aria-hidden` 30→35 (35 baris), inventaris
+  32 ikon literal + tiga `<Icon>` template semuanya tersembunyi (0 terlihat);
+  `data-entry.tsx` `aria-hidden` 31→32 (32 baris), inventaris 32 ikon
+  semuanya tersembunyi (0 terlihat). Test baru
+  `tests/status-icon-aria-hidden.test.ts`; `tests/profile-icon-aria-hidden.test.ts`
+  dan `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts` memindahkan
+  kelima ikon status/chevron ke daftar tersembunyi dan menyesuaikan hitungan.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR` di `$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9991
+  CI_PREVIEW_PORT=9993`).
 
 - 2026-12-07: PR #327 — **Fokus keyboard pada dua tautan teks terakhir yang
   belum punya `:focus-visible`** — tautan **Open the lesson page**
