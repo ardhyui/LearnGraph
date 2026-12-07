@@ -191,7 +191,7 @@ describe('Lesson Content: the form and item list stay locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 6, 'two in the field constant plus the two focus pairs');
+    assert.equal(count(page, /focus-visible/g), 8, 'two in the field constant, two focus pairs and the lesson page link');
     assert.equal(count(page, /<button/g), 5, 'toolbar, submit, Cancel, Edit and Delete');
     assert.equal(count(page, /type="button"/g), 4, 'every non-submit button declares its type');
     assert.equal(count(page, /type="submit"/g), 1, 'Save item stays the only submit');

@@ -227,7 +227,7 @@ function ContentPage() {
               <Link
                 to="/learn/$conceptId"
                 params={{ conceptId: concept.conceptId }}
-                className="text-sm font-medium text-primary hover:underline"
+                className="text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
               >
                 Open the lesson page
               </Link>
