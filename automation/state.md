@@ -1,50 +1,69 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-07 (dua sel identitas tabel admin Knowledge States
-menjadi nama baris lewat PR #325; berikutnya: fokus keyboard pada dua tautan
-teks terakhir yang belum punya `:focus-visible` di `admin/content.tsx` dan
-`data-entry.tsx`)
+Terakhir diperbarui: 2026-12-07 (fokus keyboard dua tautan teks terakhir selesai
+lewat PR #327; berikutnya: menyembunyikan enam ikon status dekoratif yang belum
+`aria-hidden` di `/profile` dan `/data-entry`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard pada dua tautan teks
-terakhir yang belum punya `:focus-visible`** — tautan **Open the lesson page**
-di `src/routes/admin/content.tsx` (~227) dan tautan **View in Graph** di
-`src/routes/data-entry.tsx` (~684). Audit 2026-12-07 (setelah PR #321) atas
-seluruh `<Link>` di `src/**/*.tsx`: semua tautan lain sudah memakai pasangan
-`focus-visible:outline-2 focus-visible:outline-primary` atau kelas `btn`
-(`src/styles.css` memberi `focus:ring`), sehingga kedua tautan teks ini
-satu-satunya yang kehilangan indikator fokus saat ditekan Tab.
+Poles aksesibilitas terlihat pelajar: **sembunyikan enam ikon dekoratif yang
+belum `aria-hidden`** — lima ikon status kartu kuis `/profile`
+(`src/routes/profile.tsx`) dan satu chevron konektor formulir prerequisite
+`/data-entry` (`src/routes/data-entry.tsx`). Audit 2026-12-07 atas seluruh
+pemakaian ikon lucide di `src/**/*.tsx` menemukan hanya enam literal ini yang
+belum `aria-hidden` dan memang dekoratif: kelimanya sudah didampingi teks
+status `sr-only` (`Completed`/`Not started`/`All questions answered`), dan
+chevron `/data-entry` didampingi teks terlihat `leads to`, sehingga pembaca
+layar saat ini membacakan nama ikon ("check-circle", "circle",
+"chevron-down") dua kali.
 
-1. **Open the lesson page** (`admin/content.tsx`, ~227):
-   `<Link to="/learn/$conceptId" params={{ conceptId: concept.conceptId }}
-   className="text-sm font-medium text-primary hover:underline">` →
-   tambahkan ` focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** nilai `className` (tanpa menghapus/mengurutkan ulang kelas lama).
-2. **View in Graph** (`data-entry.tsx`, ~684): `<Link to="/graph"
-   className="text-sm text-amber-500 hover:underline">` → tambahkan pasangan
-   fokus yang sama di akhir `className`.
+1. `profile.tsx` kartu kuis cepat (~1352):
+   `<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />`
+2. `profile.tsx` kartu kuis cepat (~1354):
+   `<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />`
+3. `profile.tsx` baris batch (~1517):
+   `<CheckCircle className="w-5 h-5 text-emerald-500" />`
+4. `profile.tsx` baris batch (~1519):
+   `<CheckCircle className="w-5 h-5 text-amber-500" />`
+5. `profile.tsx` baris batch (~1521):
+   `<Circle className="w-5 h-5 text-muted-foreground" />`
+6. `data-entry.tsx` konektor formulir prerequisite (~1521):
+   `<ChevronDown className="w-6 h-6 animate-bounce" />`
 
-Aturan: jangan ubah `to`/`params`, teks, handler, `aria-*`, atau kelas lain;
-jangan menambah elemen/`tabIndex`/`role`/state/query/RPC/migrasi/dependensi
-baru. Jangan sentuh kontrak Michi `src/components/michi/`.
+Aturan:
 
-Setelah: `admin/content.tsx` `focus-visible` 6→8, `data-entry.tsx`
-`focus-visible` 30→32; jumlah `<Link` kedua berkas tidak berubah.
+1. Tambahkan `aria-hidden="true"` sebagai atribut **terakhir** sebelum `/>`
+   pada keenam tag (tanpa menghapus/mengubah `className`, ukuran, atau nama
+   komponen).
+2. Jangan ubah teks `sr-only`/`leads to`, kondisional status, handler, kelas,
+   `aria-expanded`, `role`, tombol, atau copy lain; jangan menambah
+   `aria-label`/`role`/`tabIndex`/state/query/RPC/migrasi/dependensi baru.
+3. Jangan sentuh kontrak Michi `src/components/michi/`.
+
+Setelah: `profile.tsx` `aria-hidden` 30→35 (35 baris), inventaris 32 ikon
+lucide dengan 35 atribut tersembunyi dan 0 masih terlihat; `data-entry.tsx`
+`aria-hidden` 31→32 (32 baris), inventaris 32 ikon dengan 32 tersembunyi dan 0
+masih terlihat.
 
 Rancangan:
 
-1. Ubah kedua tautan.
-2. **Test baru** `tests/remaining-link-focus.test.ts` (penjaga statis: kedua
-   tag `Link` persis memuat pasangan fokus di akhir kelas dan masing-masing
-   sekali, `to`/`params`/teks **Open the lesson page**/**View in Graph** utuh,
-   tautan lain di kedua berkas tidak berubah, hitungan `focus-visible`, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-3. Test hitungan lama `tests/admin-content-button-focus.test.ts`
-   (`focus-visible` 6→8) dan `tests/data-entry-button-focus.test.ts` (30→32)
-   hanya menyesuaikan literal bila penjaga berkas mengunci total itu.
-4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
-5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+1. Ubah keenam ikon.
+2. **Test baru** `tests/status-icon-aria-hidden.test.ts` (penjaga statis: enam
+   tag persis memuat `aria-hidden="true"` sebagai atribut terakhir dan
+   masing-masing sekali, versi tanpa atribut hilang, teks `sr-only`/`leads to`
+   dan kondisional status tetap, ikon lain di kedua berkas tidak berubah,
+   hitungan `aria-hidden`/inventaris, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+3. `tests/profile-icon-aria-hidden.test.ts` dipindahkan kelima tag status dari
+   `STATUS_ICONS`/masih-terlihat ke daftar tersembunyi, hitungan `aria-hidden`
+   30→35, inventaris tersembunyi 30→35 dan terlihat 5→0, plus komentar
+   rationale (sejak 2026-12-04 status sudah diumumkan lewat `sr-only`).
+4. `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts` memindahkan chevron
+   dari `LEFT_VISIBLE` ke daftar tersembunyi, inventaris 31→32 tersembunyi dan
+   1→0 terlihat, hitungan `aria-hidden` 31→32, plus komentar rationale.
+5. **Smoke** — tidak ada cek baru (smoke tidak memeriksa ikon); penjaga baris
+   smoke 2758 tetap.
+6. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
@@ -353,6 +372,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-07: PR #327 — **Fokus keyboard pada dua tautan teks terakhir yang
+  belum punya `:focus-visible`** — tautan **Open the lesson page**
+  `src/routes/admin/content.tsx` (~232) dan **View in Graph**
+  `src/routes/data-entry.tsx` (~684) kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-2 focus-visible:outline-primary`, jadi pengguna
+  keyboard melihat indikator fokus saat menekan Tab ke keduanya. `to`/`params`
+  (`to="/learn/$conceptId"`, `params={{ conceptId: concept.conceptId }}`,
+  `to="/graph"`), label, handler, `aria-*`, `role`, `tabIndex`, dan kelas lain
+  tetap; tanpa elemen/state/query/RPC/migrasi/dependensi baru. Hitungan:
+  `admin/content.tsx` `focus-visible` 8, `<Link` 1, `<button` 5;
+  `data-entry.tsx` `focus-visible` 32, `<Link` 1, `<button` 10. Test baru
+  `tests/remaining-link-focus.test.ts` (penjaga statis kelas persis + urutan,
+  tujuan/teks utuh, tanpa atribut baru, hitungan berkas, tanpa jalur data
+  baru); `tests/admin-content-button-focus.test.ts` dan
+  `tests/data-entry-button-focus.test.ts` hanya menyesuaikan hitungan
+  `focus-visible` 6→8 dan 30→32, empat penjaga total `/data-entry` lain
+  (`data-entry-motion-button-focus` — sekaligus `tail` kartu Prerequisites dan
+  2→4 pasangan fokus kartu itu karena tautan bersarang —
+  `data-entry-psychometric-accordion-a11y`,
+  `data-entry-psychometric-clear-scores`, `data-entry-strength-group-label`)
+  menyesuaikan 30→32, dan `data-entry-summary-card-icon-aria-hidden` hanya
+  menyesuaikan `tail` tautan. Tanpa cek smoke baru; penjaga baris smoke
+  2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci`
+  utuh hijau sebelum merge.
 
 - 2026-12-07: PR #325 — **Dua sel identitas setiap baris tabel admin
   Knowledge States menjadi nama baris** — dua ujung identitas
