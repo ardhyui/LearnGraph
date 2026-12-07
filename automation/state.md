@@ -1,72 +1,49 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-06 (dua sel identitas tabel admin Prerequisites
-menjadi nama baris lewat PR #320; berikutnya: dua sel identitas tabel admin
-Knowledge States menjadi nama baris `<th scope="row">`)
+Terakhir diperbarui: 2026-12-07 (dua sel identitas tabel admin Knowledge States
+menjadi nama baris lewat PR #325; berikutnya: fokus keyboard pada dua tautan
+teks terakhir yang belum punya `:focus-visible` di `admin/content.tsx` dan
+`data-entry.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **dua sel identitas setiap baris tabel
-`/admin/states` menjadi nama baris** `src/routes/admin/states.tsx`.
-Audit 2026-12-06 (setelah PR #320): tabel ini sudah punya caption **Knowledge
-States**, enam header kolom `scope="col"`, dan baris `filteredStates.map` dengan
-enam sel `<td role="cell">`; identitas baris adalah pasangan **Learner + Concept**
-(sel pertama tanpa `data-label`, sel kedua `data-label="Concept"`), tetapi
-keduanya masih sel data, sehingga pembaca layar yang menjelajah per sel hanya
-mendengar nama learner/konsep sebagai data (WCAG 1.3.1). Dua sel itu menjadi dua
-row header dalam satu baris (dua `scope="row"` sah dan membuat setiap sel data
-terasosiasi dengan kedua ujung identitas).
+Poles aksesibilitas terlihat admin: **fokus keyboard pada dua tautan teks
+terakhir yang belum punya `:focus-visible`** — tautan **Open the lesson page**
+di `src/routes/admin/content.tsx` (~227) dan tautan **View in Graph** di
+`src/routes/data-entry.tsx` (~684). Audit 2026-12-07 (setelah PR #321) atas
+seluruh `<Link>` di `src/**/*.tsx`: semua tautan lain sudah memakai pasangan
+`focus-visible:outline-2 focus-visible:outline-primary` atau kelas `btn`
+(`src/styles.css` memberi `focus:ring`), sehingga kedua tautan teks ini
+satu-satunya yang kehilangan indikator fokus saat ditekan Tab.
 
-1. Sel pertama (~523, tanpa `data-label`) menjadi `<th scope="row"
-   role="rowheader" className="px-6 py-4 whitespace-nowrap">` — `scope`/`role`
-   sebelum `className`; isi `div className="flex items-center gap-3"` (avatar
-   gradien + ikon `User` `aria-hidden="true"` + `<span className="font-medium
-   text-foreground">{getLearnerName(state.userId)}</span>`) tetap.
-2. Sel kedua (`data-label="Concept"`, ~531) menjadi `<th scope="row"
-   role="rowheader" data-label="Concept" className="px-6 py-4
-   whitespace-nowrap">` — `scope`/`role` sebelum `data-label`/`className`;
-   `data-label="Concept"` dan isi `<span className="text-foreground">
-   {getConceptName(state.conceptId)}</span>` tetap.
-3. Empat sel lain tetap `<td role="cell">`: Mastery (`data-label`), Bloom level
-   (`data-label`), Last accessed (`data-label`), Actions (tanpa `data-label`);
-   bar progres mastery, badge/teks Bloom, tanggal, tombol Delete beserta
-   `aria-label`/`disabled={deleting !== null}`/`aria-busy={deleting ===
-   `${state.userId}:${state.conceptId}`}`/ikon `Trash2` `aria-hidden`,
-   `motion.tr`/`key`, enam header kolom, caption, filter learner/concept, dan
-   copy tidak berubah.
-4. **Tidak perlu ubah `src/styles.css`**: aturan pasangan
-   `.stack-table > tbody > tr > th[data-label]::before` dari PR #320 sudah ada,
-   jadi label **Concept** tetap tampil di kartu ponsel; jangan ubah selector
-   `th`/`td` bertumpuk, `thead`, atau `last-child`.
+1. **Open the lesson page** (`admin/content.tsx`, ~227):
+   `<Link to="/learn/$conceptId" params={{ conceptId: concept.conceptId }}
+   className="text-sm font-medium text-primary hover:underline">` →
+   tambahkan ` focus-visible:outline-2 focus-visible:outline-primary` di
+   **akhir** nilai `className` (tanpa menghapus/mengurutkan ulang kelas lama).
+2. **View in Graph** (`data-entry.tsx`, ~684): `<Link to="/graph"
+   className="text-sm text-amber-500 hover:underline">` → tambahkan pasangan
+   fokus yang sama di akhir `className`.
 
-Aturan: tanpa `aria-label`/`aria-labelledby`/`tabIndex`/`role` baru pada
-`<table>`/`<td>`; tanpa state/handler/query/RPC/migrasi/dependensi baru.
-Setelah: `states.tsx` `<th` 8, `scope="col"` 6, `scope="row"` 2,
-`role="rowheader"` 2, `<td` 4, `role="cell"` 4, `data-label` 4 (`th` 1 + `td`
-3); total empat berkas tabel `<th` 23, `scope="col"` 17, `scope="row"` 6,
-`role="rowheader"` 6; `styles.css` `th[data-label]::before` tetap 1.
+Aturan: jangan ubah `to`/`params`, teks, handler, `aria-*`, atau kelas lain;
+jangan menambah elemen/`tabIndex`/`role`/state/query/RPC/migrasi/dependensi
+baru. Jangan sentuh kontrak Michi `src/components/michi/`.
 
-Rancangan test:
+Setelah: `admin/content.tsx` `focus-visible` 6→8, `data-entry.tsx`
+`focus-visible` 30→32; jumlah `<Link` kedua berkas tidak berubah.
 
-1. **Test baru** `tests/admin-states-row-header.test.ts` (penjaga statis: kedua
-   sel identitas persis dengan `scope`/`role` sebelum `data-label`/`className`
-   dan masing-masing sekali di dalam `filteredStates.map`, sel pertama tanpa
-   `data-label` dan sel kedua mempertahankannya, tidak ada `role="cell"` pada
-   keduanya, empat `<td role="cell">` lain beserta label Mastery/Bloom/Last
-   accessed dan tombol Delete utuh, enam header kolom + caption tidak berubah,
-   `motion.tr`/`key`/`getLearnerName`/`getConceptName`/ikon `User`/bar progres
-   tetap, hitungan berkas, tabel lain tetap, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-2. `tests/table-header-scope.test.ts` menyesuaikan states `headers` 6→8 dan
-   `rowHeaders` 0→2; penjaga per-tag sudah menerima `scope="row"
-   role="rowheader"`.
-3. `tests/admin-learners-row-header.test.ts` menyesuaikan penjaga tabel lain
-   (States kini 2 `scope="row"`), total `scope="row"` 4→6; `styles.css` `th`
-   tetap 3. Test hitungan lain yang mengunci `<td`/`<th>`/`data-label`/
-   `role=` states hanya menyesuaikan literal bila ada (`role=` total tetap 19
-   karena `role="cell"` berganti `role="rowheader"`).
-4. **Smoke** — tidak ada cek baru (smoke tidak memeriksa `<th>`); penjaga
-   baris smoke 2758 tetap.
+Rancangan:
+
+1. Ubah kedua tautan.
+2. **Test baru** `tests/remaining-link-focus.test.ts` (penjaga statis: kedua
+   tag `Link` persis memuat pasangan fokus di akhir kelas dan masing-masing
+   sekali, `to`/`params`/teks **Open the lesson page**/**View in Graph** utuh,
+   tautan lain di kedua berkas tidak berubah, hitungan `focus-visible`, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+3. Test hitungan lama `tests/admin-content-button-focus.test.ts`
+   (`focus-visible` 6→8) dan `tests/data-entry-button-focus.test.ts` (30→32)
+   hanya menyesuaikan literal bila penjaga berkas mengunci total itu.
+4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -376,6 +353,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-07: PR #325 — **Dua sel identitas setiap baris tabel admin
+  Knowledge States menjadi nama baris** — dua ujung identitas
+  **Learner**/**Concept** di `src/routes/admin/states.tsx` kini
+  `<th scope="row" role="rowheader" …>` (Concept tetap ber-`data-label`) dengan
+  `scope`/`role` sebelum `data-label`/`className`; isi avatar/nama dan nama
+  konsep tetap. Empat sel lain tetap `<td role="cell">` (Mastery/Bloom/Last
+  accessed ber-`data-label`, Actions tanpa), tombol Delete beserta
+  `aria-label`/`disabled`/`aria-busy`/ikon, caption, enam header kolom,
+  `motion.tr`/`key`, dan copy tidak berubah. `src/styles.css` tidak diubah
+  karena aturan `th[data-label]::before` dari PR #320 sudah ada. Hitungan:
+  `<th` 8, `scope="col"` 6, `scope="row"` 2, `role="rowheader"` 2, `<td` 4,
+  `role="cell"` 4, `data-label` 4; total empat tabel `<th` 23,
+  `scope="col"` 17, `scope="row"` 6, `role="rowheader"` 6. Test baru
+  `tests/admin-states-row-header.test.ts` (penjaga statis);
+  `tests/table-header-scope.test.ts` menyesuaikan headers 6→8/rowHeaders 0→2,
+  `tests/admin-learners-row-header.test.ts` menyesuaikan tabel lain (total
+  `scope="row"` 4→6), dan `tests/admin-prerequisites-row-header.test.ts`
+  menyesuaikan total empat tabel. Tanpa cek smoke baru; penjaga baris smoke
+  2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci`
+  utuh hijau sebelum merge (`TMPDIR` di
+  `$HOME/.cache/learngraph-ci-tmp-cfe24f-20261207`; `CI_PORT=9981
+  CI_PREVIEW_PORT=9983`).
 
 - 2026-12-06: PR #320 — **Dua sel identitas setiap baris tabel admin
   Prerequisites menjadi nama baris** — dua ujung relasi
