@@ -93,16 +93,16 @@ describe('prefers-reduced-motion stylesheet guard', () => {
 
   it('selects every element and its pseudo-elements exactly as specified', () => {
     const block = css.slice(reducedIndex, reducedIndex + REDUCED_MOTION_BLOCK.length);
-    assert.equal(count(block, /^  \*,$/gm), 1, 'the universal selector is listed once');
-    assert.equal(count(block, /^  ::before,$/gm), 1, 'the ::before selector is listed once');
-    assert.equal(count(block, /^  ::after \{$/gm), 1, 'the ::after selector is listed once and opens the rule');
+    assert.equal(count(block, /^ {2}\*,$/gm), 1, 'the universal selector is listed once');
+    assert.equal(count(block, /^ {2}::before,$/gm), 1, 'the ::before selector is listed once');
+    assert.equal(count(block, /^ {2}::after \{$/gm), 1, 'the ::after selector is listed once and opens the rule');
   });
 
   it('shrinks animations and transitions with !important while keeping the status indicators visible', () => {
-    assert.equal(count(css, /^    animation-duration: 0\.01ms !important;$/gm), 1);
-    assert.equal(count(css, /^    animation-iteration-count: 1 !important;$/gm), 1);
-    assert.equal(count(css, /^    transition-duration: 0\.01ms !important;$/gm), 1);
-    assert.equal(count(css, /^    scroll-behavior: auto !important;$/gm), 1);
+    assert.equal(count(css, /^ {4}animation-duration: 0\.01ms !important;$/gm), 1);
+    assert.equal(count(css, /^ {4}animation-iteration-count: 1 !important;$/gm), 1);
+    assert.equal(count(css, /^ {4}transition-duration: 0\.01ms !important;$/gm), 1);
+    assert.equal(count(css, /^ {4}scroll-behavior: auto !important;$/gm), 1);
     // The rule must not hide anything: no display/visibility/opacity reset.
     const block = css.slice(mediaStart, mediaEnd + 1);
     assert.doesNotMatch(block, /\b(display|visibility|opacity)\s*:/, 'status indicators stay visible');
