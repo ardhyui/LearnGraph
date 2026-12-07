@@ -10,16 +10,16 @@
  * sounded exactly the same. Each icon block is now followed by a
  * `sr-only` span built from the same `isCompleted`/`allAnswered` flags
  * that drive the icons, so the announced wording cannot drift from what
- * is on screen. The five icons stay visible on purpose — they remain the
- * visual cue for sighted learners; the spans only carry the meaning to
- * assistive technology.
+ * is on screen. The five icons remain the visual cue for sighted learners
+ * and are hidden from assistive technology since the 2026-12-07 cycle, so
+ * screen readers hear only the spans.
  *
  * The page is locked statically: both spans exist exactly once with their
  * exact expressions, each sits right after its icon block and right
  * before the card/row content, the status words appear only inside the
- * spans, the five status icons keep no `aria-hidden`, the three old
- * saving announcements and the file-wide counts stay, and no new read,
- * server function, RPC or migration.
+ * spans, the five status icons carry `aria-hidden`, the three old saving
+ * announcements and the file-wide counts stay, and no new read, server
+ * function, RPC or migration.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,17 +43,16 @@ const CARD_SPAN = `<span className="sr-only">{isCompleted ? 'Completed' : 'Not s
 const BATCH_SPAN = `<span className="sr-only">{isCompleted ? 'Completed' : allAnswered ? 'All questions answered' : 'Not started'}</span>`;
 
 /**
- * The five status icons that stay visible on purpose: they are the only
- * done/not-done marker on their card or row. Since this cycle each sits
- * next to `sr-only` status text, so screen readers hear the status too
- * while the icons remain the visual cue for sighted learners.
+ * The five status icons are the visual done/not-done cue on their card or
+ * row; since they sit next to `sr-only` status text they are hidden from
+ * assistive technology (2026-12-07 cycle).
  */
 const STATUS_ICONS = [
-  '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" />',
-  '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />',
-  '<CheckCircle className="w-5 h-5 text-emerald-500" />',
-  '<CheckCircle className="w-5 h-5 text-amber-500" />',
-  '<Circle className="w-5 h-5 text-muted-foreground" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500 mt-0.5 flex-shrink-0" aria-hidden="true" />',
+  '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-emerald-500" aria-hidden="true" />',
+  '<CheckCircle className="w-5 h-5 text-amber-500" aria-hidden="true" />',
+  '<Circle className="w-5 h-5 text-muted-foreground" aria-hidden="true" />',
 ];
 
 describe('/profile assessment status: the two sr-only announcements', () => {
@@ -86,7 +85,7 @@ describe('/profile assessment status: the two sr-only announcements', () => {
 
 describe('/profile assessment status: placement next to the icons', () => {
   it('puts the quiz-card span right after the icon block, before the card content', () => {
-    const icon = '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" />';
+    const icon = '<Circle className="w-5 h-5 text-muted-foreground mt-0.5 flex-shrink-0" aria-hidden="true" />';
     const iconAt = page.indexOf(icon);
     assert.ok(iconAt > 0, 'the quiz-card status icon exists');
     const spanAt = page.indexOf(CARD_SPAN, iconAt);
@@ -104,7 +103,7 @@ describe('/profile assessment status: placement next to the icons', () => {
   });
 
   it('puts the batch-row span right after the icon block, before the row heading', () => {
-    const icon = '<Circle className="w-5 h-5 text-muted-foreground" />';
+    const icon = '<Circle className="w-5 h-5 text-muted-foreground" aria-hidden="true" />';
     const iconAt = page.indexOf(icon);
     assert.ok(iconAt > 0, 'the batch-row status icon exists');
     const spanAt = page.indexOf(BATCH_SPAN, iconAt);
@@ -134,12 +133,12 @@ describe('/profile assessment status: existing contract unchanged', () => {
     assert.ok(page.includes("{saving ? 'Saving your profile…' : ''}"), 'the profile saving text stays');
   });
 
-  it('leaves the five status icons visible without aria-hidden', () => {
+  it('hides the five status icons with aria-hidden', () => {
     for (const tag of STATUS_ICONS) {
       assert.equal(page.split(tag).length - 1, 1, `${tag} stays exactly once`);
-      assert.equal(tag.includes('aria-hidden'), false, `${tag} keeps no aria-hidden`);
+      assert.ok(tag.endsWith('aria-hidden="true" />'), 'the attribute is last before the self-closing bracket');
     }
-    assert.equal(count(page, /aria-hidden/g), 30, 'no aria-hidden is added anywhere on the page');
+    assert.equal(count(page, /aria-hidden/g), 35, 'thirty-five icon attributes are hidden');
   });
 
   it('keeps the quiz cards and batch rows themselves unchanged', () => {

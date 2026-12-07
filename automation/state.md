@@ -379,10 +379,15 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   32 ikon literal + tiga `<Icon>` template semuanya tersembunyi (0 terlihat);
   `data-entry.tsx` `aria-hidden` 31→32 (32 baris), inventaris 32 ikon
   semuanya tersembunyi (0 terlihat). Test baru
-  `tests/status-icon-aria-hidden.test.ts`; `tests/profile-icon-aria-hidden.test.ts`
-  dan `tests/data-entry-intro-toggle-icon-aria-hidden.test.ts` memindahkan
-  kelima ikon status/chevron ke daftar tersembunyi dan menyesuaikan hitungan.
-  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  `tests/status-icon-aria-hidden.test.ts`; delapan penjaga lama hanya
+  menyesuaikan hitungan/inventaris `aria-hidden` — `profile-icon-aria-hidden`
+  dan `data-entry-intro-toggle-icon-aria-hidden` memindahkan kelima ikon
+  status/chevron ke daftar tersembunyi, `profile-assessment-status-sr-only` dan
+  `profile-motion-button-focus` menyesuaikan 30→35, serta
+  `data-entry-psychometric-accordion-a11y`, `data-entry-section-heading-icon-aria-hidden`,
+  `data-entry-summary-card-icon-aria-hidden`, dan
+  `data-entry-top-icon-aria-hidden` menyesuaikan 31→32. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log
   bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
   (`TMPDIR` di `$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9991
   CI_PREVIEW_PORT=9993`).
