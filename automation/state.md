@@ -1,63 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-07 (enam ikon status terakhir `/profile` dan
-`/data-entry` selesai disembunyikan lewat PR #329; berikutnya: menghormati
-`prefers-reduced-motion` untuk animasi CSS)
+Terakhir diperbarui: 2026-12-08 (animasi CSS menghormati
+`prefers-reduced-motion` lewat PR #337; berikutnya: animasi JS `framer-motion`
+lewat `MotionConfig reducedMotion="user"` di akar aplikasi)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **hormati `prefers-reduced-motion` untuk
-animasi CSS** di `src/styles.css`. Audit 2026-12-07 menemukan berkas itu belum
-punya satu pun media query `prefers-reduced-motion`, padahal aplikasi memakai
-banyak animasi CSS dekoratif — spinner `animate-spin` di `Loader2`/`RefreshCw`
-di banyak halaman, chevron `animate-bounce` konektor `/data-entry` (~1521), titik
-`animate-pulse` status, dan kelas `scroll-smooth`. Pelajar dengan sensitivitas
-gerak (vestibular) tidak punya cara mematikan animasi itu. Animasi JS
-`framer-motion` di luar lingkup tugas ini (butuh `useReducedMotion` per
-komponen); jangan menyentuhnya.
+animasi JS `framer-motion`** dari satu titik di akar aplikasi. PR #337
+menambahkan blok CSS yang memendekkan animasi/transisi CSS, tetapi animasi
+`framer-motion` — drawer `src/components/Sidebar.tsx`, panel
+`src/components/GraphDetailPanel.tsx`, `EtherealShadow`, dan
+`motion.div`/`motion.button` di `/graph`, `/domains`, `/combined-graph`,
+`/tests`, `/profile`, `/data-entry`, `/about`, `/edu-psychology`, `/gaps`,
+`/recommendations`, `/status`, serta halaman `admin/*` — tetap berjalan karena
+digerakkan JS, bukan `animation-duration` CSS. Pelajar dengan sensitivitas
+gerak masih melihat animasi itu. `src/components/michi/` adalah kontrak Michi
+— jangan disentuh.
 
-1. Tambahkan satu blok **di akhir** `src/styles.css`, sesudah blok
-   `@media (max-width: 639.98px)` tabel `.stack-table` dan di luar
-   `@layer utilities`, persis:
+1. Di `src/routes/__root.tsx`, impor `MotionConfig` dari `framer-motion`, lalu
+   di `RootDocument` bungkus `children` persis:
 
-   ```css
-   /*
-    * Pelajar dengan sensitivitas gerak: hentikan animasi/transisi CSS
-    * dekoratif tanpa menyembunyikan indikator status. Animasi JS
-    * (framer-motion) diatur terpisah per komponen.
-    */
-   @media (prefers-reduced-motion: reduce) {
-     *,
-     ::before,
-     ::after {
-       animation-duration: 0.01ms !important;
-       animation-iteration-count: 1 !important;
-       transition-duration: 0.01ms !important;
-       scroll-behavior: auto !important;
-     }
-   }
+   ```tsx
+   <ThemeProvider>
+     <MotionConfig reducedMotion="user">{children}</MotionConfig>
+   </ThemeProvider>
    ```
 
-2. Jangan mengubah satu baris CSS lain — blok `.stack-table`, kelas
-   `scroll-smooth`, `@theme`, `@custom-variant`, seluruh aturan `@layer`,
-   dan komentar yang ada tetap persis. Jangan menyentuh `src/**/*.tsx`,
-   khususnya `src/components/michi/`.
+   Jangan mengubah `SkipLink`, `RouteAnnouncer`, `Scripts`, `NO_FLASH_SCRIPT`,
+   atribut `<html>`/`<body>`, `RootComponent`, atau urutan elemen lain.
+2. Jangan menyentuh satu komponen `motion.*` pun dan jangan menambah
+   `useReducedMotion`, state, provider, atau dependensi baru:
+   `reducedMotion="user"` membuat framer-motion mengikuti preferensi OS
+   pengguna secara global.
 
-Setelah: `prefers-reduced-motion` 1, `animation-duration` 1,
-`animation-iteration-count` 1, `transition-duration` 1, `scroll-behavior: auto`
-1; blok media query berada sesudah `@media (max-width: 639.98px)` dan tidak di
-dalam `@layer`.
+Setelah: `MotionConfig` 2 (impor + pemakaian), `reducedMotion="user"` 1,
+`framer-motion` 1, `<ThemeProvider>` tetap 1; tidak ada perubahan di
+`src/components/michi/` atau komponen `motion.*`.
 
 Rancangan:
 
-1. Tambahkan blok media query.
-2. **Test baru** `tests/reduced-motion.test.ts` (penjaga statis: blok persis
-   ada tepat sekali, berada sesudah penutup blok `.stack-table` dan di luar
-   `@layer`, ketiga selector `*`/`::before`/`::after` dan keempat deklarasi
-   persis, `!important` pada ketiga deklarasi animasi/transisi, komentar
-   rationale menyebut `prefers-reduced-motion`, tidak ada media query
-   `prefers-reduced-motion` lain di berkas, seluruh penanda `.stack-table`
-   dan `scroll-smooth` lama tidak berubah, serta tanpa perubahan
+1. Bungkus `children` dengan `MotionConfig`.
+2. **Test baru** `tests/reduced-motion-motion-config.test.ts` (penjaga statis:
+   impor `MotionConfig` dari `framer-motion`, tag
+   `<MotionConfig reducedMotion="user">` membungkus `{children}` tepat sekali
+   di dalam `<ThemeProvider>` dan di dalam `<body>`, `SkipLink`/
+   `RouteAnnouncer`/`Scripts`/`NO_FLASH_SCRIPT` serta `RootComponent` utuh,
+   tidak ada `useReducedMotion`/state/provider/dependensi baru, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa media query); penjaga
    baris smoke 2758 tetap.
@@ -369,6 +358,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-08: PR #337 — **Animasi CSS menghormati `prefers-reduced-motion`** —
+  satu blok `@media (prefers-reduced-motion: reduce)` di akhir
+  `src/styles.css`, sesudah blok `.stack-table` dan di luar seluruh `@layer`,
+  dengan selector `*`/`::before`/`::after` dan empat deklarasi
+  `animation-duration: 0.01ms !important`,
+  `animation-iteration-count: 1 !important`,
+  `transition-duration: 0.01ms !important`, dan
+  `scroll-behavior: auto !important`, didahului komentar rationale; spinner
+  `animate-spin`, chevron `animate-bounce`, `animate-pulse`, dan `scroll-smooth`
+  kini berhenti/melompat bagi pelajar yang memilih kurangi gerak di OS, tanpa
+  menyembunyikan indikator status. Blok `.stack-table`, `scroll-smooth`,
+  `@theme`, `@custom-variant`, seluruh `@layer`, komentar lama, dan
+  `src/**/*.tsx` tidak berubah. Hitungan: `prefers-reduced-motion` 1,
+  `animation-duration` 1, `animation-iteration-count` 1, `transition-duration`
+  1, `scroll-behavior: auto` 1, `!important` 4, `.stack-table` 12, `@layer ` 4.
+  Test baru `tests/reduced-motion.test.ts` (penjaga statis) adalah satu-satunya
+  test yang berubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-07: PR #329 — **Enam ikon status dekoratif terakhir `/profile` dan
   `/data-entry` disembunyikan dari pembaca layar** — lima penanda status kartu
