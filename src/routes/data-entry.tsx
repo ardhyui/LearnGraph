@@ -681,7 +681,7 @@ function DataEntryPage() {
                     </div>
                     <p className="text-muted-foreground text-sm mb-3">Dependency edges between concepts</p>
                     <div className="flex items-center justify-between">
-                      <Link to="/graph" className="text-sm text-amber-500 hover:underline">View in Graph</Link>
+                      <Link to="/graph" className="text-sm text-amber-500 hover:underline focus-visible:outline-2 focus-visible:outline-primary">View in Graph</Link>
                       <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-amber-500 group-hover:translate-x-1 transition-all" aria-hidden="true" />
                     </div>
                   </motion.button>

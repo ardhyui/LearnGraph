@@ -61,6 +61,7 @@ const CARDS: Array<{
   detail: string;
   tail: string;
   arrow: string;
+  focusCount: number;
 }> = [
   {
     name: 'Learners card',
@@ -71,6 +72,7 @@ const CARDS: Array<{
     detail: 'User profiles with psychometric assessments',
     tail: '<span className="text-2xl font-bold text-emerald-500">{learners.length}</span>',
     arrow: 'group-hover:text-emerald-500',
+    focusCount: 2,
   },
   {
     name: 'Concepts card',
@@ -81,6 +83,7 @@ const CARDS: Array<{
     detail: 'Knowledge units with Bloom taxonomy levels',
     tail: '<span className="text-2xl font-bold text-purple-500">{concepts.length}</span>',
     arrow: 'group-hover:text-purple-500',
+    focusCount: 2,
   },
   {
     name: 'Prerequisites card',
@@ -89,8 +92,9 @@ const CARDS: Array<{
     icon: '<GitBranch className="w-5 h-5 text-amber-500" aria-hidden="true" />',
     heading: 'Prerequisites',
     detail: 'Dependency edges between concepts',
-    tail: '<Link to="/graph" className="text-sm text-amber-500 hover:underline">View in Graph</Link>',
+    tail: '<Link to="/graph" className="text-sm text-amber-500 hover:underline focus-visible:outline-2 focus-visible:outline-primary">View in Graph</Link>',
     arrow: 'group-hover:text-amber-500',
+    focusCount: 4,
   },
   {
     name: 'Knowledge States card',
@@ -101,6 +105,7 @@ const CARDS: Array<{
     detail: 'Learner progress on each concept',
     tail: '<span className="text-sm text-muted-foreground">mastery & bloom</span>',
     arrow: 'group-hover:text-cyan-500',
+    focusCount: 2,
   },
 ];
 
@@ -187,14 +192,14 @@ describe('/data-entry: the four summary cards show keyboard focus and declare th
   });
 
   it('end the exact class string with the focus pair exactly once', () => {
-    for (const { name, element } of CARDS) {
+    for (const { name, element, focusCount } of CARDS) {
       assert.equal(
         element.split(`className="${CARD_CLASS}"`).length - 1,
         1,
         `${name} carries the exact card class exactly once`,
       );
       assert.ok(CARD_CLASS.endsWith(FOCUS_PAIR), `${name} ends with the focus pair`);
-      assert.equal(count(element, /focus-visible/g), 2, `${name} has both focus classes`);
+      assert.equal(count(element, /focus-visible/g), focusCount, `${name} has its focus classes (the Prerequisites link adds its own pair)`);
     }
     assert.equal(page.split(`className="${CARD_CLASS}"`).length - 1, 4, 'exactly four cards carry the class');
   });
@@ -219,7 +224,7 @@ describe('/data-entry: the four summary cards show keyboard focus and declare th
 
 describe('/data-entry: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 30, 'a focus pair on the ten buttons and five motion buttons');
+    assert.equal(count(page, /focus-visible/g), 32, 'a focus pair on the ten buttons, five motion buttons and the graph link');
     assert.equal(count(page, /<button/g), 10, 'the ten plain buttons stay');
     assert.equal(count(page, /<motion\.button/g), 5, 'the five motion buttons stay');
     assert.equal(count(page, /type="button"/g), 11, 'six plain buttons and five motion buttons');

@@ -82,7 +82,7 @@ const CARDS: Array<{
     wrapper: 'p-2.5 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 transition-colors',
     heading: 'Prerequisites',
     detail: 'Dependency edges between concepts',
-    tail: '<Link to="/graph" className="text-sm text-amber-500 hover:underline">View in Graph</Link>',
+    tail: '<Link to="/graph" className="text-sm text-amber-500 hover:underline focus-visible:outline-2 focus-visible:outline-primary">View in Graph</Link>',
     arrow:
       '<ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-amber-500 group-hover:translate-x-1 transition-all" aria-hidden="true" />',
   },
