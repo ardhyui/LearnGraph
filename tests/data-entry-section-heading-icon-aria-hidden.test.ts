@@ -15,7 +15,8 @@
  * This file locks exactly those eight additions: each tag with
  * `aria-hidden="true"` as its last attribute exactly once, the version
  * without it gone, the seventeen previously hidden usages unchanged, the
- * full icon inventory (32 usages, 31 hidden, 1 still visible on purpose),
+ * full icon inventory (32 usages, all hidden; the last visible connector
+ * chevron was hidden by a later cycle),
  * the Documentation and Form card wrappers with their `motion.div`
  * variants, the `<h2>` headings and their companion text, the Required
  * Fields blocks, the learners Form/JSON toggle, the file-wide attribute
@@ -105,13 +106,11 @@ const PAGE_ICONS =
   /<(AlertCircle|ArrowRight|BarChart3|BookOpen|Brain|Check|ChevronDown|ChevronRight|Code|Database|FileText|GitBranch|Icon|Info|Network|Plus|Sparkles|Users)\b[^>]*\/>/g;
 
 /**
- * The icons that are still visible to screen readers on purpose — only the
- * bouncing "leads to" connector chevron may not gain the attribute; the two
- * accordion chevrons were hidden by a later cycle and are locked by
- * `tests/data-entry-psychometric-accordion-a11y.test.ts`.
+ * The "leads to" connector chevron was the last icon left visible by the
+ * earlier fragments; a later cycle hid it too.
  */
-const LEFT_VISIBLE: Array<[string, number]> = [
-  ['<ChevronDown className="w-6 h-6 animate-bounce" />', 1],
+const HIDDEN_CONNECTOR: Array<[string, number]> = [
+  ['<ChevronDown className="w-6 h-6 animate-bounce" aria-hidden="true" />', 1],
 ];
 
 describe('/data-entry: the eight section-heading icons are hidden from screen readers', () => {
@@ -173,16 +172,16 @@ describe('/data-entry: the eight section-heading icons are hidden from screen re
     assert.equal(icons.length, 32, 'thirty-two icon usages are rendered');
     const hidden = icons.filter((icon) => icon.includes('aria-hidden="true"'));
     const visible = icons.filter((icon) => !icon.includes('aria-hidden="true"'));
-    assert.equal(hidden.length, 31, 'the twenty-nine old plus the two new chevrons are hidden');
-    assert.equal(visible.length, 1, 'the leftover icon stays visible');
+    assert.equal(hidden.length, 32, 'all thirty-two icon usages are hidden');
+    assert.equal(visible.length, 0, 'no icon stays visible to screen readers');
     for (const icon of HIDDEN_ICONS) {
       assert.ok(hidden.includes(icon), `${icon} counts as hidden`);
     }
   });
 
-  it('keeps the other icons visible exactly as the audit left them', () => {
-    for (const [tag, times] of LEFT_VISIBLE) {
-      assert.equal(page.split(tag).length - 1, times, `${tag} stays visible ${times} time(s)`);
+  it('keeps the connector chevron hidden exactly as the later cycle left it', () => {
+    for (const [tag, times] of HIDDEN_CONNECTOR) {
+      assert.equal(page.split(tag).length - 1, times, `${tag} stays hidden ${times} time(s)`);
     }
   });
 });
@@ -255,9 +254,9 @@ describe('/data-entry: the section cards around the icons stay locked', () => {
 
 describe('/data-entry: the page around the icons stays locked', () => {
   it('adds no new attribute, handler, button or type', () => {
-    assert.equal(count(page, /aria-hidden/g), 31, 'the seventeen old, the eight heading, the four intro/toggle and the two chevron attributes');
+    assert.equal(count(page, /aria-hidden/g), 32, 'all thirty-two icon attributes');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
-    assert.equal(ariaHiddenLines, 31, 'thirty-one lines carry the attribute');
+    assert.equal(ariaHiddenLines, 32, 'thirty-two lines carry the attribute');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');
