@@ -83,9 +83,9 @@ describe('/admin/psychometrics: the category accordion announces its state', () 
     assert.ok(classAt > expandedAt, 'aria-expanded sits before the class');
     assert.match(CATEGORY, /^<button\s+type="button"/, 'the header still starts with its type');
     assert.equal(
-      CATEGORY.includes('aria-controls'),
-      false,
-      'no aria-controls is added to the header (the panel has no id yet)',
+      CATEGORY.includes('aria-controls={expandedCategories.has(category) ? `psychometrics-category-${index}` : undefined}'),
+      true,
+      'the header points at its panel while it is expanded',
     );
     assert.equal(count(page, /aria-expanded/g), 1, 'the file declares aria-expanded exactly once');
   });
@@ -183,7 +183,7 @@ describe('/admin/psychometrics: the page around the accordion stays locked', () 
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
-    assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
+    assert.equal(count(page, /aria-controls/g), 1, 'the category header controls its panel');
     assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
