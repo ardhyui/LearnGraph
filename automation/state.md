@@ -1,7 +1,7 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-08 (tiga tombol disclosure kini menunjuk
-panelnya lewat `aria-controls` selesai lewat PR #XXX; berikutnya: dua akordeon
+panelnya lewat `aria-controls` selesai lewat PR #346; berikutnya: dua akordeon
 yang sudah `aria-expanded` belum menunjuk panelnya karena panelnya belum
 ber-`id`)
 
@@ -11,7 +11,7 @@ Poles aksesibilitas terlihat pelajar/admin: **dua tombol akordeon yang sudah
 memakai `aria-expanded` belum menunjuk panel yang dikontrol** lewat
 `aria-controls` — akordeon kategori skor `src/routes/admin/psychometrics.tsx`
 dan akordeon kategori psikometrik `src/routes/data-entry.tsx`. Audit
-2026-12-08 (setelah PR #XXX): keduanya membuka/menutup panel di halaman yang
+2026-12-08 (setelah PR #346): keduanya membuka/menutup panel di halaman yang
 sama dan sudah mengumumkan status terbuka/tertutup, tetapi panel isinya belum
 ber-`id`, jadi pembaca layar tidak tahu elemen mana yang muncul; pola
 `aria-expanded` + `aria-controls` sekarang dipakai di `/profile`,
@@ -381,7 +381,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-08: PR #XXX — **Tiga tombol disclosure menunjuk panelnya lewat
+- 2026-12-08: PR #346 — **Tiga tombol disclosure menunjuk panelnya lewat
   `aria-controls`** — tombol header kategori `/profile`
   (`toggleCategory(category.id)`), tombol **Change subjects**/**Choose
   subjects** kartu **My learning** `LearningOverview.tsx`, dan tombol yang
