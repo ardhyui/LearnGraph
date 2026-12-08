@@ -140,7 +140,7 @@ describe('/admin/psychometrics: learner select behaviour stays locked', () => {
 describe('/admin/psychometrics: file-wide counts and no new data path', () => {
   it('matches the file-wide counts', () => {
     assert.equal(count(page, /htmlFor=/g), 1, 'one label points at its field');
-    assert.equal(count(page, / id=/g), 1, 'one field carries a generated id');
+    assert.equal(count(page, / id=/g), 2, 'the learner select and the accordion panel carry ids');
     assert.equal(count(page, /useId/g), 2, 'one import plus one useId call');
     assert.equal(count(page, /useId\(\)/g), 1, 'the single useId call stays');
     assert.equal(count(page, /<label/g), 1, 'the single label stays');
