@@ -74,6 +74,7 @@ function ResetPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
+                aria-describedby={error ? 'reset-password-error' : undefined}
               />
             </div>
             <div>
@@ -87,10 +88,11 @@ function ResetPasswordPage() {
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 autoComplete="new-password"
+                aria-describedby={error ? 'reset-password-error' : undefined}
               />
             </div>
             {error && (
-              <p role="alert" className="form-error">
+              <p role="alert" id="reset-password-error" className="form-error">
                 {error}
               </p>
             )}

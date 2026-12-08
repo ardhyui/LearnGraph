@@ -111,7 +111,7 @@ describe('sign-in pending: the error alert and the untouched surroundings', () =
   it('keeps the error paragraph as the only alert', () => {
     assert.equal(count(page, /role="alert"/g), 1, 'the error paragraph stays the only alert');
     assert.ok(page.includes('{error && ('));
-    assert.ok(page.includes('<p role="alert" className="form-error">'));
+    assert.ok(page.includes('<p role="alert" id="sign-in-error" className="form-error">'));
   });
 
   it('keeps the three label/control pairs intact', () => {
