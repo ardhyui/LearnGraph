@@ -159,12 +159,12 @@ describe('/reset-password pending: one polite status line inside the form', () =
 describe('password reset: the error alerts and the untouched surroundings', () => {
   it('keeps the failed-request alert as the only alert on /forgot-password', () => {
     assert.equal(count(forgot, /role="alert"/g), 1, 'the form error stays the only alert');
-    assert.ok(forgot.includes('<p role="alert" className="form-error">'));
+    assert.ok(forgot.includes('<p role="alert" id="forgot-password-error" className="form-error">'));
   });
 
   it('keeps both alerts on /reset-password (invalid link and failed request)', () => {
     assert.equal(count(reset, /role="alert"/g), 2, 'the invalid-link notice and the form error');
-    assert.ok(reset.includes('<p role="alert" className="form-error">'));
+    assert.ok(reset.includes('<p role="alert" id="reset-password-error" className="form-error">'));
     assert.ok(reset.includes('This reset link is not valid any more.'));
   });
 

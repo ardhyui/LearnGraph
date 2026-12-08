@@ -1,60 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-08 (dua tautan eksternal `/japanese`
-mengumumkan tab baru selesai lewat PR #343; berikutnya: tiga halaman auth
-mengaitkan pesan galat ke field lewat `aria-describedby`)
+Terakhir diperbarui: 2026-12-08 (pesan galat tiga halaman auth dikaitkan ke
+field lewat `aria-describedby` selesai lewat PR #344; berikutnya: tiga tombol
+disclosure `aria-expanded` yang terlihat pelajar menunjuk panel yang dikontrol
+lewat `aria-controls`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat tiga halaman auth dikaitkan
-ke field input-nya** — `src/routes/sign-in.tsx`,
-`src/routes/forgot-password.tsx`, dan `src/routes/reset-password.tsx`. Audit
-2026-12-08 (setelah PR #343): ketiga form sudah memakai `<label htmlFor>` yang
-terhubung dan galat `role="alert"`, tetapi paragraf galat tidak punya `id` dan
-tidak ada input yang menunjuk ke sana dengan `aria-describedby`; pembaca layar
-yang kembali ke field setelah galat hanya mendengar label, bukan pesannya
-(WCAG 3.3.1). Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **tiga tombol disclosure yang sudah
+memakai `aria-expanded` belum menunjuk panel yang dikontrol** lewat
+`aria-controls` — akordeon kategori profil di `src/routes/profile.tsx`, serta
+editor subjek di `src/components/LearningOverview.tsx` dan
+`src/components/StudyToday.tsx`. Audit 2026-12-08 (setelah PR #344): ketiganya
+membuka/menutup blok di halaman yang sama dan sudah mengumumkan status
+terbuka/tertutup, tetapi pembaca layar tidak tahu elemen mana yang muncul;
+pola `aria-expanded` + `aria-controls` sudah dipakai tab `/data-entry`, tombol
+**Show the solution** `/learn/$conceptId`, dan laci sidebar. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-1. **`sign-in.tsx`** — paragraf galat `<p role="alert" className="form-error">`
-   (~156) diberi `id="sign-in-error"`; ketiga input (`name` ~116, `email` ~130,
-   `password` ~144) mendapat `aria-describedby={error ? 'sign-in-error' :
-   undefined}` tepat sesudah `autoComplete`.
-2. **`forgot-password.tsx`** — paragraf galat yang sama (~72) diberi
-   `id="forgot-password-error"`; input `reset-email` (~65) mendapat
-   `aria-describedby={error ? 'forgot-password-error' : undefined}` sesudah
-   `autoComplete`.
-3. **`reset-password.tsx`** — paragraf galat di dalam form (~94) diberi
-   `id="reset-password-error"`; kedua input (`new-password` ~75,
-   `confirm-password` ~87) mendapat `aria-describedby={error ?
-   'reset-password-error' : undefined}` sesudah `autoComplete`. Pesan tautan
-   kedaluwarsa di luar form (`linkError`/`!token`) tidak diubah.
+1. **`src/routes/profile.tsx`** — tombol header kategori
+   (`onClick={() => toggleCategory(category.id)}`, `aria-expanded={isExpanded}`,
+   ~1777) diberi `aria-controls={isExpanded ?
+   \`profile-category-panel-${category.id}\` : undefined}` tepat sesudah
+   `aria-expanded`; pembungkus isi `<div className="px-5 pb-5 space-y-3">`
+   (~1804, di dalam `motion.div` kondisional) diberi
+   `id={\`profile-category-panel-${category.id}\`}` sebagai atribut pertama.
+2. **`src/components/FocusEditor.tsx`** — tambah prop opsional
+   `panelId?: string` dan pasang `id={panelId}` pada root `<form>` sesudah
+   `aria-labelledby={ids.heading}`; tidak ada perubahan lain pada form.
+3. **`src/components/LearningOverview.tsx`** — tombol **Change
+   subjects**/**Choose subjects** (~133) diberi
+   `aria-controls={editing ? 'my-learning-focus-editor' : undefined}` sesudah
+   `aria-expanded={editing}`, dan `FocusEditor` (~146) menerima
+   `panelId="my-learning-focus-editor"`.
+4. **`src/components/StudyToday.tsx`** — tombol yang sama di panel Today
+   (~539) memakai id `study-today-focus-editor` dengan pola yang sama, dan
+   `FocusEditor` (~593) menerima `panelId="study-today-focus-editor"`.
 
 Aturan:
 
-1. Jangan menambah `aria-invalid`, `aria-errormessage`, live region, state, atau
-   perubahan handler; `aria-describedby` hanya terpasang saat `error` truthy.
-2. Jangan ubah `role="alert"`, `className="form-error"`, label/`htmlFor`/`id`
-   input, `autoComplete`, `type`, `disabled`/`aria-busy`, tombol, status
-   `sr-only`, copy, atau tautan.
-3. Tanpa query/RPC/migrasi/dependensi baru.
+1. `aria-controls` hanya terpasang saat panel terbuka (elemennya memang hanya
+   dirender saat terbuka); jangan merender panel tersembunyi baru.
+2. Jangan ubah `aria-expanded`, handler (`toggleCategory(...)`/
+   `closeEditor()`/`setEditing(true)`/`closeFocusEditor()`/
+   `setEditingFocus(true)`), fokus balik (`changeRef`/`changeSubjectsRef`),
+   label, ikon, kelas, copy, `data-testid`, atau tombol/label lain.
+3. Tanpa state/query/RPC/migrasi/dependensi baru.
 
-Setelah: `aria-describedby` 6 (3 + 1 + 2), `id="sign-in-error"` 1,
-`id="forgot-password-error"` 1, `id="reset-password-error"` 1, `<input` tetap
-3/1/2, `role="alert"` tetap 1/1/2, `form-error` tetap 1/1/1.
+Setelah: `aria-controls` 3 baru (satu per disclosure), template
+`profile-category-panel-${category.id}` 2 (tombol + panel), id
+`my-learning-focus-editor` 2 (tombol + prop), id
+`study-today-focus-editor` 2, `panelId` 4 (deklarasi + atribut + dua prop),
+`<form` di `FocusEditor` tetap 1, `aria-expanded` tidak berubah.
 
 Rancangan:
 
-1. Ubah ketiga berkas.
-2. **Test** — buat `tests/auth-form-error-association.test.ts` (penjaga statis:
-   tiap paragraf galat ber-`id` persis, tiap input memakai `aria-describedby`
-   kondisional ke id formulirnya, `aria-invalid`/`aria-errormessage` tidak ada,
-   label/handler/`role="alert"`/hitungan utuh, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/sign-in-pending-status.test.ts` dan
-   `tests/password-reset-pending-status.test.ts` hanya menyesuaikan literal
-   paragraf galat agar memuat `id` baru; `tests/auth-button-focus.test.ts` tidak
-   diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak membaca `aria-describedby`);
+1. Ubah keempat berkas.
+2. **Test** — buat `tests/disclosure-panel-controls.test.ts` (penjaga statis:
+   ketiga tombol memakai `aria-controls` kondisional persis ke id panelnya
+   masing-masing sekali, id panel ada pada elemen isi yang dirender
+   kondisional, `FocusEditor` mendeklarasikan `panelId` opsional dan memasang
+   `id={panelId}`, handler/label/`aria-expanded`/fokus balik utuh, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+   `tests/focus-editor-saving-status.test.ts`, test LearningOverview/StudyToday
+   yang mengunci atribut tombol, dan test kategori profil hanya menyesuaikan
+   literal/anchor bila perlu.
+3. **Smoke** — tidak ada cek baru (smoke tidak membaca `aria-controls`);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -363,6 +374,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-08: PR #344 — **Pesan galat tiga halaman auth dikaitkan ke field
+  input-nya lewat `aria-describedby`** — paragraf galat `/sign-in`,
+  `/forgot-password`, dan `/reset-password` kini ber-`id` persis
+  **`sign-in-error`**/**`forgot-password-error`**/**`reset-password-error`**,
+  dan keenam input (`name`/`email`/`password`, `reset-email`,
+  `new-password`/`confirm-password`) memakai
+  `aria-describedby={error ? '<id>' : undefined}` tepat sesudah `autoComplete`.
+  Tautan hanya aktif saat galat tampil; tanpa `aria-invalid`/
+  `aria-errormessage`, live region, state, handler, atau jalur data baru.
+  Label/`htmlFor`/`id` input, `autoComplete`, `type`, `disabled`/`aria-busy`,
+  tombol, status `sr-only`, banner tautan kedaluwarsa, validasi Zod, dan copy
+  tetap. Hitungan: `aria-describedby` 6 (3 + 1 + 2), ketiga id galat
+  masing-masing 1, `<input` 3/1/2, `role="alert"` 1/1/2, `form-error` 1/1/1.
+  Test baru `tests/auth-form-error-association.test.ts` (penjaga statis);
+  `tests/sign-in-pending-status.test.ts`,
+  `tests/password-reset-pending-status.test.ts`, dan
+  `tests/sign-in-main-landmark.test.ts` hanya menyesuaikan literal paragraf
+  galat. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-08: PR #343 — **Dua tautan eksternal `/japanese` mengumumkan bahwa
   mereka membuka tab baru** — **Materi Irodori** (~168) dan tautan sumber
