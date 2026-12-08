@@ -94,7 +94,7 @@ function SignInPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm glass-card p-8">
+      <main className="w-full max-w-sm glass-card p-8">
         <div className="flex items-center gap-3 mb-6">
           <div className="h-10 w-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
             <Network className="h-5 w-5" aria-hidden="true" />
@@ -198,7 +198,7 @@ function SignInPage() {
             How your data is handled
           </Link>
         </p>
-      </div>
+      </main>
     </div>
   );
 }
