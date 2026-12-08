@@ -1,49 +1,64 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-08 (kartu `/sign-in` menjadi landmark `<main>`
-selesai lewat PR #340; berikutnya: tautan `/japanese` yang membuka tab baru
-mengumumkannya lewat teks tersembunyi berbahasa Indonesia)
+Terakhir diperbarui: 2026-12-08 (dua tautan tab baru `/japanese` mengumumkan
+dirinya lewat teks tersembunyi selesai lewat PR #341; berikutnya: banner galat
+tiga halaman auth dihubungkan ke field-nya lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **tautan `/japanese` yang membuka tab
-baru mengumumkannya** `src/routes/japanese.tsx`. Audit 2026-12-08 (setelah PR
-#340): halaman berbahasa Indonesia (D2) ini punya tepat dua
-`<a target="_blank">` — **Materi Irodori** (~349) dan tautan sumber per-modul
-`m.resource` (~352, label kondisional **Latihan di Michi**/**Buka sumber**) —
-yang membuka tab kedua tanpa memberi tahu pengguna keyboard atau pembaca layar;
-tautan **Buka Michi** (~161) tetap tab yang sama dan tidak perlu catatan.
-Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **hubungkan banner galat tiga halaman
+auth ke field-nya lewat `aria-describedby`** — `src/routes/sign-in.tsx`,
+`src/routes/forgot-password.tsx`, `src/routes/reset-password.tsx`. Audit
+2026-12-08 (setelah PR #341): ketiga halaman (UI bahasa Inggris, D2) sudah
+menampilkan galat di `<p role="alert" className="form-error">` yang diumumkan
+sekali saat muncul, tetapi paragraf itu tidak punya `id` dan tidak ada input
+yang menunjuknya, sehingga pembaca layar yang kembali ke field setelah galat
+tidak mendengar apa yang salah. Jangan menambah `aria-invalid` — galat bisa
+berupa jaringan/batas percobaan, bukan kesalahan field. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-1. **Materi Irodori** (~349), setelah teks `Materi Irodori` sebelum `</a>`,
-   sisipkan `<span className="sr-only"> (terbuka di tab baru)</span>`.
-2. **Tautan modul** (~352), setelah label kondisional
-   `{m.mode === 'michi' ? 'Latihan di Michi' : 'Buka sumber'}` sebelum `</a>`,
-   sisipkan span yang sama.
+1. **`/sign-in`** (`sign-in.tsx`): beri `id="sign-in-error"` pada paragraf
+   galat (~156), lalu tambahkan `aria-describedby={error ? 'sign-in-error' :
+   undefined}` pada ketiga input — **Name** (~116, `autoComplete="name"`),
+   **Email** (~130, `autoComplete="email"`), **Password** (~144,
+   `autoComplete={...}`).
+2. **`/forgot-password`** (`forgot-password.tsx`): beri
+   `id="reset-request-error"` pada paragraf galat (~72), lalu
+   `aria-describedby={error ? 'reset-request-error' : undefined}` pada input
+   **Email** (~62).
+3. **`/reset-password`** (`reset-password.tsx`): beri
+   `id="reset-password-error"` pada paragraf galat (~93), lalu
+   `aria-describedby={error ? 'reset-password-error' : undefined}` pada kedua
+   input password (**New password** ~70, **New password again** ~83).
 
 Aturan:
 
-1. Teks pengumuman berbahasa Indonesia `(terbuka di tab baru)` (D2), satu span
-   per tautan, dengan spasi di depan teks tersembunyi.
-2. Jangan ubah `href`, `target="_blank"`, `rel="noreferrer"`,
-   `className={outline}`, label terlihat, kondisional mode, atau tautan **Buka
-   Michi**.
-3. Jangan menambah `aria-label`, `title`, ikon, state, query/RPC, migrasi, atau
-   dependensi baru.
+1. `id` persis di atas, satu per halaman; `aria-describedby` hanya terpasang
+   saat `error` truthy (pakai ekspresi ternary `undefined`), diletakkan tepat
+   sesudah `autoComplete` masing-masing input.
+2. Jangan ubah `id`/`name`/`type`/`value`/`onChange`/`autoComplete`/`className`
+   input, `htmlFor` label, paragraf `role="alert"`, copy galat, tombol submit,
+   status `sr-only`, tautan, atau mode toggle.
+3. Jangan menambah `aria-invalid`, `aria-errormessage`, `title`, live region,
+   state, query/RPC, migrasi, atau dependensi baru.
 
-Setelah: `target="_blank"` 2, `rel="noreferrer"` 2, `<a ` 3,
-`className="sr-only"` 6 (empat baris status lama + dua catatan baru),
-`terbuka di tab baru` 2, `aria-live` 4, `className={outline}` 7.
+Setelah: `sign-in.tsx` `aria-describedby` 3, `id="sign-in-error"` 1,
+`role="alert"` 1, `<input` 3, `autoComplete` 3; `forgot-password.tsx`
+`aria-describedby` 1, `id="reset-request-error"` 1, `<input` 1;
+`reset-password.tsx` `aria-describedby` 2, `id="reset-password-error"` 1,
+`<input` 2, `aria-invalid` 0 di ketiga berkas.
 
 Rancangan:
 
-1. Ubah kedua tautan.
-2. **Test** — buat `tests/japanese-external-link-new-tab.test.ts` (penjaga
-   statis: tepat dua anchor ber-`target="_blank"` dan masing-masing memuat satu
-   span catatan, label/href/rel utuh, **Buka Michi** tanpa catatan, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/japanese-button-focus.test.ts` dan test Japanese lain tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa teks tersembunyi);
+1. Ubah ketiga berkas.
+2. **Test** — buat `tests/auth-error-describedby.test.ts` (penjaga statis:
+   tiap paragraf galat memuat `id` persis, tiap input memuat ekspresi
+   `aria-describedby` persis sesudah `autoComplete`, `id`/`htmlFor`/`autoComplete`
+   lama utuh, tanpa `aria-invalid`, hitungan per berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/auth-button-focus.test.ts`, `tests/sign-in-pending-status.test.ts`,
+   dan `tests/password-reset-pending-status.test.ts` tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak membaca `aria-describedby`);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -344,14 +359,35 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    Kandidat berikutnya: slider skor domain `/admin/psychometrics` sudah
    selesai (PR #302), slider **Mastery Level** `/admin/states` juga selesai
    (PR #303), dan antrean label form admin ditutup oleh PR #304/#305/#306;
-   landmark `<main>` `/sign-in` selesai lewat PR #340, dan kandidat
-   aksesibilitas berikutnya (tautan tab baru `/japanese`) ada di Tugas
-   berikutnya.
+   landmark `<main>` `/sign-in` selesai lewat PR #340, tautan tab baru
+   `/japanese` selesai lewat PR #341, dan kandidat aksesibilitas berikutnya
+   (banner galat tiga halaman auth dihubungkan ke field lewat
+   `aria-describedby`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-08: PR #341 — **Dua tautan `/japanese` yang membuka tab baru
+  mengumumkannya lewat teks tersembunyi berbahasa Indonesia** — **Materi
+  Irodori** (~168) dan tautan sumber per-modul `m.resource` (~355, label
+  kondisional **Latihan di Michi**/**Buka sumber**) di
+  `src/routes/japanese.tsx` kini memuat `<span className="sr-only"> (terbuka di
+  tab baru)</span>` tepat sesudah label terlihat dan sebelum `</a>`; `href`,
+  `target="_blank"`, `rel="noreferrer"`, `className={outline}`, label, dan
+  kondisional mode tidak berubah, dan kedua tautan tab-sama (**Review di
+  Michi**, **Buka Michi**) tetap tanpa catatan. Tanpa `aria-label`/`title`/
+  ikon/state baru; kontrak Michi tidak disentuh. Catatan audit: spek menyebut
+  `<a ` 3 karena literal melewatkan anchor multi-baris **Materi Irodori**;
+  berkas sebenarnya punya empat anchor (dua tab baru, dua tab sama). Hitungan
+  sesudah: `<a` 4, `target="_blank"` 2, `rel="noreferrer"` 2,
+  `className="sr-only"` 6, `terbuka di tab baru` 2, `aria-live` 4,
+  `className={outline}` 7, `aria-label=` 3, `<span` 3. Test baru
+  `tests/japanese-external-link-new-tab.test.ts` (penjaga statis); test
+  Japanese lain tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-08: PR #340 — **Kartu `/sign-in` menjadi landmark `<main>`** —
   `SkipLink` (`src/components/SkipLink.tsx`) memindahkan fokus dengan
