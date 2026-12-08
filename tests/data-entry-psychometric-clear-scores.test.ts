@@ -108,7 +108,7 @@ describe('/data-entry: score inputs and the rest of the form stay', () => {
     assert.ok(page.includes('updatePsychometricScore(domain.id, parseInt(val) || 0);'), 'typed scores still update');
     assert.ok(page.includes('delete newScores[domain.id];'), 'emptying a field still deletes just that score');
     assert.equal(count(page, /htmlFor=/g), 27, 'label pairings are unchanged');
-    assert.equal(count(page, /\bid=/g), 33, 'ids are unchanged');
+    assert.equal(count(page, /\bid=/g), 34, 'the input ids plus the accordion panel id are unchanged');
   });
 
   it('keeps the category accordion and the Add Learner submit', () => {

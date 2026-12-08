@@ -13,8 +13,9 @@
  * because they are now redundant with the attribute.
  *
  * This file locks exactly those three additions: the header button with
- * `aria-expanded` exactly once between `onClick` and `className` and no
- * `aria-controls`, each chevron with `aria-hidden="true"` as its last
+ * `aria-expanded` exactly once between `onClick` and `className` (and its
+ * later `aria-controls` sitting between `aria-expanded` and the class), each
+ * chevron with `aria-hidden="true"` as its last
  * attribute exactly once and the version without it gone, the twenty-nine
  * previously hidden icon usages unchanged, the full icon inventory
  * (32 usages, 31 hidden, 1 still visible on purpose — the bouncing
@@ -94,10 +95,11 @@ describe('/data-entry: the psychometric accordion announces its state', () => {
     assert.ok(expandedAt > handlerAt, 'aria-expanded sits right after the handler');
     assert.ok(classAt > expandedAt, 'aria-expanded sits before the class');
     assert.match(CATEGORY, /^<button\s+type="button"/, 'the header still starts with its type');
-    assert.equal(
-      CATEGORY.includes('aria-controls'),
-      false,
-      'no aria-controls is added to the header (the panel has no id yet)',
+    assert.ok(
+      CATEGORY.includes(
+        'aria-controls={expandedCategories.includes(category) ? `data-entry-psychometric-panel-${index}` : undefined}',
+      ),
+      'the header points at its panel only while expanded',
     );
     assert.equal(count(page, /aria-expanded/g), 1, 'the file declares aria-expanded exactly once');
   });
@@ -129,7 +131,7 @@ describe('/data-entry: the psychometric accordion announces its state', () => {
 
 describe('/data-entry: the accordion structure stays locked', () => {
   it('keeps the category map, the label and the score count', () => {
-    assert.ok(page.includes('{Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains]) => ('), 'the category map stays');
+    assert.ok(page.includes('{Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains], index) => ('), 'the category map stays and exposes the panel index');
     assert.ok(CATEGORY.includes('<span className="text-sm font-medium text-foreground">{category}</span>'), 'the category label stays');
     assert.ok(
       CATEGORY.includes('{domains.filter(d => psychometricScores[d.id]).length}/{domains.length}'),
@@ -241,7 +243,7 @@ describe('/data-entry: the page around the accordion stays locked', () => {
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 32, 'thirty-two lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
-    assert.equal(count(page, /aria-controls/g), 1, 'the tablist aria-controls stays the only one');
+    assert.equal(count(page, /aria-controls/g), 2, 'the tablist aria-controls and the accordion header pair');
     assert.equal(count(page, /aria-label=/g), 5, 'the existing accessible labels stay');
     assert.equal(count(page, /role=/g), 12, 'the existing roles stay');
     assert.equal(count(page, /tabIndex/g), 6, 'the existing tabIndex usages stay');

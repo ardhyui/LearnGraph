@@ -82,8 +82,8 @@ describe('data-entry psychometric scores: each input is named by its domain labe
   it('renders one template for all domains, not 39 literals', () => {
     assert.equal(count(page, /domains\.map\(\(domain\) => \(/g), 1, 'one row template');
     assert.equal(count(page, /<label htmlFor=\{`data-entry-psychometric-/g), 1, 'one templated label');
-    assert.equal(count(page, /id=\{`data-entry-psychometric-/g), 1, 'one templated input id');
-    assert.equal(count(page, /data-entry-psychometric-[a-z]/g), 0, 'no hard-coded domain ids');
+    assert.equal(count(page, /id=\{`data-entry-psychometric-\$\{domain\.id\}`/g), 1, 'one templated input id');
+    assert.equal(count(page, /data-entry-psychometric-(?!panel-)[a-z]/g), 0, 'no hard-coded domain ids');
   });
 });
 
@@ -143,9 +143,9 @@ describe('data-entry psychometric scores: file-wide counts and no new data path'
     assert.equal(count(page, /htmlFor=/g), 27, '26 static pairs plus the templated pair');
     assert.equal(count(page, /htmlFor="data-entry-/g), 26, 'static pairs unchanged');
     assert.equal(count(page, /htmlFor=\{`/g), 1, 'one templated htmlFor');
-    assert.equal(count(page, /\bid=/g), 33, 'one new id expression');
+    assert.equal(count(page, /\bid=/g), 34, 'the accordion panel id plus the score ids');
     assert.equal(count(page, /id="data-entry-/g), 31, 'static ids unchanged');
-    assert.equal(count(page, /id=\{`/g), 2, 'the tab panel plus the new row');
+    assert.equal(count(page, /id=\{`/g), 3, 'the tab panel, the accordion panel and the row');
     assert.equal(count(page, /<input/g), 13, 'no input added');
     assert.equal(count(page, /<label/g), 28, 'no label added');
     assert.equal(count(page, /type="number"/g), 1, 'still one number input');
