@@ -1071,12 +1071,13 @@ function DataEntryPage() {
                           <p className="text-xs text-muted-foreground">Click a category to expand and set scores (0-100)</p>
 
                           <div className="max-h-64 overflow-y-auto space-y-2 pr-2">
-                            {Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains]) => (
+                            {Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains], index) => (
                               <div key={category} className="rounded-xl bg-accent/50 overflow-hidden">
                                 <button
                                   type="button"
                                   onClick={() => toggleCategory(category)}
                                   aria-expanded={expandedCategories.includes(category)}
+                                  aria-controls={expandedCategories.includes(category) ? `data-entry-psychometric-panel-${index}` : undefined}
                                   className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-accent transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                                 >
                                   <span className="text-sm font-medium text-foreground">{category}</span>
@@ -1093,6 +1094,7 @@ function DataEntryPage() {
                                 <AnimatePresence>
                                   {expandedCategories.includes(category) && (
                                     <motion.div
+                                      id={`data-entry-psychometric-panel-${index}`}
                                       initial={{ height: 0, opacity: 0 }}
                                       animate={{ height: 'auto', opacity: 1 }}
                                       exit={{ height: 0, opacity: 0 }}
