@@ -1,71 +1,70 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-08 (pesan galat tiga halaman auth dikaitkan ke
-field lewat `aria-describedby` selesai lewat PR #345; berikutnya: tiga tombol
-disclosure yang sudah `aria-expanded` menunjuk panel yang dikontrol lewat
-`aria-controls`)
+Terakhir diperbarui: 2026-12-09 (tiga tombol disclosure yang sudah
+`aria-expanded` kini menunjuk panelnya lewat `aria-controls` — PR #347;
+berikutnya: dua akordeon kategori psikometrik `admin/psychometrics.tsx` dan
+`data-entry.tsx` yang sudah `aria-expanded` belum menunjuk panel skornya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **tiga tombol disclosure yang sudah
-memakai `aria-expanded` belum menunjuk panel yang dikontrol** lewat
-`aria-controls` — akordeon kategori profil di `src/routes/profile.tsx`, serta
-editor subjek di `src/components/LearningOverview.tsx` dan
-`src/components/StudyToday.tsx`. Audit 2026-12-08 (setelah PR #345): ketiganya
-membuka/menutup blok di halaman yang sama dan sudah mengumumkan status
-terbuka/tertutup, tetapi pembaca layar tidak tahu elemen mana yang muncul;
-pola `aria-expanded` + `aria-controls` sudah dipakai tab `/data-entry`, tombol
+Poles aksesibilitas terlihat admin: **dua akordeon kategori psikometrik yang
+sudah memakai `aria-expanded` belum menunjuk panel skor yang dikontrol** lewat
+`aria-controls` — `src/routes/admin/psychometrics.tsx` (~579, panel ~609) dan
+`src/routes/data-entry.tsx` (~1079, panel ~1095). Audit 2026-12-09 (setelah PR
+#347): keduanya membuka/menutup panel skor di halaman yang sama dan sudah
+mengumumkan status buka/tutup, tetapi pembaca layar tidak tahu elemen mana
+yang muncul; pola `aria-expanded` + `aria-controls` sudah dipakai tombol
+kategori `/profile`, tombol editor subjek Today/My learning, tab `/data-entry`,
 **Show the solution** `/learn/$conceptId`, dan laci sidebar. Kontrak Michi
 (`src/components/michi/`) tetap jangan disentuh.
 
-1. **`src/routes/profile.tsx`** — tombol header kategori
-   (`onClick={() => toggleCategory(category.id)}`, `aria-expanded={isExpanded}`,
-   ~1777) diberi `aria-controls={isExpanded ?
-   \`profile-category-panel-${category.id}\` : undefined}` tepat sesudah
-   `aria-expanded`; pembungkus isi `<div className="px-5 pb-5 space-y-3">`
-   (~1804, di dalam `motion.div` kondisional) diberi
-   `id={\`profile-category-panel-${category.id}\`}` sebagai atribut pertama.
-2. **`src/components/FocusEditor.tsx`** — tambah prop opsional
-   `panelId?: string` dan pasang `id={panelId}` pada root `<form>` sesudah
-   `aria-labelledby={ids.heading}`; tidak ada perubahan lain pada form.
-3. **`src/components/LearningOverview.tsx`** — tombol **Change
-   subjects**/**Choose subjects** (~133) diberi
-   `aria-controls={editing ? 'my-learning-focus-editor' : undefined}` sesudah
-   `aria-expanded={editing}`, dan `FocusEditor` (~146) menerima
-   `panelId="my-learning-focus-editor"`.
-4. **`src/components/StudyToday.tsx`** — tombol yang sama di panel Today
-   (~539) memakai id `study-today-focus-editor` dengan pola yang sama, dan
-   `FocusEditor` (~593) menerima `panelId="study-today-focus-editor"`.
+1. **`src/routes/admin/psychometrics.tsx`** — tombol header kategori
+   (`onClick={() => toggleCategory(category)}`,
+   `aria-expanded={expandedCategories.has(category)}`, ~579) diberi
+   `aria-controls={expandedCategories.has(category) ?
+   \`admin-psychometrics-panel-${index}\` : undefined}` tepat sesudah
+   `aria-expanded`; panel isi `motion.div` kondisional (~609,
+   `{expandedCategories.has(category) && (` di dalam `AnimatePresence`) diberi
+   `id={\`admin-psychometrics-panel-${index}\`}` sebagai atribut pertama. Map
+   `Object.entries(DOMAIN_CATEGORIES).map(([category, domains], index) =>`
+   sudah punya `index`.
+2. **`src/routes/data-entry.tsx`** — map
+   `Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category, domains]) => (`
+   (~1074) diberi parameter kedua `index`; tombol header
+   (`aria-expanded={expandedCategories.includes(category)}`, ~1079) diberi
+   `aria-controls={expandedCategories.includes(category) ?
+   \`data-entry-psychometric-panel-${index}\` : undefined}` tepat sesudah
+   `aria-expanded`; panel isi `motion.div` kondisional (~1095) diberi
+   `id={\`data-entry-psychometric-panel-${index}\`}` sebagai atribut pertama.
 
 Aturan:
 
 1. `aria-controls` hanya terpasang saat panel terbuka (elemennya memang hanya
    dirender saat terbuka); jangan merender panel tersembunyi baru.
-2. Jangan ubah `aria-expanded`, handler (`toggleCategory(...)`/
-   `closeEditor()`/`setEditing(true)`/`closeFocusEditor()`/
-   `setEditingFocus(true)`), fokus balik (`changeRef`/`changeSubjectsRef`),
-   label, ikon, kelas, copy, `data-testid`, atau tombol/label lain.
+2. Jangan ubah `aria-expanded`, handler (`toggleCategory(category)`), kedua
+   chevron `aria-hidden`, label kategori, jumlah skor/domain, `title`/`aria-label`
+   slider, kelas, copy, atau tombol/label lain.
 3. Tanpa state/query/RPC/migrasi/dependensi baru.
 
-Setelah: `aria-controls` 3 baru (satu per disclosure), template
-`profile-category-panel-${category.id}` 2 (tombol + panel), id
-`my-learning-focus-editor` 2 (tombol + prop), id
-`study-today-focus-editor` 2, `panelId` 4 (deklarasi + atribut + dua prop),
-`<form` di `FocusEditor` tetap 1, `aria-expanded` tidak berubah.
+Setelah: `aria-controls` 2 baru (satu per akordeon), template
+`admin-psychometrics-panel-${index}` 2 (tombol + panel), template
+`data-entry-psychometric-panel-${index}` 2 (tombol + panel), `index` pada map
+`/data-entry` 2 (parameter + template), `aria-expanded` tidak berubah.
 
 Rancangan:
 
-1. Ubah keempat berkas.
-2. **Test** — buat `tests/disclosure-panel-controls.test.ts` (penjaga statis:
-   ketiga tombol memakai `aria-controls` kondisional persis ke id panelnya
-   masing-masing sekali, id panel ada pada elemen isi yang dirender
-   kondisional, `FocusEditor` mendeklarasikan `panelId` opsional dan memasang
-   `id={panelId}`, handler/label/`aria-expanded`/fokus balik utuh, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/focus-editor-saving-status.test.ts`, test LearningOverview/StudyToday
-   yang mengunci atribut tombol, dan test kategori profil hanya menyesuaikan
-   literal/anchor bila perlu.
-3. **Smoke** — tidak ada cek baru (smoke tidak membaca `aria-controls`);
+1. Ubah kedua berkas.
+2. **Test** — buat `tests/psychometric-accordion-panel-controls.test.ts`
+   (penjaga statis: kedua tombol memakai `aria-controls` kondisional persis ke
+   id panelnya masing-masing sekali dan berada sesudah `aria-expanded`, id
+   panel ada pada `motion.div` yang dirender kondisional, handler/label/
+   chevron/`aria-expanded`/`aria-hidden` utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+   `tests/admin-psychometrics-accordion-a11y.test.ts` dan
+   `tests/data-entry-psychometric-accordion-a11y.test.ts` menyesuaikan penjaga
+   "tanpa `aria-controls`"/hitungan 0 menjadi 1 beserta anchor `motion.div`
+   bila perlu.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka akordeon psikometrik);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -375,6 +374,22 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #347 — **Tiga tombol disclosure menunjuk panelnya lewat
+  `aria-controls`** — header akordeon kategori `src/routes/profile.tsx` dan
+  kedua toggle **Change subjects**/**Choose subjects** di
+  `src/components/LearningOverview.tsx`/`src/components/StudyToday.tsx` kini
+  memuat `aria-controls` kondisional tepat sesudah `aria-expanded`
+  (`profile-category-panel-<id>`, `my-learning-focus-editor`,
+  `study-today-focus-editor`), dengan id yang sama dipasang pada panel isi yang
+  dirender kondisional; `src/components/FocusEditor.tsx` menerima prop opsional
+  `panelId` dan memasang `id={panelId}` pada satu-satunya `<form>` root sesudah
+  `aria-labelledby={ids.heading}`. `aria-expanded`, handler, fokus balik
+  (`changeRef`/`changeSubjectsRef`), label, ikon, kelas, copy, `data-testid`,
+  dan alur simpan/batal/status tetap; tanpa panel tersembunyi/state/query/RPC/
+  migrasi/dependensi baru. Test baru `tests/disclosure-panel-controls.test.ts`;
+  tanpa cek smoke baru (penjaga baris smoke 2758 tetap). Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-08: PR #345 — **Pesan galat tiga halaman auth dikaitkan ke field
   input-nya** — paragraf galat `/sign-in`, `/forgot-password`, dan
