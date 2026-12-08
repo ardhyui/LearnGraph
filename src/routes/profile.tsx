@@ -1771,6 +1771,7 @@ function ProfilePage() {
                     type="button"
                     onClick={() => toggleCategory(category.id)}
                     aria-expanded={isExpanded}
+                    aria-controls={isExpanded ? `profile-category-panel-${category.id}` : undefined}
                     className="w-full p-5 flex items-center gap-4 text-left hover:bg-secondary/30 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className={cn('p-2 rounded-xl bg-gradient-to-br', category.color)}>
@@ -1799,7 +1800,7 @@ function ProfilePage() {
                         transition={{ duration: 0.3 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 pb-5 space-y-3">
+                        <div id={`profile-category-panel-${category.id}`} className="px-5 pb-5 space-y-3">
                           {category.domains.map((domain) => {
                             const score = editedScores[domain.id];
                             const isEditable = activeMode === 'manual' || activeMode === 'adaptive' || activeMode === 'auto';
