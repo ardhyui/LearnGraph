@@ -135,6 +135,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
           type="button"
           onClick={() => (editing ? closeEditor() : setEditing(true))}
           aria-expanded={editing}
+          aria-controls={editing ? 'my-learning-focus-editor' : undefined}
           className="inline-flex min-h-10 items-center gap-1 font-medium text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
@@ -150,6 +151,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
           focus={focus}
           onSaved={saved}
           onCancel={closeEditor}
+          panelId="my-learning-focus-editor"
         />
       )}
 
