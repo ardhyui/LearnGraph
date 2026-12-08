@@ -540,6 +540,7 @@ export function StudyToday() {
                 type="button"
                 onClick={() => (editingFocus ? closeFocusEditor() : setEditingFocus(true))}
                 aria-expanded={editingFocus}
+                aria-controls={editingFocus ? 'study-today-focus-editor' : undefined}
                 className="inline-flex min-h-6 items-center gap-1 font-medium text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <Pencil className="h-3 w-3" aria-hidden="true" />
@@ -597,6 +598,7 @@ export function StudyToday() {
           focus={focus}
           onSaved={focusSaved}
           onCancel={closeFocusEditor}
+          panelId="study-today-focus-editor"
         />
       )}
 
