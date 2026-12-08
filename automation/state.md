@@ -1,60 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-11-30 (fokus keyboard lima tombol panel **Ask an AI
-tutor** `TutorContext.tsx` selesai lewat PR #234; berikutnya: fokus keyboard
-tiga tombol halaman pelajaran `/learn/$conceptId` — **Try again**, **I've got
-it**, **Still learning**)
+Terakhir diperbarui: 2026-12-08 (fokus keyboard tiga tombol halaman pelajaran
+`/learn/$conceptId` selesai lewat PR #339; berikutnya: fokus keyboard tombol
+**Try again** `LearningOverview.tsx` dan **Sign out** footer `Sidebar.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tiga tombol halaman
-pelajaran `/learn/$conceptId`** `src/routes/learn.$conceptId.tsx`. Audit
-2026-11-30 (setelah PR #234): tiga tombol literal belum punya `:focus-visible`
-— **Try again** di banner galat muat pelajaran, serta **I've got it** dan
-**Still learning** di blok laporan diri — sementara dua tombol lain (**Show the
-solution**/**Hide the solution** dan **Take the quick quiz**) sudah memakai
-`focus-visible:ring-2 focus-visible:ring-primary`. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard pada tombol Try again
+`src/components/LearningOverview.tsx` dan Sign out footer `src/components/Sidebar.tsx`**.
+Audit 2026-12-08 (setelah PR #339): keduanya tombol literal tanpa
+`:focus-visible` — **Try again** di banner galat kartu "My learning" dashboard,
+dan **Sign out** di footer sidebar yang tampil di hampir semua halaman —
+sementara `src/styles.css` tidak punya aturan `:focus-visible` global dan
+tombol `ThemeToggle` di sebelah **Sign out** sudah berfokus (PR #209). Kontrak
+Michi (`src/components/michi/`) tetap jangan disentuh.
 
-1. **Try again** (~203), `type="button"`, `onClick={() => void load()}`, kelas
-   literal persis `font-medium underline`.
-2. **I've got it** (~433), `type="button"`, `disabled={busy}`,
-   `aria-busy={busy}`, `onClick={() => void selfReport('got-it')}`, kelas
-   literal persis `inline-flex min-h-9 items-center gap-1.5 rounded-lg
-   bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white
-   hover:bg-emerald-700 disabled:opacity-60`.
-3. **Still learning** (~442), `type="button"`, `disabled={busy}`,
-   `aria-busy={busy}`, `onClick={() => void selfReport('started')}`, kelas
-   literal persis `inline-flex min-h-9 items-center rounded-lg border
-   border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground
-   hover:bg-primary/10 disabled:opacity-60`.
+1. **Try again** (~167), `type="button"`, `onClick={() => void retry()}`,
+   `disabled={retrying}`, `aria-busy={retrying}`, kelas literal persis
+   `font-medium underline`. Kelas fokus ditambahkan di akhir sehingga menjadi
+   `font-medium underline focus-visible:outline-2 focus-visible:outline-primary`.
+2. **Sign out** (~369), `type="button"`, `onClick={handleSignOut}`,
+   `disabled={signingOut}`, `aria-busy={signingOut}`, `aria-label="Sign out"`,
+   ikon `<LogOut className="h-3.5 w-3.5" />`, kelas literal persis
+   `flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground`.
+   Kelas fokus ditambahkan di akhir sehingga berakhir
+   `hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-2 focus-visible:outline-primary` di
-   **akhir** kelas literal ketiga tombol (tanpa menghapus/mengurutkan ulang
+   **akhir** kelas literal kedua tombol (tanpa menghapus/mengurutkan ulang
    kelas lama).
-2. Jangan menambah `type`, `aria-busy`, `disabled`, live region, atau
-   `aria-pressed` baru.
-3. Jangan ubah handler (`load()`/`selfReport('got-it')`/`selfReport('started')`),
-   `disabled`/`aria-busy`, label, blok laporan diri, banner galat, kedua
-   tombol yang sudah berfokus, copy, atau `data-testid` mana pun.
+2. Jangan menambah `type`, `aria-busy`, live region, `aria-pressed`, atau
+   `aria-label` baru.
+3. Jangan ubah handler (`retry()`/`handleSignOut`), `disabled`/`aria-busy`,
+   label, ikon, banner galat, baris status `sr-only` **Retrying…**/**Signing
+   you out…**, tautan sidebar, focus-trap drawer, **ThemeToggle**, atau
+   `data-testid` mana pun.
 
-Setelah: `focus-visible` 12 (6 lama + 6 baru), `<button` 5, `type="button"` 5,
-`type="submit"` 0, `aria-busy` 2, `aria-live` 2, `disabled=` 2,
-`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `LearningOverview.tsx` `focus-visible` 7, `<button` 2,
+`type="button"` 2, `aria-busy` 1, `aria-live` 2, `disabled=` 1,
+`aria-pressed` 0; `Sidebar.tsx` `focus-visible` 12, `<button` 4,
+`type="button"` 4, `aria-busy` 1, `aria-live` 1, `disabled=` 2,
+`aria-label=` 5. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah tiga tombol.
-2. **Test** — buat `tests/learn-lesson-button-focus.test.ts` (penjaga statis:
-   ketiga tombol memuat kelas persis yang berakhir pasangan fokus dan
+1. Ubah kedua tombol.
+2. **Test** — buat `tests/overview-sidebar-button-focus.test.ts` (penjaga
+   statis: kedua tombol memuat kelas persis yang berakhir pasangan fokus dan
    masing-masing tepat satu kali, `type="button"` sebagai atribut pertama serta
-   sebelum handler/kelas, handler/`disabled`/`aria-busy`/label utuh, blok
-   laporan diri dan banner galat tetap, kedua tombol berfokus lama tidak
-   berubah, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). `tests/learn-self-report-status.test.ts` hanya
-   menyesuaikan literal kelas **I've got it**/**Still learning**.
+   sebelum handler/kelas, handler/`disabled`/`aria-busy`/label/ikon utuh,
+   banner galat dan baris status tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/learning-overview-retry-status.test.ts` dan
+   `tests/sidebar-sign-out-status.test.ts` hanya menyesuaikan literal kelas
+   kedua tombol.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2748 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -217,6 +218,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-08: PR #339 — **Fokus keyboard pada tiga tombol halaman pelajaran
+  `/learn/$conceptId`** — tombol **Try again** (~203) di banner galat muat
+  pelajaran, **I've got it** (~433), dan **Still learning** (~442) di blok
+  laporan diri `src/routes/learn.$conceptId.tsx` kini mengakhiri kelas
+  literalnya dengan `focus-visible:outline-2 focus-visible:outline-primary`,
+  jadi pengguna keyboard melihat indikator fokus saat menekan Tab ke tombol
+  retry dan dua tombol laporan diri. Ketiganya mempertahankan `type="button"`
+  sebagai atribut pertama — tanpa penambahan `type`/`aria-busy`/live
+  region/`aria-pressed` baru. Handler (`load()`/`selfReport('got-it')`/
+  `selfReport('started')`), `disabled={busy}`/`aria-busy={busy}` kedua tombol
+  laporan diri, label, banner galat `role="alert"`, blok laporan diri beserta
+  baris status `sr-only` **Saving…**, paragraf tanpa kuis, dan dua tombol yang
+  sudah berfokus (ring `focus-visible:ring-2` tidak diubah) tetap. Hitungan
+  berkas: `focus-visible` 12, `<button` 5, `type="button"` 5, `type="submit"`
+  0, `aria-busy` 2, `aria-live` 2, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/learn-lesson-button-focus.test.ts` (penjaga statis kelas persis +
+  urutan atribut, perilaku, struktur panel, hitungan, tanpa jalur data baru);
+  `tests/learn-self-report-status.test.ts` hanya menyesuaikan literal kelas
+  **I've got it**/**Still learning**. Tanpa cek smoke baru; penjaga baris smoke
+  2748 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci`
+  utuh hijau sebelum merge.
 
 - 2026-11-30: PR #234 — **Fokus keyboard pada lima tombol panel "Ask an AI
   tutor"** — tombol **Prepare the context** (~146), **Copy context for AI
