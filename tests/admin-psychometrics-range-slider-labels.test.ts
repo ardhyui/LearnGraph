@@ -131,7 +131,7 @@ describe('/admin/psychometrics: the slider behaviour stays locked', () => {
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /htmlFor/g), 1, 'only the learner select label points at its field');
-    assert.equal(count(page, / id=/g), 1, 'only the learner select carries a generated id');
+    assert.equal(count(page, / id=/g), 2, 'the learner select and the score panel each carry an id');
     assert.equal(count(page, /type="button"/g), 5, 'five plain buttons stay');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');

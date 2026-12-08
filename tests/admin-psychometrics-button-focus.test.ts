@@ -169,7 +169,11 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
       true,
       'the accordion cycle keeps its aria-expanded on the header',
     );
-    assert.equal(CATEGORY.includes('aria-controls'), false, 'no aria-controls is added');
+    assert.equal(
+      CATEGORY.includes('aria-controls={expandedCategories.has(category) ? `psychometrics-category-${index}` : undefined}'),
+      true,
+      'the accordion header points at its expanded panel',
+    );
   });
 });
 
@@ -202,7 +206,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /className="sr-only"/g), 1, 'the single sr-only node stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
     assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
-    assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
+    assert.equal(count(page, /aria-controls/g), 1, 'the category header controls its panel');
   });
 
   it('adds no server function, RPC schema or migration', () => {
