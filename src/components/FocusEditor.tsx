@@ -18,9 +18,11 @@ interface FocusEditorProps {
   /** Called after a successful save with the new subjects. */
   onSaved: (learnerId: string, domains: string[]) => void | Promise<void>;
   onCancel: () => void;
+  /** Id of the disclosure panel this editor lives in, when opened from one. */
+  panelId?: string;
 }
 
-export function FocusEditor({ learnerId, learnerName, focus, onSaved, onCancel }: FocusEditorProps) {
+export function FocusEditor({ learnerId, learnerName, focus, onSaved, onCancel, panelId }: FocusEditorProps) {
   const { db, isReady } = useDB();
   const [domains, setDomains] = useState<{ domain: string; count: number }[] | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -97,6 +99,7 @@ export function FocusEditor({ learnerId, learnerName, focus, onSaved, onCancel }
       onSubmit={submit}
       onKeyDown={onKeyDown}
       aria-labelledby={ids.heading}
+      id={panelId}
       className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4"
       data-testid="focus-editor"
     >
