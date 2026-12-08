@@ -87,7 +87,7 @@ describe('/sign-in: the card is the page main landmark', () => {
   });
 
   it('keeps the error alert, busy status, mode toggle copy and both links inside main', () => {
-    assert.ok(MAIN.includes('<p role="alert" className="form-error">'), 'the error alert stays');
+    assert.ok(MAIN.includes('<p role="alert" id="sign-in-error" className="form-error">'), 'the error alert stays');
     assert.ok(MAIN.includes('<p role="status" aria-live="polite" className="sr-only">'), 'the busy status stays');
     assert.ok(
       MAIN.includes("{pending ? (mode === 'sign-in' ? 'Signing in…' : 'Creating account…') : ''}"),
