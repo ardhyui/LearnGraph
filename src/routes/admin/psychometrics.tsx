@@ -577,6 +577,7 @@ function PsychometricsPage() {
                       type="button"
                       onClick={() => toggleCategory(category)}
                       aria-expanded={expandedCategories.has(category)}
+                      aria-controls={expandedCategories.has(category) ? `psychometrics-category-${index}` : undefined}
                       className="w-full px-6 py-4 flex items-center justify-between bg-muted/30 hover:bg-muted/50 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       <div className="flex items-center gap-3">
@@ -613,7 +614,7 @@ function PsychometricsPage() {
                           transition={{ duration: 0.2 }}
                           className="overflow-hidden"
                         >
-                          <div className="p-6 space-y-6">
+                          <div id={`psychometrics-category-${index}`} className="p-6 space-y-6">
                             {domains.map(domain => {
                               const metadata = psychometricData.psychometricScores[domain]?.metadata;
                               const currentScore = editedScores[domain] ?? 50;

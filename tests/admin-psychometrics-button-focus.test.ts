@@ -12,8 +12,10 @@
  * at the end, each handler, icon and label, the existing
  * `disabled`/`aria-busy` wiring and the file-wide counts. The category header
  * carries the `aria-expanded` added by the accordion-a11y cycle (locked in
- * detail by `tests/admin-psychometrics-accordion-a11y.test.ts`) and still no
- * `aria-controls`. The banner-close buttons also carry the `aria-label` and
+ * detail by `tests/admin-psychometrics-accordion-a11y.test.ts`) and its
+ * conditional `aria-controls` (locked in detail by
+ * `tests/admin-psychometrics-accordion-controls.test.ts`). The banner-close
+ * buttons also carry the `aria-label` and
  * hidden `X` icons of the banner-close-aria cycle (locked in detail by
  * `tests/admin-psychometrics-banner-close-aria.test.ts`). No server function,
  * RPC schema or migration is added.
@@ -169,7 +171,7 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
       true,
       'the accordion cycle keeps its aria-expanded on the header',
     );
-    assert.equal(CATEGORY.includes('aria-controls'), false, 'no aria-controls is added');
+    assert.equal(CATEGORY.includes('aria-controls'), true, 'the header points at its panel');
   });
 });
 
@@ -202,7 +204,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /className="sr-only"/g), 1, 'the single sr-only node stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
     assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
-    assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
+    assert.equal(count(page, /aria-controls/g), 1, 'the accordion header points at its panel');
   });
 
   it('adds no server function, RPC schema or migration', () => {

@@ -13,9 +13,9 @@
  * the state available to assistive technology, and hides both chevrons
  * with `aria-hidden` because they are now redundant with the attribute.
  *
- * This file locks exactly those three additions: the header button with
- * `aria-expanded` exactly once between `onClick` and `className` and no
- * `aria-controls` (the score panel has no `id` yet), each chevron with
+ * This file locks exactly those additions: the header button with
+ * `aria-expanded` exactly once between `onClick` and `className`, its
+ * conditional `aria-controls` while the panel is open, each chevron with
  * `aria-hidden="true"` as its last attribute exactly once and the version
  * without it gone, the surrounding accordion structure with its category
  * map, label, domain count, score dots and `AnimatePresence` panel, the
@@ -83,9 +83,11 @@ describe('/admin/psychometrics: the category accordion announces its state', () 
     assert.ok(classAt > expandedAt, 'aria-expanded sits before the class');
     assert.match(CATEGORY, /^<button\s+type="button"/, 'the header still starts with its type');
     assert.equal(
-      CATEGORY.includes('aria-controls'),
-      false,
-      'no aria-controls is added to the header (the panel has no id yet)',
+      CATEGORY.includes(
+        'aria-controls={expandedCategories.has(category) ? `psychometrics-category-${index}` : undefined}',
+      ),
+      true,
+      'the header points at its panel while it is open',
     );
     assert.equal(count(page, /aria-expanded/g), 1, 'the file declares aria-expanded exactly once');
   });
@@ -183,7 +185,7 @@ describe('/admin/psychometrics: the page around the accordion stays locked', () 
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
-    assert.equal(count(page, /aria-controls/g), 0, 'no aria-controls is added');
+    assert.equal(count(page, /aria-controls/g), 1, 'the accordion header points at its panel');
     assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
     assert.equal(count(page, /role=/g), 1, 'the status role stays');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
