@@ -40,7 +40,7 @@ Aturan:
 1. Tambahkan atribut peran/nilai hanya pada **pembungkus** `div` ketiga bar
    (bukan `motion.div` dalamnya), dengan `role="progressbar"`,
    `aria-valuemin={0}`, `aria-valuemax={100}`, dan `aria-valuenow` berupa angka
-   0–100; pertahankan `aria-valuetext` yang sudah memuat teks terjawab/selesai.
+   0–100, serta `aria-valuetext` yang memuat teks terjawab/selesai.
 2. Jangan ubah lebar animasi (`animate={{ width: ... }}`), kelas, warna,
    `initial`, struktur `motion.div`, teks terlihat (mis. **Progress**,
    **Progress:**, `x / y answered`, `x / y topics done`), handler, state,
