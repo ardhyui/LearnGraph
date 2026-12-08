@@ -166,6 +166,7 @@ function JapanesePage() {
                   rel="noreferrer"
                 >
                   Materi Irodori
+                  <span className="sr-only"> (terbuka di tab baru)</span>
                 </a>
                 <button
                   type="button"
@@ -351,6 +352,7 @@ function JapanesePage() {
                         ) : (
                           <a className={outline} href={m.resource} target="_blank" rel="noreferrer">
                             {m.mode === 'michi' ? 'Latihan di Michi' : 'Buka sumber'}
+                            <span className="sr-only"> (terbuka di tab baru)</span>
                           </a>
                         )}
                         {m.mode === 'external' ? (

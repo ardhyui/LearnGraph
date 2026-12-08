@@ -1,49 +1,69 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-08 (kartu `/sign-in` menjadi landmark `<main>`
-selesai lewat PR #340; berikutnya: tautan `/japanese` yang membuka tab baru
-mengumumkannya lewat teks tersembunyi berbahasa Indonesia)
+Terakhir diperbarui: 2026-12-08 (dua tautan `/japanese` yang membuka tab baru
+mengumumkannya lewat teks tersembunyi berbahasa Indonesia selesai lewat PR
+#342; berikutnya: peran `progressbar` pada tiga bar kemajuan alur asesmen
+`/profile`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **tautan `/japanese` yang membuka tab
-baru mengumumkannya** `src/routes/japanese.tsx`. Audit 2026-12-08 (setelah PR
-#340): halaman berbahasa Indonesia (D2) ini punya tepat dua
-`<a target="_blank">` — **Materi Irodori** (~349) dan tautan sumber per-modul
-`m.resource` (~352, label kondisional **Latihan di Michi**/**Buka sumber**) —
-yang membuka tab kedua tanpa memberi tahu pengguna keyboard atau pembaca layar;
-tautan **Buka Michi** (~161) tetap tab yang sama dan tidak perlu catatan.
-Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **tiga bar kemajuan alur asesmen
+`/profile` mendapat peran `progressbar`** `src/routes/profile.tsx`. Audit
+2026-12-08 (setelah PR #342): halaman `/profile` merender tiga bar kemajuan
+yang hanya berupa `<div>` + `motion.div` berlebar persen, sehingga pembaca
+layar tidak mengumumkan nilainya, padahal dua bar serupa di
+`LearningOverview.tsx`/`StudyToday.tsx` sudah memakai pola
+`role="progressbar"` + `aria-label` + `aria-valuemin`/`aria-valuemax`/
+`aria-valuenow`/`aria-valuetext`. Kontrak Michi (`src/components/michi/`)
+tetap jangan disentuh.
 
-1. **Materi Irodori** (~349), setelah teks `Materi Irodori` sebelum `</a>`,
-   sisipkan `<span className="sr-only"> (terbuka di tab baru)</span>`.
-2. **Tautan modul** (~352), setelah label kondisional
-   `{m.mode === 'michi' ? 'Latihan di Michi' : 'Buka sumber'}` sebelum `</a>`,
-   sisipkan span yang sama.
+1. **Kemajuan kuis cepat** (~1101), pembungkus
+   `<div className="h-2 bg-secondary rounded-full overflow-hidden">` di blok
+   `{/* Progress */}`: nilai
+   `(Object.keys(assessmentAnswers).length / activeAssessment.questions.length) * 100`,
+   label **Assessment progress**, `aria-valuetext` berisi jumlah terjawab
+   (`… / … answered`).
+2. **Ringkasan topik asesmen** (~1295), pembungkus
+   `<div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden">` di
+   blok `{/* Progress Summary */}`: nilai
+   `(Math.min(offeredDomains.filter((id) => completedAssessments.has(id)).length, quizTopicCount) / quizTopicCount) * 100`,
+   label **Assessment topics done**, `aria-valuetext` berisi jumlah topik
+   selesai.
+3. **Kemajuan batch** (~1434), pembungkus
+   `<div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">` di
+   panel batch: nilai
+   `(getBatchProgress().answered / getBatchProgress().total) * 100`, label
+   **Batch progress**, `aria-valuetext` berisi jumlah terjawab.
 
 Aturan:
 
-1. Teks pengumuman berbahasa Indonesia `(terbuka di tab baru)` (D2), satu span
-   per tautan, dengan spasi di depan teks tersembunyi.
-2. Jangan ubah `href`, `target="_blank"`, `rel="noreferrer"`,
-   `className={outline}`, label terlihat, kondisional mode, atau tautan **Buka
-   Michi**.
-3. Jangan menambah `aria-label`, `title`, ikon, state, query/RPC, migrasi, atau
-   dependensi baru.
+1. Tambahkan atribut peran/nilai hanya pada **pembungkus** `div` ketiga bar
+   (bukan `motion.div` dalamnya), dengan `role="progressbar"`,
+   `aria-valuemin={0}`, `aria-valuemax={100}`, dan `aria-valuenow` berupa angka
+   0–100, serta `aria-valuetext` yang memuat teks terjawab/selesai.
+2. Jangan ubah lebar animasi (`animate={{ width: ... }}`), kelas, warna,
+   `initial`, struktur `motion.div`, teks terlihat (mis. **Progress**,
+   **Progress:**, `x / y answered`, `x / y topics done`), handler, state,
+   kondisional mode, atau `<input type="range">` skor yang sudah ber-`aria-label`.
+3. Label aksesibel berbahasa Inggris (D2). Jangan menambah state, query/RPC,
+   migrasi, dependensi, atau komponen baru.
 
-Setelah: `target="_blank"` 2, `rel="noreferrer"` 2, `<a ` 3,
-`className="sr-only"` 6 (empat baris status lama + dua catatan baru),
-`terbuka di tab baru` 2, `aria-live` 4, `className={outline}` 7.
+Setelah: `role="progressbar"` 0 → 3 di `profile.tsx`, `aria-valuemin` 0 → 3,
+`aria-valuemax` 0 → 3, `aria-valuenow` 0 → 3, `aria-valuetext` 0 → 3; bar
+`LearningOverview`/`StudyToday` tidak berubah.
 
 Rancangan:
 
-1. Ubah kedua tautan.
-2. **Test** — buat `tests/japanese-external-link-new-tab.test.ts` (penjaga
-   statis: tepat dua anchor ber-`target="_blank"` dan masing-masing memuat satu
-   span catatan, label/href/rel utuh, **Buka Michi** tanpa catatan, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/japanese-button-focus.test.ts` dan test Japanese lain tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa teks tersembunyi);
+1. Ubah ketiga pembungkus bar.
+2. **Test** — buat `tests/profile-assessment-progressbar.test.ts` (penjaga
+   statis: ketiga pembungkus persis memuat `role="progressbar"` + label +
+   `aria-valuemin`/`aria-valuemax`/`aria-valuenow`/`aria-valuetext` masing-masing
+   sekali, nilai persen dihitung dari ekspresi yang sama dengan lebar
+   `motion.div`, teks terlihat/handler/state utuh, `<input type="range">` skor
+   tidak berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); test `/profile` lain
+   hanya menyesuaikan hitungan bila mengunci total `aria-*`.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa peran progressbar);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -352,6 +372,30 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-08: PR #342 — **Dua tautan `/japanese` yang membuka tab baru
+  mengumumkannya** — halaman berbahasa Indonesia (D2) ini punya tepat dua
+  `<a target="_blank">`: **Materi Irodori** (~166,
+  `https://www.irodori-online.jpf.go.jp/`) dan tautan sumber per-modul (~352,
+  `href={m.resource}`, label kondisional **Latihan di Michi**/**Buka sumber**).
+  Keduanya membuka tab kedua tanpa memberi tahu pengguna keyboard atau pembaca
+  layar, jadi masing-masing kini diikuti satu
+  `<span className="sr-only"> (terbuka di tab baru)</span>` berbahasa Indonesia
+  tepat setelah label terlihatnya. `href`, `target="_blank"`,
+  `rel="noreferrer"`, `className={outline}`, label, kondisional mode, dan
+  tautan **Buka Michi** (tab yang sama) tidak berubah; tanpa
+  `aria-label`/`title`/ikon/state/query/RPC/migrasi/dependensi baru; kontrak
+  Michi `src/components/michi/` tidak disentuh. Hitungan berkas sesudah:
+  `target="_blank"` 2, `rel="noreferrer"` 2, `<a ` 3,
+  `className="sr-only"` 6 (empat baris status lama + dua catatan baru),
+  `terbuka di tab baru` 2, `aria-live` 4, `className={outline}` 7. Test baru
+  `tests/japanese-external-link-new-tab.test.ts` (penjaga statis: tepat dua
+  anchor ber-`target="_blank"` dan masing-masing memuat satu span catatan,
+  label/href/rel utuh, **Buka Michi** tanpa catatan, hitungan berkas, serta
+  tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/japanese-button-focus.test.ts` dan test Japanese lain tidak diubah.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-08: PR #340 — **Kartu `/sign-in` menjadi landmark `<main>`** —
   `SkipLink` (`src/components/SkipLink.tsx`) memindahkan fokus dengan
