@@ -1,64 +1,73 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (tiga tombol disclosure kini menunjuk panelnya
-lewat `aria-controls` — PR #348; berikutnya: akordeon kategori **Domain Scores
-by Category** halaman admin Psychometrics, satu-satunya disclosure tersisa yang
-belum punya `aria-controls`)
+Terakhir diperbarui: 2026-12-09 (akordeon kategori admin Psychometrics kini
+menunjuk panel skornya lewat `aria-controls` — PR #350; berikutnya: akordeon
+kategori psikometrik halaman `/data-entry`, disclosure tersisa yang belum punya
+`aria-controls`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **akordeon kategori "Domain Scores by
-Category" di `src/routes/admin/psychometrics.tsx` sudah `aria-expanded` tetapi
-belum menunjuk panel yang dikontrol** lewat `aria-controls`. Audit 2026-12-09
-(after PR #348): setelah akordeon `/profile` serta editor subjek LearningOverview
-dan StudyToday diperbaiki, satu-satunya pemakaian `aria-expanded` di
-`src/**/*.tsx` non-Michi yang belum berpasangan `aria-controls` adalah header
-kategori psikometrik (~576) — `tests/admin-psychometrics-accordion-a11y.test.ts`
-bahkan masih mengunci "tanpa `aria-controls`" karena panelnya belum ber-id.
-Panel isi dirender kondisional di dalam `motion.div` (`{expandedCategories.has(
-category) && (`, ~608) dan pembungkus isinya `<div className="p-6 space-y-6">`
-(~616). Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat admin: **akordeon kategori psikometrik di
+`src/routes/data-entry.tsx` sudah `aria-expanded` tetapi belum menunjuk panel
+yang dikontrol** lewat `aria-controls`. Audit 2026-12-09 (setelah PR #350
+memperbaiki akordeon `/admin/psychometrics`): seluruh pemakaian `aria-expanded`
+di `src/**/*.tsx` non-Michi kini berpasangan `aria-controls` kecuali header
+kategori panel **Psychometric Scores (Optional) — 39 Domains** pada form
+knowledge state (~1076) — `tests/data-entry-psychometric-accordion-a11y.test.ts`
+masih mengunci "tanpa `aria-controls`" karena panelnya belum ber-id. Panel isi
+dirender kondisional di dalam `motion.div` (`{expandedCategories.includes(
+category) && (`, ~1094) dengan kelas persis
+`px-3 pb-3 space-y-2 border-t border-border`. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-1. Tombol header kategori (`onClick={() => toggleCategory(category)}`,
-   `aria-expanded={expandedCategories.has(category)}`, ~576) diberi
-   `aria-controls={expandedCategories.has(category) ? \`psychometrics-category-${index}\` : undefined}`
-   tepat sesudah `aria-expanded` dan sebelum `className`. Kunci kategori
-   berisi spasi ("Big Five"), jadi pakai `index` dari
-   `Object.entries(DOMAIN_CATEGORIES).map(([category, domains], index) => ...)`
-   — jangan membuat id dari nama kategori.
-2. Pembungkus isi `<div className="p-6 space-y-6">` (~616, di dalam
-   `motion.div` kondisional) diberi
-   `id={\`psychometrics-category-${index}\`}` sebagai atribut pertama.
+1. Peta kategori `Object.entries(PSYCHOMETRIC_CATEGORIES).map(([category,
+   domains]) => (` diubah menjadi `...map(([category, domains], index) => (`
+   — jangan membuat id dari nama kategori (bisa berisi spasi).
+2. Tombol header kategori (`onClick={() => toggleCategory(category)}`,
+   `aria-expanded={expandedCategories.includes(category)}`, ~1076) diberi
+   `aria-controls={expandedCategories.includes(category) ? \`data-entry-psychometric-panel-${index}\` : undefined}`
+   tepat sesudah `aria-expanded` dan sebelum `className`.
+3. `motion.div` panel isi (~1096) diberi
+   `id={\`data-entry-psychometric-panel-${index}\`}` sebagai atribut pertama,
+   sebelum `initial`/`animate`/`exit`/`className`.
 
 Aturan:
 
 1. `aria-controls` hanya terpasang saat panel terbuka (elemennya memang hanya
    dirender saat terbuka); jangan merender panel tersembunyi baru.
 2. Jangan ubah `aria-expanded`, handler `toggleCategory(category)`, kedua ikon
-   chevron `aria-hidden="true"`, label kategori/`(N domains)`, titik skor,
-   `motion.div`/`AnimatePresence`, kelas, copy, atau `data-testid` mana pun.
-3. Tanpa state/query/RPC/migrasi/dependensi baru.
+   chevron `aria-hidden="true"`, label kategori, hitungan skor
+   `{domains.filter(...).length}/{domains.length}`, `motion.div`/
+   `AnimatePresence`, kelas, copy, atau `data-testid` mana pun.
+3. Jangan sentuh `aria-controls` tablist yang sudah ada
+   (`data-entry-panel-${tab.id}`) atau `aria-controls` editor di komponen lain.
+4. Tanpa state/query/RPC/migrasi/dependensi baru.
 
-Setelah: `aria-controls` 1 baru di berkas, template
-`psychometrics-category-${index}` 2 (tombol + panel), `aria-expanded` tetap 1,
-`<button` 5, `type="button"` 5, `aria-hidden` tetap (ChevronDown/ChevronRight
-dua pasang + ikon banner), `focus-visible` 10, `aria-busy` 2.
+Setelah: `aria-controls` 2 (tablist lama + header baru), template
+`data-entry-psychometric-panel-${index}` 2 (tombol + panel), `aria-expanded`
+tetap 1, `<button` 10, `type="button"` 11, `<motion.button` 5, `aria-hidden`
+32, `focus-visible` 32.
 
 Rancangan:
 
-1. Ubah `src/routes/admin/psychometrics.tsx`.
-2. **Test** — buat `tests/admin-psychometrics-accordion-controls.test.ts`
+1. Ubah `src/routes/data-entry.tsx`.
+2. **Test** — buat `tests/data-entry-psychometric-accordion-controls.test.ts`
    (penjaga statis: tombol memuat `aria-controls` kondisional persis sesudah
-   `aria-expanded` dan sekali, panel isi memuat id template yang cocok sekali
-   di dalam cabang `expandedCategories.has(category)`, handler/chevron/label/
-   titik skor/`motion.div` utuh, hitungan berkas, serta tanpa
+   `aria-expanded` dan sekali, panel `motion.div` memuat id template yang cocok
+   sekali sebagai atribut pertama di dalam cabang
+   `expandedCategories.includes(category)` dan sesudah `AnimatePresence`,
+   handler/chevron/label/hitungan skor/`motion.div` utuh, `aria-controls`
+   tablist tetap, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/admin-psychometrics-accordion-a11y.test.ts` menyesuaikan penjaga
-   "tanpa `aria-controls`" menjadi penjaga pasangan kondisional yang baru
-   (tetap `aria-expanded` tepat sekali), dan test admin psychometrics lain yang
-   menghitung `aria-controls`/`aria-expanded` hanya menyesuaikan bila perlu.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
-   Psychometrics); penjaga baris smoke 2758 tetap.
+   `tests/data-entry-psychometric-accordion-a11y.test.ts` mengganti penjaga
+   "tanpa `aria-controls`" menjadi pasangan kondisional baru, menyesuaikan
+   literal peta kategori (kini ber-`index`), dan menaikkan hitungan
+   `aria-controls` 1→2. Test `/data-entry` lain tidak mengunci hitungan itu:
+   `tests/data-entry-psychometric-score-label.test.ts` menghitung `id=` per
+   baris (bukan page-wide), sedangkan `tests/data-entry-tabs.test.ts` dan
+   `tests/data-entry-motion-button-focus.test.ts` hanya memeriksa tablist.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka akordeon psikometrik);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -367,6 +376,23 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #350 — **Akordeon kategori admin Psychometrics menunjuk panel
+  skornya lewat `aria-controls`** — tombol header kategori di
+  `src/routes/admin/psychometrics.tsx` kini memasang
+  `aria-controls={expandedCategories.has(category) ? `psychometrics-category-${index}` : undefined}`
+  tepat sesudah `aria-expanded` dan sebelum `className`, dan pembungkus isi
+  `<div className="p-6 space-y-6">` di dalam `motion.div` kondisional memakai
+  `id={`psychometrics-category-${index}`}` sebagai atribut pertama. Id dibangun
+  dari `index` peta kategori (bukan nama ber-spasi seperti "Big Five"), dan
+  `aria-controls` hanya ada saat panel dirender. Handler, `aria-expanded`,
+  kedua chevron `aria-hidden`, label/`(N domains)`, titik skor,
+  `motion.div`/`AnimatePresence`, kelas, dan copy tetap. Test baru
+  `tests/admin-psychometrics-accordion-controls.test.ts`; test accordion-a11y
+  mengganti penjaga "tanpa `aria-controls`", sedangkan banner-close,
+  button-focus, learner-select, dan range-slider hanya menyesuaikan hitungan
+  `aria-controls`/`id=`. `npm run ci` utuh hijau sebelum merge (TMPDIR
+  `$HOME/.cache/learngraph-ci-tmp`, port 9735/9737).
 
 - 2026-12-09: PR #348 — **Tiga tombol disclosure menunjuk panel yang dikontrol
   lewat `aria-controls`** — tombol header kategori `/profile`, tombol **Change
