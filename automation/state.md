@@ -1,60 +1,55 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-08 (animasi JS `framer-motion` menghormati
-`prefers-reduced-motion` lewat `MotionConfig reducedMotion="user"` di akar
-aplikasi; berikutnya: landmark `<main>` pada halaman `/sign-in` — satu-satunya
-rute tanpa `<main>`, sehingga tautan **Skip to content** tidak bekerja di
-sana)
+Terakhir diperbarui: 2026-12-08 (kartu `/sign-in` menjadi landmark `<main>`
+selesai lewat PR #340; berikutnya: tautan `/japanese` yang membuka tab baru
+mengumumkannya lewat teks tersembunyi berbahasa Indonesia)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **landmark `<main>` pada halaman
-`/sign-in`** `src/routes/sign-in.tsx`. Audit 2026-12-08 setelah PR #337:
-`SkipLink` di `src/routes/__root.tsx` menggerakkan fokus dengan
-`document.querySelector('main')`, dan seluruh rute sudah punya `<main>` kecuali
-`/sign-in` — satu-satunya halaman yang bisa dibuka tanpa akun. Di sana tautan
-**Skip to content** (Tab pertama) tidak menemukan target, dan konten kartu
-login tidak berada di landmark mana pun. Kontrak Michi
-(`src/components/michi/`) tidak relevan dan tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **tautan `/japanese` yang membuka tab
+baru mengumumkannya** `src/routes/japanese.tsx`. Audit 2026-12-08 (setelah PR
+#340): halaman berbahasa Indonesia (D2) ini punya tepat dua
+`<a target="_blank">` — **Materi Irodori** (~349) dan tautan sumber per-modul
+`m.resource` (~352, label kondisional **Latihan di Michi**/**Buka sumber**) —
+yang membuka tab kedua tanpa memberi tahu pengguna keyboard atau pembaca layar;
+tautan **Buka Michi** (~161) tetap tab yang sama dan tidak perlu catatan.
+Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
-1. Di `src/routes/sign-in.tsx`, kartu dalam
-   `<div className="w-full max-w-sm glass-card p-8">` (anak wadah luar
-   `<div className="min-h-screen flex items-center justify-center
-   bg-background px-4">`) diubah menjadi `<main className="w-full max-w-sm
-   glass-card p-8">`, dan penutup `</div>` pasangannya menjadi `</main>`.
-   Kelas literal, wadah luar, dan urutan anak tidak berubah.
-2. Jangan mengubah label, `id`/`name` ketiga input, `type`, handler, mode
-   toggle, `Network`, banner `role="alert"`, status `role="status"`,
-   `aria-busy`/`disabled`, kedua `<Link>`, copy, atau `focus-visible` mana pun.
-   Jangan menambah `id`, `tabIndex`, `aria-*`, state, query/RPC, migrasi, atau
+1. **Materi Irodori** (~349), setelah teks `Materi Irodori` sebelum `</a>`,
+   sisipkan `<span className="sr-only"> (terbuka di tab baru)</span>`.
+2. **Tautan modul** (~352), setelah label kondisional
+   `{m.mode === 'michi' ? 'Latihan di Michi' : 'Buka sumber'}` sebelum `</a>`,
+   sisipkan span yang sama.
+
+Aturan:
+
+1. Teks pengumuman berbahasa Indonesia `(terbuka di tab baru)` (D2), satu span
+   per tautan, dengan spasi di depan teks tersembunyi.
+2. Jangan ubah `href`, `target="_blank"`, `rel="noreferrer"`,
+   `className={outline}`, label terlihat, kondisional mode, atau tautan **Buka
+   Michi**.
+3. Jangan menambah `aria-label`, `title`, ikon, state, query/RPC, migrasi, atau
    dependensi baru.
 
-Setelah: `<main` 1, `</main>` 1, `<div` 7, `</div>` 7, `glass-card` 1,
-`focus-visible` 8, `<button` 2, `type="submit"` 1, `type="button"` 1,
-`aria-busy` 1, `aria-live` 1, `role=` 2, `disabled=` 1,
-`className="sr-only"` 1, `<Link` 2, `<input` 3.
+Setelah: `target="_blank"` 2, `rel="noreferrer"` 2, `<a ` 3,
+`className="sr-only"` 6 (empat baris status lama + dua catatan baru),
+`terbuka di tab baru` 2, `aria-live` 4, `className={outline}` 7.
 
 Rancangan:
 
-1. Ganti kartu login menjadi `<main>`.
-2. **Test baru** `tests/sign-in-main-landmark.test.ts` (penjaga statis: tepat
-   satu `<main>`/`</main>` dengan kelas persis, berada langsung di dalam wadah
-   luar yang tetap `<div>`, memuat `h1`/form/ketiga label+input/tombol
-   submit+toggle/dua tautan/banner galat/status `sr-only`; `SkipLink` masih
-   menargetkan `main` dan dirender sekali di `__root.tsx`; hitungan berkas;
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/auth-button-focus.test.ts` dan
-   `tests/sign-in-pending-status.test.ts` tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke memeriksa Skip to content di `/gaps`,
-   bukan `/sign-in`); penjaga baris smoke 2758 tetap.
+1. Ubah kedua tautan.
+2. **Test** — buat `tests/japanese-external-link-new-tab.test.ts` (penjaga
+   statis: tepat dua anchor ber-`target="_blank"` dan masing-masing memuat satu
+   span catatan, label/href/rel utuh, **Buka Michi** tanpa catatan, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/japanese-button-focus.test.ts` dan test Japanese lain tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa teks tersembunyi);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
-tulis-able di `/home` seperti `$HOME/.cache/learngraph-ci-tmp-<nama-sesi>`,
-bukan `/home` itu sendiri dan bukan tmpfs `/tmp` — lihat Catatan lingkungan;
-pilih `CI_PORT`/`CI_PREVIEW_PORT` yang tidak dipakai sesi paralel; lint
-0 warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
+di `$HOME`, port bebas; lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -349,12 +344,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    Kandidat berikutnya: slider skor domain `/admin/psychometrics` sudah
    selesai (PR #302), slider **Mastery Level** `/admin/states` juga selesai
    (PR #303), dan antrean label form admin ditutup oleh PR #304/#305/#306;
-   kandidat aksesibilitas berikutnya ada di Tugas berikutnya dan kandidat 1.
+   landmark `<main>` `/sign-in` selesai lewat PR #340, dan kandidat
+   aksesibilitas berikutnya (tautan tab baru `/japanese`) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-08: PR #340 — **Kartu `/sign-in` menjadi landmark `<main>`** —
+  `SkipLink` (`src/components/SkipLink.tsx`) memindahkan fokus dengan
+  `document.querySelector('main')`, dan seluruh rute sudah punya satu `<main>`
+  kecuali `/sign-in`, satu-satunya halaman yang bisa dibuka tanpa akun; tautan
+  **Skip to content** (Tab pertama) di sana tidak menemukan target dan kartu
+  login berada di luar landmark mana pun. Kartu
+  `<div className="w-full max-w-sm glass-card p-8">` (anak wadah luar
+  `<div className="min-h-screen flex items-center justify-center bg-background
+  px-4">`) kini menjadi `<main className="w-full max-w-sm glass-card p-8">`
+  dengan penutup `</main>`; kelas literal, wadah luar, dan urutan anak tidak
+  berubah. Tidak ada `id`, `tabIndex`, `aria-*`, state, atau dependensi baru —
+  `SkipLink` tetap menambahkan `tabindex="-1"` saat runtime. Label, ketiga
+  `id`/`name` input, `type`, handler, mode toggle, ikon `Network`, banner
+  `role="alert"`, status `role="status"`, `aria-busy`/`disabled`, kedua
+  `<Link>`, copy, dan `focus-visible` tidak berubah; kontrak Michi tidak
+  disentuh. Hitungan berkas: `<main` 1, `</main>` 1, `<div` 7, `</div>` 7,
+  `glass-card` 1, `focus-visible` 8, `<button` 2, `type="submit"` 1,
+  `type="button"` 1, `aria-busy` 1, `aria-live` 1, `role=` 2, `disabled=` 1,
+  `className="sr-only"` 1, `<Link` 2, `<input` 3. Test baru
+  `tests/sign-in-main-landmark.test.ts` (penjaga statis struktur, `SkipLink`
+  tetap menargetkan `main` dan dirender sekali dari `__root.tsx`, hitungan,
+  tanpa jalur data baru); `tests/auth-button-focus.test.ts` dan
+  `tests/sign-in-pending-status.test.ts` tidak diubah. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-08: PR #338 — **Animasi JS `framer-motion` menghormati
   `prefers-reduced-motion`** — `src/routes/__root.tsx` mengimpor `MotionConfig`
