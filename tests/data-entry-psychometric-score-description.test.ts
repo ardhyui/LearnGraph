@@ -141,10 +141,10 @@ describe('data-entry psychometric scores: the row keeps its name and behaviour',
 
 describe('data-entry psychometric scores: file-wide counts and no new data path', () => {
   it('keeps the expected attribute counts', () => {
-    assert.equal(count(page, /aria-describedby/g), 1, 'one templated aria-describedby');
+    assert.equal(count(page, /aria-describedby/g), 2, 'the templated description plus the mastery scale hints');
     assert.equal(count(page, /data-entry-psychometric-desc-\$\{domain\.id\}/g), 2, 'the paragraph and the input use the template');
     assert.equal(count(page, /id=\{`/g), 4, 'the tab panel, the accordion panel, the row and its description');
-    assert.equal(count(page, /\bid=/g), 35, 'one extra description id');
+    assert.equal(count(page, /\bid=/g), 36, 'one extra description id plus the mastery scale hints');
     assert.equal(count(page, /htmlFor=/g), 27, 'label pairings unchanged');
     assert.equal(count(page, /<input/g), 13, 'no input added');
     assert.equal(count(page, /<label/g), 28, 'no label added');
