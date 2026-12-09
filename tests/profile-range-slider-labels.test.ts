@@ -19,6 +19,11 @@
  * that no `htmlFor`, `aria-labelledby`, `id`, `role` or `name` was added to
  * them, the visible text that stays, the file-wide aria counts, and that no
  * data path was added.
+ *
+ * The 2026-12-09 cycle (PR after #355) added the allowed exception: the score
+ * and confidence sliders may also carry one `aria-describedby` pointing at
+ * their visible scale hints, placed after `aria-label` and before `className`.
+ * The subscale slider keeps no description, and no slider gains an `id`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -124,6 +129,15 @@ describe('/profile sliders: the three range inputs have accessible names', () =>
       );
     }
   });
+
+  it('places any description after the label and before the class string', () => {
+    for (const tag of [scoreSlider, confidenceSlider]) {
+      const describedAt = tag.indexOf('aria-describedby=');
+      assert.ok(describedAt > tag.indexOf('aria-label='), 'the description follows the label');
+      assert.ok(describedAt < tag.indexOf('className='), 'the description precedes the class string');
+    }
+    assert.equal(subscaleSlider.includes('aria-describedby='), false, 'the subscale slider gains no description');
+  });
 });
 
 describe('/profile sliders: the slider behaviour stays locked', () => {
@@ -194,6 +208,9 @@ describe('/profile sliders: the slider behaviour stays locked', () => {
       assert.equal(tag.includes('name='), false, 'no name is added');
       assert.equal(tag.includes('tabIndex'), false, 'no tab order change is added');
     }
+    assert.equal(count(scoreSlider, /aria-describedby=/g), 1, 'only the score slider description is allowed');
+    assert.equal(count(confidenceSlider, /aria-describedby=/g), 1, 'only the confidence slider description is allowed');
+    assert.equal(count(subscaleSlider, /aria-describedby=/g), 0, 'the subscale slider stays without a description');
     assert.equal(count(page, /aria-labelledby=/g), 3, 'the three old labelledby usages stay');
     assert.equal(count(page, /aria-label=/g), 7, 'four old labels plus the three slider names');
   });
