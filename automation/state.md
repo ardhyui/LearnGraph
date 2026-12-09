@@ -1,65 +1,56 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (skala ujung slider skor dan keyakinan
-`/profile` kini dirujuk slider lewat `aria-describedby` — PR #358;
-berikutnya: deskripsi subscale `/profile` dirujuk slider lewat
+Terakhir diperbarui: 2026-12-09 (deskripsi subscale `/profile` kini dirujuk
+slider lewat `aria-describedby` — PR #359; berikutnya: petunjuk blok **Show
+first** halaman pelajaran `/learn/$conceptId` dirujuk fieldset lewat
 `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **deskripsi subscale `/profile` belum
-dirujuk slider** lewat `aria-describedby`. Audit 2026-12-09 (setelah PR #358
-yang mengaitkan skala ujung slider skor/keyakinan): blok **Parts**
-`src/routes/profile.tsx` merender, per subscale, paragraf deskripsi
-`{subscale.description}` (~2020) di atas slider `type="range"` purple
-(~2024) yang sudah bernama lewat ``aria-label={`${subscale.label} in
-${domain.name}`}``, tetapi paragraf itu tidak ber-`id` dan tidak dirujuk
-slider, sehingga pembaca layar melewatkan penjelasan setelah nama slider
-(WCAG 1.3.1/3.3.2). Pola sama dengan PR #353 (`/admin/psychometrics`) dan PR
-#358 (skor/keyakinan `/profile`).
+Poles aksesibilitas terlihat pelajar: **petunjuk blok "Show first" halaman
+pelajaran `/learn/$conceptId` belum dirujuk fieldset**. Audit 2026-12-09
+(setelah deskripsi subscale `/profile`): blok pemilih urutan materi
+`src/routes/learn.$conceptId.tsx` merender `<fieldset className="mt-6"
+data-testid="format-choice">` dengan `<legend className="text-sm font-medium
+text-foreground">Show first</legend>`, tiga radio `FORMAT_PREFERENCES`, lalu
+paragraf petunjuk `<p className="mt-1 text-xs text-muted-foreground">…`
+(~326) yang menjelaskan pilihan ("Pick the order that works for you…" /
+"Suggested from your profile…" / "Your choice, saved for every lesson.").
+Paragraf itu tidak ber-`id` dan tidak dirujuk, sehingga pembaca layar yang
+masuk grup radio hanya mendengar "Show first" tanpa penjelasan (WCAG
+1.3.1/3.3.2). Pola sama dengan PR #353/#354/#355/#358 pada slider.
 
-1. Paragraf deskripsi (`<p className="text-[10px] text-muted-foreground
-   -mt-0.5">{subscale.description}</p>`) di dalam `subscale.description && (`
-   diberi ``id={`profile-subscale-desc-${domain.id}-${subscale.id}`}`` sebagai
-   atribut pertama.
-2. Slider subscale diberi ``aria-describedby={subscale.description ?
-   `profile-subscale-desc-${domain.id}-${subscale.id}` : undefined}`` tepat
-   sesudah ``aria-label={`${subscale.label} in ${domain.name}`}`` dan sebelum
-   `className` — hanya saat deskripsi benar-benar dirender, jadi tidak
-   menunjuk elemen yang tidak ada.
-3. Jangan ubah `type`/`min`/`max`/`value`/`onChange`/`aria-label`/
-   `className`/`style` ketiga slider, label/deskripsi subscale, kedelapan
-   field psikometrik, heading/copy, handler `setEditedScores`, atau
-   `data-testid` mana pun.
-4. Tanpa state/query/RPC/migrasi/dependensi baru; jangan menambah
-   `useId`/`id`/`aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` pada
-   slider (id hanya di paragraf deskripsi, dibangun dari `domain.id` dan
-   `subscale.id` yang sama seperti `profile-category-panel-${category.id}`).
+1. Paragraf petunjuk diberi `id="lesson-format-hint"` sebagai atribut pertama
+   sebelum `className`.
+2. `<fieldset className="mt-6" data-testid="format-choice">` diberi
+   `aria-describedby="lesson-format-hint"` tepat sesudah
+   `data-testid="format-choice"` dan sebelum `>` (tanpa mengurutkan ulang
+   `className`/`data-testid`).
+3. Jangan ubah `<legend>`/label ketiga radio, `FORMAT_PREFERENCES`/
+   `FORMAT_LABELS`, `name={ids.format}`, `checked`/`onChange`, `cn(...)` label,
+   `focus-within`, handler `chooseFormat`, teks ketiga cabang petunjuk, atau
+   atribut lain.
+4. Tanpa state/query/RPC/migrasi/dependensi baru; tanpa `useId` baru (id
+   statis karena halaman hanya merender satu blok format).
 
-Setelah: `aria-describedby` 3 (2 lama + 1 baru), template
-`profile-subscale-desc-${domain.id}-${subscale.id}` 2 (paragraf + slider),
-`profile-domain-score-hints` 2, `profile-domain-confidence-hints` 2,
-`id={` 8, ` id=` 8, `aria-label=` 7, `<input` 3, `type="range"` 3, `htmlFor`
-1, `useId` 3, `focus-visible` 51, `aria-busy` 6, `aria-live` 3, `disabled=`
-9.
+Setelah: `aria-describedby` 1, `lesson-format-hint` 2 (paragraf + fieldset),
+` id="` 4, ` id=` 6, `id={` 1, `<fieldset` 1, `<legend` 1, `data-testid` 5,
+`aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live`
+2, `disabled=` 2, `aria-pressed` 0.
 
 Rancangan:
 
-1. Ubah `src/routes/profile.tsx`.
-2. **Test** — buat `tests/profile-subscale-description.test.ts` (penjaga
-   statis: paragraf deskripsi memuat id template persis sebagai atribut
-   pertama dan sekali, slider subscale memuat `aria-describedby` kondisional
-   yang cocok tepat sesudah `aria-label` dan sebelum `className` sekali,
-   label subscale serta dua kondisi `subscale.description && (` /
-   `{subscale.description}` utuh, perilaku `type`/`min`/`max`/`value`/
-   `onChange`/`aria-label`/kelas utuh, slider skor/keyakinan tetap memakai
-   rujukan skala ujung masing-masing dan tidak mendapat id baru, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/profile-domain-score-hints-description.test.ts` menyesuaikan
-   hitungan `aria-describedby` 2→3 dan `id={` 7→8 serta tetap menolak
-   `aria-describedby` pada slider subscale; test profile lain tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka editor skor
-   `/profile`); penjaga baris smoke 2758 tetap.
+1. Ubah `src/routes/learn.$conceptId.tsx`.
+2. **Test** — buat `tests/learn-format-hint-description.test.ts` (penjaga
+   statis: paragraf memuat `id="lesson-format-hint"` persis sebagai atribut
+   pertama dan sekali, fieldset memuat `aria-describedby` yang cocok tepat
+   sesudah `data-testid` dan sebelum kelas, legend/label radio/`name`/
+   `checked`/`onChange`/tiga cabang petunjuk utuh, hitungan berkas, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Tidak ada test
+   lama yang menghitung `aria-describedby` atau id blok ini — cek dulu
+   sebelum menyesuaikan.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada blok
+   format); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -375,6 +366,35 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #359 — **Petunjuk blok "Show first" halaman pelajaran
+  `/learn/$conceptId` dikaitkan ke fieldset lewat `aria-describedby`** —
+  paragraf petunjuk (~326) di `src/routes/learn.$conceptId.tsx` kini diawali
+  `id="lesson-format-hint"` sebagai atribut pertama, dan `<fieldset
+  className="mt-6" data-testid="format-choice">` memasang
+  `aria-describedby="lesson-format-hint"` tepat sesudah `data-testid`, jadi
+  pembaca layar yang masuk grup radio **Show first** mendengar penjelasan
+  pilihan ("Pick the order that works for you…" / "Suggested from your
+  profile…" / "Your choice, saved for every lesson.") di samping legend
+  (WCAG 1.3.1/3.3.2). Id statis dipakai karena halaman hanya merender satu
+  blok format — tanpa `useId` tambahan. `<legend>`/label ketiga radio,
+  `FORMAT_PREFERENCES`/`FORMAT_LABELS`, `name={ids.format}`,
+  `checked`/`onChange`, `cn(...)` label, `focus-within`, handler
+  `chooseFormat`, teks ketiga cabang petunjuk, dan atribut lain tidak
+  berubah; tanpa state/query/RPC/migrasi/dependensi baru; kontrak Michi
+  `src/components/michi/` tidak disentuh. Hitungan berkas sesudah:
+  `aria-describedby` 1, `lesson-format-hint` 2, ` id="` 4, ` id=` 6,
+  `id={` 1, `<fieldset` 1, `<legend` 1, `data-testid` 5, `aria-label=` 2,
+  `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live` 2, `disabled=`
+  2, `aria-pressed` 0. Test baru `tests/learn-format-hint-description.test.ts`
+  (penjaga statis: paragraf memuat id persis sebagai atribut pertama dan
+  sekali, fieldset memuat `aria-describedby` yang cocok tepat sesudah
+  `data-testid` dan sebelum kelas, legend/label radio/`name`/`checked`/
+  `onChange`/tiga cabang petunjuk utuh, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); tidak ada test lama
+  yang diubah. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge.
 
 - 2026-12-09: PR #358 — **Skala ujung slider skor dan keyakinan `/profile`
   dikaitkan ke slider lewat `aria-describedby`** — baris skor (~1932) kini
