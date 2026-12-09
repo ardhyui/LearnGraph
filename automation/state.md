@@ -1,67 +1,74 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-09 (skala ujung slider **Mastery Level**
-`/admin/states` kini dirujuk slider lewat `aria-describedby` — PR #354;
-berikutnya: skala ujung slider **Mastery Level** `/data-entry` dirujuk slider
+`/data-entry` kini dirujuk slider lewat `aria-describedby` — PR #355;
+berikutnya: skala ujung slider skor dan keyakinan `/profile` dirujuk slider
 lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **skala ujung slider Mastery Level
-`/data-entry` belum dirujuk slider** lewat `aria-describedby`. Audit
-2026-12-09 (setelah PR #354 yang mengaitkan skala ujung slider `/admin/states`):
-form **Create Knowledge State** `src/routes/data-entry.tsx` (~1746-1775) sudah
-memberi slider `type="range"` nama aksesibel lewat `<label
-htmlFor="data-entry-state-mastery">` (persentase + kata Mastered/Partial/Gap),
-tetapi baris keterangan ujung skala `<div className="flex justify-between text-xs
-text-muted-foreground mt-1">` (~1771) berisi `<span>0 (No knowledge)</span>` dan
-`<span>100 (Full mastery)</span>` tanpa `id` dan tidak dirujuk slider, sehingga
-pembaca layar melewatkannya (WCAG 1.3.1/3.3.2). Kontrak Michi
+Poles aksesibilitas terlihat pelajar: **skala ujung slider skor dan keyakinan
+`/profile` belum dirujuk slider** lewat `aria-describedby`. Audit 2026-12-09
+(setelah PR #355 yang mengaitkan skala ujung slider `/data-entry`):
+`src/routes/profile.tsx` merender tiga slider `type="range"` yang sudah punya
+nama aksesibel lewat `aria-label`, tetapi dua baris keterangan ujung skala
+tidak ber-`id` dan tidak dirujuk slider, sehingga pembaca layar melewatkannya
+(WCAG 1.3.1/3.3.2):
+
+1. Baris skor (~1931) `<div className="flex justify-between text-[10px]
+   text-muted-foreground/60 px-1 mt-1">` berisi `<span>Low (0)</span>`,
+   `<span>Average (50)</span>`, `<span>High (100)</span>` — hanya dirender
+   untuk domain tanpa subscale.
+2. Baris keyakinan (~1991) kelas yang sama berisi `<span>Low (0)</span>`,
+   `<span>Medium (50)</span>`, `<span>High (100)</span>`.
+
+Slider subscale (purple, ~2024) **jangan disentuh** — deskripsi
+`subscale.description` adalah kandidat terpisah. Kontrak Michi
 (`src/components/michi/`) tetap jangan disentuh.
 
-1. `<div className="flex justify-between text-xs text-muted-foreground mt-1">`
-   (~1771) diubah menjadi `<div id="data-entry-state-mastery-hints"
-   className="flex justify-between text-xs text-muted-foreground mt-1">` — id
-   statis sebagai atribut pertama (hanya satu baris skala ini; jangan `useId`;
-   jangan menyentuh tiga slider form konsep lain).
-2. Slider `id="data-entry-state-mastery"` (~1758) diberi
-   `aria-describedby="data-entry-state-mastery-hints"` tepat sesudah `id` dan
-   sebelum `type` (pola PR #352).
-3. Jangan ubah `id`, `type`/`min`/`max`/`value`/`onChange`/`className`
-   (termasuk `cn(...)` warna kondisional), label `htmlFor`/persentase/kata
-   status, kedua span ujung skala, select lain, tombol, copy, atau
-   `data-testid` mana pun.
-4. Tanpa state/query/RPC/migrasi/dependensi baru; jangan menambah atribut
-   penamaan lain (`aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex`)
-   pada slider.
+1. Baris skor diberi ``id={`profile-domain-score-hints-${domain.id}`}`` sebagai
+   atribut pertama; slider skor (~1881) diberi
+   ``aria-describedby={`profile-domain-score-hints-${domain.id}`}`` tepat
+   sesudah ``aria-label={`${domain.name} score`}`` dan sebelum `className`.
+2. Baris keyakinan diberi
+   ``id={`profile-domain-confidence-hints-${domain.id}`}`` sebagai atribut
+   pertama; slider keyakinan (~1950) diberi
+   ``aria-describedby={`profile-domain-confidence-hints-${domain.id}`}`` tepat
+   sesudah ``aria-label={`Confidence in ${domain.name}`}`` dan sebelum
+   `className`.
+3. Jangan ubah `type`/`min`/`max`/`value`/`onChange`/`aria-label`/`className`/
+   `style` ketiga slider, ketiga span ujung skala, heading/copy, cabang
+   read-only, handler, label subscale, atau `data-testid` mana pun.
+4. Tanpa state/query/RPC/migrasi/dependensi baru; jangan menambah
+   `useId`/`id`/`aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` pada
+   slider (id hanya di baris skala, dibangun dari `domain.id` seperti
+   `profile-category-panel-${category.id}`).
 
-Setelah: `aria-describedby` 2 (satu lama input skor psikometrik + satu baru),
-`data-entry-state-mastery-hints` 2 (div + slider), `id="` 32,
-`\bid=` 36, `aria-label=` 5, `<input` 13, `htmlFor` 27, `type="range"` 4,
-`type="button"` 11, `type="submit"` 4, `aria-busy` 4, `aria-live` 5,
-`disabled=` 4, `focus-visible` 32.
+Setelah: `aria-describedby` 2 (dua baru), `profile-domain-score-hints` 2
+(baris + slider), `profile-domain-confidence-hints` 2 (baris + slider),
+`id={` 9, `\bid=` 5, `aria-label=` 7, `<input` 3, `type="range"` 3,
+`htmlFor` 1, `useId` 3, `focus-visible` 51, `aria-busy` 6, `aria-live` 3,
+`disabled=` 9.
 
 Rancangan:
 
-1. Ubah `src/routes/data-entry.tsx`.
-2. **Test** — buat `tests/data-entry-state-mastery-range-description.test.ts`
-   (penjaga statis: baris skala memuat `id="data-entry-state-mastery-hints"`
-   persis sebagai atribut pertama dan sekali, slider memuat
-   `aria-describedby` yang cocok tepat sesudah `id` dan sebelum `type` sekali,
-   kedua span ujung skala serta label `htmlFor`/persentase/kata status utuh,
-   perilaku `type`/`min`/`max`/`value`/`onChange`/kelas `cn(...)` utuh, slider
-   tetap tanpa `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex`, tiga
-   slider form konsep dan `aria-describedby` input skor psikometrik tidak
-   berubah, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). `tests/data-entry-psychometric-score-label.test.ts`
-   menyesuaikan hitungan `\bid=` 35→36 dan `id="data-entry-` 31→32,
-   `tests/data-entry-psychometric-clear-scores.test.ts`,
-   `tests/data-entry-psychometric-score-description.test.ts`, dan
-   `tests/data-entry-strength-group-label.test.ts` menyesuaikan `\bid=` 35→36;
-   `tests/data-entry-form-labels.test.ts` tidak diubah (tidak menghitung id
-   page-wide).
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka tab knowledge state);
-   penjaga baris smoke 2758 tetap.
+1. Ubah `src/routes/profile.tsx`.
+2. **Test** — buat `tests/profile-domain-score-hints-description.test.ts`
+   (penjaga statis: kedua baris memuat id template persis sebagai atribut
+   pertama dan sekali, kedua slider memuat `aria-describedby` yang cocok
+   tepat sesudah `aria-label` dan sebelum `className` sekali, ketiga span
+   ujung skala serta heading/copy utuh, perilaku `type`/`min`/`max`/`value`/
+   `onChange`/`aria-label`/kelas utuh, slider subscale tetap tanpa
+   `aria-describedby`, slider tetap tanpa `id`/`aria-labelledby`/`role`/
+   `name`/`tabIndex`, hitungan berkas, serta tanpa `createServerFn`/
+   `graphCall`/`rpc-schemas`/migrasi). `tests/profile-range-slider-labels.test.ts`
+   mengizinkan `aria-describedby` pada slider skor/keyakinan sebagai satu-
+   satunya atribut wiring baru (tetap menolak `id=` pada slider, dan subscale
+   tetap tanpa `aria-describedby`), serta menjaga urutan `aria-label` →
+   `aria-describedby` → `className`; test profile lain tidak diubah karena
+   hanya menghitung `aria-label=` 7.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka editor skor
+   `/profile`); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -368,14 +375,54 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    (`aria-controls` akordeon `/data-entry` dan tiga tombol disclosure) sudah
    selesai; deskripsi input skor psikometrik `/data-entry` juga selesai;
    dua paragraf metadata pada slider skor `/admin/psychometrics` juga selesai;
-   skala ujung slider **Mastery Level** `/admin/states` selesai lewat PR #354;
-   kandidat berikutnya (skala ujung slider **Mastery Level** `/data-entry`)
-   ada di Tugas berikutnya.
+   skala ujung slider **Mastery Level** `/admin/states` selesai lewat PR #354,
+   dan skala ujung slider **Mastery Level** `/data-entry` selesai lewat
+   PR #355; kandidat berikutnya (skala ujung slider skor dan keyakinan
+   `/profile`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #355 — **Skala ujung slider Mastery Level `/data-entry`
+  dikaitkan ke slider lewat `aria-describedby`** — baris keterangan ujung skala
+  `src/routes/data-entry.tsx` (~1771) kini diawali
+  `id="data-entry-state-mastery-hints"` sebagai atribut pertama, dan slider
+  `type="range"` **Create Knowledge State** (~1758) memasang
+  `aria-describedby="data-entry-state-mastery-hints"` tepat sesudah `id` dan
+  sebelum `type`, sehingga pembaca layar mengumumkan `<span>0 (No
+  knowledge)</span>`/`<span>100 (Full mastery)</span>` setelah label slider
+  (id statis karena halaman hanya merender satu slider knowledge state; tanpa
+  `useId`). `htmlFor`/label, persentase, kata status, `type`/`min`/`max`/
+  `value`/`onChange`/`className` (termasuk `cn(...)` warna kondisional), kedua
+  span ujung skala, tiga slider form konsep, `aria-describedby` input skor
+  psikometrik, select lain, tombol, copy, dan `data-testid` tetap; slider tanpa
+  `aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru. Hitungan berkas:
+  `aria-describedby` 2 (satu lama + satu baru), `data-entry-state-mastery-hints`
+  2 (div + slider), `id="` 32, `\bid=` 36, `aria-label=` 5, `<input` 13,
+  `htmlFor` 27, `type="range"` 4, `type="button"` 11, `type="submit"` 4,
+  `aria-busy` 4, `aria-live` 5, `disabled=` 4, `focus-visible` 32. Test baru
+  `tests/data-entry-state-mastery-range-description.test.ts` (penjaga statis:
+  baris skala memuat id persis sebagai atribut pertama dan sekali, slider
+  memuat `aria-describedby` yang cocok tepat sesudah `id` dan sebelum `type`
+  sekali, kedua span ujung skala serta label/persentase/kata status utuh,
+  perilaku `type`/`min`/`max`/`value`/`onChange`/kelas `cn(...)` utuh, slider
+  tetap tanpa atribut penamaan lain, tiga slider form konsep dan deskripsi skor
+  psikometrik tidak berubah, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/data-entry-psychometric-score-label.test.ts` menyesuaikan hitungan
+  `\bid=` 35→36 dan `id="data-entry-` 31→32,
+  `tests/data-entry-psychometric-clear-scores.test.ts`,
+  `tests/data-entry-psychometric-score-description.test.ts`,
+  `tests/data-entry-strength-group-label.test.ts` menyesuaikan `\bid=` 35→36,
+  dan `tests/data-entry-form-labels.test.ts` mengecualikan baris skala dari
+  daftar id kontrol. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge. Catatan lingkungan: PR #355 sudah dibuka sesi sebelumnya dengan commit
+  kode + test + roadmap (tanpa pembaruan `state.md` dan tanpa gerbang penuh);
+  siklus ini melanjutkan commit itu, menambahkan pembaruan state, dan
+  menjalankan gerbang tanpa mengubah logika produk.
 
 - 2026-12-09: PR #354 — **Skala ujung slider Mastery Level `/admin/states`
   dikaitkan ke slider lewat `aria-describedby`** — baris keterangan ujung skala
