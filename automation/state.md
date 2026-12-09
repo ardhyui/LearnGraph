@@ -1,7 +1,7 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-09 (dua paragraf metadata domain pada slider skor
-`/admin/psychometrics` kini dirujuk slider lewat `aria-describedby` — PR #<n>;
+`/admin/psychometrics` kini dirujuk slider lewat `aria-describedby` — PR #353;
 berikutnya: skala ujung slider **Mastery Level** `/admin/states` dirujuk slider
 lewat `aria-describedby`)
 
@@ -365,7 +365,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-09: PR #<n> — **Dua paragraf metadata domain slider skor
+- 2026-12-09: PR #353 — **Dua paragraf metadata domain slider skor
   `/admin/psychometrics` dikaitkan ke slider lewat `aria-describedby`** —
   paragraf `{metadata.description}` kini diawali
   `id={`psychometrics-score-desc-${domain}`}` dan paragraf
