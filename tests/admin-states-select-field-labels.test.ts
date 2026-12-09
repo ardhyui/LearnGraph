@@ -196,7 +196,7 @@ describe('/admin/states: select behaviour stays locked', () => {
 describe('/admin/states: file-wide counts and no new data path', () => {
   it('matches the file-wide counts', () => {
     assert.equal(count(page, /htmlFor=/g), 5, 'five labels point at their select');
-    assert.equal(count(page, / id=/g), 5, 'five selects carry a generated id');
+    assert.equal(count(page, / id=/g), 6, 'five selects carry a generated id plus the range hint row');
     assert.equal(count(page, /useId/g), 6, 'one import plus five useId calls');
     assert.equal(count(page, /useId\(\)/g), 5, 'five useId calls live in the ids object');
     assert.equal(count(page, /aria-label=/g), 4, 'three icon-only buttons plus the slider name stay');

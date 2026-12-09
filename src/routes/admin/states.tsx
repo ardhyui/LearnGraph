@@ -396,9 +396,10 @@ function StatesPage() {
                         value={formData.mastery}
                         onChange={(e) => setFormData({ ...formData, mastery: parseInt(e.target.value) })}
                         aria-label="Mastery level"
+                        aria-describedby="mastery-range-hints"
                         className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500"
                       />
-                      <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                      <div id="mastery-range-hints" className="flex justify-between text-xs text-muted-foreground mt-1">
                         <span>0% (No Knowledge)</span>
                         <span>100% (Mastered)</span>
                       </div>
