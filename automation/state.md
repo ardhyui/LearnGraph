@@ -1,52 +1,53 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (petunjuk blok **Show first**
-`/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby` — PR #364;
-berikutnya: fokus keyboard pilihan jawaban kuis `/japanese`)
+Terakhir diperbarui: 2026-12-10 (fokus keyboard pilihan jawaban kuis
+`/japanese` selesai lewat PR #365; berikutnya: fokus keyboard dua field form
+praktik `/japanese` — **Menit belajar nyata** dan **Bukti dan catatan**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pilihan jawaban kuis `/japanese` belum
-punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #361): di
-`src/routes/japanese.tsx` (UI Indonesia, keputusan D2), setiap pertanyaan
-merender `<fieldset key={q.id} className="my-5">` (~252), legend nomor+prompt,
-lalu satu label per opsi `q.options.map` (~258) dengan kelas literal persis
-`cursor-pointer rounded-xl border border-border p-3`; di dalam label ada
-`<input type="radio" name={q.id} value={o} checked={...}
-onChange={...} required className="mr-2" />`. Label tidak memakai
-`focus-within`, dan `src/styles.css` tidak punya aturan global `:focus-visible`,
-jadi pengguna keyboard yang menekan Tab ke opsi hanya melihat cincin bawaan
-browser yang tipis dan mudah hilang di antara kartu opsi. Tombol dan tautan
-berkas ini sudah berfokus lewat konstanta `button`/`outline` (PR #226) — jangan
-diubah.
+Poles aksesibilitas terlihat pelajar: **dua field form praktik `/japanese`
+belum punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #365): di
+`src/routes/japanese.tsx` (UI Indonesia, keputusan D2), form **Simpan praktik**
+merender input angka `type="number"` (~402) berkelas literal persis
+`mx-3 rounded border border-border bg-background p-2` dan textarea (~414)
+berkelas literal persis
+`mt-2 block w-full rounded-xl border border-border bg-background p-3`. Kedua
+field dibungkus `<label>` sehingga sudah bernama aksesibel, tetapi tidak punya
+pasangan `focus-visible`, dan `src/styles.css` tidak punya aturan global untuk
+input/textarea polos, jadi pengguna keyboard hanya melihat cincin bawaan
+browser yang tipis. Tombol dan tautan berkas ini sudah berfokus lewat konstanta
+`button`/`outline` (PR #226) — jangan diubah.
 
-1. Label opsi (~258) mengakhiri kelas literalnya dengan
-   `focus-within:ring-2 focus-within:ring-primary` (tanpa menghapus/mengurutkan
-   ulang `cursor-pointer`, `rounded-xl`, `border`, `border-border`, `p-3`).
-2. Jangan ubah `<fieldset>`/`<legend>`, `q.options.map`, `name={q.id}`,
-   `value={o}`, `checked`/`onChange`, `required`, `className="mr-2"` pada radio,
-   label teks opsi, tombol **Nilai jawaban**, status, atau atribut lain; jangan
-   menambah `type`, `aria-*`, `tabIndex`, atau `useId`.
-3. Tanpa state/query/RPC/migrasi/dependensi baru.
+1. Input **Menit belajar nyata** (~402) mengakhiri kelas literalnya dengan
+   `focus:outline-none focus-visible:ring-2 focus-visible:ring-primary` (tanpa
+   menghapus/mengurutkan ulang `mx-3`, `rounded`, `border`, `border-border`,
+   `bg-background`, `p-2`).
+2. Textarea **Bukti dan catatan** (~414) mengakhiri kelas literalnya dengan
+   pasangan yang sama (tanpa menghapus/mengurutkan ulang `mt-2`, `block`,
+   `w-full`, `rounded-xl`, `border`, `border-border`, `bg-background`, `p-3`).
+3. Jangan ubah `<label>` pembungkus, `type="number"`/`min`/`max`/`required`/
+   `value`/`onChange` input, `required`/`minLength`/`maxLength`/`value`/
+   `onChange` textarea, tombol `className={button + ' mt-3'}`, status, handler
+   form, copy, atau atribut lain; jangan menambah `id`/`htmlFor`/`aria-*`/
+   state baru.
 
-Setelah: `focus-within` 1, `focus-visible` 6 (tiga pasangan konstanta
-`button`/`outline` lama, tidak berubah), `<label` 3, `<input` 2,
-`type="radio"` 1, `<fieldset` 1, `<legend` 1, `cursor-pointer` 1,
-`className={outline}` 7, `aria-busy` 5, `aria-live` 4, `disabled=` 5.
+Setelah: `focus-visible` 8 (6 lama + 2 baru), `<label` 3, `<input` 2,
+`<textarea` 1, `type="number"` 1, `className={outline}` 7, `aria-busy` 5,
+`aria-live` 4, `disabled=` 5.
 
 Rancangan:
 
 1. Ubah `src/routes/japanese.tsx`.
-2. **Test** — buat `tests/japanese-quiz-option-focus.test.ts` (penjaga statis:
-   label opsi memuat kelas persis yang berakhir pasangan `focus-within` tepat
-   sekali, radio di dalamnya mempertahankan `type`/`name`/`value`/
-   `checked`/`onChange`/`required`/`className="mr-2"` serta teks opsi, legend/
-   fieldset/tiga cabang status kuis tetap, konstanta `button`/`outline` dan
-   hitungan `focus-visible` 6 tidak berubah, hitungan berkas, serta tanpa
+2. **Test** — buat `tests/japanese-practice-field-focus.test.ts` (penjaga
+   statis: kedua field memuat kelas persis yang berakhir pasangan fokus tepat
+   sekali, `<label>` pembungkus serta seluruh atribut perilaku utuh, tombol
+   simpan/status/copy tidak berubah, konstanta `button`/`outline` dan hitungan
+   `focus-visible` lama tidak berubah, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test Japanese
-   lama yang memuat `cursor-pointer`/`<fieldset` sebelum menyesuaikan; jangan
-   longgarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab ke opsi kuis);
+   lama yang menghitung `focus-visible` sebelum menyesuaikan; jangan longgarkan
+   penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab ke form praktik);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -356,13 +357,37 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dua paragraf metadata pada slider skor `/admin/psychometrics` juga selesai;
    skala ujung slider **Mastery Level** `/admin/states` selesai lewat PR #354,
    dan skala ujung slider **Mastery Level** `/data-entry` selesai lewat
-   PR #355; kandidat berikutnya (skala ujung slider skor dan keyakinan
-   `/profile`) ada di Tugas berikutnya.
+   PR #355; skala ujung slider skor dan keyakinan `/profile` selesai lewat
+   PR #358, deskripsi subscale `/profile` selesai lewat PR #361, petunjuk blok
+   **Show first** `/learn/$conceptId` selesai lewat PR #364, dan pilihan
+   jawaban kuis `/japanese` selesai lewat PR #365; kandidat berikutnya (dua
+   field form praktik `/japanese`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #365 — **Fokus keyboard pada pilihan jawaban kuis `/japanese`**
+  — label kartu setiap opsi (~258) di `src/routes/japanese.tsx` kini
+  mengakhiri kelas literalnya dengan `focus-within:ring-2
+  focus-within:ring-primary` tanpa menghapus/mengurutkan ulang
+  `cursor-pointer rounded-xl border border-border p-3`, jadi pengguna keyboard
+  yang menekan Tab ke opsi melihat cincin fokus yang jelas (sebelumnya hanya
+  cincin bawaan browser yang tipis). `<fieldset>`/`<legend>`,
+  `q.options.map`, radio beserta `type="radio"`/`name={q.id}`/`value={o}`/
+  `checked`/`onChange`/`required`/`className="mr-2"`, teks opsi `{o}`, tombol
+  **Nilai jawaban**/**Tutup tanpa menilai**, status, dan copy tetap; tanpa
+  `type`/`aria-*`/`tabIndex`/`useId`/live region baru. Konstanta
+  `button`/`outline` (PR #226) dan `focus-visible` 6 tidak berubah. Hitungan
+  berkas: `focus-within:ring-2` 1, `focus-visible` 6, `<label` 3, `<input` 2,
+  `type="radio"` 1, `<fieldset` 1, `<legend` 1, `cursor-pointer` 1,
+  `className={outline}` 7, `aria-busy` 5, `aria-live` 4, `disabled=` 5. Test
+  baru `tests/japanese-quiz-option-focus.test.ts` (penjaga statis kelas persis,
+  urutan atribut radio, struktur fieldset/legend, hitungan, tanpa jalur data
+  baru); test Japanese lama tidak diubah dan tetap hijau. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-10: PR #364 — **Petunjuk blok "Show first" halaman pelajaran
   `/learn/$conceptId` dikaitkan ke fieldset lewat `aria-describedby`** —
