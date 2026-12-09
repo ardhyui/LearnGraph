@@ -257,7 +257,7 @@ function JapanesePage() {
                           {q.options.map((o) => (
                             <label
                               key={o}
-                              className="cursor-pointer rounded-xl border border-border p-3"
+                              className="cursor-pointer rounded-xl border border-border p-3 focus-within:ring-2 focus-within:ring-primary"
                             >
                               <input
                                 type="radio"
