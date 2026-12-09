@@ -133,8 +133,13 @@ describe('data-entry form labels: every control is paired', () => {
 
   it('points every htmlFor at one unique control id', () => {
     const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-    const idsForControls = ids.filter((id) => id.startsWith('data-entry-') && !id.startsWith('data-entry-panel-'));
-    assert.equal(idsForControls.length, 26, 'one id per pair, panels excluded');
+    const idsForControls = ids.filter(
+      (id) =>
+        id.startsWith('data-entry-') &&
+        !id.startsWith('data-entry-panel-') &&
+        id !== 'data-entry-state-mastery-hints',
+    );
+    assert.equal(idsForControls.length, 26, 'one id per pair, panels and the mastery hint row excluded');
     assert.deepEqual(
       idsForControls,
       allPairs.map((pair) => pair.id),

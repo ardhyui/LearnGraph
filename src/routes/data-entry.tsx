@@ -1757,6 +1757,7 @@ function DataEntryPage() {
                       </label>
                       <input
                         id="data-entry-state-mastery"
+                        aria-describedby="data-entry-state-mastery-hints"
                         type="range"
                         min="0"
                         max="100"
@@ -1768,7 +1769,7 @@ function DataEntryPage() {
                           stateForm.mastery >= 40 ? 'accent-amber-500' : 'accent-red-500'
                         )}
                       />
-                      <div className="flex justify-between text-xs text-muted-foreground mt-1">
+                      <div id="data-entry-state-mastery-hints" className="flex justify-between text-xs text-muted-foreground mt-1">
                         <span>0 (No knowledge)</span>
                         <span>100 (Full mastery)</span>
                       </div>
