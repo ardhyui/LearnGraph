@@ -1,56 +1,54 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (deskripsi subscale `/profile` kini dirujuk
-slider lewat `aria-describedby` — PR #361; berikutnya: petunjuk blok **Show
-first** halaman pelajaran `/learn/$conceptId` dirujuk fieldset lewat
-`aria-describedby`)
+Terakhir diperbarui: 2026-12-09 (petunjuk blok **Show first** halaman pelajaran
+`/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby` — PR
+#362; berikutnya: status **Your progress** pemilih learner halaman pelajaran
+yang sama dirujuk select lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **petunjuk blok "Show first" halaman
-pelajaran `/learn/$conceptId` belum dirujuk fieldset**. Audit 2026-12-09
-(setelah PR #361): blok pemilih urutan materi
-`src/routes/learn.$conceptId.tsx` merender `<fieldset className="mt-6"
-data-testid="format-choice">` (~308) dengan `<legend className="text-sm
-font-medium text-foreground">Show first</legend>`, tiga radio
-`FORMAT_PREFERENCES` (~311), lalu paragraf petunjuk `<p className="mt-1 text-xs
-text-muted-foreground">…` (~330) yang menjelaskan pilihan ("Pick the order that
-works for you…" / "Suggested from your profile…" / "Your choice, saved for
-every lesson."). Paragraf itu tidak ber-`id` dan tidak dirujuk, sehingga pembaca
-layar yang masuk grup radio hanya mendengar "Show first" tanpa penjelasan
-(WCAG 1.3.1/3.3.2). Pola sama dengan PR #353/#354/#355/#358/#361 pada slider.
+Poles aksesibilitas terlihat pelajar: **status "Your progress" halaman
+pelajaran `/learn/$conceptId` belum dirujuk pemilih learner**. Audit 2026-12-09
+(setelah PR #362): blok learner `src/routes/learn.$conceptId.tsx` (~229–250)
+merender `<label htmlFor={ids.learner}>Learner</label>`, `<select
+id={ids.learner} …>` (~233), lalu `<span className="text-muted-foreground"
+data-testid="lesson-progress">` (~245) berisi "Your progress: N% · source"
+atau "Not started yet". Span itu tidak ber-`id` dan tidak dirujuk select,
+sehingga pembaca layar yang memilih learner tidak mendengar progres learner
+yang baru dipilih (WCAG 1.3.1/3.3.2). Pola sama dengan PR #353–#361/#362.
 
-1. Paragraf petunjuk (~330) diberi `id="lesson-format-hint"` sebagai atribut
-   pertama sebelum `className`.
-2. `<fieldset className="mt-6" data-testid="format-choice">` (~308) diberi
-   `aria-describedby="lesson-format-hint"` tepat sesudah
-   `data-testid="format-choice"` dan sebelum `>`, tanpa mengurutkan ulang
-   `className`/`data-testid`.
-3. Jangan ubah `<legend>`/label ketiga radio, `FORMAT_PREFERENCES`/
-   `FORMAT_LABELS`, `name={ids.format}`, `checked`/`onChange`, `cn(...)` label,
-   `focus-within`, handler `chooseFormat`, teks ketiga cabang petunjuk, atau
+1. Span progres (~245) diberi `id="lesson-progress"` sebagai atribut pertama
+   sebelum `className`; `data-testid="lesson-progress"` tetap tepat sesudah
+   `className` (jangan mengurutkan ulang).
+2. `<select id={ids.learner} …>` (~233) diberi
+   `aria-describedby="lesson-progress"` tepat sesudah `id={ids.learner}` dan
+   sebelum `value={learnerId ?? ''}`.
+3. Jangan ubah `<label htmlFor={ids.learner}>Learner</label>`, `value`/
+   `onChange={… setLearnerId …}`/`className` select, opsi
+   `learners.map`/`{l.name || l.userId}`, kedua cabang teks progres
+   (`lesson.mastery > 0` / `'Not started yet'`), `masterySourceLabel`, atau
    atribut lain.
 4. Tanpa state/query/RPC/migrasi/dependensi baru; tanpa `useId` baru (id
-   statis karena halaman hanya merender satu blok format).
+   statis karena halaman hanya merender satu status progres).
 
-Setelah: `aria-describedby` 1, `lesson-format-hint` 2 (paragraf + fieldset),
-` id="` 3, ` id=` 6, `id={` 1, `<fieldset` 1, `<legend` 1, `data-testid` 5,
-`aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live` 2,
-`disabled=` 2, `aria-pressed` 0.
+Setelah: `aria-describedby` 2, `lesson-progress` 2 (span + test id),
+` id="` 4, ` id=` 7, `id={` 1, `<select` 1, `<label` 1, `htmlFor` 1,
+`data-testid` 5, `aria-label=` 2, `<button` 5, `type="button"` 5,
+`aria-busy` 2, `aria-live` 2, `disabled=` 2, `aria-pressed` 0.
 
 Rancangan:
 
 1. Ubah `src/routes/learn.$conceptId.tsx`.
-2. **Test** — buat `tests/learn-format-hint-description.test.ts` (penjaga
-   statis: paragraf memuat `id="lesson-format-hint"` persis sebagai atribut
-   pertama dan sekali, fieldset memuat `aria-describedby` yang cocok tepat
-   sesudah `data-testid` dan sebelum kelas, legend/label radio/`name`/
-   `checked`/`onChange`/tiga cabang petunjuk utuh, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test
-   lama yang menghitung `aria-describedby`/id blok format sebelum
-   menyesuaikan; jangan longgarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada blok format);
-   penjaga baris smoke 2758 tetap.
+2. **Test** — buat `tests/learn-learner-progress-description.test.ts` (penjaga
+   statis: span memuat `id="lesson-progress"` persis sebagai atribut pertama
+   dan sekali, select memuat `aria-describedby` yang cocok tepat sesudah
+   `id={ids.learner}` dan sebelum `value`, label/`htmlFor`/opsi/`onChange`/
+   kelas serta kedua cabang teks progres utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test lama yang
+   menghitung `aria-describedby`/id blok learner sebelum menyesuaikan; jangan
+   longgarkan penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
+   baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -366,6 +364,30 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #362 — **Petunjuk blok "Show first" `/learn/$conceptId`
+  dikaitkan ke fieldset lewat `aria-describedby`** — paragraf petunjuk di bawah
+  tiga radio `src/routes/learn.$conceptId.tsx` (~330) kini diawali
+  `id="lesson-format-hint"` sebagai atribut pertama, dan fieldset
+  `data-testid="format-choice"` memasang `aria-describedby="lesson-format-hint"`
+  tepat sesudah `data-testid` dan sebelum penutup, jadi pembaca layar yang
+  masuk grup radio mendengar penjelasan pilihan (WCAG 1.3.1/3.3.2). Id statis
+  karena halaman hanya merender satu blok format, tanpa `useId` baru.
+  `className`/`data-testid` fieldset tidak diurutkan ulang; legend, label
+  pembungkus/`name`/`checked`/`onChange`/`cn(...)`/`focus-within` ketiga radio,
+  handler `chooseFormat`, ketiga cabang teks petunjuk, dan atribut lain tidak
+  berubah; kontrak Michi `src/components/michi/` tidak disentuh. Hitungan
+  berkas sesudah: `aria-describedby` 1, `lesson-format-hint` 2 (paragraf +
+  fieldset), ` id="` 3, ` id=` 6, `id={` 1, `<fieldset` 1, `<legend` 1,
+  `data-testid` 5, `aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy`
+  2, `aria-live` 2, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/learn-format-hint-description.test.ts` (penjaga statis: paragraf
+  memuat id persis sebagai atribut pertama dan sekali, fieldset memuat
+  `aria-describedby` yang cocok tepat sesudah `data-testid`, legend/radio/tiga
+  cabang petunjuk utuh, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); tidak ada test lama yang
+  diubah. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri
+  log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-09: PR #361 — **Deskripsi subscale `/profile` dikaitkan ke slider
   lewat `aria-describedby`** — paragraf deskripsi per subscale di blok
