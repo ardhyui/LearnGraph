@@ -2,20 +2,20 @@
 
 Terakhir diperbarui: 2026-12-09 (petunjuk blok **Show first** halaman pelajaran
 `/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby` — PR
-#<n>; berikutnya: status **Your progress** pemilih learner halaman pelajaran
+#362; berikutnya: status **Your progress** pemilih learner halaman pelajaran
 yang sama dirujuk select lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **status "Your progress" halaman
 pelajaran `/learn/$conceptId` belum dirujuk pemilih learner**. Audit 2026-12-09
-(setelah PR #<n>): blok learner `src/routes/learn.$conceptId.tsx` (~229–250)
+(setelah PR #362): blok learner `src/routes/learn.$conceptId.tsx` (~229–250)
 merender `<label htmlFor={ids.learner}>Learner</label>`, `<select
 id={ids.learner} …>` (~233), lalu `<span className="text-muted-foreground"
 data-testid="lesson-progress">` (~245) berisi "Your progress: N% · source"
 atau "Not started yet". Span itu tidak ber-`id` dan tidak dirujuk select,
 sehingga pembaca layar yang memilih learner tidak mendengar progres learner
-yang baru dipilih (WCAG 1.3.1/3.3.2). Pola sama dengan PR #353–#361/#<n>.
+yang baru dipilih (WCAG 1.3.1/3.3.2). Pola sama dengan PR #353–#361/#362.
 
 1. Span progres (~245) diberi `id="lesson-progress"` sebagai atribut pertama
    sebelum `className`; `data-testid="lesson-progress"` tetap tepat sesudah
@@ -365,7 +365,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-09: PR #<n> — **Petunjuk blok "Show first" `/learn/$conceptId`
+- 2026-12-09: PR #362 — **Petunjuk blok "Show first" `/learn/$conceptId`
   dikaitkan ke fieldset lewat `aria-describedby`** — paragraf petunjuk di bawah
   tiga radio `src/routes/learn.$conceptId.tsx` (~330) kini diawali
   `id="lesson-format-hint"` sebagai atribut pertama, dan fieldset
