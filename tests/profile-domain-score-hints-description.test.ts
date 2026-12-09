@@ -116,8 +116,19 @@ describe('/profile: the score and confidence sliders describe themselves with th
     assert.ok(classAt > describedAt, 'the description sits before className');
   });
 
-  it('leaves the subscale slider without a reference', () => {
-    assert.equal(subscaleSlider.includes('aria-describedby='), false, 'the subscale slider gains no reference');
+  it('points the subscale slider at its own description paragraph', () => {
+    assert.equal(count(subscaleSlider, /aria-describedby=/g), 1, 'the subscale slider carries one reference');
+    assert.ok(
+      subscaleSlider.includes(
+        'aria-describedby={subscale.description ? `profile-subscale-desc-${domain.id}-${subscale.id}` : undefined}',
+      ),
+      'the subscale slider points at its description only when one is rendered',
+    );
+    const labelAt = subscaleSlider.indexOf('aria-label=');
+    const describedAt = subscaleSlider.indexOf('aria-describedby=');
+    const classAt = subscaleSlider.indexOf('className=');
+    assert.ok(describedAt > labelAt, 'the description follows aria-label');
+    assert.ok(classAt > describedAt, 'the description sits before className');
   });
 });
 
@@ -190,11 +201,11 @@ describe('/profile: the slider behaviour and headings stay locked', () => {
 
 describe('/profile: file-wide counts and no new data path', () => {
   it('keeps the expected attribute counts', () => {
-    assert.equal(count(page, /aria-describedby/g), 2, 'the two new hint references');
+    assert.equal(count(page, /aria-describedby/g), 3, 'the two hint references plus the subscale description');
     assert.equal(count(page, /profile-domain-score-hints/g), 2, 'the score hint id and the slider reference');
     assert.equal(count(page, /profile-domain-confidence-hints/g), 2, 'the confidence hint id and the slider reference');
-    assert.equal(count(page, /id=\{`/g), 7, 'the five templated ids plus the two hint rows');
-    assert.equal(count(page, / id=/g), 7, 'the seven element ids stay expressions');
+    assert.equal(count(page, /id=\{`/g), 8, 'the five templated ids, the two hint rows and the subscale description');
+    assert.equal(count(page, / id=/g), 8, 'the eight element ids stay expressions');
     assert.equal(count(page, / id="/g), 0, 'no static element id is introduced');
     assert.equal(count(page, /aria-label=/g), 7, 'the accessible names stay');
     assert.equal(count(page, /<input/g), 3, 'the three inputs stay');
