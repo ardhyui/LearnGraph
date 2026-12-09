@@ -366,6 +366,34 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-09: PR #359 — **Deskripsi subscale `/profile` dikaitkan ke slider
+  lewat `aria-describedby`** — blok **Parts** `src/routes/profile.tsx` merender
+  paragraf `{subscale.description}` (~2023) di atas slider ungu per subscale
+  (~2026) yang sudah bernama lewat ``aria-label={`${subscale.label} in
+  ${domain.name}`}``, tetapi paragrafnya tidak ber-`id` dan tidak dirujuk
+  slider (WCAG 1.3.1/3.3.2). Paragraf kini diawali
+  ``id={`profile-subscale-desc-${domain.id}-${subscale.id}`}`` sebagai atribut
+  pertama, dan slider subscale memasang
+  ``aria-describedby={subscale.description ? `profile-subscale-desc-${domain.id}-${subscale.id}` : undefined}``
+  tepat sesudah `aria-label` dan sebelum `className` — hanya terpasang saat
+  deskripsi benar-benar dirender. Id/rujukan dibangun dari `domain.id` +
+  `subscale.id` dalam satu loop, jadi tiap aspek unik tanpa `useId` di dalam
+  loop. Slider skor/keyakinan tetap memakai rujukan skala ujung masing-masing
+  dan tidak mendapat id baru; `type`/`min`/`max`/`value`/`onChange`/
+  `aria-label`/`className`/`style` ketiga slider, label deskripsi, heading/copy,
+  dan handler tidak berubah; slider tetap tanpa `id`/`aria-labelledby`/`role`/
+  `name`/`tabIndex` baru; kontrak Michi tidak disentuh. Hitungan berkas:
+  `aria-describedby` 3, template `profile-subscale-desc-${domain.id}-${subscale.id}`
+  2, `profile-domain-score-hints` 2, `profile-domain-confidence-hints` 2,
+  `id={` 8, ` id=` 8, `aria-label=` 7, `<input` 3, `type="range"` 3, `htmlFor`
+  1, `useId` 3, `focus-visible` 51, `aria-busy` 6, `aria-live` 3, `disabled=`
+  9. Test baru `tests/profile-subscale-description.test.ts` (penjaga statis);
+  `tests/profile-domain-score-hints-description.test.ts` menyesuaikan
+  `aria-describedby` 2→3 dan `id={` 7→8 serta mengganti penjaga "slider
+  subscale tanpa rujukan" menjadi rujukan kondisional. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
 - 2026-12-09: PR #358 — **Skala ujung slider skor dan keyakinan `/profile`
   dikaitkan ke slider lewat `aria-describedby`** — baris skor (~1932) kini
   diawali ``id={`profile-domain-score-hints-${domain.id}`}`` dan baris
