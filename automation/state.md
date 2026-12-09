@@ -1,67 +1,57 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (deskripsi domain baris skor psikometrik
-`/data-entry` kini dirujuk input lewat `aria-describedby` — PR #352; berikutnya:
-dua paragraf metadata domain pada slider skor `/admin/psychometrics` dirujuk
-slider lewat `aria-describedby`)
+Terakhir diperbarui: 2026-12-09 (dua paragraf metadata domain pada slider skor
+`/admin/psychometrics` kini dirujuk slider lewat `aria-describedby` — PR #353;
+berikutnya: skala ujung slider **Mastery Level** `/admin/states` dirujuk slider
+lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **dua paragraf metadata domain pada baris
-slider skor `/admin/psychometrics` belum dirujuk slider** lewat
-`aria-describedby`. Audit 2026-12-09 (setelah PR `/data-entry` yang mengaitkan
-deskripsi input skor): di blok **Domain Scores by Category**
-`src/routes/admin/psychometrics.tsx`, tiap baris
-`{domains.map(domain => {` (~618) merender nama domain
-`getDomainName(domain)` (~626), paragraf deskripsi `{metadata.description}`
-(~628) yang tidak ber-`id`, slider `type="range"` dengan
-`aria-label={`${getDomainName(domain)} score`}` (~642), lalu paragraf
-`{metadata.educationalRelevance}` (~656) yang juga tidak ber-`id`. Slider sudah
-bernama, tetapi kedua penjelasan terlihat tidak terhubung, jadi pembaca layar
-melewatkannya (WCAG 1.3.1/3.3.2). Kontrak Michi (`src/components/michi/`)
-tetap jangan disentuh.
+Poles aksesibilitas terlihat admin: **skala ujung slider Mastery Level
+`/admin/states` belum dirujuk slider** lewat `aria-describedby`. Audit
+2026-12-09 (setelah PR `/admin/psychometrics` yang mengaitkan dua paragraf
+metadata): form **Track Knowledge State** `src/routes/admin/states.tsx`
+(~381-406) merender `<label className="form-label">` dengan persentase dan badge
+`getMasteryLabel`, slider `type="range"` `aria-label="Mastery level"` (~392),
+lalu `<div className="flex justify-between text-xs text-muted-foreground
+mt-1">` (~401) berisi `<span>0% (No Knowledge)</span>` dan `<span>100%
+(Mastered)</span>` tanpa `id`. Slider sudah bernama, tetapi dua keterangan ujung
+skala tidak terhubung, jadi pembaca layar melewatkannya (WCAG 1.3.1/3.3.2).
+Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
-1. `<p className="text-sm text-muted-foreground mt-1">{metadata.description}</p>`
-   (~628) diubah menjadi `<p id={`psychometrics-score-desc-${domain}`}
-   className="text-sm text-muted-foreground mt-1">{metadata.description}</p>`
-   — id sebagai atribut pertama.
-2. `<p className="text-xs text-pink-600 dark:text-pink-400 mt-2">{metadata.educationalRelevance}</p>`
-   (~656) diubah menjadi `<p id={`psychometrics-score-relevance-${domain}`}
-   className="text-xs text-pink-600 dark:text-pink-400 mt-2">{metadata.educationalRelevance}</p>`
-   — id sebagai atribut pertama.
-3. Slider (~636) diberi
-   `aria-describedby={metadata ? `psychometrics-score-desc-${domain} psychometrics-score-relevance-${domain}` : undefined}`
-   tepat sesudah `aria-label` dan sebelum `className`; atribut hanya terpasang
-   saat `metadata` ada, karena kedua paragraf juga hanya dirender saat itu
-   (jangan menunjuk elemen yang tidak ada).
-4. Jangan ubah `aria-label`, `type`/`min`/`max`/`value`/`onChange`/`className`,
-   nama domain, tampilan skor, dua span `scoreInterpretation.low`/`.high`,
-   akordeon kategori beserta `aria-controls`, tombol, copy, atau `data-testid`
-   mana pun.
-5. Tanpa state/query/RPC/migrasi/dependensi baru; id tetap dari `domain`
-   (kunci domain ber-underscore seperti `big_five_openness`, aman untuk id;
-   jangan `useId` di dalam loop).
+1. `<div className="flex justify-between text-xs text-muted-foreground mt-1">`
+   (~401) diubah menjadi `<div id="mastery-range-hints" className="flex
+   justify-between text-xs text-muted-foreground mt-1">` — id statis sebagai
+   atribut pertama (hanya satu slider di halaman ini; jangan `useId`).
+2. Slider (~392) diberi `aria-describedby="mastery-range-hints"` tepat sesudah
+   `aria-label` dan sebelum `className`.
+3. Jangan ubah `aria-label`, `type`/`min`/`max`/`value`/`onChange`/`className`,
+   label `Mastery Level: {formData.mastery}%`, badge
+   `getMasteryBadgeStyle`/`getMasteryLabel`, kedua span ujung skala, lima
+   select beserta `htmlFor`/id, tombol, copy, atau `data-testid` mana pun.
+4. Tanpa state/query/RPC/migrasi/dependensi baru; jangan menambah atribut
+   penamaan lain (`aria-labelledby`/`role`/`name`/`tabIndex`) pada slider.
 
-Setelah: `aria-describedby` 1, template `psychometrics-score-desc-${domain}` 2
-(paragraf + slider), template `psychometrics-score-relevance-${domain}` 2
-(paragraf + slider), `id={` 3 (panel akordeon + dua paragraf), `\bid=` 4
-(select learner + panel + dua paragraf), `<input` 1, `htmlFor=` 1,
-`type="range"` 1, `aria-label=` 3, `focus-visible` 10.
+Setelah: `aria-describedby` 1, `mastery-range-hints` 2 (div + slider), `id="` 1,
+`\bid=` 6 (lima select + div skala), `aria-label=` 4, `<input` 1, `htmlFor` 5,
+`type="range"` 1, `type="button"` 6, `aria-busy` 2, `aria-live` 2,
+`disabled=` 4, `focus-visible` 14.
 
 Rancangan:
 
-1. Ubah `src/routes/admin/psychometrics.tsx`.
-2. **Test** — buat `tests/admin-psychometrics-score-description.test.ts`
-   (penjaga statis: kedua paragraf memuat id template persis sebagai atribut
-   pertama dan sekali, slider memuat `aria-describedby` kondisional ke kedua
-   template tepat sesudah `aria-label` dan sebelum `className` sekali,
-   `aria-label`/nama domain/tampilan skor/dua span interpretasi/akordeon
-   utuh, perilaku `type`/`min`/`max`/`value`/`onChange`/kelas utuh, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/admin-psychometrics-range-slider-labels.test.ts` menyesuaikan
-   hitungan page-wide ` id=` 2→4; test admin psychometrics lain tidak berubah.
+1. Ubah `src/routes/admin/states.tsx`.
+2. **Test** — buat `tests/admin-states-mastery-range-description.test.ts`
+   (penjaga statis: div skala memuat `id="mastery-range-hints"` persis sebagai
+   atribut pertama dan sekali, slider memuat `aria-describedby` yang cocok
+   tepat sesudah `aria-label` dan sebelum `className` sekali, kedua span ujung
+   skala serta label/badge utuh, perilaku `type`/`min`/`max`/`value`/`onChange`/
+   kelas utuh, slider tetap tanpa `aria-labelledby`/`role`/`name`/`tabIndex`,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). `tests/admin-states-range-slider-labels.test.ts` menyesuaikan
+   penjaga "tanpa atribut wiring lain" agar mengizinkan `aria-describedby` dan
+   hitungan page-wide `\bid=` 5→6; test admin states lain tidak berubah.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
-   Psychometrics); penjaga baris smoke 2758 tetap.
+   Knowledge States); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -366,13 +356,41 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dikaitkan ke field lewat PR #345; kandidat aksesibilitas berikutnya
    (`aria-controls` akordeon `/data-entry` dan tiga tombol disclosure) sudah
    selesai; deskripsi input skor psikometrik `/data-entry` juga selesai;
-   kandidat berikutnya (dua paragraf metadata pada slider skor
-   `/admin/psychometrics`) ada di Tugas berikutnya.
+   dua paragraf metadata pada slider skor `/admin/psychometrics` juga selesai;
+   kandidat berikutnya (skala ujung slider **Mastery Level** `/admin/states`)
+   ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #353 — **Dua paragraf metadata domain slider skor
+  `/admin/psychometrics` dikaitkan ke slider lewat `aria-describedby`** —
+  paragraf `{metadata.description}` kini diawali
+  `id={`psychometrics-score-desc-${domain}`}` dan paragraf
+  `{metadata.educationalRelevance}` diawali
+  `id={`psychometrics-score-relevance-${domain}`}` di
+  `src/routes/admin/psychometrics.tsx`, lalu slider skor memasang
+  `aria-describedby={metadata ? `psychometrics-score-desc-${domain} psychometrics-score-relevance-${domain}` : undefined}`
+  tepat sesudah `aria-label` dan sebelum `className`, sehingga pembaca layar
+  mengumumkan kedua penjelasan setelah nama slider untuk semua domain dari
+  satu template `domains.map` (tanpa literal per domain, tanpa `useId` di
+  loop). Atribut hanya terpasang saat `metadata` ada karena kedua paragraf
+  juga hanya dirender saat itu. Nama domain, tampilan skor, kedua span
+  `scoreInterpretation.low`/`.high`, akordeon kategori beserta `aria-controls`,
+  perilaku `type`/`min`/`max`/`value`/`onChange`/kelas, copy, dan `data-testid`
+  tetap. Hitungan berkas: `aria-describedby` 1, template
+  `psychometrics-score-desc-${domain}` 2, template
+  `psychometrics-score-relevance-${domain}` 2, `id={` 3, `\bid=` 4, `<input` 1,
+  `htmlFor=` 1, `type="range"` 1, `aria-label=` 3, `focus-visible` 10. Test
+  baru `tests/admin-psychometrics-score-description.test.ts` (penjaga statis);
+  `tests/admin-psychometrics-range-slider-labels.test.ts` menyesuaikan
+  literal paragraf deskripsi dan hitungan page-wide ` id=` 2→4;
+  `tests/admin-psychometrics-learner-select-label.test.ts` menyesuaikan
+  hitungan ` id=` 2→4. Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-09: PR #352 — **Deskripsi domain baris skor psikometrik `/data-entry`
   dikaitkan ke input lewat `aria-describedby`** — paragraf `{domain.desc}`
