@@ -390,7 +390,10 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   9. Test baru `tests/profile-subscale-description.test.ts` (penjaga statis);
   `tests/profile-domain-score-hints-description.test.ts` menyesuaikan
   `aria-describedby` 2→3 dan `id={` 7→8 serta mengganti penjaga "slider
-  subscale tanpa rujukan" menjadi rujukan kondisional. Tanpa cek smoke baru;
+  subscale tanpa rujukan" menjadi rujukan kondisional, dan
+  `tests/profile-range-slider-labels.test.ts` mengizinkan `aria-describedby`
+  pada slider subscale setelah `aria-label` (penjaga "subscale tanpa rujukan"
+  diganti menjadi pemeriksaan ketiga slider). Tanpa cek smoke baru;
   penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
   `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
