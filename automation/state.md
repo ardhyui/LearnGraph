@@ -386,7 +386,9 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `htmlFor=` 1, `type="range"` 1, `aria-label=` 3, `focus-visible` 10. Test
   baru `tests/admin-psychometrics-score-description.test.ts` (penjaga statis);
   `tests/admin-psychometrics-range-slider-labels.test.ts` menyesuaikan
-  literal paragraf deskripsi dan hitungan page-wide ` id=` 2→4. Tanpa cek
+  literal paragraf deskripsi dan hitungan page-wide ` id=` 2→4;
+  `tests/admin-psychometrics-learner-select-label.test.ts` menyesuaikan
+  hitungan ` id=` 2→4. Tanpa cek
   smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
   `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
