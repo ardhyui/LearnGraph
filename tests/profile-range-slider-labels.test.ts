@@ -124,6 +124,18 @@ describe('/profile sliders: the three range inputs have accessible names', () =>
       );
     }
   });
+
+  it('lets only the score and confidence sliders add aria-describedby, after the label', () => {
+    for (const [name, tag] of [
+      ['score', scoreSlider],
+      ['confidence', confidenceSlider],
+    ] as const) {
+      const describedAt = tag.indexOf('aria-describedby=');
+      assert.ok(describedAt > tag.indexOf('aria-label='), `${name} description follows the label`);
+      assert.ok(describedAt < tag.indexOf('className='), `${name} description precedes the class string`);
+    }
+    assert.equal(subscaleSlider.includes('aria-describedby='), false, 'the subscale slider gains no reference');
+  });
 });
 
 describe('/profile sliders: the slider behaviour stays locked', () => {
