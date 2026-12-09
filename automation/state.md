@@ -1,74 +1,65 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (skala ujung slider **Mastery Level**
-`/data-entry` kini dirujuk slider lewat `aria-describedby` — PR #355;
-berikutnya: skala ujung slider skor dan keyakinan `/profile` dirujuk slider
-lewat `aria-describedby`)
+Terakhir diperbarui: 2026-12-09 (skala ujung slider **skor** dan **keyakinan**
+`/profile` kini dirujuk slider lewat `aria-describedby` — PR #356; berikutnya:
+deskripsi subskala `/profile` dirujuk slider lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **skala ujung slider skor dan keyakinan
-`/profile` belum dirujuk slider** lewat `aria-describedby`. Audit 2026-12-09
-(setelah PR #355 yang mengaitkan skala ujung slider `/data-entry`):
-`src/routes/profile.tsx` merender tiga slider `type="range"` yang sudah punya
-nama aksesibel lewat `aria-label`, tetapi dua baris keterangan ujung skala
-tidak ber-`id` dan tidak dirujuk slider, sehingga pembaca layar melewatkannya
-(WCAG 1.3.1/3.3.2):
+Poles aksesibilitas terlihat pelajar: **deskripsi tiap subskala `/profile` belum
+dirujuk slider-nya** lewat `aria-describedby`. Audit 2026-12-09 (setelah PR
+#356 yang mengaitkan skala ujung slider skor dan keyakinan): blok **Parts**
+(`isEditable && DOMAIN_SUBSCALES[domain.id]`) merender slider purple per aspek
+yang sudah bernama lewat `aria-label={`${subscale.label} in ${domain.name}`}`,
+tetapi paragraf `{subscale.description}` di atas slider tidak ber-`id` dan tidak
+dirujuk, sehingga pembaca layar melewatkannya (WCAG 1.3.1/3.3.2). Kontrak
+Michi (`src/components/michi/`) tetap jangan disentuh.
 
-1. Baris skor (~1931) `<div className="flex justify-between text-[10px]
-   text-muted-foreground/60 px-1 mt-1">` berisi `<span>Low (0)</span>`,
-   `<span>Average (50)</span>`, `<span>High (100)</span>` — hanya dirender
-   untuk domain tanpa subscale.
-2. Baris keyakinan (~1991) kelas yang sama berisi `<span>Low (0)</span>`,
-   `<span>Medium (50)</span>`, `<span>High (100)</span>`.
-
-Slider subscale (purple, ~2024) **jangan disentuh** — deskripsi
-`subscale.description` adalah kandidat terpisah. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
-
-1. Baris skor diberi ``id={`profile-domain-score-hints-${domain.id}`}`` sebagai
-   atribut pertama; slider skor (~1881) diberi
-   ``aria-describedby={`profile-domain-score-hints-${domain.id}`}`` tepat
-   sesudah ``aria-label={`${domain.name} score`}`` dan sebelum `className`.
-2. Baris keyakinan diberi
-   ``id={`profile-domain-confidence-hints-${domain.id}`}`` sebagai atribut
-   pertama; slider keyakinan (~1950) diberi
-   ``aria-describedby={`profile-domain-confidence-hints-${domain.id}`}`` tepat
-   sesudah ``aria-label={`Confidence in ${domain.name}`}`` dan sebelum
-   `className`.
+1. Paragraf deskripsi (~2021) `src/routes/profile.tsx` — kelas persis
+   `text-[10px] text-muted-foreground -mt-0.5`, dirender hanya bila
+   `subscale.description` ada — diberi
+   ``id={`profile-domain-subscale-desc-${domain.id}-${subscale.id}`}`` sebagai
+   atribut **pertama**.
+2. Slider subskala (~2023) diberi
+   ``aria-describedby={subscale.description ? `profile-domain-subscale-desc-${domain.id}-${subscale.id}` : undefined}``
+   tepat sesudah ``aria-label={`${subscale.label} in ${domain.name}`}`` dan
+   sebelum `className` (kondisional karena paragrafnya juga kondisional; jangan
+   menunjuk elemen yang tidak dirender).
 3. Jangan ubah `type`/`min`/`max`/`value`/`onChange`/`aria-label`/`className`/
-   `style` ketiga slider, ketiga span ujung skala, heading/copy, cabang
-   read-only, handler, label subscale, atau `data-testid` mana pun.
+   `style` ketiga slider, span `{subscaleValue}`, label
+   `{subscale.label}`, `subscale.description` sebagai teks, gerbang
+   `DOMAIN_SUBSCALES[domain.id] && (`, loop `map((subscale) => {`, heading/copy
+   **Parts**/**Breakdown by dimension**, cabang read-only, handler, atau
+   `data-testid` mana pun.
 4. Tanpa state/query/RPC/migrasi/dependensi baru; jangan menambah
-   `useId`/`id`/`aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` pada
-   slider (id hanya di baris skala, dibangun dari `domain.id` seperti
-   `profile-category-panel-${category.id}`).
+   `useId`/`id`/`aria-label`/`aria-labelledby`/`role`/`name`/`tabIndex` baru pada
+   slider; kedua id dibangun dari `domain.id` dan `subscale.id` seperti pola
+   `profile-domain-score-hints-${domain.id}` (PR #356), tanpa literal per aspek.
 
-Setelah: `aria-describedby` 2 (dua baru), `profile-domain-score-hints` 2
-(baris + slider), `profile-domain-confidence-hints` 2 (baris + slider),
-`id={` 9, `\bid=` 5, `aria-label=` 7, `<input` 3, `type="range"` 3,
-`htmlFor` 1, `useId` 3, `focus-visible` 51, `aria-busy` 6, `aria-live` 3,
-`disabled=` 9.
+Setelah: `aria-describedby` 3 (dua dari PR #356 + satu baru),
+`profile-domain-subscale-desc` 2 (paragraf + slider), template `id={` 10,
+`id="` 7, `aria-label=` 7, `<input` 3, `type="range"` 3, `htmlFor` 1, `useId` 3,
+`focus-visible` 51, `aria-busy` 6, `aria-live` 3, `disabled=` 9.
 
 Rancangan:
 
 1. Ubah `src/routes/profile.tsx`.
-2. **Test** — buat `tests/profile-domain-score-hints-description.test.ts`
-   (penjaga statis: kedua baris memuat id template persis sebagai atribut
-   pertama dan sekali, kedua slider memuat `aria-describedby` yang cocok
-   tepat sesudah `aria-label` dan sebelum `className` sekali, ketiga span
-   ujung skala serta heading/copy utuh, perilaku `type`/`min`/`max`/`value`/
-   `onChange`/`aria-label`/kelas utuh, slider subscale tetap tanpa
-   `aria-describedby`, slider tetap tanpa `id`/`aria-labelledby`/`role`/
-   `name`/`tabIndex`, hitungan berkas, serta tanpa `createServerFn`/
-   `graphCall`/`rpc-schemas`/migrasi). `tests/profile-range-slider-labels.test.ts`
-   mengizinkan `aria-describedby` pada slider skor/keyakinan sebagai satu-
-   satunya atribut wiring baru (tetap menolak `id=` pada slider, dan subscale
-   tetap tanpa `aria-describedby`), serta menjaga urutan `aria-label` →
+2. **Test** — buat `tests/profile-subscale-description.test.ts` (penjaga
+   statis: paragraf memuat id template persis sebagai atribut pertama dan
+   sekali, slider memuat `aria-describedby` kondisional yang cocok tepat sesudah
+   `aria-label` dan sebelum `className` sekali, teks/kelas paragraf serta
+   label/nilai/heading/copy utuh, perilaku `type`/`min`/`max`/`value`/`onChange`/
+   kelas/`style` utuh, dua slider skor/keyakinan tidak berubah, slider tetap
+   tanpa `id`/`aria-labelledby`/`role`/`name`/`tabIndex`, hitungan berkas, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/profile-domain-score-hints-description.test.ts` dan
+   `tests/profile-range-slider-labels.test.ts` hanya menyesuaikan penjaga
+   "subscale tetap tanpa `aria-describedby`" agar mengizinkan referensi
+   kondisional ke deskripsi subskala, serta menjaga urutan `aria-label` →
    `aria-describedby` → `className`; test profile lain tidak diubah karena
    hanya menghitung `aria-label=` 7.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka editor skor
-   `/profile`); penjaga baris smoke 2758 tetap.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka editor skor `/profile`);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -384,6 +375,47 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #356 — **Skala ujung slider skor dan keyakinan `/profile`
+  dikaitkan ke slider lewat `aria-describedby`** — baris skala skor (~1932) di
+  `src/routes/profile.tsx` kini diawali
+  `id={`profile-domain-score-hints-${domain.id}`}` sebagai atribut pertama dan
+  slider skor (~1889) memasang
+  `aria-describedby={`profile-domain-score-hints-${domain.id}`}` tepat sesudah
+  `aria-label={`${domain.name} score`}` dan sebelum `className`; baris skala
+  keyakinan (~1993) diawali
+  `id={`profile-domain-confidence-hints-${domain.id}`}` dan slider keyakinan
+  (~1959) memasang
+  `aria-describedby={`profile-domain-confidence-hints-${domain.id}`}` tepat
+  sesudah `aria-label={`Confidence in ${domain.name}`}` dan sebelum
+  `className`, sehingga pembaca layar mengumumkan `Low (0)`/`Average (50)`/
+  `High (100)` dan `Low (0)`/`Medium (50)`/`High (100)` setelah nama slider
+  (WCAG 1.3.1/3.3.2; kedua id dibangun dari `domain.id`, tanpa `useId` baru).
+  Slider subskala purple sengaja tidak disentuh — deskripsi
+  `subscale.description` menjadi tugas berikutnya. `type`/`min`/`max`/`value`/
+  `onChange`/`aria-label`/`className`/`style` gradien ketiga slider, ketiga span
+  ujung skala, heading/copy, cabang read-only, handler, label domain/subskala,
+  struktur, dan `data-testid` tetap; slider tanpa `id`/`aria-labelledby`/
+  `role`/`name`/`tabIndex` baru. Hitungan berkas: `aria-describedby` 2 (dua
+  baru), `profile-domain-score-hints` 2 (baris + slider),
+  `profile-domain-confidence-hints` 2 (baris + slider), template `id={`` 9,
+  `id="` 7, `aria-label=` 7, `<input` 3, `type="range"` 3, `htmlFor` 1, `useId`
+  3, `focus-visible` 51, `aria-busy` 6, `aria-live` 3, `disabled=` 9. Test baru
+  `tests/profile-domain-score-hints-description.test.ts` (penjaga statis: kedua
+  baris memuat id template persis sebagai atribut pertama dan sekali, kedua
+  slider memuat `aria-describedby` yang cocok tepat sesudah `aria-label` dan
+  sebelum `className` sekali, ketiga span ujung skala serta heading/copy utuh,
+  perilaku `type`/`min`/`max`/`value`/`onChange`/`aria-label`/kelas/`style`
+  utuh, slider subskala tetap tanpa `aria-describedby`, slider tetap tanpa
+  `id`/`aria-labelledby`/`role`/`name`/`tabIndex`, hitungan berkas, serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+  `tests/profile-range-slider-labels.test.ts` mengizinkan `aria-describedby`
+  pada slider skor/keyakinan sebagai satu-satunya atribut wiring baru (tetap
+  menolak `id=` pada slider, subscale tetap tanpa `aria-describedby`) dan
+  menjaga urutan `aria-label` → `aria-describedby` → `className`; test profile
+  lain tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (`TMPDIR=/tmp/opencode`; port bebas).
 
 - 2026-12-09: PR #355 — **Skala ujung slider Mastery Level `/data-entry`
   dikaitkan ke slider lewat `aria-describedby`** — baris keterangan ujung skala
@@ -5240,9 +5272,9 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   warna/rotasi ikon. (1) Tombol header tiap grup hasil `testGroups.map`
   sebelumnya `<button onClick={() => toggleGroup(groupIndex)}>` tanpa
   `aria-expanded`/`aria-controls` dan tanpa `id` pada isi grup; kini tombol
-  membawa `aria-expanded={isExpanded}` + `aria-controls={\`tests-group-${groupIndex}\`}`
+  membawa `aria-expanded={isExpanded}` + `aria-controls={`tests-group-${groupIndex}`}`
   dan `<motion.div>` isi di dalam `AnimatePresence` membawa
-  `id={\`tests-group-${groupIndex}\`}`. (2) Tiap baris tes hanya menampilkan
+  `id={`tests-group-${groupIndex}`}`. (2) Tiap baris tes hanya menampilkan
   `{getStatusIcon(test.status)}`; helper murni baru `statusLabel(status)`
   mengembalikan `'Passed'`/`'Failed'`/`'Running'`/`'Not run'` untuk empat cabang
   yang sama dengan ikon, dan tepat setelah ikon ada
