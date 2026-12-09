@@ -105,6 +105,11 @@ describe('/admin/states: the slider behaviour stays locked', () => {
     assert.equal(slider.includes('role='), false, 'no role is added');
     assert.equal(slider.includes('name='), false, 'no name is added');
     assert.equal(slider.includes('tabIndex'), false, 'no tab order change is added');
+    assert.equal(
+      slider.includes('aria-describedby="mastery-range-hints"'),
+      true,
+      'the range hints are described by the scale ends',
+    );
   });
 
   it('keeps the visible label, badge and range metadata around the slider', () => {
@@ -134,7 +139,7 @@ describe('/admin/states: the slider behaviour stays locked', () => {
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /htmlFor/g), 5, 'the five select labels carry htmlFor');
-    assert.equal(count(page, / id=/g), 5, 'the five selects carry an id');
+    assert.equal(count(page, /\bid=/g), 6, 'the five selects and the range hints carry an id');
     assert.equal(count(page, /useId/g), 6, 'one import plus five useId calls');
     assert.equal(count(page, /type="button"/g), 6, 'six plain buttons stay');
     assert.equal(count(page, /type="submit"/g), 1, 'the single submit button stays');
