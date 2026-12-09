@@ -1,59 +1,67 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (akordeon kategori psikometrik `/data-entry`
-kini menunjuk panel skornya lewat `aria-controls` — PR #351; berikutnya: input
-skor psikometrik `/data-entry` menunjuk deskripsi domainnya lewat
-`aria-describedby`)
+Terakhir diperbarui: 2026-12-09 (deskripsi domain baris skor psikometrik
+`/data-entry` kini dirujuk input lewat `aria-describedby` — PR #<n>; berikutnya:
+dua paragraf metadata domain pada slider skor `/admin/psychometrics` dirujuk
+slider lewat `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **deskripsi domain pada baris input skor
-psikometrik `/data-entry` belum dirujuk input** lewat `aria-describedby`. Audit
-2026-12-09 (setelah PR ini memasang `aria-controls` akordeon): tiap baris
-`{domains.map((domain) => (` (~1103) merender
-`<label htmlFor={`data-entry-psychometric-${domain.id}`}>` (nama domain),
-paragraf deskripsi `{domain.desc}` (~1109) yang tidak ber-`id`, lalu input
-`id={`data-entry-psychometric-${domain.id}`}`. Label sudah menamai input,
-tetapi deskripsi terlihat tidak terhubung, jadi pembaca layar melewatkannya
-(WCAG 1.3.1/3.3.2). Kontrak Michi (`src/components/michi/`) tetap jangan
-disentuh.
+Poles aksesibilitas terlihat admin: **dua paragraf metadata domain pada baris
+slider skor `/admin/psychometrics` belum dirujuk slider** lewat
+`aria-describedby`. Audit 2026-12-09 (setelah PR `/data-entry` yang mengaitkan
+deskripsi input skor): di blok **Domain Scores by Category**
+`src/routes/admin/psychometrics.tsx`, tiap baris
+`{domains.map(domain => {` (~618) merender nama domain
+`getDomainName(domain)` (~626), paragraf deskripsi `{metadata.description}`
+(~628) yang tidak ber-`id`, slider `type="range"` dengan
+`aria-label={`${getDomainName(domain)} score`}` (~642), lalu paragraf
+`{metadata.educationalRelevance}` (~656) yang juga tidak ber-`id`. Slider sudah
+bernama, tetapi kedua penjelasan terlihat tidak terhubung, jadi pembaca layar
+melewatkannya (WCAG 1.3.1/3.3.2). Kontrak Michi (`src/components/michi/`)
+tetap jangan disentuh.
 
-1. `<p className="text-[10px] text-muted-foreground truncate">` (~1109) diubah
-   menjadi `<p id={`data-entry-psychometric-desc-${domain.id}`}
-   className="text-[10px] text-muted-foreground truncate">` — id sebagai
-   atribut pertama.
-2. `<input id={`data-entry-psychometric-${domain.id}`} type="number" ...`
-   (~1111) diberi `aria-describedby={`data-entry-psychometric-desc-${domain.id}`}`
-   tepat sesudah `id` dan sebelum `type`.
-3. Jangan ubah `label`/`htmlFor`/`title={domain.desc}`, teks `{domain.desc}`/
-   `{domain.name}`, `value`/`onChange`/`min`/`max`/`className`/`placeholder`,
-   akordeon kategori, `aria-controls` panel/tablist, copy, atau `data-testid`
+1. `<p className="text-sm text-muted-foreground mt-1">{metadata.description}</p>`
+   (~628) diubah menjadi `<p id={`psychometrics-score-desc-${domain}`}
+   className="text-sm text-muted-foreground mt-1">{metadata.description}</p>`
+   — id sebagai atribut pertama.
+2. `<p className="text-xs text-pink-600 dark:text-pink-400 mt-2">{metadata.educationalRelevance}</p>`
+   (~656) diubah menjadi `<p id={`psychometrics-score-relevance-${domain}`}
+   className="text-xs text-pink-600 dark:text-pink-400 mt-2">{metadata.educationalRelevance}</p>`
+   — id sebagai atribut pertama.
+3. Slider (~636) diberi
+   `aria-describedby={metadata ? `psychometrics-score-desc-${domain} psychometrics-score-relevance-${domain}` : undefined}`
+   tepat sesudah `aria-label` dan sebelum `className`; atribut hanya terpasang
+   saat `metadata` ada, karena kedua paragraf juga hanya dirender saat itu
+   (jangan menunjuk elemen yang tidak ada).
+4. Jangan ubah `aria-label`, `type`/`min`/`max`/`value`/`onChange`/`className`,
+   nama domain, tampilan skor, dua span `scoreInterpretation.low`/`.high`,
+   akordeon kategori beserta `aria-controls`, tombol, copy, atau `data-testid`
    mana pun.
-4. Tanpa state/query/RPC/migrasi/dependensi baru; id tetap dari `domain.id`
-   (jangan `useId` di dalam loop).
+5. Tanpa state/query/RPC/migrasi/dependensi baru; id tetap dari `domain`
+   (kunci domain ber-underscore seperti `big_five_openness`, aman untuk id;
+   jangan `useId` di dalam loop).
 
-Setelah: `aria-describedby` 1 (satu template), template
-`data-entry-psychometric-desc-${domain.id}` 2 (paragraf + input), `id={` 4
-(tab panel + panel akordeon + input + deskripsi), `\bid=` 35, `htmlFor=` 27,
-`<input` 13, `<label` 28, `aria-label` 0 di baris.
+Setelah: `aria-describedby` 1, template `psychometrics-score-desc-${domain}` 2
+(paragraf + slider), template `psychometrics-score-relevance-${domain}` 2
+(paragraf + slider), `id={` 3 (panel akordeon + dua paragraf), `\bid=` 4
+(select learner + panel + dua paragraf), `<input` 1, `htmlFor=` 1,
+`type="range"` 1, `aria-label=` 3, `focus-visible` 10.
 
 Rancangan:
 
-1. Ubah `src/routes/data-entry.tsx`.
-2. **Test** — buat `tests/data-entry-psychometric-score-description.test.ts`
-   (penjaga statis: paragraf deskripsi memuat id template persis sebagai
-   atribut pertama dan sekali, input memuat `aria-describedby` template yang
-   cocok tepat sesudah `id` dan sebelum `type` sekali, label/`htmlFor`/`title`
-   serta teks deskripsi/nama utuh, perilaku nilai/`onChange`/batas/kelas/
-   placeholder utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/data-entry-psychometric-score-label.test.ts` menyesuaikan penjaga
-   "input starts with id before type" agar memuat `aria-describedby` di
-   antaranya, hitungan `id=` per baris 1→2, page-wide `\bid=` 34→35 dan
-   `id={` 3→4; `tests/data-entry-psychometric-clear-scores.test.ts` dan
-   `tests/data-entry-strength-group-label.test.ts` menyesuaikan `\bid=` 34→35.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka akordeon psikometrik);
-   penjaga baris smoke 2758 tetap.
+1. Ubah `src/routes/admin/psychometrics.tsx`.
+2. **Test** — buat `tests/admin-psychometrics-score-description.test.ts`
+   (penjaga statis: kedua paragraf memuat id template persis sebagai atribut
+   pertama dan sekali, slider memuat `aria-describedby` kondisional ke kedua
+   template tepat sesudah `aria-label` dan sebelum `className` sekali,
+   `aria-label`/nama domain/tampilan skor/dua span interpretasi/akordeon
+   utuh, perilaku `type`/`min`/`max`/`value`/`onChange`/kelas utuh, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/admin-psychometrics-range-slider-labels.test.ts` menyesuaikan
+   hitungan page-wide ` id=` 2→4; test admin psychometrics lain tidak berubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
+   Psychometrics); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -357,13 +365,35 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/japanese` selesai lewat PR #343, dan pesan galat tiga halaman auth
    dikaitkan ke field lewat PR #345; kandidat aksesibilitas berikutnya
    (`aria-controls` akordeon `/data-entry` dan tiga tombol disclosure) sudah
-   selesai; kandidat berikutnya (deskripsi input skor psikometrik `/data-entry`)
-   ada di Tugas berikutnya.
+   selesai; deskripsi input skor psikometrik `/data-entry` juga selesai;
+   kandidat berikutnya (dua paragraf metadata pada slider skor
+   `/admin/psychometrics`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #<n> — **Deskripsi domain baris skor psikometrik `/data-entry`
+  dikaitkan ke input lewat `aria-describedby`** — paragraf `{domain.desc}`
+  `src/routes/data-entry.tsx` kini diawali
+  `id={`data-entry-psychometric-desc-${domain.id}`}`, dan input skor
+  memasang `aria-describedby={`data-entry-psychometric-desc-${domain.id}`}`
+  tepat sesudah `id` dan sebelum `type`, sehingga pembaca layar mengumumkan
+  deskripsi domain sesudah label pada ~39 baris dari satu template
+  `domains.map` (tanpa literal per domain, tanpa `useId` di loop). Label/
+  `htmlFor`/`title`, teks nama/deskripsi, perilaku nilai/`onChange`/batas/
+  kelas/placeholder, akordeon kategori beserta `aria-controls`, copy, dan
+  `data-testid` tetap. Hitungan berkas: `aria-describedby` 1, template
+  `data-entry-psychometric-desc-${domain.id}` 2 (paragraf + input), `id={` 4,
+  `\bid=` 35, `htmlFor=` 27, `<input` 13, `<label` 28, `aria-label` 0 di
+  baris. Test baru `tests/data-entry-psychometric-score-description.test.ts`
+  (penjaga statis); `tests/data-entry-psychometric-score-label.test.ts`
+  menyesuaikan urutan `id`→`aria-describedby`→`type`, hitungan per baris dan
+  page-wide, serta regex id hard-code; `tests/data-entry-psychometric-clear-scores.test.ts`
+  dan `tests/data-entry-strength-group-label.test.ts` menyesuaikan `\bid=`.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-09: PR #351 — **Akordeon kategori psikometrik `/data-entry` menunjuk
   panel skornya lewat `aria-controls`** — peta kategori
