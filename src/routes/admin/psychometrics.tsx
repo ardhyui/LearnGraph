@@ -625,7 +625,7 @@ function PsychometricsPage() {
                                     <div className="flex-1">
                                       <span className="font-medium text-foreground">{getDomainName(domain)}</span>
                                       {metadata && (
-                                        <p className="text-sm text-muted-foreground mt-1">{metadata.description}</p>
+                                        <p id={`psychometrics-score-desc-${domain}`} className="text-sm text-muted-foreground mt-1">{metadata.description}</p>
                                       )}
                                     </div>
                                     <span className="font-mono text-sm bg-muted px-3 py-1 rounded-lg text-foreground">
@@ -640,6 +640,7 @@ function PsychometricsPage() {
                                       value={currentScore}
                                       onChange={(e) => handleScoreChange(domain, parseInt(e.target.value))}
                                       aria-label={`${getDomainName(domain)} score`}
+                                      aria-describedby={metadata ? `psychometrics-score-desc-${domain} psychometrics-score-relevance-${domain}` : undefined}
                                       className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500"
                                     />
                                     <div className="flex gap-2 text-xs text-muted-foreground w-48">
@@ -653,7 +654,7 @@ function PsychometricsPage() {
                                     </div>
                                   </div>
                                   {metadata && (
-                                    <p className="text-xs text-pink-600 dark:text-pink-400 mt-2">{metadata.educationalRelevance}</p>
+                                    <p id={`psychometrics-score-relevance-${domain}`} className="text-xs text-pink-600 dark:text-pink-400 mt-2">{metadata.educationalRelevance}</p>
                                   )}
                                 </div>
                               );
