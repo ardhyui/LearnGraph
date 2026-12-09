@@ -1,55 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (deskripsi subscale `/profile` kini dirujuk
-slider lewat `aria-describedby` — PR #361; berikutnya: petunjuk blok **Show
-first** halaman pelajaran `/learn/$conceptId` dirujuk fieldset lewat
-`aria-describedby`)
+Terakhir diperbarui: 2026-12-10 (petunjuk blok **Show first**
+`/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby`; berikutnya:
+fokus keyboard pilihan jawaban kuis `/japanese`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **petunjuk blok "Show first" halaman
-pelajaran `/learn/$conceptId` belum dirujuk fieldset**. Audit 2026-12-09
-(setelah PR #361): blok pemilih urutan materi
-`src/routes/learn.$conceptId.tsx` merender `<fieldset className="mt-6"
-data-testid="format-choice">` (~308) dengan `<legend className="text-sm
-font-medium text-foreground">Show first</legend>`, tiga radio
-`FORMAT_PREFERENCES` (~311), lalu paragraf petunjuk `<p className="mt-1 text-xs
-text-muted-foreground">…` (~330) yang menjelaskan pilihan ("Pick the order that
-works for you…" / "Suggested from your profile…" / "Your choice, saved for
-every lesson."). Paragraf itu tidak ber-`id` dan tidak dirujuk, sehingga pembaca
-layar yang masuk grup radio hanya mendengar "Show first" tanpa penjelasan
-(WCAG 1.3.1/3.3.2). Pola sama dengan PR #353/#354/#355/#358/#361 pada slider.
+Poles aksesibilitas terlihat pelajar: **pilihan jawaban kuis `/japanese` belum
+punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #361): di
+`src/routes/japanese.tsx` (UI Indonesia, keputusan D2), setiap pertanyaan
+merender `<fieldset key={q.id} className="my-5">` (~252), legend nomor+prompt,
+lalu satu label per opsi `q.options.map` (~258) dengan kelas literal persis
+`cursor-pointer rounded-xl border border-border p-3`; di dalam label ada
+`<input type="radio" name={q.id} value={o} checked={...}
+onChange={...} required className="mr-2" />`. Label tidak memakai
+`focus-within`, dan `src/styles.css` tidak punya aturan global `:focus-visible`,
+jadi pengguna keyboard yang menekan Tab ke opsi hanya melihat cincin bawaan
+browser yang tipis dan mudah hilang di antara kartu opsi. Tombol dan tautan
+berkas ini sudah berfokus lewat konstanta `button`/`outline` (PR #226) — jangan
+diubah.
 
-1. Paragraf petunjuk (~330) diberi `id="lesson-format-hint"` sebagai atribut
-   pertama sebelum `className`.
-2. `<fieldset className="mt-6" data-testid="format-choice">` (~308) diberi
-   `aria-describedby="lesson-format-hint"` tepat sesudah
-   `data-testid="format-choice"` dan sebelum `>`, tanpa mengurutkan ulang
-   `className`/`data-testid`.
-3. Jangan ubah `<legend>`/label ketiga radio, `FORMAT_PREFERENCES`/
-   `FORMAT_LABELS`, `name={ids.format}`, `checked`/`onChange`, `cn(...)` label,
-   `focus-within`, handler `chooseFormat`, teks ketiga cabang petunjuk, atau
-   atribut lain.
-4. Tanpa state/query/RPC/migrasi/dependensi baru; tanpa `useId` baru (id
-   statis karena halaman hanya merender satu blok format).
+1. Label opsi (~258) mengakhiri kelas literalnya dengan
+   `focus-within:ring-2 focus-within:ring-primary` (tanpa menghapus/mengurutkan
+   ulang `cursor-pointer`, `rounded-xl`, `border`, `border-border`, `p-3`).
+2. Jangan ubah `<fieldset>`/`<legend>`, `q.options.map`, `name={q.id}`,
+   `value={o}`, `checked`/`onChange`, `required`, `className="mr-2"` pada radio,
+   label teks opsi, tombol **Nilai jawaban**, status, atau atribut lain; jangan
+   menambah `type`, `aria-*`, `tabIndex`, atau `useId`.
+3. Tanpa state/query/RPC/migrasi/dependensi baru.
 
-Setelah: `aria-describedby` 1, `lesson-format-hint` 2 (paragraf + fieldset),
-` id="` 3, ` id=` 6, `id={` 1, `<fieldset` 1, `<legend` 1, `data-testid` 5,
-`aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live` 2,
-`disabled=` 2, `aria-pressed` 0.
+Setelah: `focus-within` 1, `focus-visible` 6 (tiga pasangan konstanta
+`button`/`outline` lama, tidak berubah), `<label` 3, `<input` 2,
+`type="radio"` 1, `<fieldset` 1, `<legend` 1, `cursor-pointer` 1,
+`className={outline}` 7, `aria-busy` 5, `aria-live` 4, `disabled=` 5.
 
 Rancangan:
 
-1. Ubah `src/routes/learn.$conceptId.tsx`.
-2. **Test** — buat `tests/learn-format-hint-description.test.ts` (penjaga
-   statis: paragraf memuat `id="lesson-format-hint"` persis sebagai atribut
-   pertama dan sekali, fieldset memuat `aria-describedby` yang cocok tepat
-   sesudah `data-testid` dan sebelum kelas, legend/label radio/`name`/
-   `checked`/`onChange`/tiga cabang petunjuk utuh, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test
-   lama yang menghitung `aria-describedby`/id blok format sebelum
-   menyesuaikan; jangan longgarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada blok format);
+1. Ubah `src/routes/japanese.tsx`.
+2. **Test** — buat `tests/japanese-quiz-option-focus.test.ts` (penjaga statis:
+   label opsi memuat kelas persis yang berakhir pasangan `focus-within` tepat
+   sekali, radio di dalamnya mempertahankan `type`/`name`/`value`/
+   `checked`/`onChange`/`required`/`className="mr-2"` serta teks opsi, legend/
+   fieldset/tiga cabang status kuis tetap, konstanta `button`/`outline` dan
+   hitungan `focus-visible` 6 tidak berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test Japanese
+   lama yang memuat `cursor-pointer`/`<fieldset` sebelum menyesuaikan; jangan
+   longgarkan penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab ke opsi kuis);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
