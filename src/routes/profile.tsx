@@ -2020,7 +2020,7 @@ function ProfilePage() {
                                                 <span className="text-xs font-bold text-purple-600 dark:text-purple-400">{subscaleValue}</span>
                                               </div>
                                               {subscale.description && (
-                                                <p className="text-[10px] text-muted-foreground -mt-0.5">{subscale.description}</p>
+                                                <p id={`profile-subscale-desc-${domain.id}-${subscale.id}`} className="text-[10px] text-muted-foreground -mt-0.5">{subscale.description}</p>
                                               )}
                                               <input
                                                 type="range"
@@ -2058,6 +2058,7 @@ function ProfilePage() {
                                                   });
                                                 }}
                                                 aria-label={`${subscale.label} in ${domain.name}`}
+                                                aria-describedby={subscale.description ? `profile-subscale-desc-${domain.id}-${subscale.id}` : undefined}
                                                 className="w-full h-2 rounded-full cursor-pointer appearance-none bg-secondary
                                                   [&::-webkit-slider-thumb]:appearance-none
                                                   [&::-webkit-slider-thumb]:w-4
