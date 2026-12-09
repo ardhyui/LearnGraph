@@ -32,6 +32,7 @@ const page = source(PAGE_FILE);
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
 const ID_EXPR = '`data-entry-psychometric-${domain.id}`';
+const DESC_EXPR = '`data-entry-psychometric-desc-${domain.id}`';
 
 /** The templated row, from its `{domains.map((domain) => (` to its closing `))}`. */
 const ROW_OPEN = '{domains.map((domain) => (';
@@ -67,10 +68,10 @@ describe('data-entry psychometric scores: each input is named by its domain labe
 
   it('puts the same templated id first on the number input', () => {
     assert.ok(
-      flat(INPUT).startsWith(`<input id={${ID_EXPR}} type="number"`),
-      'the input starts with the matching id before type',
+      flat(INPUT).startsWith(`<input id={${ID_EXPR}} aria-describedby={${DESC_EXPR}} type="number"`),
+      'the input starts with the matching id, then its description, before type',
     );
-    assert.equal(count(row, /id=/g), 1, 'one id per row');
+    assert.equal(count(row, /id=/g), 2, 'the input id plus the description id');
   });
 
   it('uses the same domain engine for both attributes', () => {
@@ -83,7 +84,7 @@ describe('data-entry psychometric scores: each input is named by its domain labe
     assert.equal(count(page, /domains\.map\(\(domain\) => \(/g), 1, 'one row template');
     assert.equal(count(page, /<label htmlFor=\{`data-entry-psychometric-/g), 1, 'one templated label');
     assert.equal(count(page, /id=\{`data-entry-psychometric-\$\{domain\.id\}`/g), 1, 'one templated input id');
-    assert.equal(count(page, /data-entry-psychometric-(?!panel-)[a-z]/g), 0, 'no hard-coded domain ids');
+    assert.equal(count(page, /data-entry-psychometric-(?!panel-|desc-)[a-z]/g), 0, 'no hard-coded domain ids');
   });
 });
 
@@ -107,7 +108,12 @@ describe('data-entry psychometric scores: the field behaviour stays', () => {
   it('keeps the visible domain name, title and description', () => {
     assert.ok(row.includes('{domain.name}'), 'the visible name stays');
     assert.ok(LABEL.includes('title={domain.desc}'), 'the hover title stays');
-    assert.ok(row.includes('<p className="text-[10px] text-muted-foreground truncate">{domain.desc}</p>'), 'the description stays');
+    assert.ok(
+      row.includes(
+        '<p id={`data-entry-psychometric-desc-${domain.id}`} className="text-[10px] text-muted-foreground truncate">{domain.desc}</p>',
+      ),
+      'the description stays, now with the id the input points at',
+    );
   });
 
   it('adds no replaced name or extra control roles', () => {
@@ -143,9 +149,9 @@ describe('data-entry psychometric scores: file-wide counts and no new data path'
     assert.equal(count(page, /htmlFor=/g), 27, '26 static pairs plus the templated pair');
     assert.equal(count(page, /htmlFor="data-entry-/g), 26, 'static pairs unchanged');
     assert.equal(count(page, /htmlFor=\{`/g), 1, 'one templated htmlFor');
-    assert.equal(count(page, /\bid=/g), 34, 'the accordion panel id plus the score ids');
+    assert.equal(count(page, /\bid=/g), 35, 'the accordion panel id, the score ids and their descriptions');
     assert.equal(count(page, /id="data-entry-/g), 31, 'static ids unchanged');
-    assert.equal(count(page, /id=\{`/g), 3, 'the tab panel, the accordion panel and the row');
+    assert.equal(count(page, /id=\{`/g), 4, 'the tab panel, the accordion panel, the row and its description');
     assert.equal(count(page, /<input/g), 13, 'no input added');
     assert.equal(count(page, /<label/g), 28, 'no label added');
     assert.equal(count(page, /type="number"/g), 1, 'still one number input');

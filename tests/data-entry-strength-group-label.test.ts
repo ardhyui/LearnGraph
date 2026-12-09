@@ -109,7 +109,7 @@ describe('data-entry Strength group: page-wide counts stay locked', () => {
     assert.equal(count(page, /type="radio"/g), 1, 'still one radio template');
     assert.equal(count(page, /name="strength"/g), 1, 'still one strength group');
     assert.equal(count(page, /htmlFor=/g), 27, 'the 26 static pairs plus the templated pair');
-    assert.equal(count(page, /\bid=/g), 34, 'only the accordion panel id was added');
+    assert.equal(count(page, /\bid=/g), 35, 'the accordion panel id plus the input description ids');
     assert.equal(count(page, /focus-visible/g), 32, 'the graph link pair is the only addition');
     assert.equal(count(page, /<button/g), 10, 'no button added');
     assert.equal(count(page, /type="button"/g), 11, 'no button type added');

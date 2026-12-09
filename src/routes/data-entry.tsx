@@ -1106,10 +1106,11 @@ function DataEntryPage() {
                                             <label htmlFor={`data-entry-psychometric-${domain.id}`} className="block text-xs font-medium text-foreground truncate" title={domain.desc}>
                                               {domain.name}
                                             </label>
-                                            <p className="text-[10px] text-muted-foreground truncate">{domain.desc}</p>
+                                            <p id={`data-entry-psychometric-desc-${domain.id}`} className="text-[10px] text-muted-foreground truncate">{domain.desc}</p>
                                           </div>
                                           <input
                                             id={`data-entry-psychometric-${domain.id}`}
+                                            aria-describedby={`data-entry-psychometric-desc-${domain.id}`}
                                             type="number"
                                             min="0"
                                             max="100"
