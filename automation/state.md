@@ -1,62 +1,75 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-09 (deskripsi subscale `/profile` kini dirujuk
-slider lewat `aria-describedby` — PR #361; berikutnya: petunjuk blok **Show
-first** halaman pelajaran `/learn/$conceptId` dirujuk fieldset lewat
+Terakhir diperbarui: 2026-12-09 (petunjuk blok **Show first** halaman pelajaran
+`/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby` — PR #363;
+berikutnya: dua petunjuk select prerequisite `/data-entry` dirujuk
 `aria-describedby`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **petunjuk blok "Show first" halaman
-pelajaran `/learn/$conceptId` belum dirujuk fieldset**. Audit 2026-12-09
-(setelah PR #361): blok pemilih urutan materi
-`src/routes/learn.$conceptId.tsx` merender `<fieldset className="mt-6"
-data-testid="format-choice">` (~308) dengan `<legend className="text-sm
-font-medium text-foreground">Show first</legend>`, tiga radio
-`FORMAT_PREFERENCES` (~311), lalu paragraf petunjuk `<p className="mt-1 text-xs
-text-muted-foreground">…` (~330) yang menjelaskan pilihan ("Pick the order that
-works for you…" / "Suggested from your profile…" / "Your choice, saved for
-every lesson."). Paragraf itu tidak ber-`id` dan tidak dirujuk, sehingga pembaca
-layar yang masuk grup radio hanya mendengar "Show first" tanpa penjelasan
-(WCAG 1.3.1/3.3.2). Pola sama dengan PR #353/#354/#355/#358/#361 pada slider.
+Poles aksesibilitas terlihat admin: **dua paragraf petunjuk select prerequisite
+`/data-entry` belum dirujuk select-nya**. Audit 2026-12-09 (setelah PR #363):
+form **Add Prerequisite Edge** `src/routes/data-entry.tsx` merender select
+**From (Prerequisite)** dengan `id="data-entry-prereq-from"` (~1515) dan select
+**To (Dependent)** dengan `id="data-entry-prereq-to"` (~1548), masing-masing
+diikuti paragraf petunjuk `<p className="text-xs text-muted-foreground mt-1">`
+— "The concept that should be learned FIRST" (~1530) dan "The concept that
+requires the prerequisite" (~1559). Kedua paragraf tidak ber-`id` dan tidak
+dirujuk select, sehingga pembaca layar melewatkan penjelasan setelah label
+(WCAG 1.3.1/3.3.2). Ini dua paragraf yang tersisa dengan kelas persis itu di
+`data-entry.tsx`; pola sama dengan PR #353–#363 pada slider/fieldset.
 
-1. Paragraf petunjuk (~330) diberi `id="lesson-format-hint"` sebagai atribut
+1. Paragraf **From** diberi `id="data-entry-prereq-from-hint"` sebagai atribut
    pertama sebelum `className`.
-2. `<fieldset className="mt-6" data-testid="format-choice">` (~308) diberi
-   `aria-describedby="lesson-format-hint"` tepat sesudah
-   `data-testid="format-choice"` dan sebelum `>`, tanpa mengurutkan ulang
-   `className`/`data-testid`.
-3. Jangan ubah `<legend>`/label ketiga radio, `FORMAT_PREFERENCES`/
-   `FORMAT_LABELS`, `name={ids.format}`, `checked`/`onChange`, `cn(...)` label,
-   `focus-within`, handler `chooseFormat`, teks ketiga cabang petunjuk, atau
-   atribut lain.
-4. Tanpa state/query/RPC/migrasi/dependensi baru; tanpa `useId` baru (id
-   statis karena halaman hanya merender satu blok format).
+2. Select **From** diberi `aria-describedby="data-entry-prereq-from-hint"`
+   tepat sesudah `id="data-entry-prereq-from"` dan sebelum `required`.
+3. Paragraf **To** diberi `id="data-entry-prereq-to-hint"` sebagai atribut
+   pertama sebelum `className`.
+4. Select **To** diberi `aria-describedby="data-entry-prereq-to-hint"` tepat
+   sesudah `id="data-entry-prereq-to"` dan sebelum `required`.
+5. Jangan ubah `<label htmlFor>`/`form-label` kedua field, opsi
+   `concepts.map`, `required`/`value`/`onChange`/`className="form-input"`,
+   fieldset **Strength**, kedua tombol/status, teks kedua petunjuk, atau
+   atribut lain. Tanpa state/query/RPC/migrasi/dependensi baru; tanpa `useId`
+   baru (id statis karena tiap select hanya dirender sekali).
 
-Setelah: `aria-describedby` 1, `lesson-format-hint` 2 (paragraf + fieldset),
-` id="` 3, ` id=` 6, `id={` 1, `<fieldset` 1, `<legend` 1, `data-testid` 5,
-`aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live` 2,
-`disabled=` 2, `aria-pressed` 0.
+Setelah: `aria-describedby` 4 (2 lama: deskripsi skor psikometrik + skala
+mastery; +2 baru), `data-entry-prereq-from-hint` 2 (paragraf + select),
+`data-entry-prereq-to-hint` 2 (paragraf + select), ` id="` 34, `\bid=` 38,
+`id={` 4, `<select` 13, `htmlFor` 27, `<input` 13, `type="range"` 4,
+`type="button"` 11, `type="submit"` 4, `aria-busy` 4, `aria-live` 5,
+`disabled=` 4, `focus-visible` 32.
 
 Rancangan:
 
-1. Ubah `src/routes/learn.$conceptId.tsx`.
-2. **Test** — buat `tests/learn-format-hint-description.test.ts` (penjaga
-   statis: paragraf memuat `id="lesson-format-hint"` persis sebagai atribut
-   pertama dan sekali, fieldset memuat `aria-describedby` yang cocok tepat
-   sesudah `data-testid` dan sebelum kelas, legend/label radio/`name`/
-   `checked`/`onChange`/tiga cabang petunjuk utuh, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Cek dulu test
-   lama yang menghitung `aria-describedby`/id blok format sebelum
-   menyesuaikan; jangan longgarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab pada blok format);
+1. Ubah `src/routes/data-entry.tsx`.
+2. **Test** — buat `tests/data-entry-prerequisite-hint-description.test.ts`
+   (penjaga statis: kedua paragraf memuat id persis sebagai atribut pertama
+   dan sekali, kedua select memuat `aria-describedby` yang cocok tepat sesudah
+   `id` dan sebelum `required` sekali, label/opsi/`required`/`value`/
+   `onChange`/kelas serta teks petunjuk utuh, fieldset **Strength** dan tombol
+   form tidak berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Wajib menyesuaikan
+   test lama yang menghitung id/`aria-describedby`:
+   - `tests/data-entry-form-labels.test.ts` — pengecualian `idsForControls`
+     juga harus membuang `data-entry-prereq-from-hint`/
+     `data-entry-prereq-to-hint` (keduanya id paragraf, bukan kontrol), agar
+     tetap 26 pasangan.
+   - `tests/data-entry-psychometric-clear-scores.test.ts`,
+     `tests/data-entry-psychometric-score-description.test.ts`,
+     `tests/data-entry-psychometric-score-label.test.ts`, dan
+     `tests/data-entry-strength-group-label.test.ts` — `\bid=` 36→38.
+   - `tests/data-entry-psychometric-score-description.test.ts` dan
+     `tests/data-entry-state-mastery-range-description.test.ts` —
+     `aria-describedby` 2→4.
+   Jangan longgarkan penjaga posisi/kunci lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka form prerequisite);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
-di `$HOME` atau `/tmp/opencode`; port bebas; lint 0 warning); commit bahasa
-Indonesia `feat:`.
+di `$HOME`; port bebas; lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -359,13 +372,38 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dua paragraf metadata pada slider skor `/admin/psychometrics` juga selesai;
    skala ujung slider **Mastery Level** `/admin/states` selesai lewat PR #354,
    dan skala ujung slider **Mastery Level** `/data-entry` selesai lewat
-   PR #355; kandidat berikutnya (skala ujung slider skor dan keyakinan
-   `/profile`) ada di Tugas berikutnya.
+   PR #355, skala ujung slider skor dan keyakinan `/profile` selesai lewat
+   PR #358, deskripsi subscale `/profile` selesai lewat PR #361, dan petunjuk
+   blok **Show first** `/learn/$conceptId` selesai lewat PR #363; kandidat
+   berikutnya (dua petunjuk select prerequisite `/data-entry`) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #363 — **Petunjuk blok "Show first" `/learn/$conceptId`
+  dikaitkan ke fieldset lewat `aria-describedby`** — paragraf petunjuk di blok
+  pemilih urutan materi `src/routes/learn.$conceptId.tsx` (~330) kini diawali
+  `id="lesson-format-hint"` sebagai atribut pertama, dan
+  `<fieldset className="mt-6" data-testid="format-choice">` (~308) memasang
+  `aria-describedby="lesson-format-hint"` tepat sesudah
+  `data-testid="format-choice"` dan sebelum `>`, jadi pembaca layar yang masuk
+  grup radio mendengar penjelasan setelah "Show first" (WCAG 1.3.1/3.3.2).
+  Id statis dipakai karena halaman hanya merender satu blok format — tanpa
+  `useId` baru. `<legend>`, label ketiga radio, `FORMAT_PREFERENCES`/
+  `FORMAT_LABELS`, `name={ids.format}`, `checked`/`onChange`, `cn(...)` label
+  beserta `focus-within`, handler `chooseFormat`, dan teks ketiga cabang
+  petunjuk tidak berubah. Hitungan berkas sesudah: `aria-describedby` 1,
+  `lesson-format-hint` 2 (paragraf + fieldset), ` id="` 3, ` id=` 6,
+  `id={\`` 1, `id={` 3, `<fieldset` 1, `<legend` 1, `data-testid` 5,
+  `aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live`
+  2, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/learn-format-hint-description.test.ts` (penjaga statis); test
+  halaman pelajaran lain tidak diubah. Tanpa cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-09: PR #361 — **Deskripsi subscale `/profile` dikaitkan ke slider
   lewat `aria-describedby`** — paragraf deskripsi per subscale di blok
