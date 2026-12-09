@@ -305,7 +305,7 @@ function LessonPage() {
               )}
 
               {lesson.items.length > 1 && (
-                <fieldset className="mt-6" data-testid="format-choice">
+                <fieldset className="mt-6" data-testid="format-choice" aria-describedby="lesson-format-hint">
                   <legend className="text-sm font-medium text-foreground">Show first</legend>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {FORMAT_PREFERENCES.map((p) => (
@@ -327,7 +327,7 @@ function LessonPage() {
                       </label>
                     ))}
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p id="lesson-format-hint" className="mt-1 text-xs text-muted-foreground">
                     {lesson.strategy.source === 'chosen'
                       ? 'Your choice, saved for every lesson.'
                       : lesson.strategy.source === 'suggested'
