@@ -1887,6 +1887,7 @@ function ProfilePage() {
                                             value={score?.score || 50}
                                             onChange={(e) => handleScoreChange(domain.id, parseInt(e.target.value))}
                                             aria-label={`${domain.name} score`}
+                                            aria-describedby={`profile-domain-score-hints-${domain.id}`}
                                             className="w-full h-3 rounded-full cursor-pointer appearance-none bg-secondary
                                               [&::-webkit-slider-thumb]:appearance-none
                                               [&::-webkit-slider-thumb]:w-5
@@ -1928,7 +1929,7 @@ function ProfilePage() {
                                       </span>
                                     </div>
                                     {/* Scale labels */}
-                                    <div className="flex justify-between text-[10px] text-muted-foreground/60 px-1 mt-1">
+                                    <div id={`profile-domain-score-hints-${domain.id}`} className="flex justify-between text-[10px] text-muted-foreground/60 px-1 mt-1">
                                       <span>Low (0)</span>
                                       <span>Average (50)</span>
                                       <span>High (100)</span>
@@ -1957,6 +1958,7 @@ function ProfilePage() {
                                             value={Math.round((score?.confidence ?? 0.5) * 100)}
                                             onChange={(e) => handleConfidenceChange(domain.id, parseInt(e.target.value) / 100)}
                                             aria-label={`Confidence in ${domain.name}`}
+                                            aria-describedby={`profile-domain-confidence-hints-${domain.id}`}
                                             className="w-full h-3 rounded-full cursor-pointer appearance-none bg-secondary
                                               [&::-webkit-slider-thumb]:appearance-none
                                               [&::-webkit-slider-thumb]:w-5
@@ -1988,7 +1990,7 @@ function ProfilePage() {
                                         </span>
                                       </div>
                                       {/* Scale labels */}
-                                      <div className="flex justify-between text-[10px] text-muted-foreground/60 px-1 mt-1">
+                                      <div id={`profile-domain-confidence-hints-${domain.id}`} className="flex justify-between text-[10px] text-muted-foreground/60 px-1 mt-1">
                                         <span>Low (0)</span>
                                         <span>Medium (50)</span>
                                         <span>High (100)</span>
