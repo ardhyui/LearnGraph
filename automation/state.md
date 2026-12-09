@@ -1,8 +1,8 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-10 (petunjuk blok **Show first**
-`/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby`; berikutnya:
-fokus keyboard pilihan jawaban kuis `/japanese`)
+`/learn/$conceptId` kini dirujuk fieldset lewat `aria-describedby` — PR #364;
+berikutnya: fokus keyboard pilihan jawaban kuis `/japanese`)
 
 ## Tugas berikutnya
 
@@ -363,6 +363,37 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #364 — **Petunjuk blok "Show first" halaman pelajaran
+  `/learn/$conceptId` dikaitkan ke fieldset lewat `aria-describedby`** —
+  paragraf petunjuk (~330) kini diawali `id="lesson-format-hint"` sebagai
+  atribut pertama sebelum `className`, dan `<fieldset className="mt-6"
+  data-testid="format-choice">` (~308) memasang
+  `aria-describedby="lesson-format-hint"` tepat sesudah
+  `data-testid="format-choice"` dan sebelum `>`, jadi pembaca layar yang masuk
+  grup radio mendengar penjelasan ("Pick the order that works for you…" /
+  "Suggested from your profile…" / "Your choice, saved for every lesson.")
+  setelah legend **Show first** (WCAG 1.3.1/3.3.2). Id statis dipakai karena
+  halaman hanya merender satu blok format — tanpa `useId` baru. `<legend>`,
+  label ketiga radio, `FORMAT_PREFERENCES`/`FORMAT_LABELS`, `name={ids.format}`,
+  `checked`/`onChange`, kelas `cn(...)` label beserta `focus-within`, handler
+  `chooseFormat`, ketiga cabang teks petunjuk, banner galat, laporan diri,
+  tombol, dan atribut lain tidak berubah; tidak ada
+  `aria-labelledby`/`role`/id radio/live region baru; kontrak Michi
+  `src/components/michi/` tidak disentuh. Hitungan berkas sesudah:
+  `aria-describedby` 1, `lesson-format-hint` 2 (paragraf + fieldset), `id="`
+  3, ` id=` 6, `id={` 3, `<fieldset` 1, `<legend` 1, `data-testid` 5,
+  `aria-label=` 2, `<button` 5, `type="button"` 5, `aria-busy` 2, `aria-live`
+  2, `disabled=` 2, `aria-pressed` 0, `useId` 4 (import + tiga pemanggilan).
+  Test baru `tests/learn-format-hint-description.test.ts` (penjaga statis:
+  paragraf memuat id persis sebagai atribut pertama dan sekali, fieldset
+  memuat `aria-describedby` yang cocok tepat sesudah `data-testid` dan sebelum
+  tag ditutup, legend/label radio/`name`/`checked`/`onChange`/tiga cabang
+  petunjuk utuh, radio tidak mendapat id/`aria-labelledby`/`role`, hitungan
+  berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+  Tidak ada cek smoke baru (smoke tidak masuk blok format lewat Tab); penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-09: PR #361 — **Deskripsi subscale `/profile` dikaitkan ke slider
   lewat `aria-describedby`** — paragraf deskripsi per subscale di blok
