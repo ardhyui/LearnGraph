@@ -124,6 +124,18 @@ describe('/profile sliders: the three range inputs have accessible names', () =>
       );
     }
   });
+
+  it('places the scale-hint description between aria-label and className', () => {
+    for (const [name, tag] of [
+      ['score', scoreSlider],
+      ['confidence', confidenceSlider],
+    ] as const) {
+      const labelAt = tag.indexOf('aria-label=');
+      const describedAt = tag.indexOf('aria-describedby=');
+      assert.ok(describedAt > labelAt, `${name}: the description follows its name`);
+      assert.ok(describedAt < tag.indexOf('className='), `${name}: the description precedes the class`);
+    }
+  });
 });
 
 describe('/profile sliders: the slider behaviour stays locked', () => {
@@ -185,7 +197,7 @@ describe('/profile sliders: the slider behaviour stays locked', () => {
     );
   });
 
-  it('adds no other naming or wiring attribute to the sliders', () => {
+  it('allows only the two scale-hint descriptions as extra wiring', () => {
     for (const tag of inputTags) {
       assert.equal(tag.includes('htmlFor='), false, 'no htmlFor is added');
       assert.equal(tag.includes('aria-labelledby='), false, 'no aria-labelledby is added');
@@ -194,6 +206,9 @@ describe('/profile sliders: the slider behaviour stays locked', () => {
       assert.equal(tag.includes('name='), false, 'no name is added');
       assert.equal(tag.includes('tabIndex'), false, 'no tab order change is added');
     }
+    assert.equal(count(scoreSlider, /aria-describedby=/g), 1, 'the score slider gains one description');
+    assert.equal(count(confidenceSlider, /aria-describedby=/g), 1, 'the confidence slider gains one description');
+    assert.equal(count(subscaleSlider, /aria-describedby=/g), 0, 'the subscale slider stays undescribed');
     assert.equal(count(page, /aria-labelledby=/g), 3, 'the three old labelledby usages stay');
     assert.equal(count(page, /aria-label=/g), 7, 'four old labels plus the three slider names');
   });
