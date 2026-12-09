@@ -1,7 +1,7 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-09 (deskripsi domain baris skor psikometrik
-`/data-entry` kini dirujuk input lewat `aria-describedby` — PR #<n>; berikutnya:
+`/data-entry` kini dirujuk input lewat `aria-describedby` — PR #352; berikutnya:
 dua paragraf metadata domain pada slider skor `/admin/psychometrics` dirujuk
 slider lewat `aria-describedby`)
 
@@ -374,7 +374,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-09: PR #<n> — **Deskripsi domain baris skor psikometrik `/data-entry`
+- 2026-12-09: PR #352 — **Deskripsi domain baris skor psikometrik `/data-entry`
   dikaitkan ke input lewat `aria-describedby`** — paragraf `{domain.desc}`
   `src/routes/data-entry.tsx` kini diawali
   `id={`data-entry-psychometric-desc-${domain.id}`}`, dan input skor
