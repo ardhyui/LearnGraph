@@ -1,14 +1,14 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-09 (skala ujung slider skor dan keyakinan
-`/profile` kini dirujuk slider lewat `aria-describedby` — PR #<n>;
+`/profile` kini dirujuk slider lewat `aria-describedby` — PR #358;
 berikutnya: deskripsi subscale `/profile` dirujuk slider lewat
 `aria-describedby`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **deskripsi subscale `/profile` belum
-dirujuk slider** lewat `aria-describedby`. Audit 2026-12-09 (setelah PR #<n>
+dirujuk slider** lewat `aria-describedby`. Audit 2026-12-09 (setelah PR #358
 yang mengaitkan skala ujung slider skor/keyakinan): blok **Parts**
 `src/routes/profile.tsx` merender, per subscale, paragraf deskripsi
 `{subscale.description}` (~2020) di atas slider `type="range"` purple
@@ -16,7 +16,7 @@ yang mengaitkan skala ujung slider skor/keyakinan): blok **Parts**
 ${domain.name}`}``, tetapi paragraf itu tidak ber-`id` dan tidak dirujuk
 slider, sehingga pembaca layar melewatkan penjelasan setelah nama slider
 (WCAG 1.3.1/3.3.2). Pola sama dengan PR #353 (`/admin/psychometrics`) dan PR
-#<n> (skor/keyakinan `/profile`).
+#358 (skor/keyakinan `/profile`).
 
 1. Paragraf deskripsi (`<p className="text-[10px] text-muted-foreground
    -mt-0.5">{subscale.description}</p>`) di dalam `subscale.description && (`
@@ -375,6 +375,34 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-09: PR #358 — **Skala ujung slider skor dan keyakinan `/profile`
+  dikaitkan ke slider lewat `aria-describedby`** — baris skor (~1932) kini
+  diawali ``id={`profile-domain-score-hints-${domain.id}`}`` dan baris
+  keyakinan (~1993) diawali
+  ``id={`profile-domain-confidence-hints-${domain.id}`}`` sebagai atribut
+  pertama, lalu slider skor (~1883) dan keyakinan (~1953) memasang
+  `aria-describedby` yang cocok tepat sesudah `aria-label` dan sebelum
+  `className`, sehingga pembaca layar mengumumkan ketiga span ujung skala
+  setelah nama slider (id dan rujukan dibangun dari `domain.id` yang sama,
+  tanpa literal per domain dan tanpa `useId` di dalam loop). Slider subscale
+  (purple) sengaja tidak disentuh — `subscale.description` kandidat terpisah.
+  Heading/copy, ketiga span ujung skala, `type`/`min`/`max`/`value`/
+  `onChange`/`aria-label`/`className`, cabang read-only, handler, dan
+  `data-testid` tetap; slider tanpa `id`/`aria-labelledby`/`role`/`name`/
+  `tabIndex` baru. Hitungan berkas: `aria-describedby` 2, kedua template hints
+  2 (baris + slider), `id={` 7, ` aria-label=` 7, `<input` 3, `type="range"`
+  3, `htmlFor` 1, `useId` 3, `focus-visible` 51, `aria-busy` 6, `aria-live`
+  3, `disabled=` 9. Test baru
+  `tests/profile-domain-score-hints-description.test.ts` (penjaga statis
+  id/rujukan/urutan, perilaku, slider subscale tanpa rujukan, hitungan, tanpa
+  jalur data baru); `tests/profile-range-slider-labels.test.ts` mengizinkan
+  `aria-describedby` sebagai satu-satunya wiring baru; test profile lain tidak
+  diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9831
+  CI_PREVIEW_PORT=9833`; install 159s, typecheck 39s, lint 0 warning, 3357
+  test, build, bundle budget, CSP, smoke Playwright + PGlite).
 
 - 2026-12-09: PR #355 — **Skala ujung slider Mastery Level `/data-entry`
   dikaitkan ke slider lewat `aria-describedby`** — baris keterangan ujung skala
