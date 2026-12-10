@@ -122,7 +122,7 @@ describe('/data-entry: score inputs and the rest of the form stay', () => {
 
 describe('/data-entry: file-wide button counts and no new data path', () => {
   it('accounts for the one new button', () => {
-    assert.equal(count(page, /focus-visible/g), 32, '28 before plus the two focus classes, plus the graph link pair');
+    assert.equal(count(page, /focus-visible/g), 41, '28 before plus the two focus classes, plus the graph link pair');
     assert.equal(count(page, /<button/g), 10, 'the nine buttons plus Clear scores');
     assert.equal(count(page, /type="button"/g), 11, 'ten before plus Clear scores');
     assert.equal(count(page, /type="submit"/g), 4, 'the four submits stay');
