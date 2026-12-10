@@ -136,6 +136,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
           </label>
           <input
             id={ids.query}
+            aria-describedby={ids.hint}
             value={query}
             maxLength={1000}
             onChange={(e) => setQuery(e.target.value)}
