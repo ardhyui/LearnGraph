@@ -177,7 +177,7 @@ describe('/profile icons: decorative icons are hidden from screen readers', () =
 
 describe('/profile icons: the surrounding behaviour stays locked', () => {
   it('adds no new attribute, handler or focus change', () => {
-    assert.equal(count(page, /focus-visible/g), 51, 'the focus pairs stay, plus the setup link\'s two');
+    assert.equal(count(page, /focus-visible/g), 60, 'the focus pairs stay, plus the setup link\'s two and the three slider pairs');
     assert.equal(count(page, /<button/g), 20, 'the twenty buttons stay');
     assert.equal(count(page, /type="button"/g), 23, 'the button types stay untouched');
     assert.equal(count(page, /aria-busy/g), 6, 'no busy state is added');

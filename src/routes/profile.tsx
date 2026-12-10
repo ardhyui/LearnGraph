@@ -1908,7 +1908,7 @@ function ProfilePage() {
                                               [&::-moz-range-thumb]:border-2
                                               [&::-moz-range-thumb]:border-white
                                               [&::-moz-range-thumb]:shadow-lg
-                                              [&::-moz-range-thumb]:cursor-grab"
+                                              [&::-moz-range-thumb]:cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                             style={{
                                               background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${score?.score || 50}%, hsl(var(--secondary)) ${score?.score || 50}%, hsl(var(--secondary)) 100%)`
                                             }}
@@ -1979,7 +1979,7 @@ function ProfilePage() {
                                               [&::-moz-range-thumb]:border-2
                                               [&::-moz-range-thumb]:border-white
                                               [&::-moz-range-thumb]:shadow-lg
-                                              [&::-moz-range-thumb]:cursor-grab"
+                                              [&::-moz-range-thumb]:cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                             style={{
                                               background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${(score?.confidence ?? 0.5) * 100}%, hsl(var(--secondary)) ${(score?.confidence ?? 0.5) * 100}%, hsl(var(--secondary)) 100%)`
                                             }}
@@ -2076,7 +2076,7 @@ function ProfilePage() {
                                                   [&::-moz-range-thumb]:border-2
                                                   [&::-moz-range-thumb]:border-white
                                                   [&::-moz-range-thumb]:shadow-md
-                                                  [&::-moz-range-thumb]:cursor-grab"
+                                                  [&::-moz-range-thumb]:cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                                 style={{
                                                   background: `linear-gradient(to right, #a855f7 0%, #a855f7 ${subscaleValue}%, hsl(var(--secondary)) ${subscaleValue}%, hsl(var(--secondary)) 100%)`
                                                 }}

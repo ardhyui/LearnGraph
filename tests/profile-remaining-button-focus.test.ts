@@ -96,7 +96,7 @@ describe('/profile remaining buttons: type="button" comes first', () => {
 
 describe('/profile remaining buttons: every class ends in the focus pair', () => {
   it('adds exactly two focus utilities to each of the twenty buttons', () => {
-    assert.equal(count(page, /focus-visible/g), 51, 'one summary with three + twenty buttons with two + three motion buttons + the setup link with two');
+    assert.equal(count(page, /focus-visible/g), 60, 'one summary with three + twenty buttons with two + three motion buttons + the setup link with two + three sliders with three');
     assert.equal(count(page, new RegExp(FOCUS_PAIR, 'g')), 24, 'one pair per button or motion button, plus the setup link');
   });
 
