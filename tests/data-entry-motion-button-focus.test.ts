@@ -224,7 +224,7 @@ describe('/data-entry: the four summary cards show keyboard focus and declare th
 
 describe('/data-entry: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 32, 'a focus pair on the ten buttons, five motion buttons and the graph link');
+    assert.equal(count(page, /focus-visible/g), 41, 'a focus pair on the ten buttons, five motion buttons and the graph link');
     assert.equal(count(page, /<button/g), 10, 'the ten plain buttons stay');
     assert.equal(count(page, /<motion\.button/g), 5, 'the five motion buttons stay');
     assert.equal(count(page, /type="button"/g), 11, 'six plain buttons and five motion buttons');

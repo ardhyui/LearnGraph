@@ -1342,7 +1342,7 @@ function DataEntryPage() {
                         max="10"
                         value={conceptForm.difficulty}
                         onChange={(e) => setConceptForm({ ...conceptForm, difficulty: parseInt(e.target.value) })}
-                        className="w-full accent-purple-500"
+                        className="w-full accent-purple-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       />
                     </div>
 
@@ -1359,7 +1359,7 @@ function DataEntryPage() {
                           step="0.1"
                           value={conceptForm.cognitiveLoad}
                           onChange={(e) => setConceptForm({ ...conceptForm, cognitiveLoad: parseFloat(e.target.value) })}
-                          className="w-full accent-purple-500"
+                          className="w-full accent-purple-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         />
                       </div>
 
@@ -1375,7 +1375,7 @@ function DataEntryPage() {
                           step="0.1"
                           value={conceptForm.abstractness}
                           onChange={(e) => setConceptForm({ ...conceptForm, abstractness: parseFloat(e.target.value) })}
-                          className="w-full accent-purple-500"
+                          className="w-full accent-purple-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         />
                       </div>
                     </div>
