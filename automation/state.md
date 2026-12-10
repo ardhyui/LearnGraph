@@ -1,72 +1,74 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (fokus keyboard tiga kartu opsi **Strength**
-`/admin/prerequisites` selesai lewat PR #374; berikutnya: `aria-describedby`
-dua field form prerequisite `/data-entry`)
+Terakhir diperbarui: 2026-12-10 (`aria-describedby` dua petunjuk field form
+Create prerequisite `/data-entry` selesai lewat PR #375; berikutnya:
+`aria-describedby` penjelasan blok **Check yourself** `/learn/$conceptId` ke
+tombolnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **dua petunjuk field form Create
-prerequisite `/data-entry` belum dikaitkan ke select-nya**. Audit 2026-12-10
-(setelah PR #374): di `src/routes/data-entry.tsx` (UI bahasa Inggris), form
-**Add Prerequisite Edge** merender select **From (Prerequisite)** dan **To
-(Dependent)** yang masing-masing diikuti paragraf petunjuk terlihat — "The
-concept that should be learned FIRST" (~1517) dan "The concept that requires
-the prerequisite" (~1547) — tetapi paragraf itu tidak ber-`id` dan tidak
-dirujuk, sehingga pembaca layar yang masuk select hanya mendengar label + opsi
-tanpa penjelasan (WCAG 1.3.1/3.3.2). Keduanya belum ada `aria-describedby`; dua
-`aria-describedby` yang ada di berkas ini hanya milik slider psikometrik
-(~1113) dan slider **Mastery Level** (~1760).
+Poles aksesibilitas terlihat pelajar: **penjelasan blok "Check yourself"
+`/learn/$conceptId` belum dikaitkan ke tombolnya lewat `aria-describedby`**.
+Audit 2026-12-10 (setelah PR #375): di `src/routes/learn.$conceptId.tsx` (UI
+bahasa Inggris), `<section aria-labelledby={ids.check}>` merender dua paragraf
+penjelas yang tidak ber-`id`: (a) di cabang kuis, "Pass a short quiz to mark
+“{lesson.concept.name}” as mastered. Your answers are checked on the server."
+(~389) menjelaskan tombol **Take the quick quiz** (~401), dan (b) di cabang
+tanpa kuis, "This concept has no quiz yet, so you decide when you know it
+(shown as self-reported)." (~429) menjelaskan kedua tombol laporan diri
+**I've got it** (~433) dan **Still learning** (~442). Pembaca layar yang
+menekan Tab langsung ke tombol tidak mendengar penjelasan itu (WCAG
+1.3.1/3.3.2). Pasangan `aria-describedby` yang ada di berkas ini baru milik
+fieldset **Show first** (~308 → `lesson-format-hint`).
 
-1. `<select id="data-entry-prereq-from">` (~1503) — atribut `required`,
-   `value`, `onChange` (`setPrereqForm`), kelas persis `form-input`.
-2. `<p className="text-xs text-muted-foreground mt-1">` (~1517) — petunjuk
-   "The concept that should be learned FIRST".
-3. `<select id="data-entry-prereq-to">` (~1533) — atribut yang sama.
-4. `<p className="text-xs text-muted-foreground mt-1">` (~1547) — petunjuk
-   "The concept that requires the prerequisite".
+1. `<p className="mt-1 text-sm text-muted-foreground">` (~389) — penjelasan
+   kuis; beri `id="lesson-quiz-hint"` sebagai atribut **pertama** sebelum
+   `className`.
+2. Tombol **Take the quick quiz** (~401, `<button ref={quizButtonRef}
+   type="button" ...>`) — tambahkan `aria-describedby="lesson-quiz-hint"`
+   tepat sesudah `type="button"` dan sebelum `onClick`; `ref`, handler
+   (`setNotice(null); setQuizOpen(true)`), kelas persis (`mt-3 inline-flex
+   min-h-9 ... focus-visible:ring-2 focus-visible:ring-primary`), ikon
+   `CheckCircle2` yang `aria-hidden`, dan label tidak berubah.
+3. `<p className="mt-1 text-sm text-muted-foreground">` (~429) — penjelasan
+   tanpa kuis; beri `id="lesson-self-report-hint"` sebagai atribut **pertama**
+   sebelum `className`.
+4. Kedua tombol laporan diri (~433/~442) — tambahkan
+   `aria-describedby="lesson-self-report-hint"` tepat sesudah
+   `aria-busy={busy}` dan sebelum `className`; `type="button"` tetap atribut
+   pertama, `disabled={busy}`/`aria-busy={busy}`/handler/kelas persis/label
+   tetap.
 
 Aturan:
 
-1. Beri `id` statis pada kedua paragraf: `id="data-entry-prereq-from-hint"` dan
-   `id="data-entry-prereq-to-hint"` sebagai atribut **pertama** sebelum
-   `className` (id statis dipakai karena form hanya merender satu pasangan
-   field; tanpa `useId` baru).
-2. Tambahkan `aria-describedby` yang cocok pada kedua select: tepat sesudah
-   `id="data-entry-prereq-from"`/`id="data-entry-prereq-to"` dan sebelum
-   `required`.
-3. Jangan ubah `required`/`value`/`onChange`/`className`, label `htmlFor`,
-   teks petunjuk, blok "leads to" (`ChevronDown` + teks), fieldset Strength,
-   tombol submit, field lain, atau copy; jangan menambah `aria-invalid`/
-   `aria-labelledby`/`role`/state/handler baru, dan jangan menyentuh slider/
-   form lain.
+1. Jangan memindahkan paragraf, mengubah teksnya, atau menambah
+   `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/live region/state/
+   handler baru; jangan menyentuh blok kuis `ConceptQuiz`, blok laporan diri,
+   banner galat **Try again**, fieldset **Show first**, tombol
+   **Show/Hide the solution**, atau kontrak Michi `src/components/michi/`.
+2. Jangan mengubah urutan `type="button"` sebagai atribut pertama pada ketiga
+   tombol atau `aria-busy={busy}` sebelum `className` pada kedua tombol
+   laporan diri.
 
-Setelah: `aria-describedby` 4 (2 lama + 2 baru), `\bid=` 38 (36 + 2),
-`id="data-entry-prereq` 5 (3 + 2), `id="data-entry-` 34 (32 + 2), `<select` 13,
-`htmlFor` 27, teks petunjuk kedua paragraf tetap.
+Setelah: `aria-describedby` 3 (1 lama + 2 baru), `\bid="` 5 (3 + 2),
+`id="lesson` 7 (5 + 2), ` id="` 5 (3 + 2), ` id=` 8 (6 + 2), `<button` 5,
+`type="button"` 5, `type="submit"` 0, `aria-busy` 2, `aria-live` 2,
+`disabled=` 2, `aria-pressed` 0.
 
 Rancangan:
 
-1. Ubah kedua select + kedua paragraf di `src/routes/data-entry.tsx`.
-2. **Test** — buat `tests/data-entry-prerequisite-hint-description.test.ts`
-   (penjaga statis: paragraf memuat id persis sebagai atribut pertama dan sekali,
-   select memuat `aria-describedby` yang cocok tepat sesudah `id` sebelum
-   `required`, label/`required`/`value`/`onChange`/kelas serta teks petunjuk
-   utuh, blok "leads to"/fieldset Strength/field lain tidak berubah, kedua
-   select tidak mendapat `aria-invalid`/`aria-labelledby`/`role`/state baru,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). Lima test yang mengunci `\bid=` 36 menyesuaikan ke 38 (dan
-   `id="data-entry-` 32 → 34 pada
-   `tests/data-entry-psychometric-score-label.test.ts`):
-   `tests/data-entry-psychometric-clear-scores.test.ts`,
-   `tests/data-entry-psychometric-score-description.test.ts`,
-   `tests/data-entry-psychometric-score-label.test.ts`,
-   `tests/data-entry-state-mastery-range-description.test.ts`, dan
-   `tests/data-entry-strength-group-label.test.ts`; jangan longgarkan penjaga
-   lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka tab Prerequisites
-   `/data-entry` dan tidak memeriksa atribut ini); penjaga baris smoke 2758
-   tetap.
+1. Ubah kedua paragraf + tiga tombol di `src/routes/learn.$conceptId.tsx`.
+2. **Test** — buat `tests/learn-check-yourself-hint-description.test.ts`
+   (penjaga statis: kedua paragraf memuat id persis sebagai atribut pertama
+   dan sekali, ketiga tombol memuat `aria-describedby` yang cocok di posisi
+   yang ditentukan, teks penjelas/label/handler/kelas/`disabled`/`aria-busy`/
+   ikon utuh, tombol **Try again** dan **Show/Hide the solution** serta
+   fieldset **Show first** tidak berubah, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); perbarui
+   `tests/learn-format-hint-description.test.ts` untuk hitungan baru
+   (`aria-describedby` 1 → 3, ` id="` 3 → 5, ` id=` 6 → 8).
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab ke tombol ini);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -384,13 +386,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    konsep `/admin/concepts` selesai lewat PR #369, dan tiga slider form konsep
    `/data-entry` selesai lewat PR #371, slider **Mastery Level**
    `/admin/states` selesai lewat PR #372, dan slider **Mastery Level**
-   `/data-entry` selesai lewat PR #373; kandidat berikutnya (`aria-describedby`
-   dua petunjuk field prerequisite `/data-entry`) ada di Tugas berikutnya.
+   `/data-entry` selesai lewat PR #373, dan `aria-describedby` dua petunjuk
+   field prerequisite `/data-entry` selesai lewat PR #375; kandidat berikutnya
+   (`aria-describedby` penjelasan blok **Check yourself** `/learn/$conceptId`)
+   ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #375 — **`aria-describedby` dua petunjuk field form Create
+  prerequisite `/data-entry`** — form **Add Prerequisite Edge** di
+  `src/routes/data-entry.tsx` merender select **From (Prerequisite)** dan **To
+  (Dependent)** yang masing-masing diikuti paragraf petunjuk terlihat ("The
+  concept that should be learned FIRST" / "The concept that requires the
+  prerequisite") tanpa `id` dan tanpa rujukan, sehingga pembaca layar yang
+  masuk select hanya mendengar label + opsi. Kedua paragraf kini ber-`id`
+  statis sebagai atribut pertama (`data-entry-prereq-from-hint`/
+  `data-entry-prereq-to-hint`), dan kedua select memuat `aria-describedby`
+  yang cocok tepat sesudah `id` dan sebelum `required`; `required`/`value`/
+  `onChange`/kelas `form-input`, label `htmlFor`, teks petunjuk, blok "leads
+  to", fieldset **Strength**, field **Reason**, tombol submit, dan copy tetap,
+  tanpa `aria-invalid`/`aria-labelledby`/`role`/state baru. Test baru
+  `tests/data-entry-prerequisite-hint-description.test.ts`; lima test
+  menyesuaikan `\bid=` 36 → 38, `tests/data-entry-psychometric-score-label`
+  juga `id="data-entry-` 32 → 34, `tests/data-entry-state-mastery-range-
+  description` juga `id="` 32 → 34, tiga test menyesuaikan `aria-describedby`
+  2 → 4, dan `tests/data-entry-form-labels` mengecualikan kedua id petunjuk
+  dari daftar id kontrol. Hitungan: `aria-describedby` 4, `\bid=` 38,
+  `id="data-entry-prereq` 5, `id="data-entry-` 34, `<select` 13, `htmlFor` 27.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (percobaan pertama
+  gagal hanya di smoke karena `net::ERR_NAME_NOT_RESOLVED` aset eksternal
+  `framerusercontent.com`; ulang penuh hijau).
 
 - 2026-12-10: PR #374 — **Fokus keyboard pada tiga kartu opsi Strength form
   "New Prerequisite" `/admin/prerequisites`** — template `<label
