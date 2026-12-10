@@ -89,7 +89,7 @@ describe('/admin/psychometrics: the slider behaviour stays locked', () => {
     );
     assert.ok(
       slider.includes(
-        'className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500"',
+        'className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"',
       ),
       'the slider styling stays',
     );

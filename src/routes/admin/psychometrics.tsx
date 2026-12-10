@@ -641,7 +641,7 @@ function PsychometricsPage() {
                                       onChange={(e) => handleScoreChange(domain, parseInt(e.target.value))}
                                       aria-label={`${getDomainName(domain)} score`}
                                       aria-describedby={metadata ? `psychometrics-score-desc-${domain} psychometrics-score-relevance-${domain}` : undefined}
-                                      className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500"
+                                      className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     />
                                     <div className="flex gap-2 text-xs text-muted-foreground w-48">
                                       {metadata && (
