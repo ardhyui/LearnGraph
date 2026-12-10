@@ -242,7 +242,7 @@ describe('/admin/concepts: the page structure stays', () => {
 
 describe('/admin/concepts: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 16, 'a focus pair on each of the eight buttons');
+    assert.equal(count(page, /focus-visible/g), 25, 'the focus pairs of the eight buttons plus the three slider trios');
     assert.equal(count(page, /<button/g), 8, 'the eight buttons stay');
     assert.equal(count(page, /type="button"/g), 7, 'seven plain buttons');
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button');

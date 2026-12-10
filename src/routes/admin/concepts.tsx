@@ -401,7 +401,7 @@ function ConceptsPage() {
                           setFormData({ ...formData, difficulty: parseInt(e.target.value) })
                         }
                         aria-label="Difficulty (1-10)"
-                        className="w-full accent-emerald-500"
+                        className="w-full accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       />
                     </div>
 
@@ -421,7 +421,7 @@ function ConceptsPage() {
                           setFormData({ ...formData, cognitiveLoad: parseInt(e.target.value) / 100 })
                         }
                         aria-label="Cognitive load"
-                        className="w-full accent-emerald-500"
+                        className="w-full accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       />
                     </div>
 
@@ -441,7 +441,7 @@ function ConceptsPage() {
                           setFormData({ ...formData, abstractness: parseInt(e.target.value) / 100 })
                         }
                         aria-label="Abstractness"
-                        className="w-full accent-emerald-500"
+                        className="w-full accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       />
                     </div>
                   </div>

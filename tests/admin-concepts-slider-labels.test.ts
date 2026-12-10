@@ -182,7 +182,7 @@ describe('/admin/concepts: the slider behaviour stays locked', () => {
       'the integer handler stays',
     );
     assert.ok(
-      difficultySlider.includes('className="w-full accent-emerald-500"'),
+      difficultySlider.includes('className="w-full accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"'),
       'the slider styling stays',
     );
   });
@@ -202,7 +202,7 @@ describe('/admin/concepts: the slider behaviour stays locked', () => {
       'the divide-by-100 handler stays',
     );
     assert.ok(
-      cognitiveLoadSlider.includes('className="w-full accent-emerald-500"'),
+      cognitiveLoadSlider.includes('className="w-full accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"'),
       'the slider styling stays',
     );
   });
@@ -222,7 +222,7 @@ describe('/admin/concepts: the slider behaviour stays locked', () => {
       'the divide-by-100 handler stays',
     );
     assert.ok(
-      abstractnessSlider.includes('className="w-full accent-emerald-500"'),
+      abstractnessSlider.includes('className="w-full accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"'),
       'the slider styling stays',
     );
   });
