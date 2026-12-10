@@ -118,7 +118,7 @@ describe('the surrounding pages stay locked', () => {
 
   it('data entry has no other links and keeps its focus count', () => {
     assert.equal(count(dataEntry, /<Link/g), 1, 'the graph link is the only Link');
-    assert.equal(count(dataEntry, /focus-visible/g), 41, 'thirty existing plus the new focus pair');
+    assert.equal(count(dataEntry, /focus-visible/g), 44, 'thirty existing plus the new focus pair and the mastery focus line');
     assert.equal(count(dataEntry, /<button/g), 10, 'the ten buttons stay');
     assert.equal(count(dataEntry, /type="submit"/g), 4, 'the four submits stay');
   });

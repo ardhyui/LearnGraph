@@ -1766,7 +1766,8 @@ function DataEntryPage() {
                         className={cn(
                           'w-full',
                           stateForm.mastery >= 80 ? 'accent-emerald-500' :
-                          stateForm.mastery >= 40 ? 'accent-amber-500' : 'accent-red-500'
+                          stateForm.mastery >= 40 ? 'accent-amber-500' : 'accent-red-500',
+                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         )}
                       />
                       <div id="data-entry-state-mastery-hints" className="flex justify-between text-xs text-muted-foreground mt-1">
