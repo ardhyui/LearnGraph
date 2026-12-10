@@ -1,60 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (fokus keyboard slider **Mastery Level**
-`/data-entry` selesai lewat PR #373; berikutnya: cincin fokus kartu opsi
-**Strength** form `/admin/prerequisites`)
+Terakhir diperbarui: 2026-12-10 (fokus keyboard tiga kartu opsi **Strength**
+`/admin/prerequisites` selesai lewat PR #374; berikutnya: `aria-describedby`
+dua field form prerequisite `/data-entry`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **tiga kartu opsi Strength form
-Add/Update Prerequisite `/admin/prerequisites` tidak menunjukkan fokus
-keyboard**. Audit 2026-12-10 (setelah PR #373): di
-`src/routes/admin/prerequisites.tsx` (UI bahasa Inggris), blok `<fieldset>`
-Strength (~286–314) merender `STRENGTH_OPTIONS.map` sebagai `<label>` kartu
-berkelas `cn('flex items-center gap-2 px-4 py-2 rounded-xl border
-cursor-pointer transition-all', <option.color atau fallback>)` yang membungkus
-`<input type="radio" name="strength" ... className="sr-only">`. Karena
-radio-nya `sr-only` dan label tidak punya `focus-within`, pengguna keyboard
-yang menekan Tab ke grup itu tidak melihat indikator fokus sama sekali — bukan
-sekadar cincin bawaan yang tipis. Ini satu-satunya kontrol `sr-only` di luar
-kontrak Michi yang pembungkusnya belum ber-`focus-within` (dua lainnya:
-`StudyToday.tsx` ~1126 dan `admin/learners.tsx` ~220 sudah punya).
+Poles aksesibilitas terlihat admin: **dua petunjuk field form Create
+prerequisite `/data-entry` belum dikaitkan ke select-nya**. Audit 2026-12-10
+(setelah PR #374): di `src/routes/data-entry.tsx` (UI bahasa Inggris), form
+**Add Prerequisite Edge** merender select **From (Prerequisite)** dan **To
+(Dependent)** yang masing-masing diikuti paragraf petunjuk terlihat — "The
+concept that should be learned FIRST" (~1517) dan "The concept that requires
+the prerequisite" (~1547) — tetapi paragraf itu tidak ber-`id` dan tidak
+dirujuk, sehingga pembaca layar yang masuk select hanya mendengar label + opsi
+tanpa penjelasan (WCAG 1.3.1/3.3.2). Keduanya belum ada `aria-describedby`; dua
+`aria-describedby` yang ada di berkas ini hanya milik slider psikometrik
+(~1113) dan slider **Mastery Level** (~1760).
 
-1. Template `<label key={option.value}>` (~289) — kelas `cn(...)` dengan
-   cabang terpilih `option.color` dan fallback `'bg-transparent border-border
-   hover:bg-muted/50'`, membungkus radio `sr-only` yang sudah punya
-   `checked`/`onChange`, serta `<span className="text-sm font-medium">`.
+1. `<select id="data-entry-prereq-from">` (~1503) — atribut `required`,
+   `value`, `onChange` (`setPrereqForm`), kelas persis `form-input`.
+2. `<p className="text-xs text-muted-foreground mt-1">` (~1517) — petunjuk
+   "The concept that should be learned FIRST".
+3. `<select id="data-entry-prereq-to">` (~1533) — atribut yang sama.
+4. `<p className="text-xs text-muted-foreground mt-1">` (~1547) — petunjuk
+   "The concept that requires the prerequisite".
 
 Aturan:
 
-1. Tambahkan baris string `'focus-within:ring-2 focus-within:ring-primary',`
-   sebagai argumen **terakhir** `cn(...)` sesudah ekspresi kondisional (beri
-   koma penutup pada cabang fallback).
-2. Jangan ubah kelas dasar, kedua cabang warna (`option.color`/fallback),
-   `<input type="radio">` beserta `name`/`value`/`checked`/`onChange`/
-   `className="sr-only"`, `<span>` label, `<legend>`/`<fieldset>`/pembungkus
-   `flex gap-4`, atau atribut lain; jangan menambah `aria-*`/state baru.
-3. Jangan sentuh radio Strength `/data-entry` (input terlihat, bukan
-   `sr-only`), `StudyToday.tsx`, `admin/learners.tsx`, atau form lain.
+1. Beri `id` statis pada kedua paragraf: `id="data-entry-prereq-from-hint"` dan
+   `id="data-entry-prereq-to-hint"` sebagai atribut **pertama** sebelum
+   `className` (id statis dipakai karena form hanya merender satu pasangan
+   field; tanpa `useId` baru).
+2. Tambahkan `aria-describedby` yang cocok pada kedua select: tepat sesudah
+   `id="data-entry-prereq-from"`/`id="data-entry-prereq-to"` dan sebelum
+   `required`.
+3. Jangan ubah `required`/`value`/`onChange`/`className`, label `htmlFor`,
+   teks petunjuk, blok "leads to" (`ChevronDown` + teks), fieldset Strength,
+   tombol submit, field lain, atau copy; jangan menambah `aria-invalid`/
+   `aria-labelledby`/`role`/state/handler baru, dan jangan menyentuh slider/
+   form lain.
 
-Setelah: `focus-within` 2 okurensi (satu pasangan), `focus-visible` 14,
-`<label` 4, `<input` 2, `type="radio"` 1, `className="sr-only"` 4,
-`className={cn(` 2.
+Setelah: `aria-describedby` 4 (2 lama + 2 baru), `\bid=` 38 (36 + 2),
+`id="data-entry-prereq` 5 (3 + 2), `id="data-entry-` 34 (32 + 2), `<select` 13,
+`htmlFor` 27, teks petunjuk kedua paragraf tetap.
 
 Rancangan:
 
-1. Ubah `cn(...)` template label di `src/routes/admin/prerequisites.tsx`.
-2. **Test** — buat `tests/admin-prerequisites-strength-focus.test.ts`
-   (penjaga statis: baris fokus menjadi argumen terakhir `cn(...)` sesudah
-   kondisional dan muncul tepat sekali, kelas dasar + kedua cabang warna tetap,
-   radio `sr-only` beserta `name`/`value`/`checked`/`onChange` dan `<span>`
-   label utuh, legend/fieldset/pembungkus tetap, tanpa atribut baru, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/admin-prerequisites-strength-group-label.test.ts` hanya menambah
-   penjaga bahwa label template kini memuat pasangan `focus-within` (hitungan
-   `focus-visible` 14 tidak berubah); jangan longgarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka form prerequisite
-   `/admin/prerequisites` dan tidak menekan Tab); penjaga baris smoke 2758
+1. Ubah kedua select + kedua paragraf di `src/routes/data-entry.tsx`.
+2. **Test** — buat `tests/data-entry-prerequisite-hint-description.test.ts`
+   (penjaga statis: paragraf memuat id persis sebagai atribut pertama dan sekali,
+   select memuat `aria-describedby` yang cocok tepat sesudah `id` sebelum
+   `required`, label/`required`/`value`/`onChange`/kelas serta teks petunjuk
+   utuh, blok "leads to"/fieldset Strength/field lain tidak berubah, kedua
+   select tidak mendapat `aria-invalid`/`aria-labelledby`/`role`/state baru,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Lima test yang mengunci `\bid=` 36 menyesuaikan ke 38 (dan
+   `id="data-entry-` 32 → 34 pada
+   `tests/data-entry-psychometric-score-label.test.ts`):
+   `tests/data-entry-psychometric-clear-scores.test.ts`,
+   `tests/data-entry-psychometric-score-description.test.ts`,
+   `tests/data-entry-psychometric-score-label.test.ts`,
+   `tests/data-entry-state-mastery-range-description.test.ts`, dan
+   `tests/data-entry-strength-group-label.test.ts`; jangan longgarkan penjaga
+   lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka tab Prerequisites
+   `/data-entry` dan tidak memeriksa atribut ini); penjaga baris smoke 2758
    tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -373,13 +384,36 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    konsep `/admin/concepts` selesai lewat PR #369, dan tiga slider form konsep
    `/data-entry` selesai lewat PR #371, slider **Mastery Level**
    `/admin/states` selesai lewat PR #372, dan slider **Mastery Level**
-   `/data-entry` selesai lewat PR #373; kandidat berikutnya (cincin fokus
-   kartu opsi **Strength** `/admin/prerequisites`) ada di Tugas berikutnya.
+   `/data-entry` selesai lewat PR #373; kandidat berikutnya (`aria-describedby`
+   dua petunjuk field prerequisite `/data-entry`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #374 — **Fokus keyboard pada tiga kartu opsi Strength form
+  "New Prerequisite" `/admin/prerequisites`** — template `<label
+  key={option.value}>` (~291) di `src/routes/admin/prerequisites.tsx`
+  membungkus radio `className="sr-only"` dan memakai `cn(...)` tanpa
+  `focus-within`, sehingga pengguna keyboard tidak melihat indikator fokus
+  sama sekali. Kini `cn(...)` mengakhiri argumennya dengan
+  `'focus-within:ring-2 focus-within:ring-primary',` sesudah kondisional warna
+  (cabang fallback `'bg-transparent border-border hover:bg-muted/50'` diberi
+  koma penutup), tanpa menghapus/mengurutkan ulang kelas dasar atau kedua
+  cabang warna. Kelas dasar `flex items-center gap-2 px-4 py-2 rounded-xl
+  border cursor-pointer transition-all`, cabang `option.color`/fallback, radio
+  beserta `name="strength"`/`value`/`checked`/`onChange`/`className="sr-only"`,
+  `<span className="text-sm font-medium">{option.label}</span>`,
+  `<fieldset>`/`<legend>`/pembungkus `flex gap-4`, label/select From/To, input
+  Reason, blok ringkasan, dan tombol **Create**/**Cancel** tetap. Hitungan
+  berkas: `focus-within` 2 okurensi (satu pasangan), `focus-visible` 14,
+  `<label` 4, `<input` 2, `type="radio"` 1, `className="sr-only"` 4,
+  `className={cn(` 2. Test baru `tests/admin-prerequisites-strength-focus.test.ts`
+  (penjaga statis); `tests/admin-prerequisites-strength-group-label.test.ts`
+  hanya menambah penjaga pasangan `focus-within`. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-10: PR #373 — **Fokus keyboard pada slider Mastery Level form
   `/data-entry`** — slider `type="range"` (~1758) di `src/routes/data-entry.tsx`
