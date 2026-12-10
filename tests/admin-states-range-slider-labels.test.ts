@@ -92,7 +92,7 @@ describe('/admin/states: the slider behaviour stays locked', () => {
     );
     assert.ok(
       slider.includes(
-        'className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500"',
+        'className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"',
       ),
       'the slider styling stays',
     );

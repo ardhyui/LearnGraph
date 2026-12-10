@@ -1,60 +1,62 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (fokus keyboard tiga slider form konsep
-`/data-entry` selesai lewat PR #371; berikutnya: fokus keyboard slider **Mastery
-Level** `/admin/states`)
+Terakhir diperbarui: 2026-12-10 (fokus keyboard slider **Mastery Level**
+`/admin/states` selesai lewat PR #372; berikutnya: fokus keyboard slider
+**Mastery Level** form `/data-entry`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **slider Mastery Level form
-`/admin/states` belum punya indikator fokus keyboard**. Audit 2026-12-10
-(setelah PR #371): di `src/routes/admin/states.tsx` (UI bahasa Inggris),
-satu-satunya `<input type="range">` (~393) pada form Create/Update Knowledge
-State memakai kelas literal persis
-`w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500`
-tanpa pasangan `focus-visible`, dan `src/styles.css` tidak punya aturan
-global untuk `input[type=range]`, sehingga pengguna keyboard yang menekan Tab
-ke slider tidak melihat indikator fokus. Slider ini sudah bernama lewat
-`aria-label="Mastery level"` dan dideskripsikan lewat
-`aria-describedby="mastery-range-hints"` — jangan diubah.
+Poles aksesibilitas terlihat admin: **slider Mastery Level form Create
+Knowledge State `/data-entry` belum punya indikator fokus keyboard**. Audit
+2026-12-10 (setelah PR #372): di `src/routes/data-entry.tsx` (UI bahasa
+Inggris), satu-satunya slider knowledge state (~1761) memakai kelas
+`cn('w-full', <warna accent kondisional>)` tanpa pasangan `focus-visible`,
+dan `src/styles.css` tidak punya aturan global untuk `input[type=range]`,
+sehingga pengguna keyboard yang menekan Tab ke slider tidak melihat indikator
+fokus. Slider ini sudah punya `id="data-entry-state-mastery"`,
+`aria-describedby="data-entry-state-mastery-hints"`, dan `<label htmlFor>`;
+jangan diubah.
 
-1. Slider Mastery Level (~393) — `type="range"`, `min="0"`, `max="100"`,
-   `value={formData.mastery}`, `onChange` parseInt,
-   `aria-label="Mastery level"`, `aria-describedby="mastery-range-hints"`,
-   kelas literal persis
-   `w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer
-   accent-amber-500`.
+1. Slider Mastery Level (~1761) — `id`, `aria-describedby`, `type="range"`,
+   `min="0"`, `max="100"`, `value={stateForm.mastery}`, `onChange` parseInt,
+   kelas `cn('w-full', stateForm.mastery >= 80 ? 'accent-emerald-500' :
+   stateForm.mastery >= 40 ? 'accent-amber-500' : 'accent-red-500')`.
 
 Aturan:
 
-1. Tambahkan `focus-visible:outline-none focus-visible:ring-2
-   focus-visible:ring-primary` di **akhir** kelas literal slider (tanpa
-   menghapus/mengurutkan ulang kelas lama).
-2. Jangan ubah `type`/`min`/`max`/`value`/`onChange`/`aria-label`/
-   `aria-describedby`, label terlihat beserta badge mastery
-   (`getMasteryBadgeStyle`/`getMasteryLabel`), teks `0% (No Knowledge)`/
-   `100% (Mastered)`, atau atribut lain; jangan menambah `aria-*`/state baru.
-3. Jangan sentuh slider **Mastery Level** `/data-entry` (kelas `cn(...)`),
-   field/select/tombol lain di `/admin/states`, atau form lain.
+1. Tambahkan baris string `'focus-visible:outline-none focus-visible:ring-2
+   focus-visible:ring-primary',` sebagai argumen **terakhir** `cn(...)`
+   sesudah ekspresi kondisional (beri koma penutup pada cabang terakhir).
+2. Jangan ubah `id`/`aria-describedby`/`type`/`min`/`max`/`value`/`onChange`,
+   label terlihat + persentase + kata status (`Mastered`/`Partial`/`Gap`),
+   ketiga cabang warna, teks `0 (No knowledge)`/`100 (Full mastery)`, atau
+   atribut lain; jangan menambah `aria-*`/state baru.
+3. Jangan sentuh tiga slider konsep `/data-entry` (kelas literal, PR #371),
+   slider `/admin/states` (PR #372), atau form lain.
 
-Setelah: `focus-visible` 17 (14 lama + 3 baru), `<input` 1,
-`type="range"` 1, `htmlFor` 5, `aria-label=` 4.
+Setelah: `focus-visible` 44 (41 lama + 3 baru), `<input` 13,
+`type="range"` 4, `htmlFor` 27, `aria-label=` 5, `aria-describedby` 2,
+`className={cn(` 9.
 
 Rancangan:
 
-1. Ubah kelas slider di `src/routes/admin/states.tsx`.
-2. **Test** — buat `tests/admin-states-mastery-slider-focus.test.ts` (penjaga
-   statis: kelas literal berakhir trio fokus tepat sekali dan tepat satu kali
-   di berkas, kelas dasar tetap sebagai awalan, `type`/`min`/`max`/
-   `value`/`onChange`/`aria-label`/`aria-describedby` serta label dan teks
-   petunjuk tidak berubah, tanpa atribut baru, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). **Sesuaikan** hanya
-   hitungan `focus-visible` 14 → 17 di empat test:
-   `tests/admin-states-button-focus.test.ts`,
-   `tests/admin-states-icon-aria-hidden.test.ts`,
-   `tests/admin-states-icon-button-aria.test.ts`, dan
-   `tests/admin-states-mastery-range-description.test.ts`; jangan longgarkan
-   penjaga lain dan jangan ubah `tests/admin-states-range-slider-labels.test.ts`.
+1. Ubah `cn(...)` slider di `src/routes/data-entry.tsx`.
+2. **Test** — buat `tests/data-entry-state-mastery-slider-focus.test.ts`
+   (penjaga statis: baris fokus menjadi argumen terakhir `cn(...)` sesudah
+   kondisional dan muncul tepat sekali, ketiga cabang warna + `'w-full'`
+   tetap, `id`/`aria-describedby`/`type`/`min`/`max`/`value`/`onChange` serta
+   label/status/hints tidak berubah, tanpa atribut baru, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   **Sesuaikan** hanya hitungan `focus-visible` 41 → 44 di sembilan test:
+   `tests/data-entry-button-focus.test.ts`,
+   `tests/data-entry-concept-slider-focus.test.ts`,
+   `tests/data-entry-motion-button-focus.test.ts`,
+   `tests/data-entry-psychometric-accordion-a11y.test.ts`,
+   `tests/data-entry-psychometric-accordion-controls.test.ts`,
+   `tests/data-entry-psychometric-clear-scores.test.ts`,
+   `tests/data-entry-state-mastery-range-description.test.ts`,
+   `tests/data-entry-strength-group-label.test.ts`, dan
+   `tests/remaining-link-focus.test.ts`; jangan longgarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -372,13 +374,35 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    selesai lewat PR #366, tiga slider `/profile` selesai lewat PR #367, dan
    slider skor `/admin/psychometrics` selesai lewat PR #368, tiga slider form
    konsep `/admin/concepts` selesai lewat PR #369, dan tiga slider form konsep
-   `/data-entry` selesai lewat PR #371; kandidat berikutnya (slider **Mastery
-   Level** `/admin/states`) ada di Tugas berikutnya.
+   `/data-entry` selesai lewat PR #371, dan slider **Mastery Level**
+   `/admin/states` selesai lewat PR #372; kandidat berikutnya (slider
+   **Mastery Level** `/data-entry`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #372 — **Fokus keyboard pada slider Mastery Level form
+  `/admin/states`** — slider `type="range"` (~393) di
+  `src/routes/admin/states.tsx` kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-none focus-visible:ring-2
+  focus-visible:ring-primary` (kelas dasar `w-full h-2 bg-muted rounded-lg
+  appearance-none cursor-pointer accent-amber-500` tidak dihapus/diurutkan
+  ulang), jadi pengguna keyboard melihat cincin fokus saat menekan Tab dari
+  label ke slider. `type`/`min`/`max`/`value`/`onChange`/`aria-label`/
+  `aria-describedby`, label + badge mastery, dan teks `0% (No Knowledge)`/
+  `100% (Mastered)` tetap; tanpa atribut/`aria-*`/state baru. Hitungan
+  berkas: `focus-visible` 17 (14 lama + 3 baru), `<input` 1, `type="range"`
+  1, `htmlFor` 5, `aria-label=` 4. Test baru
+  `tests/admin-states-mastery-slider-focus.test.ts` (penjaga statis kelas
+  persis + urutan, perilaku, label/hints, hitungan, tanpa jalur data baru);
+  hitungan `focus-visible` 14 → 17 disesuaikan di empat test dan literal
+  kelas persis slider diperbarui (tetap ketat) di
+  `tests/admin-states-mastery-range-description.test.ts` serta
+  `tests/admin-states-range-slider-labels.test.ts`. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-10: PR #371 — **Fokus keyboard pada tiga slider form konsep
   `/data-entry`** — slider **Difficulty** (~1340), **Cognitive Load** (~1356),
