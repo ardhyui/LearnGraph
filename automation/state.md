@@ -1,61 +1,62 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-11 (`aria-describedby` petunjuk panel **Ask an AI
-tutor** ke input **Your question** `TutorContext.tsx` selesai lewat PR #379;
-berikutnya: `aria-describedby` paragraf penjelas panel chat ke input
-**Anthropic API key** `TutorContext.tsx`)
+Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf penjelas panel chat
+ke input **Anthropic API key** `TutorContext.tsx` selesai lewat PR #381;
+berikutnya: `aria-describedby` paragraf pembuka panel **Connect an AI
+assistant** ke input **Key name** `ApiAccess.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **paragraf penjelas panel "Ask an AI
-tutor" belum dikaitkan ke input API key lewat `aria-describedby`**. Audit
-2026-12-11 (setelah PR #379): `src/components/TutorContext.tsx` merender
-paragraf "The question above and the brief go to Anthropic, billed to your
-key. LearnGraph uses the key for this request only and does not store it; tick
-the box to keep it in this browser." (~197) tepat di bawah heading panel chat,
-tetapi input **Anthropic API key** (`id={ids.key}`, ~206) tidak merujuknya,
-sehingga pembaca layar yang menekan Tab ke field kunci hanya mendengar label
-**Anthropic API key** tanpa penjelasan biaya/penyimpanan (WCAG 1.3.1/3.3.2).
-Satu panel dirender sekali, jadi cukup id statis — jangan menambah `useId`/
-entri `ids` baru.
+Poles aksesibilitas terlihat pelajar: **paragraf pembuka panel "Connect an AI
+assistant" belum dikaitkan ke input Key name lewat `aria-describedby`**. Audit
+2026-12-11 (setelah PR #381): `src/components/ApiAccess.tsx` merender paragraf
+"A key lets an assistant or tool you trust **read** the same brief as “Ask an
+AI tutor”… It can never change anything, and you can revoke it at any time."
+(~85) tepat di atas form, tetapi input **Key name** (`id={ids.name}`, ~100)
+tidak merujuknya, sehingga pembaca layar yang menekan Tab ke field itu hanya
+mendengar label **Key name** tanpa penjelasan izin baca-saja dan pencabutan
+(WCAG 1.3.1/3.3.2). Satu panel dirender sekali, jadi cukup id statis — jangan
+menambah `useId`/entri `ids` baru.
 
-1. Paragraf penjelas (~197) — tambahkan `id="tutor-api-key-hint"` sebagai
-   atribut **pertama** sebelum `className`; teks dan kelas tidak berubah.
-2. `<input id={ids.key} ...>` (~206) — tambahkan
-   `aria-describedby="tutor-api-key-hint"` tepat sesudah `id={ids.key}` dan
-   sebelum `type="password"`; `type`, `autoComplete`, `value`, `onChange`,
-   `placeholder`, dan `className` tidak berubah.
-3. Jangan mengubah referensi `aria-describedby={ids.hint}` pada input
-   **Your question** (PR #379), paragraf hint, label `htmlFor={ids.key}`,
-   kedua checkbox, tombol **Ask Claude**, grup penilaian, `role="status"`/
-   `role="alert"`, maupun `ids.chat`.
+1. Paragraf pembuka (~85) — tambahkan `id="api-access-hint"` sebagai atribut
+   **pertama** sebelum `className`; teks, tautan **How your data is handled**
+   (`to="/privacy"` dan kelas fokusnya), serta kelas tidak berubah.
+2. `<input id={ids.name} ...>` (~100) — tambahkan
+   `aria-describedby="api-access-hint"` tepat sesudah `id={ids.name}` dan
+   sebelum `value={name}`; `value`, `maxLength`, `onChange`, `placeholder`,
+   dan `className` tidak berubah.
+3. Jangan mengubah label `htmlFor={ids.name}`, tombol **Create a read-only
+   key**, form, blok kunci baru (`ids.secret`), daftar kunci
+   `aria-label="Your API keys"`, tombol **Copy**/**Revoke**, status `sr-only`,
+   banner `role="alert"`, maupun `ids.heading`.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
    handler/id/`useId` lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan `id`/`type`/`autoComplete`/`value`/`onChange`/
-   `placeholder`/`className` pada input key.
+2. Jangan mengubah urutan `id`/`value`/`maxLength`/`onChange`/`placeholder`/
+   `className` pada input **Key name**.
 
-Setelah: `aria-describedby` 2 (1 lama + 1 baru), ` id="` 1 (baru), `ids.hint`
-2, `ids.key` 2, `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5,
-`type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live` 4,
-`disabled=` 2, `aria-pressed` 0.
+Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), `ids.name` 2, `useId`
+4, `<input` 2, `id={ids.name}` 1, `<button` 3, `type="submit"` 1,
+`type="button"` 2, `aria-busy` 2, `aria-live` 2, `disabled=` 2, `aria-pressed`
+0.
 
 Rancangan:
 
-1. Ubah paragraf penjelas dan input **Anthropic API key** di
-   `src/components/TutorContext.tsx`.
-2. **Test** — buat `tests/tutor-context-key-hint-description.test.ts` (penjaga
-   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, input
-   key memuat `aria-describedby="tutor-api-key-hint"` tepat sesudah
-   `id={ids.key}` dan sebelum `type="password"`, teks/kelas paragraf serta
-   label/`htmlFor`/`autoComplete`/`value`/`onChange`/`placeholder`/kelas input
-   utuh, referensi `ids.hint` PR #379 dan paragraf hint tidak berubah, kedua
-   checkbox/tombol **Ask Claude**/grup penilaian/status/alert/`ids.chat` utuh,
+1. Ubah paragraf pembuka dan input **Key name** di
+   `src/components/ApiAccess.tsx`.
+2. **Test** — buat `tests/api-access-key-name-hint-description.test.ts`
+   (penjaga statis: paragraf memuat id persis sebagai atribut pertama dan
+   sekali, input key memuat `aria-describedby="api-access-hint"` tepat sesudah
+   `id={ids.name}` dan sebelum `value={name}`, teks/tautan privasi/kelas
+   paragraf serta label/`maxLength`/`onChange`/`placeholder`/kelas input utuh,
+   tombol **Create a read-only key**, blok kunci baru (`ids.secret`), daftar
+   kunci, tombol **Copy**/**Revoke**, status/alert, dan `ids.heading` utuh,
    hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi baru).
+   migrasi baru); perbarui penjaga hitungan di test ApiAccess lain bila
+   menambah `aria-describedby`/` id="`.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -380,14 +381,39 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `aria-describedby` penjelasan blok **Check yourself** `/learn/$conceptId`
    selesai lewat PR #376; `aria-describedby` petunjuk ambang lulus kuis
    `ConceptQuiz` selesai lewat PR #378, dan `aria-describedby` petunjuk panel
-   **Ask an AI tutor** ke input **Your question** selesai lewat PR #379;
-   kandidat berikutnya (`aria-describedby` paragraf penjelas panel chat ke
-   input **Anthropic API key**) ada di Tugas berikutnya.
+   **Ask an AI tutor** ke input **Your question** selesai lewat PR #379, serta
+   `aria-describedby` paragraf penjelas panel chat ke input **Anthropic API
+   key** selesai lewat PR #381; kandidat berikutnya (`aria-describedby`
+   paragraf pembuka panel **Connect an AI assistant** ke input **Key name**)
+   ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #381 — **Penjelasan panel chat "Ask an AI tutor" dikaitkan ke
+  input API key lewat `aria-describedby`** — paragraf penjelas panel chat
+  `src/components/TutorContext.tsx` ("The question above and the brief go to
+  Anthropic, billed to your key. LearnGraph uses the key for this request only
+  and does not store it; tick the box to keep it in this browser.") kini
+  diawali `id="tutor-api-key-hint"` sebagai atribut pertama, dan input
+  **Anthropic API key** memuat `aria-describedby="tutor-api-key-hint"` tepat
+  sesudah `id={ids.key}` dan sebelum `type="password"`; id statis cukup karena
+  panel dirender sekali (tanpa `useId`/entri `ids` baru). `type="password"`/
+  `autoComplete="off"`/`value={apiKey}`/`onChange`/`placeholder`/kelas input,
+  label `htmlFor={ids.key}`, teks dan kelas paragraf, referensi
+  `aria-describedby={ids.hint}` pada input **Your question** (PR #379),
+  paragraf hint, tombol **Ask Claude**, kedua checkbox, grup penilaian,
+  `role="status"`/`role="alert"`, `ids.chat`, dan kontrak Michi tetap; tanpa
+  `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/handler baru.
+  Hitungan berkas: `aria-describedby` 2, ` id="` 1, `ids.hint` 2, `ids.key` 2,
+  `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5, `type="submit"` 1,
+  `type="button"` 4, `aria-busy` 2, `aria-live` 4, `disabled=` 2,
+  `aria-pressed` 0. Test baru `tests/tutor-context-key-hint-description.test.ts`
+  (penjaga statis). Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge.
 
 - 2026-12-11: PR #379 — **Petunjuk panel "Ask an AI tutor" dikaitkan ke input
   pertanyaan lewat `aria-describedby`** — input **Your question**
