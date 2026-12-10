@@ -411,9 +411,10 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5, `type="submit"` 1,
   `type="button"` 4, `aria-busy` 2, `aria-live` 4, `disabled=` 2,
   `aria-pressed` 0. Test baru `tests/tutor-context-key-hint-description.test.ts`
-  (penjaga statis). Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
-  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
-  merge.
+  (penjaga statis); `tests/tutor-context-hint-description.test.ts` hanya
+  menyesuaikan penjaga hitungan `aria-describedby` 1 → 2. Tanpa cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-11: PR #379 — **Petunjuk panel "Ask an AI tutor" dikaitkan ke input
   pertanyaan lewat `aria-describedby`** — input **Your question**
