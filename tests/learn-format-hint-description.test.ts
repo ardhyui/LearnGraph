@@ -99,10 +99,10 @@ describe('/learn format block: the radios and legend stay locked', () => {
 
 describe('/learn format block: file-wide counts and no new data path', () => {
   it('keeps the expected attribute counts', () => {
-    assert.equal(count(page, /aria-describedby/g), 1, 'the one format-hint reference');
+    assert.equal(count(page, /aria-describedby/g), 4, 'the format-hint reference plus the three Check yourself references');
     assert.equal(count(page, /lesson-format-hint/g), 2, 'the paragraph id and the fieldset reference');
-    assert.equal(count(page, / id="/g), 3, 'the lesson title, goals heading and format hint');
-    assert.equal(count(page, / id=/g), 6, 'the five expression ids plus the new static one');
+    assert.equal(count(page, / id="/g), 5, 'the static ids: lesson title, goals heading, format hint and two Check yourself hints');
+    assert.equal(count(page, / id=/g), 8, 'the five expression ids plus the three static ones');
     assert.equal(count(page, /id=\{/g), 3, 'the existing expression ids stay');
     assert.equal(count(page, /<fieldset/g), 1, 'the one fieldset stays');
     assert.equal(count(page, /<legend/g), 1, 'the one legend stays');
