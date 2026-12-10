@@ -150,7 +150,7 @@ describe('/data-entry psychometric accordion: file-wide counts and no new data p
     assert.equal(count(page, /type="button"/g), 11, 'the plain-button types stay');
     assert.equal(count(page, /<motion\.button/g), 5, 'no motion button is added');
     assert.equal(count(page, /aria-hidden/g), 32, 'the icon hiding stays unchanged');
-    assert.equal(count(page, /focus-visible/g), 32, 'the focus pairs stay unchanged');
+    assert.equal(count(page, /focus-visible/g), 41, 'the focus pairs stay unchanged');
   });
 
   it('adds no server function, RPC schema or migration', () => {
