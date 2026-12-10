@@ -63,6 +63,11 @@ describe('/admin/prerequisites Strength group: one fieldset names the radios', (
     assert.equal(count(group, /<div\b/g), 1, 'the fieldset adds no extra div');
     assert.equal(count(group, /STRENGTH_OPTIONS\.map\(\(option\) => \(/g), 1, 'the strength options still map');
     assert.equal(count(group, /<label\s+key=\{option\.value\}/g), 1, 'one wrapping label template');
+    assert.equal(
+      count(group, /focus-within:ring-2 focus-within:ring-primary/g),
+      1,
+      'the label template shows keyboard focus',
+    );
   });
 
   it('keeps every radio attribute, class and conditional colour', () => {
