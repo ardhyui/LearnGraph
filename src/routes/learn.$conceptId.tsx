@@ -390,7 +390,7 @@ function LessonPage() {
                 </h2>
                 {lesson.questionCount > 0 ? (
                   <>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p id="lesson-quiz-hint" className="mt-1 text-sm text-muted-foreground">
                       Pass a short quiz to mark “{lesson.concept.name}” as mastered. Your answers are checked on the server.
                     </p>
                     {quizOpen && learnerId ? (
@@ -405,6 +405,7 @@ function LessonPage() {
                       <button
                         ref={quizButtonRef}
                         type="button"
+                        aria-describedby="lesson-quiz-hint"
                         onClick={() => {
                           setNotice(null);
                           setQuizOpen(true);
@@ -430,7 +431,7 @@ function LessonPage() {
                   </p>
                 ) : (
                   <>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p id="lesson-self-report-hint" className="mt-1 text-sm text-muted-foreground">
                       This concept has no quiz yet, so you decide when you know it (shown as self-reported).
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -438,6 +439,7 @@ function LessonPage() {
                         type="button"
                         disabled={busy}
                         aria-busy={busy}
+                        aria-describedby="lesson-self-report-hint"
                         onClick={() => void selfReport('got-it')}
                         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
                       >
@@ -447,6 +449,7 @@ function LessonPage() {
                         type="button"
                         disabled={busy}
                         aria-busy={busy}
+                        aria-describedby="lesson-self-report-hint"
                         onClick={() => void selfReport('started')}
                         className="inline-flex min-h-9 items-center rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground hover:bg-primary/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
                       >
