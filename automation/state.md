@@ -1,55 +1,55 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (`aria-describedby` penjelasan blok **Check
-yourself** `/learn/$conceptId` selesai lewat PR #376; berikutnya:
-`aria-describedby` petunjuk ambang lulus kuis `ConceptQuiz` ke form kuisnya)
+Terakhir diperbarui: 2026-12-10 (`aria-describedby` petunjuk ambang lulus kuis
+`ConceptQuiz` selesai lewat PR #378; berikutnya: `aria-describedby` petunjuk
+panel **Ask an AI tutor** ke input **Your question** `TutorContext.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **petunjuk ambang lulus kuis
-`ConceptQuiz` belum dikaitkan ke form kuisnya lewat `aria-describedby`**. Audit
-2026-12-10 (setelah PR #376): `src/components/ConceptQuiz.tsx` merender paragraf
-penjelas "Get {…} of {…} right to pass. Your answers are checked on the
-server." (~115) di dalam `<form onSubmit={submit} noValidate>` (~111), tetapi
-paragraf itu tidak ber-`id` dan form tidak merujuknya, sehingga pembaca layar
-yang masuk form kuis (sesudah **Take the quick quiz** membuka panel) hanya
-mendengar judul **Quick quiz: {conceptName}** tanpa aturan lulusnya (WCAG
-1.3.1/3.3.2). Berkas ini belum punya `aria-describedby` sama sekali; panel
-dirender satu per satu, jadi `id` statis cukup (tanpa `useId` baru).
+Poles aksesibilitas terlihat pelajar: **petunjuk panel "Ask an AI tutor" belum
+dikaitkan ke input pertanyaan lewat `aria-describedby`**. Audit 2026-12-10
+(setelah PR #378): `src/components/TutorContext.tsx` merender paragraf
+ber-`id={ids.hint}` (~128) — "LearnGraph prepares a short brief about what you
+know and where you struggle… nothing is sent from here." — tepat di bawah
+heading panel, tetapi input **Your question** (`id={ids.query}`, ~138) tidak
+merujuknya, sehingga pembaca layar yang menekan Tab langsung ke input hanya
+mendengar label **Your question (optional)** tanpa penjelasan panel (WCAG
+1.3.1/3.3.2). Berkas ini belum punya `aria-describedby` sama sekali; `ids.hint`
+dan `useId` sudah ada, jadi jangan menambah id/`useId` baru.
 
-1. `<p className="text-xs text-muted-foreground">` (~115) — beri
-   `id="concept-quiz-hint"` sebagai atribut **pertama** sebelum `className`.
-2. `<form onSubmit={submit} noValidate>` (~111) — tambahkan
-   `aria-describedby="concept-quiz-hint"` tepat sesudah `noValidate`; `onSubmit`,
-   `noValidate`, `<h4 id={ids.heading} ref={headingRef} tabIndex={-1}>`, paragraf
-   persen (`Math.ceil(quiz.questions.length * 0.8)`), status **Preparing
-   questions…**, fieldset/legend/opsi radio, kedua tombol (**Check my answers**
-   dan **Not now**), live region, error `role="alert"`, dan handler tidak
-   berubah.
+1. `<input id={ids.query} ...>` (~138) — tambahkan `aria-describedby={ids.hint}`
+   tepat sesudah `id={ids.query}` dan sebelum `value={query}`; `value`,
+   `maxLength={1000}`, `onChange`, `placeholder`, dan `className` tidak berubah.
+2. Jangan mengubah paragraf hint (teks/id/kelas), label `htmlFor={ids.query}`,
+   form `onSubmit={prepare}`, tombol **Prepare the context**, textarea **What
+   the tutor will read**/`ids.text`, tombol **Copy context for AI tutor**, panel
+   chat (**Ask Claude**, input key, dua checkbox, `role="status"`/`role="alert"`,
+   tombol penilaian), maupun `ids.key`/`ids.chat`.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
-   handler baru; jangan menyentuh cabang hasil `result` (heading **X of Y
-   correct**, daftar umpan balik, tombol **Done**), `useId` yang ada, atau
-   kontrak Michi `src/components/michi/`.
-2. Jangan mengubah urutan `type="submit"`/`type="button"`/`disabled`/
-   `aria-busy` pada tombol atau `className` pada paragraf.
+   handler/id/`useId` baru; jangan menyentuh kontrak Michi
+   `src/components/michi/`.
+2. Jangan mengubah urutan `id`/`value`/`maxLength`/`onChange`/`placeholder`/
+   `className` pada input.
 
-Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), `<form` 1,
-`id={ids.` 2 (tetap), `<button` 3, `type="submit"` 1, `type="button"` 2,
-`aria-busy` 1, `aria-live` 1, `disabled=` 2, `aria-pressed` 0, `useId` 3.
+Setelah: `aria-describedby` 1 (baru), `ids.hint` 2 (1 lama + 1 baru), `useId`
+7, `<input` 4, `id={ids.query}` 1, `id={ids.key}` 1, `<button` 5,
+`type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live` 4,
+`disabled=` 2, `aria-pressed` 0.
 
 Rancangan:
 
-1. Ubah paragraf petunjuk + tag `<form>` di `src/components/ConceptQuiz.tsx`.
-2. **Test** — buat `tests/concept-quiz-hint-description.test.ts` (penjaga
-   statis: paragraf memuat `id` persis sebagai atribut pertama dan sekali, form
-   memuat `aria-describedby` yang cocok tepat sesudah `noValidate` dan sebelum
-   `>`, judul/paragraf persen/status/fieldset/opsi/tombol/handler/cabang hasil
-   utuh, tanpa `aria-labelledby`/`aria-invalid`/`role` baru pada form, hitungan
-   berkas, serta tanpa perubahan `startConceptQuiz`/`submitConceptQuiz`/
-   `rpc-schemas`/migrasi).
+1. Ubah input **Your question** di `src/components/TutorContext.tsx`.
+2. **Test** — buat `tests/tutor-context-hint-description.test.ts` (penjaga
+   statis: input memuat `aria-describedby={ids.hint}` tepat sesudah
+   `id={ids.query}` dan sebelum `value`, paragraf hint tetap ber-`id={ids.hint}`
+   dengan teks persis, rujukan hanya satu, label/`htmlFor`/`maxLength`/
+   `onChange`/`placeholder`/kelas, form, tombol **Prepare the context**/**Copy
+   context for AI tutor**, textarea, panel chat (key/checkbox/tombol penilaian),
+   status/alert, `ids.key`/`ids.chat`, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -379,6 +379,33 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #378 — **Petunjuk ambang lulus kuis `ConceptQuiz` dikaitkan ke
+  form kuisnya lewat `aria-describedby`** — paragraf "Get {…} of {…} right to
+  pass. Your answers are checked on the server." di
+  `src/components/ConceptQuiz.tsx` kini ber-`id="concept-quiz-hint"` sebagai
+  atribut pertama, dan `<form onSubmit={submit} noValidate>` merujuknya dengan
+  `aria-describedby="concept-quiz-hint"` tepat sesudah `noValidate` (id statis
+  cukup karena satu kuis dirender pada satu waktu; tanpa `useId` baru). Copy
+  ambang + ekspresi `Math.ceil(quiz.questions.length * 0.8)`, judul
+  `<h4 id={ids.heading} ref={headingRef} tabIndex={-1}>`, status **Preparing
+  questions…**, fieldset/legend/opsi radio, tombol **Check my answers**/**Not
+  now**/**Done**, live region `role="status"`, banner galat `role="alert"`,
+  cabang `result`/`resultRef`, dan handler `submit`/`onCancel`/`onFinished`
+  tetap; form tanpa `aria-labelledby`/`aria-invalid`/`role` baru. Hitungan
+  berkas: `aria-describedby` 1, ` id="` 1, `<form` 1, `id={ids.` 2, `<button`
+  3, `type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
+  `disabled=` 2, `aria-pressed` 0, `useId` 3. Test baru
+  `tests/concept-quiz-hint-description.test.ts` (penjaga statis);
+  `tests/concept-quiz-pending-status.test.ts` hanya menyesuaikan literal tag
+  `<form>` pembuka. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
+  merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9861
+  CI_PREVIEW_PORT=9863`; install 214s, typecheck 83s, lint 0 warning, tests
+  378s, build, bundle budget, CSP, smoke 876s). Catatan lingkungan: isi
+  kode/test diambil dari perubahan belum ter-commit di worktree `nimble-canyon`
+  (branch `feat/concept-quiz-hint-description`) yang sesi sebelumnya terputus,
+  tanpa mengubah logika.
 
 - 2026-12-10: PR #376 — **`aria-describedby` penjelasan blok "Check yourself"
   `/learn/$conceptId`** — blok itu merender dua paragraf penjelas tanpa `id`
