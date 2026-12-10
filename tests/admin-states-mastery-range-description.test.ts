@@ -100,7 +100,7 @@ describe('/admin/states: the slider behaviour stays locked', () => {
     );
     assert.ok(
       slider.includes(
-        'className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500"',
+        'className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"',
       ),
       'the slider styling stays',
     );
@@ -148,7 +148,7 @@ describe('/admin/states: file-wide counts and no new data path', () => {
     assert.equal(count(page, /aria-busy/g), 2, 'the save and delete busy markers stay');
     assert.equal(count(page, /aria-live/g), 2, 'both status lines stay');
     assert.equal(count(page, /disabled=/g), 4, 'all four guards stay');
-    assert.equal(count(page, /focus-visible/g), 14, 'the focus styles are unchanged');
+    assert.equal(count(page, /focus-visible/g), 17, 'the seven button pairs plus the slider trio');
   });
 
   it('adds no server function, RPC schema or migration', () => {
