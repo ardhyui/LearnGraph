@@ -391,8 +391,9 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/japanese-practice-field-focus.test.ts` (penjaga statis kelas persis +
   urutan atribut, label/atribut perilaku, tombol/status, konstanta fokus lama,
   hitungan berkas, tanpa jalur data baru);
-  `tests/japanese-button-focus.test.ts` dan
-  `tests/japanese-quiz-option-focus.test.ts` hanya menyesuaikan hitungan
+  `tests/japanese-button-focus.test.ts`,
+  `tests/japanese-quiz-option-focus.test.ts`, dan
+  `tests/japanese-michi-review-link-focus.test.ts` hanya menyesuaikan hitungan
   `focus-visible` 6 → 10. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
   Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
   sebelum merge.
