@@ -55,7 +55,11 @@ describe('/japanese: the Michi review link shows keyboard focus', () => {
     once(page, LINK_OPEN, 'the Review di Michi anchor');
     assert.ok(LINK_CLASS.endsWith(FOCUS_PAIR), 'the link class ends with the focus pair');
     assert.equal(count(LINK_OPEN, /focus-visible/g), 2, 'the link has both focus classes');
-    assert.equal(count(page, /focus-visible/g), 6, 'two focus utilities per constant plus the link');
+    assert.equal(
+      count(page, /focus-visible/g),
+      10,
+      'two per constant plus the link, plus the two practice fields',
+    );
   });
 
   it('keeps its href, label and due-kanji card', () => {

@@ -132,7 +132,11 @@ describe('/japanese quiz options: the quiz branches and focused controls stay', 
       'the outline constant stays',
     );
     assert.equal(count(page, /focus-visible:outline-2/g), 3, 'the same three focus-visible pairs as before');
-    assert.equal(count(page, /focus-visible/g), 6, 'six focus-visible occurrences (three pairs)');
+    assert.equal(
+      count(page, /focus-visible/g),
+      10,
+      'six on the three constants plus two per practice field',
+    );
   });
 });
 
