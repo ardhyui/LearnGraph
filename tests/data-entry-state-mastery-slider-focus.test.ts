@@ -133,7 +133,7 @@ describe('/data-entry knowledge state: file-wide counts and no new data path', (
     assert.equal(count(page, /type="range"/g), 4, 'the four range sliders stay');
     assert.equal(count(page, /htmlFor/g), 27, 'the label pairings stay');
     assert.equal(count(page, /aria-label=/g), 5, 'the five accessible names stay');
-    assert.equal(count(page, /aria-describedby/g), 2, 'the psychometric description plus the scale hints');
+    assert.equal(count(page, /aria-describedby/g), 4, 'the psychometric description, the scale hints and the two prerequisite hints');
     assert.equal(count(page, /className={cn\(/g), 9, 'the cn(...) class calls stay');
   });
 

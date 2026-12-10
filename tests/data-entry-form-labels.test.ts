@@ -137,9 +137,11 @@ describe('data-entry form labels: every control is paired', () => {
       (id) =>
         id.startsWith('data-entry-') &&
         !id.startsWith('data-entry-panel-') &&
-        id !== 'data-entry-state-mastery-hints',
+        id !== 'data-entry-state-mastery-hints' &&
+        id !== 'data-entry-prereq-from-hint' &&
+        id !== 'data-entry-prereq-to-hint',
     );
-    assert.equal(idsForControls.length, 26, 'one id per pair, panels and the mastery hint row excluded');
+    assert.equal(idsForControls.length, 26, 'one id per pair, panels and the hint rows excluded');
     assert.deepEqual(
       idsForControls,
       allPairs.map((pair) => pair.id),

@@ -172,10 +172,10 @@ describe('/data-entry: the surrounding sliders stay unchanged', () => {
 
 describe('/data-entry: file-wide counts and no new data path', () => {
   it('keeps the expected attribute counts', () => {
-    assert.equal(count(page, /aria-describedby/g), 2, 'the psychometric description plus the scale hints');
+    assert.equal(count(page, /aria-describedby/g), 4, 'the psychometric description, the scale hints and the two prerequisite hints');
     assert.equal(count(page, /data-entry-state-mastery-hints/g), 2, 'the hint id and the slider reference');
-    assert.equal(count(page, /id="/g), 32, 'the static ids');
-    assert.equal(count(page, /\bid=/g), 36, 'the templated ids plus the new hint id');
+    assert.equal(count(page, /id="/g), 34, 'the static ids plus the two prerequisite hint paragraphs');
+    assert.equal(count(page, /\bid=/g), 38, 'the templated ids plus the new hint id and the two prerequisite hint paragraphs');
     assert.equal(count(page, /aria-label=/g), 5, 'the five accessible names stay');
     assert.equal(count(page, /<input/g), 13, 'the inputs stay');
     assert.equal(count(page, /htmlFor/g), 27, 'the label pairings stay');
