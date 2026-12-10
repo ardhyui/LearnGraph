@@ -1,61 +1,64 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-11 (`aria-describedby` petunjuk panel **Ask an AI
-tutor** ke input **Your question** `TutorContext.tsx` selesai lewat PR #379;
-berikutnya: `aria-describedby` paragraf penjelas panel chat ke input
-**Anthropic API key** `TutorContext.tsx`)
+Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf penjelas panel
+chat ke input **Anthropic API key** `TutorContext.tsx` selesai lewat PR #383;
+berikutnya: `aria-describedby` paragraf penjelas form **Catat praktik**
+`/japanese` ke kedua field-nya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **paragraf penjelas panel "Ask an AI
-tutor" belum dikaitkan ke input API key lewat `aria-describedby`**. Audit
-2026-12-11 (setelah PR #379): `src/components/TutorContext.tsx` merender
-paragraf "The question above and the brief go to Anthropic, billed to your
-key. LearnGraph uses the key for this request only and does not store it; tick
-the box to keep it in this browser." (~197) tepat di bawah heading panel chat,
-tetapi input **Anthropic API key** (`id={ids.key}`, ~206) tidak merujuknya,
-sehingga pembaca layar yang menekan Tab ke field kunci hanya mendengar label
-**Anthropic API key** tanpa penjelasan biaya/penyimpanan (WCAG 1.3.1/3.3.2).
-Satu panel dirender sekali, jadi cukup id statis — jangan menambah `useId`/
-entri `ids` baru.
+Poles aksesibilitas terlihat pelajar (UI Indonesia, D2): **paragraf penjelas
+form "Catat praktik" halaman `/japanese` belum dikaitkan ke kedua field lewat
+`aria-describedby`**. Audit 2026-12-11 (setelah PR #383): `src/routes/japanese.tsx`
+merender paragraf "Catatan ini merekam aktivitas, tidak membuktikan kelulusan
+atau mastery. Tulis sumber, hasil benar/total jika ada, kesalahan dan lokasi
+rekaman/tulisan." (~380) tepat di atas `<form>`, tetapi input **Menit belajar
+nyata** (~402) dan `<textarea>` **Bukti dan catatan** (~414) hanya bernama lewat
+label pembungkus dan tidak merujuk paragraf itu, sehingga pembaca layar yang
+menekan Tab ke field tidak mendengar apa yang harus ditulis dan bahwa catatan
+tidak membuktikan mastery (WCAG 1.3.1/3.3.2). Form dirender satu per satu, jadi
+cukup id statis — jangan menambah `useId`.
 
-1. Paragraf penjelas (~197) — tambahkan `id="tutor-api-key-hint"` sebagai
+1. Paragraf penjelas (~380) — tambahkan `id="japanese-practice-hint"` sebagai
    atribut **pertama** sebelum `className`; teks dan kelas tidak berubah.
-2. `<input id={ids.key} ...>` (~206) — tambahkan
-   `aria-describedby="tutor-api-key-hint"` tepat sesudah `id={ids.key}` dan
-   sebelum `type="password"`; `type`, `autoComplete`, `value`, `onChange`,
-   `placeholder`, dan `className` tidak berubah.
-3. Jangan mengubah referensi `aria-describedby={ids.hint}` pada input
-   **Your question** (PR #379), paragraf hint, label `htmlFor={ids.key}`,
-   kedua checkbox, tombol **Ask Claude**, grup penilaian, `role="status"`/
-   `role="alert"`, maupun `ids.chat`.
+2. `<input>` **Menit belajar nyata** (~402) — tambahkan
+   `aria-describedby="japanese-practice-hint"` sebagai atribut **pertama**
+   sebelum `className`; `className`, `type`, `min`, `max`, `required`, `value`,
+   `onChange` tidak berubah.
+3. `<textarea>` **Bukti dan catatan** (~414) — tambahkan
+   `aria-describedby="japanese-practice-hint"` sebagai atribut **pertama**
+   sebelum `className`; `className`, `required`, `minLength`, `maxLength`,
+   `value`, `onChange` tidak berubah.
+4. Jangan mengubah label pembungkus, heading **Catat praktik: …**, handler
+   `onSubmit`/`recordJapanesePractice`, tombol **Simpan praktik**, status
+   `role="status"`, tombol **Tutup tanpa menilai**, maupun tombol/tautan lain
+   halaman `/japanese`.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
-   handler/id/`useId` lain; jangan menyentuh kontrak Michi
+   handler/`useId`/`id` lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan `id`/`type`/`autoComplete`/`value`/`onChange`/
-   `placeholder`/`className` pada input key.
+2. Jangan mengubah urutan atribut lain pada kedua field selain penyisipan
+   `aria-describedby` di awal.
 
-Setelah: `aria-describedby` 2 (1 lama + 1 baru), ` id="` 1 (baru), `ids.hint`
-2, `ids.key` 2, `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5,
-`type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live` 4,
-`disabled=` 2, `aria-pressed` 0.
+Setelah: `aria-describedby` 2 (0 lama + 2 baru), ` id="` 3 (2 lama + 1 baru),
+`id="japanese-practice-hint"` 1, `<input` 2, `<textarea` 1, `<button` 10,
+`type="button"` 8, `type="submit"` 2, `aria-busy` 5, `aria-live` 4,
+`disabled=` 5, `aria-pressed` 1, `htmlFor` 0.
 
 Rancangan:
 
-1. Ubah paragraf penjelas dan input **Anthropic API key** di
-   `src/components/TutorContext.tsx`.
-2. **Test** — buat `tests/tutor-context-key-hint-description.test.ts` (penjaga
-   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, input
-   key memuat `aria-describedby="tutor-api-key-hint"` tepat sesudah
-   `id={ids.key}` dan sebelum `type="password"`, teks/kelas paragraf serta
-   label/`htmlFor`/`autoComplete`/`value`/`onChange`/`placeholder`/kelas input
-   utuh, referensi `ids.hint` PR #379 dan paragraf hint tidak berubah, kedua
-   checkbox/tombol **Ask Claude**/grup penilaian/status/alert/`ids.chat` utuh,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi baru).
+1. Ubah paragraf penjelas, input menit, dan textarea catatan di
+   `src/routes/japanese.tsx`.
+2. **Test** — buat `tests/japanese-practice-hint-description.test.ts` (penjaga
+   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, kedua
+   field memuat `aria-describedby="japanese-practice-hint"` sebagai atribut
+   pertama sebelum `className`, teks paragraf serta label/`type`/`min`/`max`/
+   `required`/`value`/`onChange`/`minLength`/`maxLength`/kelas kedua field utuh,
+   heading/handler/tombol **Simpan praktik**/status `role="status"` dan kontrol
+   lain halaman tetap, hitungan berkas, serta tanpa `createServerFn`/
+   `graphCall`/`rpc-schemas`/migrasi baru).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -388,6 +391,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #383 — **Paragraf penjelas panel chat "Ask an AI tutor"
+  dikaitkan ke input API key lewat `aria-describedby`** — paragraf "The question
+  above and the brief go to Anthropic, billed to your key… tick the box to keep
+  it in this browser." di `src/components/TutorContext.tsx` kini diawali
+  `id="tutor-api-key-hint"` (atribut pertama sebelum `className`), dan input
+  **Anthropic API key** memuat `aria-describedby="tutor-api-key-hint"` tepat
+  sesudah `id={ids.key}` dan sebelum `type="password"`; id statis, tanpa
+  `useId` baru. Teks/kelas paragraf, `type="password"`/`autoComplete="off"`/
+  `value={apiKey}`/`onChange`/`placeholder`/kelas input, label `htmlFor={ids.key}`,
+  referensi `aria-describedby={ids.hint}` pada input **Your question** (PR
+  #379), paragraf hint, kedua checkbox, tombol **Ask Claude**, grup penilaian,
+  `role="status"`/`role="alert"`, `ids.chat`, dan kontrak Michi tetap; tanpa
+  `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/handler baru.
+  Hitungan berkas: `aria-describedby` 2, ` id="` 1, `ids.hint` 2, `ids.key` 2,
+  `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5, `type="submit"` 1,
+  `type="button"` 4, `aria-busy` 2, `aria-live` 4, `disabled=` 2,
+  `aria-pressed` 0. Test baru `tests/tutor-context-key-hint-description.test.ts`;
+  `tests/tutor-context-hint-description.test.ts` hanya menyesuaikan hitungan
+  `aria-describedby` 1 → 2. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-11: PR #379 — **Petunjuk panel "Ask an AI tutor" dikaitkan ke input
   pertanyaan lewat `aria-describedby`** — input **Your question**
