@@ -400,7 +400,7 @@ function JapanesePage() {
                   <label className="block">
                     Menit belajar nyata
                     <input
-                      className="mx-3 rounded border border-border bg-background p-2"
+                      className="mx-3 rounded border border-border bg-background p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       type="number"
                       min="1"
                       max="1440"
@@ -412,7 +412,7 @@ function JapanesePage() {
                   <label className="mt-3 block">
                     Bukti dan catatan
                     <textarea
-                      className="mt-2 block w-full rounded-xl border border-border bg-background p-3"
+                      className="mt-2 block w-full rounded-xl border border-border bg-background p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       required
                       minLength={10}
                       maxLength={2000}
