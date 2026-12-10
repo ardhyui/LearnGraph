@@ -401,7 +401,8 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/data-entry-psychometric-accordion-controls.test.ts`,
   `tests/data-entry-psychometric-clear-scores.test.ts`,
   `tests/data-entry-state-mastery-range-description.test.ts`, dan
-  `tests/data-entry-strength-group-label.test.ts`. Tanpa cek smoke baru;
+  `tests/data-entry-strength-group-label.test.ts`, dan
+  `tests/remaining-link-focus.test.ts`. Tanpa cek smoke baru;
   penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
   `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
