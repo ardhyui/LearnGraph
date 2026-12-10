@@ -195,7 +195,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
         <h3 id={ids.chat} className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" /> Or ask Claude here, with your own API key
         </h3>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p id="tutor-api-key-hint" className="mt-1 text-xs text-muted-foreground">
           The question above and the brief go to Anthropic, billed to your key. LearnGraph uses the key for this request
           only and does not store it; tick the box to keep it in this browser.
         </p>
@@ -206,6 +206,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
             </label>
             <input
               id={ids.key}
+              aria-describedby="tutor-api-key-hint"
               type="password"
               autoComplete="off"
               value={apiKey}

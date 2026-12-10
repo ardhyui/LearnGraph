@@ -1,61 +1,55 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-11 (`aria-describedby` petunjuk panel **Ask an AI
-tutor** ke input **Your question** `TutorContext.tsx` selesai lewat PR #379;
-berikutnya: `aria-describedby` paragraf penjelas panel chat ke input
-**Anthropic API key** `TutorContext.tsx`)
+Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf penjelas panel
+**Ask an AI tutor** ke input **Anthropic API key** `TutorContext.tsx` selesai
+lewat PR #380; berikutnya: `aria-describedby` paragraf format kuis `/japanese`
+ke form kuisnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **paragraf penjelas panel "Ask an AI
-tutor" belum dikaitkan ke input API key lewat `aria-describedby`**. Audit
-2026-12-11 (setelah PR #379): `src/components/TutorContext.tsx` merender
-paragraf "The question above and the brief go to Anthropic, billed to your
-key. LearnGraph uses the key for this request only and does not store it; tick
-the box to keep it in this browser." (~197) tepat di bawah heading panel chat,
-tetapi input **Anthropic API key** (`id={ids.key}`, ~206) tidak merujuknya,
-sehingga pembaca layar yang menekan Tab ke field kunci hanya mendengar label
-**Anthropic API key** tanpa penjelasan biaya/penyimpanan (WCAG 1.3.1/3.3.2).
-Satu panel dirender sekali, jadi cukup id statis — jangan menambah `useId`/
-entri `ids` baru.
+Poles aksesibilitas terlihat pelajar: **paragraf format kuis `/japanese` belum
+dikaitkan ke form kuisnya lewat `aria-describedby`**. Audit 2026-12-11 (setelah
+PR #380): `src/routes/japanese.tsx` (UI bahasa Indonesia, keputusan D2)
+merender paragraf "Tiga soal dari enam soal topik ini. Untuk bukti tertunda,
+ulang setelah ≥24 jam. Ini kuis formatif awal, bukan ujian lengkap." (~202)
+tepat di bawah heading **Kuis: {nama topik}** (`id="quiz-title"`, ~199) dan di
+atas `<form>` kuis (~244) yang memuat `<fieldset>` per soal, tetapi paragraf
+itu tidak ber-`id` dan tidak dirujuk form, sehingga pembaca layar yang masuk
+form setelah menekan **Latihan kuis** hanya mendengar legend soal tanpa aturan
+format/bukti tertunda (WCAG 1.3.1/3.3.2). Satu kuis dirender sekali, jadi cukup
+id statis — jangan menambah `useId`/state/handler baru.
 
-1. Paragraf penjelas (~197) — tambahkan `id="tutor-api-key-hint"` sebagai
+1. Paragraf format (~202) — tambahkan `id="japanese-quiz-hint"` sebagai
    atribut **pertama** sebelum `className`; teks dan kelas tidak berubah.
-2. `<input id={ids.key} ...>` (~206) — tambahkan
-   `aria-describedby="tutor-api-key-hint"` tepat sesudah `id={ids.key}` dan
-   sebelum `type="password"`; `type`, `autoComplete`, `value`, `onChange`,
-   `placeholder`, dan `className` tidak berubah.
-3. Jangan mengubah referensi `aria-describedby={ids.hint}` pada input
-   **Your question** (PR #379), paragraf hint, label `htmlFor={ids.key}`,
-   kedua checkbox, tombol **Ask Claude**, grup penilaian, `role="status"`/
-   `role="alert"`, maupun `ids.chat`.
+2. `<form>` kuis (~244) — tambahkan `aria-describedby="japanese-quiz-hint"`
+   sebagai atribut **pertama** tepat sesudah `<form` dan sebelum
+   `onSubmit={(e) => {`; handler dan isi form tidak berubah.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
-   handler/id/`useId` lain; jangan menyentuh kontrak Michi
+   handler/id statis lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan `id`/`type`/`autoComplete`/`value`/`onChange`/
-   `placeholder`/`className` pada input key.
+2. Jangan mengubah heading `id="quiz-title"`/`aria-labelledby` section, form
+   praktik kedua (**Simpan praktik**), fieldset/legend/opsi radio
+   (`name`/`value`/`checked`/`onChange`/`required`), tombol **Nilai jawaban**
+   dan **Tutup tanpa menilai**, live region **Menilai jawaban…**, label
+   praktik, maupun copy Indonesia.
 
-Setelah: `aria-describedby` 2 (1 lama + 1 baru), ` id="` 1 (baru), `ids.hint`
-2, `ids.key` 2, `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5,
-`type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live` 4,
-`disabled=` 2, `aria-pressed` 0.
+Setelah: `aria-describedby` 1 (baru), ` id="` 3 (2 lama + 1 baru), `<form` 2,
+`<fieldset` 1, `type="radio"` 1, `aria-busy` 5, `aria-live` 4, `disabled=` 5,
+`<button` 10, `focus-visible` 10.
 
 Rancangan:
 
-1. Ubah paragraf penjelas dan input **Anthropic API key** di
-   `src/components/TutorContext.tsx`.
-2. **Test** — buat `tests/tutor-context-key-hint-description.test.ts` (penjaga
-   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, input
-   key memuat `aria-describedby="tutor-api-key-hint"` tepat sesudah
-   `id={ids.key}` dan sebelum `type="password"`, teks/kelas paragraf serta
-   label/`htmlFor`/`autoComplete`/`value`/`onChange`/`placeholder`/kelas input
-   utuh, referensi `ids.hint` PR #379 dan paragraf hint tidak berubah, kedua
-   checkbox/tombol **Ask Claude**/grup penilaian/status/alert/`ids.chat` utuh,
+1. Ubah paragraf format dan `<form>` kuis di `src/routes/japanese.tsx`.
+2. **Test** — buat `tests/japanese-quiz-hint-description.test.ts` (penjaga
+   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, form
+   kuis memuat `aria-describedby="japanese-quiz-hint"` tepat sesudah `<form`
+   sebelum `onSubmit`, teks/kelas paragraf serta heading/section/fieldset/
+   legend/opsi/handler/tombol/live region utuh, form praktik tidak berubah,
    hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi baru).
+   migrasi).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -388,6 +382,25 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #380 — **Paragraf penjelas panel "Ask an AI tutor" dikaitkan
+  ke input kunci API lewat `aria-describedby`** — paragraf "The question above
+  and the brief go to Anthropic…" di `src/components/TutorContext.tsx` kini
+  memakai `id="tutor-api-key-hint"` sebagai atribut pertama, dan input
+  **Anthropic API key** memasang `aria-describedby="tutor-api-key-hint"` tepat
+  sesudah `id={ids.key}` dan sebelum `type="password"`, jadi pembaca layar
+  mendengar penjelasan biaya/penyimpanan saat menekan Tab ke field kunci.
+  Wiring `aria-describedby={ids.hint}` pada input **Your question** (PR #379),
+  teks/kelas paragraf, label, kedua checkbox, tombol, status/alert, `ids.chat`,
+  dan kontrak Michi tetap; tanpa `useId`/id dinamis/state/handler baru.
+  Hitungan berkas: `aria-describedby` 2, ` id="` 1, `ids.hint` 2, `ids.key` 2,
+  `useId` 7, `<input` 4, `<button` 5, `type="submit"` 1, `type="button"` 4,
+  `aria-busy` 2, `aria-live` 4, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/tutor-context-key-hint-description.test.ts`;
+  `tests/tutor-context-hint-description.test.ts` hanya menyesuaikan hitungan
+  `aria-describedby` 1 → 2. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-11: PR #379 — **Petunjuk panel "Ask an AI tutor" dikaitkan ke input
   pertanyaan lewat `aria-describedby`** — input **Your question**
