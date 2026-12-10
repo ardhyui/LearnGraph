@@ -47,7 +47,8 @@ Rancangan:
    `mastery-range-hints` utuh, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan literal
    kelas slider di `tests/admin-states-mastery-range-description.test.ts` dan
-   hitungan `focus-visible` 14 → 17 di empat test:
+   `tests/admin-states-range-slider-labels.test.ts`, lalu hitungan
+   `focus-visible` 14 → 17 di empat test:
    `tests/admin-states-button-focus.test.ts`,
    `tests/admin-states-mastery-range-description.test.ts`,
    `tests/admin-states-icon-aria-hidden.test.ts`, dan
@@ -390,14 +391,14 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   **Mastery Level** `/data-entry`, slider `/admin/states`, tombol, dan form lain
   tidak disentuh. Hitungan berkas: `focus-visible` 41 (32 + 9), `<input` 13,
   `type="range"` 4, `htmlFor` 27, `aria-label=` 5. Test baru
-  `tests/data-entry-concept-slider-focus.test.ts`; tujuh test penghitung
+  `tests/data-entry-concept-slider-focus.test.ts`; delapan test penghitung
   `focus-visible` 32 → 41 (`data-entry-button-focus`,
   `data-entry-motion-button-focus`, `data-entry-psychometric-accordion-a11y`,
   `data-entry-psychometric-accordion-controls`,
   `data-entry-psychometric-clear-scores`,
   `data-entry-state-mastery-range-description`,
-  `data-entry-strength-group-label`); `tests/data-entry-form-labels.test.ts`
-  tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  `data-entry-strength-group-label`, `remaining-link-focus`);
+  `tests/data-entry-form-labels.test.ts` tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
   entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
   merge.
 
