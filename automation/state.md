@@ -19,8 +19,9 @@ ke slider tidak melihat indikator fokus. Slider ini sudah bernama lewat
 `aria-describedby="mastery-range-hints"` — jangan diubah.
 
 1. Slider Mastery Level (~393) — `type="range"`, `min="0"`, `max="100"`,
-   `value={formData.mastery}`, `onChange` parseInt, `aria-label="Mastery
-   level"`, `aria-describedby="mastery-range-hints"`, kelas literal persis
+   `value={formData.mastery}`, `onChange` parseInt,
+   `aria-label="Mastery level"`, `aria-describedby="mastery-range-hints"`,
+   kelas literal persis
    `w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer
    accent-amber-500`.
 
