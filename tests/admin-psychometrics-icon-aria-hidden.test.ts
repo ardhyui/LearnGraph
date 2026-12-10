@@ -167,7 +167,7 @@ describe('/admin/psychometrics: the page around the icons stays locked', () => {
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
-    assert.equal(count(page, /focus-visible/g), 10, 'the focus pairs of the five buttons stay');
+    assert.equal(count(page, /focus-visible/g), 13, 'the focus pairs of the five buttons and the slider stay');
     assert.equal(count(page, /<button/g), 5, 'the five buttons stay');
     assert.equal(count(page, /type="button"/g), 5, 'all five are plain buttons');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');

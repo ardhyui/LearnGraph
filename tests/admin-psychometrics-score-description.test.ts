@@ -138,7 +138,7 @@ describe('admin psychometrics scores: the row keeps its name, score and behaviou
     );
     assert.ok(
       SLIDER.text.includes(
-        'className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500"',
+        'className="flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-pink-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"',
       ),
       'the slider styling stays',
     );
@@ -196,7 +196,7 @@ describe('admin psychometrics scores: file-wide counts and no new data path', ()
     assert.equal(count(page, /htmlFor=/g), 1, 'the learner select label is unchanged');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /aria-label=/g), 3, 'two banner closes plus the slider name');
-    assert.equal(count(page, /focus-visible/g), 10, 'the focus styles are unchanged');
+    assert.equal(count(page, /focus-visible/g), 13, 'the focus styles of the five buttons and the slider');
   });
 
   it('adds no server function, RPC schema or migration', () => {

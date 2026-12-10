@@ -192,7 +192,7 @@ describe('/admin/psychometrics: the page around the accordion stays locked', () 
     assert.equal(count(page, /<button/g), 5, 'no button is added');
     assert.equal(count(page, /type="button"/g), 5, 'no plain-button type is added');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
-    assert.equal(count(page, /focus-visible/g), 10, 'the focus pairs of the five buttons stay');
+    assert.equal(count(page, /focus-visible/g), 13, 'the focus pairs of the five buttons and the slider stay');
   });
 
   it('adds no server function, RPC schema or migration', () => {

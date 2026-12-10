@@ -195,7 +195,7 @@ describe('/admin/psychometrics: the page structure stays', () => {
 
 describe('/admin/psychometrics: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 10, 'a focus pair on each of the five buttons');
+    assert.equal(count(page, /focus-visible/g), 13, 'a focus pair on each of the five buttons plus the slider trio');
     assert.equal(count(page, /<button/g), 5, 'the five buttons stay');
     assert.equal(count(page, /type="button"/g), 5, 'all five are plain buttons');
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');

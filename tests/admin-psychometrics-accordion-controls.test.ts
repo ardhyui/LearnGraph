@@ -180,7 +180,7 @@ describe('/admin/psychometrics: the page around the accordion stays locked', () 
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-live/g), 1, 'no live region is added');
     assert.equal(count(page, /aria-hidden/g), 15, 'the decorative icons stay hidden');
-    assert.equal(count(page, /focus-visible/g), 10, 'the focus pairs of the five buttons stay');
+    assert.equal(count(page, /focus-visible/g), 13, 'the focus pairs of the five buttons and the slider stay');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
   });
 
