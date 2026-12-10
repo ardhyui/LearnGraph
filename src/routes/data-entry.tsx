@@ -1502,6 +1502,7 @@ function DataEntryPage() {
                       </label>
                       <select
                         id="data-entry-prereq-from"
+                        aria-describedby="data-entry-prereq-from-hint"
                         required
                         value={prereqForm.from}
                         onChange={(e) => setPrereqForm({ ...prereqForm, from: e.target.value })}
@@ -1514,7 +1515,7 @@ function DataEntryPage() {
                           </option>
                         ))}
                       </select>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p id="data-entry-prereq-from-hint" className="text-xs text-muted-foreground mt-1">
                         The concept that should be learned FIRST
                       </p>
                     </div>
@@ -1532,6 +1533,7 @@ function DataEntryPage() {
                       </label>
                       <select
                         id="data-entry-prereq-to"
+                        aria-describedby="data-entry-prereq-to-hint"
                         required
                         value={prereqForm.to}
                         onChange={(e) => setPrereqForm({ ...prereqForm, to: e.target.value })}
@@ -1544,7 +1546,7 @@ function DataEntryPage() {
                           </option>
                         ))}
                       </select>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p id="data-entry-prereq-to-hint" className="text-xs text-muted-foreground mt-1">
                         The concept that requires the prerequisite
                       </p>
                     </div>

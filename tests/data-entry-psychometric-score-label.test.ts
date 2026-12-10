@@ -149,8 +149,8 @@ describe('data-entry psychometric scores: file-wide counts and no new data path'
     assert.equal(count(page, /htmlFor=/g), 27, '26 static pairs plus the templated pair');
     assert.equal(count(page, /htmlFor="data-entry-/g), 26, 'static pairs unchanged');
     assert.equal(count(page, /htmlFor=\{`/g), 1, 'one templated htmlFor');
-    assert.equal(count(page, /\bid=/g), 36, 'the accordion panel id, the score ids, their descriptions and the mastery scale hints');
-    assert.equal(count(page, /id="data-entry-/g), 32, 'static ids unchanged except the mastery scale hints');
+    assert.equal(count(page, /\bid=/g), 38, 'the accordion panel id, the score ids, their descriptions, the mastery scale hints and the prerequisite hint paragraphs');
+    assert.equal(count(page, /id="data-entry-/g), 34, 'static ids plus the two prerequisite hint paragraphs');
     assert.equal(count(page, /id=\{`/g), 4, 'the tab panel, the accordion panel, the row and its description');
     assert.equal(count(page, /<input/g), 13, 'no input added');
     assert.equal(count(page, /<label/g), 28, 'no label added');
