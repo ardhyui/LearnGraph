@@ -294,7 +294,8 @@ function PrerequisitesPage() {
                             'flex items-center gap-2 px-4 py-2 rounded-xl border cursor-pointer transition-all',
                             formData.strength === option.value
                               ? option.color
-                              : 'bg-transparent border-border hover:bg-muted/50'
+                              : 'bg-transparent border-border hover:bg-muted/50',
+                            'focus-within:ring-2 focus-within:ring-primary',
                           )}
                         >
                           <input
