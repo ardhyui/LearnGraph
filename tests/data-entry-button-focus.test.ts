@@ -245,7 +245,7 @@ describe('/data-entry: the page structure stays', () => {
 
 describe('/data-entry: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 41, 'a focus pair on the ten buttons, five motion buttons and the graph link');
+    assert.equal(count(page, /focus-visible/g), 44, 'a focus pair on the ten buttons, five motion buttons, graph link and mastery focus line');
     assert.equal(count(page, /<button/g), 10, 'the ten buttons stay');
     assert.equal(count(page, /type="button"/g), 11, 'six plain buttons and five motion buttons');
     assert.equal(count(page, /type="submit"/g), 4, 'four submit buttons');

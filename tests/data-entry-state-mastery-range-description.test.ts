@@ -185,7 +185,7 @@ describe('/data-entry: file-wide counts and no new data path', () => {
     assert.equal(count(page, /aria-busy/g), 4, 'the four busy markers stay');
     assert.equal(count(page, /aria-live/g), 5, 'the five status regions stay');
     assert.equal(count(page, /disabled=/g), 4, 'all four guards stay');
-    assert.equal(count(page, /focus-visible/g), 41, 'the focus styles are unchanged');
+    assert.equal(count(page, /focus-visible/g), 44, 'the slider gained its focus trio');
   });
 
   it('adds no server function, RPC schema or migration', () => {

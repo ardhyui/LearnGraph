@@ -11,9 +11,9 @@
  * `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
  * (old classes kept and not reordered). This file locks that class, the
  * untouched `id`/`type`/`min`/`max`/`step`/`value`/`onChange`/label wiring, the
- * absence of any other attribute, the untouched **Mastery Level** slider, the
- * file-wide counts, and that no server function, RPC schema or migration was
- * added.
+ * absence of any other attribute, the **Mastery Level** slider's own `cn(...)`
+ * focus line, the file-wide counts, and that no server function, RPC schema or
+ * migration was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -91,16 +91,20 @@ describe('/data-entry concept form: the three sliders show keyboard focus', () =
     }
   });
 
-  it('applies the focus trio to exactly the three concept sliders', () => {
-    assert.equal(
-      count(page, new RegExp(FOCUS_TRIO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')),
-      3,
-      'the trio appears once per concept slider and nowhere else',
-    );
+  it('applies the focus trio to exactly the three concept sliders and mastery', () => {
+    const trio = new RegExp(FOCUS_TRIO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    assert.equal(count(page, trio), 4, 'the trio appears once per concept slider and once on mastery');
+    assert.equal(count(masterySlider, trio), 1, 'the mastery slider carries the trio exactly once');
   });
 
-  it('leaves the Mastery Level slider untouched', () => {
-    assert.equal(masterySlider.includes('focus-visible'), false, 'Mastery Level gains no focus classes');
+  it('gives the Mastery Level slider its own cn(...) focus line', () => {
+    assert.ok(
+      masterySlider.includes(
+        "'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',",
+      ),
+      'Mastery Level ends its cn(...) with the focus line',
+    );
+    assert.equal(count(masterySlider, /focus-visible/g), 3, 'the slider carries the three focus utilities');
     assert.ok(masterySlider.includes('aria-describedby="data-entry-state-mastery-hints"'), 'its description stays');
     assert.ok(masterySlider.includes('className={cn('), 'its cn(...) class stays');
     assert.ok(masterySlider.includes("'w-full',"), 'its base class stays');
@@ -204,7 +208,7 @@ describe('/data-entry concept form: the slider behaviour stays locked', () => {
 
 describe('/data-entry concept form: counts and no new data path', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /focus-visible/g), 41, 'the buttons, motion buttons, graph link and three slider trios stay');
+    assert.equal(count(page, /focus-visible/g), 44, 'the buttons, motion buttons, graph link, three slider trios and mastery focus line stay');
     assert.equal(count(page, /<input/g), 13, 'the thirteen inputs stay');
     assert.equal(count(page, /type="range"/g), 4, 'the four sliders stay');
     assert.equal(count(page, /htmlFor/g), 27, 'the label bindings stay');
