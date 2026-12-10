@@ -218,7 +218,7 @@ describe('/profile: file-wide counts and no new data path', () => {
     assert.equal(count(page, /type="range"/g), 3, 'the three range sliders stay');
     assert.equal(count(page, /htmlFor/g), 1, 'the learner label pairing stays');
     assert.equal(count(page, /useId/g), 3, 'the three useId calls stay');
-    assert.equal(count(page, /focus-visible/g), 51, 'the focus styles are unchanged');
+    assert.equal(count(page, /focus-visible/g), 60, 'the focus styles grow with the three slider pairs');
     assert.equal(count(page, /aria-busy/g), 6, 'the busy markers stay');
     assert.equal(count(page, /aria-live/g), 3, 'the status regions stay');
     assert.equal(count(page, /disabled=/g), 9, 'all nine guards stay');

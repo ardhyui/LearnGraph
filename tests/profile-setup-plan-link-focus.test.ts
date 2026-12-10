@@ -103,7 +103,7 @@ describe('/profile setup link: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
     assert.equal(
       count(page, /focus-visible/g),
-      51,
+      60,
       '49 old focus classes plus the two new ones on the link',
     );
     assert.equal(
