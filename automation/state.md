@@ -1,13 +1,13 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-10 (fokus keyboard tiga slider `/profile` selesai
-lewat PR #<n>; berikutnya: fokus keyboard slider skor panel **Domain Scores by
+lewat PR #367; berikutnya: fokus keyboard slider skor panel **Domain Scores by
 Category** `/admin/psychometrics`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **slider skor `/admin/psychometrics` belum
-punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #<n>): di
+punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #367): di
 `src/routes/admin/psychometrics.tsx` (UI bahasa Inggris), satu-satunya
 `<input type="range">` — slider skor per domain di panel **Domain Scores by
 Category** (~637) — memakai `appearance-none` tetapi tidak punya pasangan
@@ -372,7 +372,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-10: PR #<n> — **Fokus keyboard pada tiga slider `/profile`** —
+- 2026-12-10: PR #367 — **Fokus keyboard pada tiga slider `/profile`** —
   slider **skor domain** biru, **keyakinan** amber, dan **subscale** ungu di
   `src/routes/profile.tsx` kini mengakhiri kelas literalnya dengan
   `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
