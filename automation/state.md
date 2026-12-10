@@ -1,55 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (`aria-describedby` petunjuk ambang lulus kuis
-`ConceptQuiz` selesai lewat PR #378; berikutnya: `aria-describedby` petunjuk
-panel **Ask an AI tutor** ke input **Your question** `TutorContext.tsx`)
+Terakhir diperbarui: 2026-12-11 (`aria-describedby` petunjuk panel **Ask an AI
+tutor** ke input **Your question** `TutorContext.tsx` selesai lewat PR #379;
+berikutnya: `aria-describedby` paragraf penjelas panel chat ke input
+**Anthropic API key** `TutorContext.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **petunjuk panel "Ask an AI tutor" belum
-dikaitkan ke input pertanyaan lewat `aria-describedby`**. Audit 2026-12-10
-(setelah PR #378): `src/components/TutorContext.tsx` merender paragraf
-ber-`id={ids.hint}` (~128) — "LearnGraph prepares a short brief about what you
-know and where you struggle… nothing is sent from here." — tepat di bawah
-heading panel, tetapi input **Your question** (`id={ids.query}`, ~138) tidak
-merujuknya, sehingga pembaca layar yang menekan Tab langsung ke input hanya
-mendengar label **Your question (optional)** tanpa penjelasan panel (WCAG
-1.3.1/3.3.2). Berkas ini belum punya `aria-describedby` sama sekali; `ids.hint`
-dan `useId` sudah ada, jadi jangan menambah id/`useId` baru.
+Poles aksesibilitas terlihat pelajar: **paragraf penjelas panel "Ask an AI
+tutor" belum dikaitkan ke input API key lewat `aria-describedby`**. Audit
+2026-12-11 (setelah PR #379): `src/components/TutorContext.tsx` merender
+paragraf "The question above and the brief go to Anthropic, billed to your
+key. LearnGraph uses the key for this request only and does not store it; tick
+the box to keep it in this browser." (~197) tepat di bawah heading panel chat,
+tetapi input **Anthropic API key** (`id={ids.key}`, ~206) tidak merujuknya,
+sehingga pembaca layar yang menekan Tab ke field kunci hanya mendengar label
+**Anthropic API key** tanpa penjelasan biaya/penyimpanan (WCAG 1.3.1/3.3.2).
+Satu panel dirender sekali, jadi cukup id statis — jangan menambah `useId`/
+entri `ids` baru.
 
-1. `<input id={ids.query} ...>` (~138) — tambahkan `aria-describedby={ids.hint}`
-   tepat sesudah `id={ids.query}` dan sebelum `value={query}`; `value`,
-   `maxLength={1000}`, `onChange`, `placeholder`, dan `className` tidak berubah.
-2. Jangan mengubah paragraf hint (teks/id/kelas), label `htmlFor={ids.query}`,
-   form `onSubmit={prepare}`, tombol **Prepare the context**, textarea **What
-   the tutor will read**/`ids.text`, tombol **Copy context for AI tutor**, panel
-   chat (**Ask Claude**, input key, dua checkbox, `role="status"`/`role="alert"`,
-   tombol penilaian), maupun `ids.key`/`ids.chat`.
+1. Paragraf penjelas (~197) — tambahkan `id="tutor-api-key-hint"` sebagai
+   atribut **pertama** sebelum `className`; teks dan kelas tidak berubah.
+2. `<input id={ids.key} ...>` (~206) — tambahkan
+   `aria-describedby="tutor-api-key-hint"` tepat sesudah `id={ids.key}` dan
+   sebelum `type="password"`; `type`, `autoComplete`, `value`, `onChange`,
+   `placeholder`, dan `className` tidak berubah.
+3. Jangan mengubah referensi `aria-describedby={ids.hint}` pada input
+   **Your question** (PR #379), paragraf hint, label `htmlFor={ids.key}`,
+   kedua checkbox, tombol **Ask Claude**, grup penilaian, `role="status"`/
+   `role="alert"`, maupun `ids.chat`.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
-   handler/id/`useId` baru; jangan menyentuh kontrak Michi
+   handler/id/`useId` lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan `id`/`value`/`maxLength`/`onChange`/`placeholder`/
-   `className` pada input.
+2. Jangan mengubah urutan `id`/`type`/`autoComplete`/`value`/`onChange`/
+   `placeholder`/`className` pada input key.
 
-Setelah: `aria-describedby` 1 (baru), `ids.hint` 2 (1 lama + 1 baru), `useId`
-7, `<input` 4, `id={ids.query}` 1, `id={ids.key}` 1, `<button` 5,
+Setelah: `aria-describedby` 2 (1 lama + 1 baru), ` id="` 1 (baru), `ids.hint`
+2, `ids.key` 2, `useId` 7, `<input` 4, `id={ids.key}` 1, `<button` 5,
 `type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live` 4,
 `disabled=` 2, `aria-pressed` 0.
 
 Rancangan:
 
-1. Ubah input **Your question** di `src/components/TutorContext.tsx`.
-2. **Test** — buat `tests/tutor-context-hint-description.test.ts` (penjaga
-   statis: input memuat `aria-describedby={ids.hint}` tepat sesudah
-   `id={ids.query}` dan sebelum `value`, paragraf hint tetap ber-`id={ids.hint}`
-   dengan teks persis, rujukan hanya satu, label/`htmlFor`/`maxLength`/
-   `onChange`/`placeholder`/kelas, form, tombol **Prepare the context**/**Copy
-   context for AI tutor**, textarea, panel chat (key/checkbox/tombol penilaian),
-   status/alert, `ids.key`/`ids.chat`, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru).
+1. Ubah paragraf penjelas dan input **Anthropic API key** di
+   `src/components/TutorContext.tsx`.
+2. **Test** — buat `tests/tutor-context-key-hint-description.test.ts` (penjaga
+   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, input
+   key memuat `aria-describedby="tutor-api-key-hint"` tepat sesudah
+   `id={ids.key}` dan sebelum `type="password"`, teks/kelas paragraf serta
+   label/`htmlFor`/`autoComplete`/`value`/`onChange`/`placeholder`/kelas input
+   utuh, referensi `ids.hint` PR #379 dan paragraf hint tidak berubah, kedua
+   checkbox/tombol **Ask Claude**/grup penilaian/status/alert/`ids.chat` utuh,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi baru).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -372,13 +378,37 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/data-entry` selesai lewat PR #373, dan `aria-describedby` dua petunjuk
    field prerequisite `/data-entry` selesai lewat PR #375, serta
    `aria-describedby` penjelasan blok **Check yourself** `/learn/$conceptId`
-   selesai lewat PR #376; kandidat berikutnya (`aria-describedby` petunjuk
-   ambang lulus kuis `ConceptQuiz`) ada di Tugas berikutnya.
+   selesai lewat PR #376; `aria-describedby` petunjuk ambang lulus kuis
+   `ConceptQuiz` selesai lewat PR #378, dan `aria-describedby` petunjuk panel
+   **Ask an AI tutor** ke input **Your question** selesai lewat PR #379;
+   kandidat berikutnya (`aria-describedby` paragraf penjelas panel chat ke
+   input **Anthropic API key**) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #379 — **Petunjuk panel "Ask an AI tutor" dikaitkan ke input
+  pertanyaan lewat `aria-describedby`** — input **Your question**
+  `src/components/TutorContext.tsx` kini memuat `aria-describedby={ids.hint}`
+  tepat sesudah `id={ids.query}` dan sebelum `value={query}`, merujuk paragraf
+  penjelas/privasi ("LearnGraph prepares a short brief … nothing is sent from
+  here.") yang sudah ber-`id={ids.hint}`, memakai `useId` yang ada (tanpa
+  id/`useId` baru). `value`/`maxLength={1000}`/`onChange`/`placeholder`/kelas
+  input, label `htmlFor={ids.query}`, teks hint, form `onSubmit={prepare}`,
+  tombol **Prepare the context**/**Copy context for AI tutor**, textarea brief,
+  panel chat (**Ask Claude**, input key, dua checkbox, grup penilaian,
+  `role="status"`/`role="alert"`, `ids.key`/`ids.chat`) tetap; tanpa
+  `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/handler baru.
+  Hitungan berkas: `aria-describedby` 1, `ids.hint` 2, `useId` 7, `<input` 4,
+  `<button` 5, `type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live`
+  4, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/tutor-context-hint-description.test.ts` (penjaga statis). Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (TMPDIR
+  `$HOME/.cache/learngraph-ci-tmp-cfe24f`; `CI_PORT=9751`,
+  `CI_PREVIEW_PORT=9753`; 408 tests, lint 0 warning).
 
 - 2026-12-10: PR #378 — **Petunjuk ambang lulus kuis `ConceptQuiz` dikaitkan ke
   form kuisnya lewat `aria-describedby`** — paragraf "Get {…} of {…} right to
