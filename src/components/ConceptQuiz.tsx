@@ -108,11 +108,11 @@ export function ConceptQuiz({ learnerId, conceptId, conceptName, onFinished, onC
           </button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate>
+        <form onSubmit={submit} noValidate aria-describedby="concept-quiz-hint">
           <h4 id={ids.heading} ref={headingRef} tabIndex={-1} className="font-semibold text-foreground focus:outline-none">
             Quick quiz: {conceptName}
           </h4>
-          <p className="text-xs text-muted-foreground">
+          <p id="concept-quiz-hint" className="text-xs text-muted-foreground">
             Get {quiz ? Math.ceil(quiz.questions.length * 0.8) : 'most'} of {quiz?.questions.length ?? 3} right to pass. Your answers are checked on the server.
           </p>
           {!quiz && !error && (
