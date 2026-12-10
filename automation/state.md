@@ -1,58 +1,65 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-10 (fokus keyboard tiga slider `/profile` selesai
-lewat PR #367; berikutnya: fokus keyboard slider skor panel **Domain Scores by
-Category** `/admin/psychometrics`)
+Terakhir diperbarui: 2026-12-10 (fokus keyboard slider skor panel **Domain
+Scores by Category** `/admin/psychometrics` selesai lewat PR #368; berikutnya:
+fokus keyboard tiga slider form konsep `/admin/concepts`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **slider skor `/admin/psychometrics` belum
-punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #367): di
-`src/routes/admin/psychometrics.tsx` (UI bahasa Inggris), satu-satunya
-`<input type="range">` — slider skor per domain di panel **Domain Scores by
-Category** (~637) — memakai `appearance-none` tetapi tidak punya pasangan
-`focus-visible`, dan `src/styles.css` tidak punya aturan global untuk
-`input[type=range]`, sehingga pengguna keyboard yang menekan Tab dari header
-kategori ke slider tidak melihat indikator fokus pada track. Slider ini sudah
-bernama lewat `aria-label` (PR #302) dan dirujuk `aria-describedby` (PR #353)
-— jangan diubah.
+Poles aksesibilitas terlihat admin: **tiga slider form konsep `/admin/concepts`
+belum punya indikator fokus keyboard**. Audit 2026-12-10 (setelah PR #368): di
+`src/routes/admin/concepts.tsx` (UI bahasa Inggris), ketiga
+`<input type="range">` form **Create/Update Concept** — Difficulty (~396),
+Cognitive Load (~416), Abstractness (~436) — memakai kelas literal persis
+`w-full accent-emerald-500` tanpa pasangan `focus-visible`, dan
+`src/styles.css` tidak punya aturan global untuk `input[type=range]`, sehingga
+pengguna keyboard yang menekan Tab dari label ke slider tidak melihat indikator
+fokus. Ketiganya sudah bernama lewat `aria-label` (PR #298) — jangan diubah.
+Tiga slider form concept `/data-entry` dan satu slider `/admin/states` juga
+belum berfokus, tetapi jangan disentuh pada siklus ini.
 
-1. Slider skor (~637) — `type="range"`, `min="0"`, `max="100"`,
-   `value={currentScore}`, `onChange={(e) => handleScoreChange(domain,
-   parseInt(e.target.value))}`, `aria-label={`${getDomainName(domain)} score`}`,
-   `aria-describedby={metadata ? `psychometrics-score-desc-${domain}
-   psychometrics-score-relevance-${domain}` : undefined}`, kelas literal persis
-   `flex-1 h-2 bg-muted rounded-lg appearance-none cursor-pointer
-   accent-pink-500` (~644).
+1. Difficulty (~396) — `type="range"`, `min="1"`, `max="10"`,
+   `value={formData.difficulty}`, `onChange` parseInt, `aria-label="Difficulty
+   (1-10)"`, kelas literal persis `w-full accent-emerald-500`.
+2. Cognitive Load (~416) — `type="range"`, `min="0"`, `max="100"`,
+   `value={formData.cognitiveLoad * 100}`, `onChange` parseInt / 100,
+   `aria-label="Cognitive load"`, kelas literal persis
+   `w-full accent-emerald-500`.
+3. Abstractness (~436) — `type="range"`, `min="0"`, `max="100"`,
+   `value={formData.abstractness * 100}`, `onChange` parseInt / 100,
+   `aria-label="Abstractness"`, kelas literal persis
+   `w-full accent-emerald-500`.
 
 Aturan:
 
 1. Tambahkan `focus-visible:outline-none focus-visible:ring-2
-   focus-visible:ring-primary` di **akhir** kelas literal slider (tanpa
+   focus-visible:ring-primary` di **akhir** kelas literal ketiga slider (tanpa
    menghapus/mengurutkan ulang kelas lama).
-2. Jangan ubah `type`/`min`/`max`/`value`/`onChange`/`aria-label`/
-   `aria-describedby`, baris skor, metadata, panel kategori, header akordeon,
-   atau atribut lain; jangan menambah `id`/`htmlFor`/`tabIndex`/`aria-*`/state
-   baru.
+2. Jangan ubah `type`/`min`/`max`/`value`/`onChange`/`aria-label`, label, nilai
+   teks, atau atribut lain; jangan menambah `id`/`htmlFor`/`aria-describedby`/
+   `aria-*`/state baru.
+3. Jangan sentuh tiga slider `/data-entry`, slider `/admin/states`, tombol, atau
+   form lain.
 
-Setelah: `focus-visible` 13 (10 lama + 3 baru), `<input` 1,
-`type="range"` 1, `aria-label=` 3, `aria-describedby` 1.
+Setelah: `focus-visible` 25 (16 lama + 9 baru), `<input` 7,
+`type="range"` 3, `aria-label=` 7.
 
 Rancangan:
 
-1. Ubah kelas slider di `src/routes/admin/psychometrics.tsx`.
-2. **Test** — buat `tests/admin-psychometrics-slider-focus.test.ts` (penjaga
-   statis: kelas literal berakhir trio fokus tepat sekali, kelas dasar
-   `flex-1 h-2 bg-muted ... accent-pink-500` utuh, `aria-label`/
-   `aria-describedby`/`value`/`onChange`/`min`/`max` tidak berubah, tanpa
-   atribut baru, hitungan berkas, serta tanpa
+1. Ubah kelas ketiga slider di `src/routes/admin/concepts.tsx`.
+2. **Test** — buat `tests/admin-concepts-slider-focus.test.ts` (penjaga statis:
+   ketiga kelas literal berakhir trio fokus tepat sekali, kelas dasar
+   `w-full accent-emerald-500` utuh, `aria-label`/`value`/`onChange`/`min`/
+   `max` tidak berubah, tanpa atribut baru, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). **Sesuaikan**
-   `tests/admin-psychometrics-range-slider-labels.test.ts` dan
-   `tests/admin-psychometrics-score-description.test.ts` hanya pada literal
-   kelas persis slider, serta `tests/admin-psychometrics-accordion-a11y.test.ts`
-   hanya pada hitungan `focus-visible` 10 → 13; jangan longgarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/psychometrics`
-   dan tidak menekan Tab); penjaga baris smoke 2758 tetap.
+   `tests/admin-concepts-slider-labels.test.ts` hanya pada literal kelas ketiga
+   slider, serta `tests/admin-concepts-button-focus.test.ts`,
+   `tests/admin-concepts-domain-filter-label.test.ts`,
+   `tests/admin-concepts-icon-aria-hidden.test.ts`, dan
+   `tests/admin-concepts-icon-button-aria.test.ts` hanya pada hitungan
+   `focus-visible` 16 → 25; jangan longgarkan penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka form konsep
+   `/admin/concepts` dan tidak menekan Tab); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -363,14 +370,30 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dan skala ujung slider **Mastery Level** `/data-entry` selesai lewat
    PR #355; skala ujung slider skor dan keyakinan `/profile` selesai lewat
    PR #358, deskripsi subscale `/profile` selesai lewat PR #361, petunjuk blok
-   **Show first** `/learn/$conceptId` selesai lewat PR #364, dan pilihan
-   jawaban kuis `/japanese` selesai lewat PR #365; kandidat berikutnya (dua
-   field form praktik `/japanese`) ada di Tugas berikutnya.
+   **Show first** `/learn/$conceptId` selesai lewat PR #364, pilihan jawaban
+   kuis `/japanese` selesai lewat PR #365, dua field form praktik `/japanese`
+   selesai lewat PR #366, tiga slider `/profile` selesai lewat PR #367, dan
+   slider skor `/admin/psychometrics` selesai lewat PR #368; kandidat berikutnya
+   (tiga slider form konsep `/admin/concepts`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-10: PR #368 — **Fokus keyboard pada slider skor panel Domain Scores
+  by Category `/admin/psychometrics`** — satu `<input type="range">` per domain
+  di `src/routes/admin/psychometrics.tsx` kini mengakhiri kelas literalnya dengan
+  `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`
+  (kelas dasar `flex-1 h-2 bg-muted … accent-pink-500`, `type`/`min`/`max`/
+  `value`/`onChange`, `aria-label`, `aria-describedby`, baris skor, metadata,
+  dan akordeon tetap; tanpa atribut/state baru). Hitungan berkas:
+  `focus-visible` 13 (10 + 3), `<input` 1, `type="range"` 1, `aria-label=` 3,
+  `aria-describedby` 1. Test baru
+  `tests/admin-psychometrics-slider-focus.test.ts`; enam test psikometrik lain
+  hanya menyesuaikan literal kelas slider atau hitungan `focus-visible` 10 → 13.
+  Tanpa cek smoke baru (penjaga baris smoke 2758 tetap). Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-10: PR #367 — **Fokus keyboard pada tiga slider `/profile`** —
   slider **skor domain** biru, **keyakinan** amber, dan **subscale** ungu di
