@@ -1,66 +1,67 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf penjelas panel
-**Connect an AI assistant** ke input **Key name** `ApiAccess.tsx` selesai
-lewat PR #386; berikutnya: `aria-describedby` paragraf penjelas panel
 **Draft questions with Claude** ke input **Anthropic API key**
-`AiQuestionDrafts.tsx`)
+`AiQuestionDrafts.tsx` selesai lewat PR #387; berikutnya: `aria-describedby`
+paragraf penjelas **Find a concept** ke input **Search your concepts**
+`ConceptSearch.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **paragraf penjelas panel "Draft questions
-with Claude" belum dikaitkan ke input Anthropic API key lewat
-`aria-describedby`**. Audit 2026-12-11 (setelah PR #386): `src/components/
-AiQuestionDrafts.tsx` (dipakai di `/admin/questions`) merender paragraf "Uses
-your own Anthropic API key. Nothing is added to the bank until you approve
-it." (~89) tepat di bawah heading panel, tetapi input **Anthropic API key**
-(`id={ids.key}`, ~98) tidak merujuknya, sehingga pembaca layar yang menekan
-Tab ke field kunci hanya mendengar label **Anthropic API key** tanpa
-penjelasan kunci-pribadi/persetujuan draf (WCAG 1.3.1/3.3.2). Panel dirender
-sekali, jadi cukup id statis — jangan menambah `useId`/entri `ids` baru.
+Poles aksesibilitas terlihat pelajar: **paragraf penjelas **Find a concept**
+belum dikaitkan ke input **Search your concepts** lewat `aria-describedby`**.
+Audit 2026-12-11 (setelah PR #387): `src/components/ConceptSearch.tsx`
+(dipakai panel Today dan halaman `/gaps`) merender paragraf "Jump straight to
+any lesson in your plan." (~35) tepat di bawah heading **Find a concept**,
+tetapi input **Search your concepts** (`id={inputId}`, ~39) tidak merujuknya,
+sehingga pembaca layar yang menekan Tab ke kolom pencarian hanya mendengar
+label **Search your concepts** tanpa penjelasan bahwa hasilnya adalah tautan
+pelajaran langsung (WCAG 1.3.1/3.3.2). Komponen dirender sekali per learner,
+jadi cukup id statis — jangan menambah `useId`/entri id baru.
 
-1. Paragraf penjelas (~89) — tambahkan `id="ai-drafts-key-hint"` sebagai
-   atribut **pertama** sebelum `className`; teks, kelas, dan heading panel
-   (beserta ikon `Sparkles`) tidak berubah.
-2. `<input id={ids.key} ...>` (~97) — tambahkan
-   `aria-describedby="ai-drafts-key-hint"` tepat sesudah `id={ids.key}` dan
-   sebelum `type="password"`; `type="password"`, `autoComplete="off"`,
-   `value={apiKey}`, `onChange`, `placeholder="sk-ant-…"`, dan `className`
+1. Paragraf penjelas (~35) — tambahkan `id="concept-search-hint"` sebagai
+   atribut **pertama** sebelum `className`; teks, kelas, heading **Find a
+   concept**, dan ikon `Search` tidak berubah.
+2. `<input id={inputId} ...>` (~39) — tambahkan
+   `aria-describedby="concept-search-hint"` tepat sesudah `id={inputId}` dan
+   sebelum `type="search"`; `type="search"`, `value={query}`, `onChange`,
+   `placeholder="Name, topic or tag"`, `autoComplete="off"`, dan `className`
    tidak berubah.
-3. Jangan mengubah tombol **Draft 4 questions** (kelas `btn`), select
-   **Kind** (`ids.kind`) beserta opsinya, tombol per-draf
-   **Approve**/**Edit first**/**Discard**, `aria-label="Draft questions with
-   Claude"`, `data-testid="ai-question-drafts"`, `role="alert"`, maupun
-   kedua status `role="status"`.
+3. Jangan mengubah label **Search your concepts** (`htmlFor={inputId}`),
+   baris status `role="status" aria-live="polite"` (`{summary}`), daftar hasil
+   `aria-label="Concept search results"` beserta `<Link>` hasil,
+   empty-state **No concepts match “{cleaned}.”**, `<section
+   aria-labelledby={headingId}>`, `data-testid="concept-search"`, maupun
+   `conceptSearchResults`/`conceptSearchSummary`/`searchQuery`.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
    handler/id/`useId` lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan atribut input key selain menyisipkan
+2. Jangan mengubah urutan atribut input selain menyisipkan
    `aria-describedby` di posisi yang ditentukan.
 
-Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), `ids.key` 2,
-`id={ids.key}` 1, `<input` 1, `<select` 1, `<button` 4, `type="submit"` 0,
-`type="button"` 4, `aria-busy` 3, `aria-live` 3, `disabled=` 3,
-`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), `id={inputId}` 2,
+`<input` 1, `<Link` 1, `<section` 1, `useId` 2, `<p` 3, `role="status"` 2,
+`aria-live` 1, `aria-label=` 1, `aria-labelledby` 1, `focus-visible` 4.
+Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf penjelas dan input **Anthropic API key** di
-   `src/components/AiQuestionDrafts.tsx`.
-2. **Test** — buat `tests/ai-question-drafts-key-hint-description.test.ts`
-   (penjaga statis: paragraf memuat id persis sebagai atribut pertama dan
-   sekali, input key memuat `aria-describedby="ai-drafts-key-hint"` tepat
-   sesudah `id={ids.key}` dan sebelum `type="password"`, teks/kelas paragraf,
-   label/`htmlFor`/`autoComplete`/`value`/`onChange`/`placeholder`/kelas
-   input utuh, tombol **Draft 4 questions**/select **Kind**/tombol
-   per-draf/section/status/alert tidak berubah, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru). Cek juga test
-   lama yang mengunci literal paragraf intro panel (pola PR #386:
-   `privacy-explainer-link-focus` menyesuaikan penjaga per-panel) —
-   `grep -rl 'AiQuestionDrafts' tests/` dulu bila gagal.
+1. Ubah paragraf penjelas dan input pencarian di
+   `src/components/ConceptSearch.tsx`.
+2. **Test** — buat `tests/concept-search-hint-description.test.ts` (penjaga
+   statis: paragraf memuat id persis sebagai atribut pertama dan sekali,
+   input memuat `aria-describedby="concept-search-hint"` tepat sesudah
+   `id={inputId}` dan sebelum `type="search"`, teks/kelas paragraf,
+   label/`htmlFor`/`value`/`onChange`/`placeholder`/`autoComplete`/kelas input
+   utuh, heading/ikon/section/status/daftar hasil/empty-state tidak berubah,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi baru). Jalankan juga `tests/concept-search.test.ts`,
+   `tests/gaps-concept-search.test.ts`, dan
+   `tests/recommendations-concept-search.test.ts` (tidak mengunci literal
+   paragraf intro; sesuaikan hanya bila gagal).
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -397,6 +398,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #387 — **Penjelasan panel "Draft questions with Claude"
+  dikaitkan ke input Anthropic API key lewat `aria-describedby`** — paragraf
+  penjelas "Uses your own Anthropic API key. Nothing is added to the bank
+  until you approve it." di `src/components/AiQuestionDrafts.tsx` (dipakai
+  `/admin/questions`) kini ber-`id="ai-drafts-key-hint"` sebagai atribut
+  pertama, dan input **Anthropic API key** memuat
+  `aria-describedby="ai-drafts-key-hint"` tepat sesudah `id={ids.key}` dan
+  sebelum `type="password"`, sehingga pembaca layar mendengar penjelasan
+  kunci-pribadi/persetujuan draf saat fokus masuk ke field kunci (WCAG
+  1.3.1/3.3.2). Teks/kelas paragraf,
+  `type`/`autoComplete="off"`/`value={apiKey}`/`onChange`/`placeholder`/kelas
+  input, label `htmlFor={ids.key}`, tombol **Draft 4 questions** (kelas
+  `btn`), select **Kind** beserta opsinya, tombol per-draf
+  **Approve**/**Edit first**/**Discard**, `aria-label="Draft questions with
+  Claude"`, `data-testid="ai-question-drafts"`, `role="alert"`, dan kedua
+  status `role="status"` tetap. Hitungan berkas: `aria-describedby` 1,
+  ` id="` 1, `ids.key` 2, `id={ids.key}` 1, `<input` 1, `<select` 1,
+  `<button` 4, `type="submit"` 0, `type="button"` 4, `aria-busy` 3,
+  `aria-live` 3, `disabled=` 3, `aria-pressed` 0. Test baru
+  `tests/ai-question-drafts-key-hint-description.test.ts` (penjaga statis
+  atribut/posisi/copy/hitungan, tanpa jalur data baru); ketiga test
+  `ai-question-drafts-*.test.ts` lama tetap hijau tanpa perubahan. Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-11: PR #386 — **Penjelasan panel "Connect an AI assistant"
   dikaitkan ke input Key name lewat `aria-describedby`** — paragraf penjelas
