@@ -11,7 +11,9 @@
  * one. This file locks the exact class string now ending with the two focus
  * classes (old classes kept and not reordered), exactly one class attribute
  * without `focus:outline-none`, the untouched `to="/privacy"`, label and
- * companion paragraphs, the already-focused controls of both panels, the
+ * companion paragraphs (the ApiAccess intro now carries
+ * `id="api-access-hint"` from the `aria-describedby` wiring; DeleteAccount
+ * keeps the plain tag), the already-focused controls of both panels, the
  * file-wide counts, and that no server function, RPC schema or migration was
  * added.
  */
@@ -44,8 +46,14 @@ const linkTagOf = (page: string) => {
 };
 
 const panels = [
-  { name: 'ApiAccess', file: API_FILE, page: api, tag: linkTagOf(api) },
-  { name: 'DeleteAccount', file: DELETE_FILE, page: account, tag: linkTagOf(account) },
+  {
+    name: 'ApiAccess',
+    file: API_FILE,
+    page: api,
+    tag: linkTagOf(api),
+    intro: '<p id="api-access-hint" className="mt-1 text-sm text-muted-foreground">',
+  },
+  { name: 'DeleteAccount', file: DELETE_FILE, page: account, tag: linkTagOf(account), intro: '<p className="mt-1 text-sm text-muted-foreground">' },
 ];
 
 /** Already-focused literal class strings, shared with the older guard tests. */
@@ -80,10 +88,10 @@ describe('Privacy explainer links: both panels show keyboard focus', () => {
   });
 
   it('keeps to="/privacy", the label and the companion paragraphs untouched', () => {
-    for (const { name, page } of panels) {
+    for (const { name, page, intro } of panels) {
       assert.ok(page.includes('<Link to="/privacy"'), `${name} keeps its destination`);
       assert.equal(count(page, /How your data is handled/g), 1, `${name} keeps its label once`);
-      assert.ok(page.includes('<p className="mt-1 text-sm text-muted-foreground">'), `${name} keeps its intro paragraph`);
+      assert.ok(page.includes(intro), `${name} keeps its intro paragraph`);
     }
     assert.ok(
       api.includes('A key lets an assistant or tool you trust <strong>read</strong> the same brief'),
