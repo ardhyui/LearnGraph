@@ -86,7 +86,7 @@ export function AiQuestionDrafts({
       <h3 className="flex items-center gap-2 font-semibold text-foreground">
         <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" /> Draft questions with Claude
       </h3>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p id="ai-drafts-key-hint" className="mt-1 text-xs text-muted-foreground">
         Uses your own Anthropic API key. Nothing is added to the bank until you approve it.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -96,6 +96,7 @@ export function AiQuestionDrafts({
           </label>
           <input
             id={ids.key}
+            aria-describedby="ai-drafts-key-hint"
             type="password"
             autoComplete="off"
             value={apiKey}
