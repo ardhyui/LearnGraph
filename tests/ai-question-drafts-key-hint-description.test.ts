@@ -1,0 +1,156 @@
+/**
+ * The "Draft questions with Claude" hint is announced with the Anthropic API
+ * key input (`src/components/AiQuestionDrafts.tsx`, used on `/admin/questions`).
+ *
+ * The panel renders the paragraph "Uses your own Anthropic API key. Nothing is
+ * added to the bank until you approve it." under its heading, but the
+ * **Anthropic API key** input did not reference it, so a screen reader tabbing
+ * straight into the key field heard only the label **Anthropic API key** without
+ * the own-key/approval explanation (WCAG 1.3.1/3.3.2). The panel renders once,
+ * so a static id is enough; no extra `useId`/`ids` entry is added.
+ *
+ * This file locks the paragraph id as its first attribute and the input's
+ * `aria-describedby="ai-drafts-key-hint"` right after `id={ids.key}` and before
+ * `type="password"`, the untouched copy/label/handler/classes, the rest of the
+ * panel, the file-wide counts, and that no data path was added.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '..');
+const COMPONENT_FILE = join(ROOT, 'src', 'components', 'AiQuestionDrafts.tsx');
+const MIGRATIONS_FILE = join(ROOT, 'src', 'lib', 'migrations.ts');
+const SCHEMAS_FILE = join(ROOT, 'src', 'lib', 'graph', 'rpc-schemas.ts');
+
+const source = (file: string) => readFileSync(file, 'utf8');
+const drafts = source(COMPONENT_FILE);
+
+const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
+const countLiteral = (text: string, needle: string) => text.split(needle).length - 1;
+
+const HINT_ID = 'ai-drafts-key-hint';
+const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="mt-1 text-xs text-muted-foreground">`;
+const HINT_COPY = 'Uses your own Anthropic API key. Nothing is added to the bank until you approve it.';
+
+/** The API key input's opening tag, from `<input` to its closing `>`. */
+const keyStart = drafts.indexOf('<input\n            id={ids.key}');
+assert.ok(keyStart > 0, 'the API key input is rendered');
+const keyEnd = drafts.indexOf('/>', keyStart) + '/>'.length;
+const keyInput = drafts.slice(keyStart, keyEnd);
+
+describe('AiQuestionDrafts: the API key input is described by the panel hint', () => {
+  it('puts aria-describedby="ai-drafts-key-hint" right after id={ids.key}, before type', () => {
+    assert.equal(countLiteral(drafts, 'id={ids.key}'), 1, 'the key input id stays once');
+    assert.equal(countLiteral(drafts, `aria-describedby="${HINT_ID}"`), 1, 'one reference to the key hint');
+    assert.equal(countLiteral(drafts, '<input'), 1, 'the single input stays');
+
+    assert.ok(keyInput.includes('id={ids.key}'), 'the input keeps its id');
+    assert.ok(keyInput.includes(`aria-describedby="${HINT_ID}"`), 'the input points at the panel hint paragraph');
+    assert.ok(
+      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(`aria-describedby="${HINT_ID}"`),
+      'the reference follows the id',
+    );
+    assert.ok(
+      keyInput.indexOf(`aria-describedby="${HINT_ID}"`) < keyInput.indexOf('type="password"'),
+      'the reference stays before the input type',
+    );
+  });
+
+  it('keeps the input attributes and classes untouched', () => {
+    assert.ok(keyInput.includes('type="password"'), 'the password type stays');
+    assert.ok(keyInput.includes('autoComplete="off"'), 'the autocomplete setting stays');
+    assert.ok(keyInput.includes('value={apiKey}'), 'the controlled value stays');
+    assert.ok(keyInput.includes('onChange={(e) => setApiKey(e.target.value)}'), 'the change handler stays');
+    assert.ok(keyInput.includes('placeholder="sk-ant-…"'), 'the placeholder stays');
+    assert.ok(
+      keyInput.includes(
+        'className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"',
+      ),
+      'the input classes stay',
+    );
+  });
+
+  it('adds no label, invalid state, role or extra wiring to the input', () => {
+    assert.equal(keyInput.includes('aria-labelledby'), false, 'the label already names the input');
+    assert.equal(keyInput.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(keyInput.includes('role='), false, 'no role is added');
+  });
+});
+
+describe('AiQuestionDrafts: the hint paragraph stays as the description target', () => {
+  it('keeps its id as the first attribute, exactly once', () => {
+    assert.equal(countLiteral(drafts, HINT_PARAGRAPH), 1, 'the hint paragraph matches exactly once');
+    assert.equal(countLiteral(drafts, `id="${HINT_ID}"`), 1, 'the hint id is declared once');
+    assert.equal(count(drafts, / id="/g), 1, 'the static id is the only space-prefixed id attribute');
+  });
+
+  it('keeps the visible copy untouched', () => {
+    assert.ok(drafts.includes(HINT_COPY), 'the own-key/approval sentence stays');
+    const hintStart = drafts.indexOf(HINT_PARAGRAPH);
+    const hintEnd = drafts.indexOf('</p>', hintStart);
+    assert.equal(count(drafts.slice(hintStart, hintEnd), /Nothing is added to the bank/g), 1, 'the copy appears once');
+  });
+
+  it('keeps the label and the heading wired as before', () => {
+    assert.ok(
+      drafts.includes(
+        '<label htmlFor={ids.key} className="block text-xs font-medium text-foreground">\n            Anthropic API key',
+      ),
+      'the key label and its htmlFor stay',
+    );
+    assert.ok(drafts.includes('<h3 className="flex items-center gap-2 font-semibold text-foreground">'), 'the heading stays');
+    assert.ok(drafts.includes('<Sparkles className="h-4 w-4 text-primary" aria-hidden="true" /> Draft questions with Claude'), 'the heading icon and copy stay');
+  });
+});
+
+describe('AiQuestionDrafts: the rest of the panel stays locked', () => {
+  it('keeps the kind select, the draft button and the draft decisions', () => {
+    assert.ok(drafts.includes('id={ids.kind}'), 'the kind select id stays');
+    assert.ok(drafts.includes('onChange={(e) => setKind(e.target.value as QuestionDraftKind)}'), 'the kind handler stays');
+    assert.ok(drafts.includes('QUESTION_DRAFT_KINDS'), 'the kind options stay');
+    assert.ok(drafts.includes('onClick={() => void draft()}'), 'the draft handler stays');
+    assert.ok(drafts.includes('Draft 4 questions'), 'the draft label stays');
+    assert.ok(drafts.includes("onClick={() => void decide(d, 'approved')}"), 'Approve stays wired');
+    assert.ok(drafts.includes('onClick={() => edit(d)}'), 'Edit first stays wired');
+    assert.ok(drafts.includes("onClick={() => void decide(d, 'discarded')}"), 'Discard stays wired');
+  });
+
+  it('keeps the section, live regions and alerts', () => {
+    assert.ok(drafts.includes('aria-label="Draft questions with Claude"'), 'the section keeps its name');
+    assert.ok(drafts.includes('data-testid="ai-question-drafts"'), 'the panel test id stays');
+    assert.ok(drafts.includes('role="alert"'), 'the error alert stays');
+    assert.ok(
+      drafts.includes('<p role="status" aria-live="polite" className="sr-only">\n        {busy ? \'Drafting questions…\' : \'\'}'),
+      'the draft status line stays',
+    );
+    assert.ok(
+      drafts.includes('<p role="status" aria-live="polite" className="sr-only">\n        {deciding ? \'Saving your decision…\' : \'\'}'),
+      'the decision status line stays',
+    );
+  });
+
+  it('keeps the expected file-wide counts', () => {
+    assert.equal(count(drafts, /aria-describedby/g), 1, 'only the new hint reference');
+    assert.equal(count(drafts, / id="/g), 1, 'the new static hint id');
+    assert.equal(count(drafts, /ids\.key/g), 2, 'the key id and its label target');
+    assert.equal(countLiteral(drafts, 'id={ids.key}'), 1, 'one key input');
+    assert.equal(count(drafts, /<input/g), 1, 'the single text input stays');
+    assert.equal(count(drafts, /<select/g), 1, 'the kind select stays');
+    assert.equal(count(drafts, /<button/g), 4, 'the four buttons stay');
+    assert.equal(count(drafts, /type="submit"/g), 0, 'no submit button is introduced');
+    assert.equal(count(drafts, /type="button"/g), 4, 'four plain buttons');
+    assert.equal(count(drafts, /aria-busy/g), 3, 'the three busy markers stay');
+    assert.equal(count(drafts, /aria-live/g), 3, 'the three live regions stay');
+    assert.equal(count(drafts, /disabled=/g), 3, 'the three disabled guards stay');
+    assert.equal(count(drafts, /aria-pressed/g), 0, 'no toggle state is introduced');
+  });
+
+  it('adds no server function, RPC schema or migration', () => {
+    assert.equal(/createServerFn|graphCall|rpc-schemas|migrat/i.test(drafts), false, 'the component adds no other data path');
+    for (const file of [MIGRATIONS_FILE, SCHEMAS_FILE]) {
+      assert.equal(source(file).includes(HINT_ID), false, `${file} gained the drafts key hint reference`);
+    }
+  });
+});
