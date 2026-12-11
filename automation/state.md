@@ -1,69 +1,67 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf instruksi halaman
-**Lesson Content** ke form itemnya selesai lewat PR #391; berikutnya:
-`aria-describedby` paragraf instruksi halaman **Quiz Questions** ke form
-pertanyaan `admin/questions.tsx`)
+**Quiz Questions** ke form pertanyaannya selesai lewat PR #392; berikutnya:
+`aria-describedby` petunjuk **"We will email you a link…"** form
+`/forgot-password` ke input email)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **paragraf instruksi halaman
-`/admin/questions` belum dikaitkan ke form pertanyaan lewat
-`aria-describedby`**. Audit 2026-12-11 (setelah PR #391):
-`src/routes/admin/questions.tsx` merender paragraf "A concept with questions
-is quiz-checked: learners pass a {QUIZ_LENGTH}-question quiz (80% correct) to
-master and review it, instead of marking it as known. Add at least
-{QUIZ_LENGTH + 1} so a retake can ask something new." (~205) tepat di bawah
-heading **Quiz Questions**, tetapi `<form onSubmit={submit}
-aria-labelledby={ids.form} … noValidate>` (~308) tidak merujuknya, sehingga
-pembaca layar yang membuka form **New question**/**Edit question** hanya
-mendengar judul form tanpa aturan kuis (WCAG 1.3.1/3.3.2). Form dirender satu
-pada satu waktu, jadi cukup id statis — jangan menambah `useId`/entri `ids`
-baru.
+Poles aksesibilitas terlihat pelajar: **petunjuk "We will email you a link to
+choose a new password." di form `/forgot-password` belum dikaitkan ke input
+email lewat `aria-describedby`**. Audit 2026-12-11 (setelah PR #392):
+`src/routes/forgot-password.tsx` merender paragraf petunjuk
+`<p className="text-sm text-muted-foreground">We will email you a link to
+choose a new password.</p>` (~57) tepat di bawah pembuka form dan langsung di
+atas field **Email**, tetapi input `id="reset-email"` (~62-70) hanya merujuk
+pesan galat (`aria-describedby={error ? 'forgot-password-error' :
+undefined}`), sehingga pembaca layar yang menekan Tab ke field email tidak
+mendengar janji tautan reset sebelum mengisi (WCAG 1.3.1/3.3.2). Paragraf
+petunjuk dirender satu kali, jadi cukup id statis — jangan menambah
+`useId`/state baru.
 
-1. Paragraf instruksi (~205) — tambahkan `id="quiz-questions-intro"` sebagai
-   atribut **pertama** sebelum `className`; teks template
-   `{QUIZ_LENGTH}`/`{QUIZ_LENGTH + 1}`, kelas, heading **Quiz Questions**, dan
-   ikon `ListChecks` header tidak berubah.
-2. `<form onSubmit={submit} … noValidate>` (~308) — tambahkan
-   `aria-describedby="quiz-questions-intro"` tepat sesudah
-   `aria-labelledby={ids.form}` dan sebelum `className`; `onSubmit={submit}`,
-   `aria-labelledby={ids.form}`, `className="glass-card mb-6 space-y-4 p-4
-   sm:p-6"`, dan `noValidate` tidak berubah.
-3. Jangan mengubah select **Concept**, panel **Draft questions with Claude**
-   (`AiQuestionDrafts`, sudah punya `aria-describedby` sendiri dari PR #389),
-   field **Question**/**Options — pick the correct one**/**Explanation (shown
-   after answering)** beserta `id={ids.*}`/label/fieldset, opsi jawaban +
-   tombol Remove, tombol **Add question**/**Save question**, status
-   simpan/hapus, empty state, daftar pertanyaan, maupun copy lain.
+1. Paragraf petunjuk (~57) — tambahkan `id="forgot-password-help"` sebagai
+   atribut **pertama** sebelum `className`; teks dan kelas
+   `text-sm text-muted-foreground` tidak berubah.
+2. Input Email (~62-70) — ubah `aria-describedby` menjadi
+   `aria-describedby={error ? 'forgot-password-help forgot-password-error' :
+   'forgot-password-help'}`; `id="reset-email"`, `type="email"`,
+   `className="form-input"`, `value={email}`/`onChange` (`setEmail`), dan
+   `autoComplete="email"` tidak berubah.
+3. Jangan mengubah paragraf galat `role="alert"
+   id="forgot-password-error"`, tombol submit **Send the reset link**, status
+   `sr-only`, tautan **Back to sign in**, heading **Reset your password**,
+   cabang `!features.passwordReset`/`sent`, atau copy lain.
 
 Aturan:
 
-1. Jangan menambah `aria-labelledby`/`aria-invalid`/`role`/`aria-live`/state/
-   handler/id/`useId` lain; jangan menyentuh kontrak Michi
+1. Jangan menambah `aria-labelledby`/`aria-invalid`/`aria-errormessage`/
+   `role`/`aria-live`/state/handler/id lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan atribut form selain menyisipkan `aria-describedby`
-   di posisi yang ditentukan.
+2. Jangan mengubah urutan atribut input selain mengganti ekspresi
+   `aria-describedby` di posisi yang ditentukan (`id` → `type` → `className`
+   → `value` → `onChange` → `autoComplete` → `aria-describedby`).
 
-Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), ` id=` 5 (4 lama + 1;
-field lain memakai `id={ids.*}`), `aria-labelledby` 1 (lama), `<form` 1,
-`<input` 3, `<textarea` 2, `<select` 1, `<label` 4, `<button` 7,
-`type="submit"` 1, `type="button"` 6, `aria-busy` 2, `aria-live` 3,
-`disabled=` 5, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (tetap satu ekspresi, kini memuat dua id),
+` id="` 3 (2 lama + 1), `<form` 1, `<input` 1, `<label` 1, `<button` 1,
+`type="submit"` 1, `type="button"` 0, `aria-busy` 1, `aria-live` 1,
+`disabled=` 1, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf instruksi dan tag `<form>` di
-   `src/routes/admin/questions.tsx`.
-2. **Test** — buat `tests/questions-intro-description.test.ts` (penjaga
-   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, form
-   memuat `aria-describedby="quiz-questions-intro"` tepat sesudah
-   `aria-labelledby={ids.form}` dan sebelum `className`, teks template
-   paragraf, heading, select Concept, panel AI draf, field/label, tombol,
-   status/empty state/daftar pertanyaan, dan hitungan berkas utuh, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru). Cek test
-   lama `tests/question-save-status.test.ts` (mengunci
-   `aria-labelledby={ids.form}`, tidak mengunci paragraf intro) tetap hijau.
+1. Ubah paragraf petunjuk dan input email di
+   `src/routes/forgot-password.tsx`.
+2. **Test** — buat `tests/forgot-password-help-description.test.ts` (penjaga
+   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, input
+   memuat ekspresi `aria-describedby` kondisional yang menyertakan
+   `forgot-password-help` sebelum `forgot-password-error`, atribut input
+   berurutan, teks/kelas paragraf, heading, paragraf galat `role="alert"`,
+   form, tombol submit, status `sr-only`, tautan kembali, cabang
+   fitur/`sent`, dan hitungan berkas utuh, serta tanpa `createServerFn`/
+   `graphCall`/`rpc-schemas`/migrasi). Test lama
+   `tests/auth-form-error-association.test.ts` hanya menyesuaikan literal
+   `aria-describedby` forgot-password (dan hitungan ` id="` bila dikunci)
+   tanpa melonggarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -397,15 +395,42 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `aria-describedby` paragraf instruksi halaman **Curriculum Import**
    `admin/curriculum.tsx` ke form drafnya selesai lewat PR #390, serta
    `aria-describedby` paragraf instruksi halaman **Lesson Content**
-   `admin/content.tsx` ke form itemnya selesai lewat PR #391; kandidat
-   berikutnya (`aria-describedby` paragraf instruksi halaman **Quiz
-   Questions** `admin/questions.tsx` ke form pertanyaan) ada di Tugas
-   berikutnya.
+   `admin/content.tsx` ke form itemnya selesai lewat PR #391, serta
+   `aria-describedby` paragraf instruksi halaman **Quiz Questions**
+   `admin/questions.tsx` ke form pertanyaannya selesai lewat PR #392;
+   kandidat berikutnya (`aria-describedby` petunjuk "We will email you a
+   link…" form `/forgot-password` ke input email) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #392 — **Paragraf instruksi halaman "Quiz Questions"
+  dikaitkan ke form pertanyaan lewat `aria-describedby`** — paragraf "A
+  concept with questions is quiz-checked: learners pass a
+  {QUIZ_LENGTH}-question quiz (80% correct) to master and review it, instead
+  of marking it as known. Add at least {QUIZ_LENGTH + 1} so a retake can ask
+  something new." di `src/routes/admin/questions.tsx` kini ber-`id="quiz-questions-intro"`
+  sebagai atribut pertama, dan `<form>` pertanyaan memuat
+  `aria-describedby="quiz-questions-intro"` tepat sesudah
+  `aria-labelledby={ids.form}` dan sebelum `className`, sehingga pembaca layar
+  mendengar aturan kuis saat membuka form **New question**/**Edit question**
+  (WCAG 1.3.1/3.3.2). Teks/kelas paragraf beserta template `{QUIZ_LENGTH}`/
+  `{QUIZ_LENGTH + 1}`, heading **Quiz Questions** + ikon `ListChecks`, select
+  **Concept**, panel **Draft questions with Claude** (`AiQuestionDrafts`),
+  field **Question**/**Options — pick the correct one**/**Explanation (shown
+  after answering)** beserta label/fieldset/opsi + tombol Remove, tombol
+  **Add question**/**Save question**, status simpan/hapus, empty state, daftar
+  pertanyaan, dan kontrak Michi tidak berubah. Hitungan berkas: `aria-describedby`
+  1, ` id="` 1, ` id=` 5, `aria-labelledby` 1, `<form` 1, `<input` 3,
+  `<textarea` 2, `<select` 1, `<label` 4, `<button` 7, `type="submit"` 1,
+  `type="button"` 6, `aria-busy` 2, `aria-live` 3, `disabled=` 5,
+  `aria-pressed` 0. Test baru `tests/questions-intro-description.test.ts`
+  (penjaga statis kelas/posisi atribut, copy, struktur form, hitungan, tanpa
+  jalur data baru); `tests/question-save-status.test.ts` tidak diubah dan tetap
+  hijau. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-11: PR #391 — **Paragraf instruksi halaman "Lesson Content"
   dikaitkan ke form item lewat `aria-describedby`** — paragraf "What

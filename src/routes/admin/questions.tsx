@@ -202,7 +202,7 @@ function QuestionsPage() {
               </div>
               <h1 className="text-3xl font-bold text-foreground">Quiz Questions</h1>
             </div>
-            <p className="text-muted-foreground">
+            <p id="quiz-questions-intro" className="text-muted-foreground">
               A concept with questions is quiz-checked: learners pass a {QUIZ_LENGTH}-question quiz (80% correct) to master
               and review it, instead of marking it as known. Add at least {QUIZ_LENGTH + 1} so a retake can ask something
               new.
@@ -305,7 +305,7 @@ function QuestionsPage() {
                 )}
 
                 {draft && (
-                  <form onSubmit={submit} aria-labelledby={ids.form} className="glass-card mb-6 space-y-4 p-4 sm:p-6" noValidate>
+                  <form onSubmit={submit} aria-labelledby={ids.form} aria-describedby="quiz-questions-intro" className="glass-card mb-6 space-y-4 p-4 sm:p-6" noValidate>
                     <h3 id={ids.form} ref={formHeadingRef} tabIndex={-1} className="font-semibold text-foreground focus:outline-none">
                       {draft.id ? 'Edit question' : 'New question'}
                     </h3>
