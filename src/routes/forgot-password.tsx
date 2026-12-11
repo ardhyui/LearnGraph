@@ -54,7 +54,7 @@ function ForgotPasswordPage() {
           </p>
         ) : (
           <form onSubmit={onSubmit} className="mt-4 space-y-4" noValidate>
-            <p className="text-sm text-muted-foreground">We will email you a link to choose a new password.</p>
+            <p id="forgot-password-help" className="text-sm text-muted-foreground">We will email you a link to choose a new password.</p>
             <div>
               <label className="form-label" htmlFor="reset-email">
                 Email
@@ -66,7 +66,7 @@ function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
-                aria-describedby={error ? 'forgot-password-error' : undefined}
+                aria-describedby={error ? 'forgot-password-help forgot-password-error' : 'forgot-password-help'}
               />
             </div>
             {error && (
