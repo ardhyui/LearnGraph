@@ -170,7 +170,7 @@ function CurriculumPage() {
               </div>
               <h1 className="text-3xl font-bold text-foreground">Curriculum Import</h1>
             </div>
-            <p className="text-muted-foreground">
+            <p id="curriculum-intro" className="text-muted-foreground">
               Describe a course; Claude drafts its concepts and prerequisites. You review every one, and only what you keep is
               saved. Existing concepts are never changed.
             </p>
@@ -206,7 +206,7 @@ function CurriculumPage() {
           )}
 
           {ai?.enabled ? (
-            <form onSubmit={draft} className="glass-card space-y-4 p-4 sm:p-6" noValidate>
+            <form onSubmit={draft} className="glass-card space-y-4 p-4 sm:p-6" noValidate aria-describedby="curriculum-intro">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor={ids.subject} className="mb-1 block text-sm font-medium text-foreground">
