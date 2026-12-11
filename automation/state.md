@@ -42,10 +42,10 @@ Aturan:
 2. Jangan mengubah urutan atribut input selain menyisipkan
    `aria-describedby` di posisi yang ditentukan.
 
-Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), `id={inputId}` 2,
-`<input` 1, `<Link` 1, `<section` 1, `useId` 2, `<p` 3, `role="status"` 2,
-`aria-live` 1, `aria-label=` 1, `aria-labelledby` 1, `focus-visible` 4.
-Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), `id={inputId}` 1,
+`inputId` 2, `<input` 1, `<Link` 1, `<section` 1, `useId` 3, `<p` 3,
+`role="status"` 2, `aria-live` 1, `aria-label=` 1, `aria-labelledby` 1,
+`focus-visible` 4. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
