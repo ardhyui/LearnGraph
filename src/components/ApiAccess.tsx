@@ -82,7 +82,7 @@ export function ApiAccess() {
       <h2 id={ids.heading} className="flex items-center gap-2 text-lg font-semibold text-foreground">
         <KeyRound className="h-5 w-5 text-primary" aria-hidden="true" /> Connect an AI assistant
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p id="api-access-hint" className="mt-1 text-sm text-muted-foreground">
         A key lets an assistant or tool you trust <strong>read</strong> the same brief as “Ask an AI tutor”: what you
         know, where you struggle and what is next. It can never change anything, and you can revoke it at any time.
       {' '}
@@ -98,6 +98,7 @@ export function ApiAccess() {
           </label>
           <input
             id={ids.name}
+            aria-describedby="api-access-hint"
             value={name}
             maxLength={100}
             onChange={(e) => setName(e.target.value)}
