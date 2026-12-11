@@ -81,11 +81,11 @@ describe('auth forms: inputs describe the error only while it is present', () =>
     assert.equal(count(signIn, /aria-describedby=/g), 3, 'one association per input');
   });
 
-  it('forgot-password email points at the forgot-password error', () => {
+  it('forgot-password email points at the help hint and the error', () => {
     const tag = inputTag(forgot, 'reset-email');
     assert.ok(
-      tag.includes("aria-describedby={error ? 'forgot-password-error' : undefined}"),
-      'reset-email describes the forgot-password error conditionally',
+      tag.includes("aria-describedby={error ? 'forgot-password-help forgot-password-error' : 'forgot-password-help'}"),
+      'reset-email describes the help hint and the forgot-password error conditionally',
     );
     assert.equal(count(forgot, /aria-describedby=/g), 1, 'one association for the single input');
   });
