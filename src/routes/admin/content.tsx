@@ -194,7 +194,7 @@ function ContentPage() {
               </div>
               <h1 className="text-3xl font-bold text-foreground">Lesson Content</h1>
             </div>
-            <p className="text-muted-foreground">
+            <p id="lesson-content-intro" className="text-muted-foreground">
               What learners read and practise on a concept’s lesson page. Text supports blank lines between paragraphs,
               “- ” for bullet points, **bold** and `code`. Links must start with https://.
             </p>
@@ -263,7 +263,7 @@ function ContentPage() {
                 </div>
 
                 {draft && (
-                  <form onSubmit={submit} aria-labelledby={ids.form} className="glass-card mb-6 space-y-4 p-4 sm:p-6" noValidate>
+                  <form onSubmit={submit} aria-labelledby={ids.form} aria-describedby="lesson-content-intro" className="glass-card mb-6 space-y-4 p-4 sm:p-6" noValidate>
                     <h3 id={ids.form} ref={formHeadingRef} tabIndex={-1} className="font-semibold text-foreground focus:outline-none">
                       {draft.id ? 'Edit item' : 'New item'}
                     </h3>
