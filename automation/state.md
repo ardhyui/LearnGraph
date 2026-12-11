@@ -1,37 +1,41 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf instruksi halaman
-**Curriculum Import** ke form drafnya selesai lewat PR #390; berikutnya:
-`aria-describedby` paragraf instruksi halaman **Lesson Content** ke form item
-`admin/content.tsx`)
+**Lesson Content** ke form itemnya selesai lewat PR #391; berikutnya:
+`aria-describedby` paragraf instruksi halaman **Quiz Questions** ke form
+pertanyaan `admin/questions.tsx`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **paragraf instruksi halaman
-`/admin/content` belum dikaitkan ke form item lewat `aria-describedby`**.
-Audit 2026-12-11 (setelah PR #390): `src/routes/admin/content.tsx` merender
-paragraf "What learners read and practise on a concept’s lesson page. Text
-supports blank lines between paragraphs, “- ” for bullet points, **bold** and
-`code`. Links must start with https://." (~197) tepat di bawah heading
-**Lesson Content**, tetapi `<form onSubmit={submit} aria-labelledby={ids.form}
-… noValidate>` (~266) tidak merujuknya, sehingga pembaca layar yang membuka
-form **New item**/**Edit item** hanya mendengar judul form tanpa aturan format
-teks (WCAG 1.3.1/3.3.2). Form dirender satu pada satu waktu, jadi cukup id
-statis — jangan menambah `useId`/entri `ids` baru.
+`/admin/questions` belum dikaitkan ke form pertanyaan lewat
+`aria-describedby`**. Audit 2026-12-11 (setelah PR #391):
+`src/routes/admin/questions.tsx` merender paragraf "A concept with questions
+is quiz-checked: learners pass a {QUIZ_LENGTH}-question quiz (80% correct) to
+master and review it, instead of marking it as known. Add at least
+{QUIZ_LENGTH + 1} so a retake can ask something new." (~205) tepat di bawah
+heading **Quiz Questions**, tetapi `<form onSubmit={submit}
+aria-labelledby={ids.form} … noValidate>` (~308) tidak merujuknya, sehingga
+pembaca layar yang membuka form **New question**/**Edit question** hanya
+mendengar judul form tanpa aturan kuis (WCAG 1.3.1/3.3.2). Form dirender satu
+pada satu waktu, jadi cukup id statis — jangan menambah `useId`/entri `ids`
+baru.
 
-1. Paragraf instruksi (~197) — tambahkan `id="lesson-content-intro"` sebagai
-   atribut **pertama** sebelum `className`; teks, kelas, heading **Lesson
-   Content**, dan ikon header tidak berubah.
-2. `<form onSubmit={submit} … noValidate>` (~266) — tambahkan
-   `aria-describedby="lesson-content-intro"` tepat sesudah
+1. Paragraf instruksi (~205) — tambahkan `id="quiz-questions-intro"` sebagai
+   atribut **pertama** sebelum `className`; teks template
+   `{QUIZ_LENGTH}`/`{QUIZ_LENGTH + 1}`, kelas, heading **Quiz Questions**, dan
+   ikon `ListChecks` header tidak berubah.
+2. `<form onSubmit={submit} … noValidate>` (~308) — tambahkan
+   `aria-describedby="quiz-questions-intro"` tepat sesudah
    `aria-labelledby={ids.form}` dan sebelum `className`; `onSubmit={submit}`,
    `aria-labelledby={ids.form}`, `className="glass-card mb-6 space-y-4 p-4
    sm:p-6"`, dan `noValidate` tidak berubah.
-3. Jangan mengubah select **Concept** + tautan **Open the lesson page**, field
-   **Type**/**Title**/**Address (https://…)**/**Note (optional)**/**Task**/
-   **Text**/**Solution**/**Minutes**/**Order**/**Source** beserta
-   `id={ids.*}`/label, tombol **Save item**/**Cancel**, status simpan/hapus,
-   empty state, daftar materi, maupun copy lain.
+3. Jangan mengubah select **Concept**, panel **Draft questions with Claude**
+   (`AiQuestionDrafts`, sudah punya `aria-describedby` sendiri dari PR #389),
+   field **Question**/**Options — pick the correct one**/**Explanation (shown
+   after answering)** beserta `id={ids.*}`/label/fieldset, opsi jawaban +
+   tombol Remove, tombol **Add question**/**Save question**, status
+   simpan/hapus, empty state, daftar pertanyaan, maupun copy lain.
 
 Aturan:
 
@@ -41,25 +45,25 @@ Aturan:
 2. Jangan mengubah urutan atribut form selain menyisipkan `aria-describedby`
    di posisi yang ditentukan.
 
-Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), ` id=` 11 (10 lama
-+ 1; field lain memakai `id={ids.*}`), `aria-labelledby` 1 (lama), `<form` 1, `<input`
-5, `<textarea` 2, `<select` 2, `<label` 9, `<button` 5, `type="submit"` 1,
-`type="button"` 4, `aria-busy` 2, `aria-live` 3, `disabled=` 4,
-`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (baru), ` id="` 1 (baru), ` id=` 5 (4 lama + 1;
+field lain memakai `id={ids.*}`), `aria-labelledby` 1 (lama), `<form` 1,
+`<input` 3, `<textarea` 2, `<select` 1, `<label` 4, `<button` 7,
+`type="submit"` 1, `type="button"` 6, `aria-busy` 2, `aria-live` 3,
+`disabled=` 5, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
 1. Ubah paragraf instruksi dan tag `<form>` di
-   `src/routes/admin/content.tsx`.
-2. **Test** — buat `tests/content-intro-description.test.ts` (penjaga statis:
-   paragraf memuat id persis sebagai atribut pertama dan sekali, form memuat
-   `aria-describedby="lesson-content-intro"` tepat sesudah
-   `aria-labelledby={ids.form}` dan sebelum `className`, teks/kelas paragraf,
-   heading, select Concept + tautan pelajaran, field/label, tombol,
-   status/empty state/daftar materi, dan hitungan berkas utuh, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru). Cek test lama
-   `tests/content-save-status.test.ts` (mengunci `aria-labelledby={ids.form}`,
-   tidak mengunci paragraf intro) tetap hijau.
+   `src/routes/admin/questions.tsx`.
+2. **Test** — buat `tests/questions-intro-description.test.ts` (penjaga
+   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, form
+   memuat `aria-describedby="quiz-questions-intro"` tepat sesudah
+   `aria-labelledby={ids.form}` dan sebelum `className`, teks template
+   paragraf, heading, select Concept, panel AI draf, field/label, tombol,
+   status/empty state/daftar pertanyaan, dan hitungan berkas utuh, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi baru). Cek test
+   lama `tests/question-save-status.test.ts` (mengunci
+   `aria-labelledby={ids.form}`, tidak mengunci paragraf intro) tetap hijau.
 3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -391,14 +395,41 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    dan `aria-describedby` penjelasan panel **Draft questions with Claude**
    ke input **Anthropic API key** selesai lewat PR #389, serta
    `aria-describedby` paragraf instruksi halaman **Curriculum Import**
-   `admin/curriculum.tsx` ke form drafnya selesai lewat PR #390; kandidat
-   berikutnya (`aria-describedby` paragraf instruksi halaman **Lesson
-   Content** `admin/content.tsx` ke form item) ada di Tugas berikutnya.
+   `admin/curriculum.tsx` ke form drafnya selesai lewat PR #390, serta
+   `aria-describedby` paragraf instruksi halaman **Lesson Content**
+   `admin/content.tsx` ke form itemnya selesai lewat PR #391; kandidat
+   berikutnya (`aria-describedby` paragraf instruksi halaman **Quiz
+   Questions** `admin/questions.tsx` ke form pertanyaan) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-11: PR #391 — **Paragraf instruksi halaman "Lesson Content"
+  dikaitkan ke form item lewat `aria-describedby`** — paragraf "What
+  learners read and practise on a concept’s lesson page. Text supports blank
+  lines between paragraphs, “- ” for bullet points, **bold** and `code`.
+  Links must start with https://." di `src/routes/admin/content.tsx` kini
+  ber-`id="lesson-content-intro"` sebagai atribut pertama, dan `<form>` item
+  memuat `aria-describedby="lesson-content-intro"` tepat sesudah
+  `aria-labelledby={ids.form}` dan sebelum `className`, sehingga pembaca layar
+  mendengar aturan format teks saat masuk form **New item**/**Edit item**
+  (WCAG 1.3.1/3.3.2). Teks/kelas paragraf, heading + ikon `FileText`, select
+  **Concept** + tautan **Open the lesson page**, field
+  **Type**/**Title**/**Address (https://…)**/**Note (optional)**/**Task**/
+  **Text**/**Solution**/**Minutes**/**Order**/**Source** beserta
+  `id={ids.*}`/label, tombol **Save item**/**Cancel**, status simpan/hapus,
+  empty state, daftar materi, dan kontrak Michi tidak berubah; tanpa
+  `useId`/id/state/handler baru. Hitungan berkas: `aria-describedby` 1,
+  ` id="` 1, ` id=` 11, `aria-labelledby` 1, `<form` 1, `<input` 5,
+  `<textarea` 2, `<select` 2, `<label` 9, `<button` 5, `type="submit"` 1,
+  `type="button"` 4, `aria-busy` 2, `aria-live` 3, `disabled=` 4,
+  `aria-pressed` 0. Test baru `tests/content-intro-description.test.ts`
+  (penjaga statis); `tests/content-save-status.test.ts` tidak diubah. Tanpa
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal
+  di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-11: PR #390 — **Paragraf instruksi halaman "Curriculum Import"
   dikaitkan ke form draf lewat `aria-describedby`** — paragraf "Describe a
