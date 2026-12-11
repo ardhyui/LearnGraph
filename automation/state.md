@@ -1,71 +1,82 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-11 (`aria-describedby` paragraf instruksi halaman
-**Quiz Questions** ke form pertanyaannya selesai lewat PR #392; berikutnya:
-`aria-describedby` petunjuk **"We will email you a link…"** form
-`/forgot-password` ke input email)
+Terakhir diperbarui: 2026-12-12 (`aria-describedby` petunjuk form
+`/forgot-password` ke input email selesai lewat PR #393; berikutnya:
+`aria-describedby` paragraf penjelas panel **Your account**
+`DeleteAccount.tsx` ke kedua input form konfirmasinya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **petunjuk "We will email you a link to
-choose a new password." di form `/forgot-password` belum dikaitkan ke input
-email lewat `aria-describedby`**. Audit 2026-12-11 (setelah PR #392):
-`src/routes/forgot-password.tsx` merender paragraf petunjuk
-`<p className="text-sm text-muted-foreground">We will email you a link to
-choose a new password.</p>` (~57) tepat di bawah pembuka form dan langsung di
-atas field **Email**, tetapi input `id="reset-email"` (~62-70) hanya merujuk
-pesan galat (`aria-describedby={error ? 'forgot-password-error' :
-undefined}`), sehingga pembaca layar yang menekan Tab ke field email tidak
-mendengar janji tautan reset sebelum mengisi (WCAG 1.3.1/3.3.2). Paragraf
-petunjuk dirender satu kali, jadi cukup id statis — jangan menambah
-`useId`/state baru.
+Poles aksesibilitas terlihat pelajar: **paragraf penjelas panel "Your
+account" `src/components/DeleteAccount.tsx` (dipakai `/profile`) belum
+dikaitkan ke kedua input form konfirmasinya lewat `aria-describedby`**.
+Audit 2026-12-12 (setelah PR #393): objek `ids` sudah mendeklarasikan
+`hint: useId()` (~25) tetapi `ids.hint` tidak pernah dipakai — paragraf
+penjelas "Deleting your account removes your sign-in and everything in
+this workspace: learners, concepts, progress, quiz results, lessons and
+the activity log. This cannot be undone." (~53) tepat di bawah heading
+**Your account** tidak ber-`id`, dan kedua input form konfirmasi (**Your
+password** ~75, **Type DELETE to confirm** ~88) hanya bernama lewat label
+tanpa merujuk paragraf itu, sehingga pembaca layar yang menekan Tab
+langsung ke field hanya mendengar label tanpa konsekuensi penghapusan
+(WCAG 1.3.1/3.3.2). Gunakan `ids.hint` yang sudah ada — tanpa `useId`/
+entri `ids` baru; paragraf selalu tampil, form dirender saat `open`.
 
-1. Paragraf petunjuk (~57) — tambahkan `id="forgot-password-help"` sebagai
-   atribut **pertama** sebelum `className`; teks dan kelas
-   `text-sm text-muted-foreground` tidak berubah.
-2. Input Email (~62-70) — ubah `aria-describedby` menjadi
-   `aria-describedby={error ? 'forgot-password-help forgot-password-error' :
-   'forgot-password-help'}`; `id="reset-email"`, `type="email"`,
-   `className="form-input"`, `value={email}`/`onChange` (`setEmail`), dan
-   `autoComplete="email"` tidak berubah.
-3. Jangan mengubah paragraf galat `role="alert"
-   id="forgot-password-error"`, tombol submit **Send the reset link**, status
-   `sr-only`, tautan **Back to sign in**, heading **Reset your password**,
-   cabang `!features.passwordReset`/`sent`, atau copy lain.
+1. Paragraf penjelas (~53) — tambahkan `id={ids.hint}` sebagai atribut
+   **pertama** sebelum `className`; teks, tautan **How your data is
+   handled** beserta kelas fokusnya, dan kelas
+   `mt-1 text-sm text-muted-foreground` tidak berubah.
+2. Input **Your password** (~75) — tambahkan
+   `aria-describedby={ids.hint}` tepat sesudah `id={ids.password}` dan
+   sebelum `type="password"`; `autoComplete="current-password"`,
+   `value={password}`/`onChange` (`setPassword`), dan kelas tidak berubah.
+3. Input **Type DELETE to confirm** (~88) — tambahkan
+   `aria-describedby={ids.hint}` tepat sesudah `id={ids.confirm}` dan
+   sebelum `value={confirmText}`; `autoComplete="off"`,
+   `value={confirmText}`/`onChange` (`setConfirmText`), dan kelas tidak
+   berubah.
 
 Aturan:
 
 1. Jangan menambah `aria-labelledby`/`aria-invalid`/`aria-errormessage`/
-   `role`/`aria-live`/state/handler/id lain; jangan menyentuh kontrak Michi
+   `role`/`aria-live`/state/handler/`useId`/entri `ids`/id lain; jangan
+   memberi `id` pada paragraf galat `role="alert"` (~97) — asosiasi galat
+   adalah tugas terpisah; jangan menyentuh kontrak Michi
    `src/components/michi/`.
-2. Jangan mengubah urutan atribut input selain mengganti ekspresi
-   `aria-describedby` di posisi yang ditentukan (`id` → `type` → `className`
-   → `value` → `onChange` → `autoComplete` → `aria-describedby`).
+2. Jangan mengubah label, tombol (**Delete my account…**, **Delete my
+   account and all data**, **Keep my account**), `disabled={busy}`/
+   `aria-busy={busy}`, `aria-labelledby={ids.heading}`,
+   `data-testid="delete-account"`, guard `LOCAL_OWNER_ID`, handler
+   `submit`, struktur form/cabang `open`, atau copy.
 
-Setelah: `aria-describedby` 1 (tetap satu ekspresi, kini memuat dua id),
-` id="` 3 (2 lama + 1), `<form` 1, `<input` 1, `<label` 1, `<button` 1,
-`type="submit"` 1, `type="button"` 0, `aria-busy` 1, `aria-live` 1,
-`disabled=` 1, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 2, `ids.hint` 4 (1 deklarasi + 3 pemakaian),
+`id={ids.` 4, ` id=` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2,
+`<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy` 1,
+`aria-live` 1, `disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/
+dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf petunjuk dan input email di
-   `src/routes/forgot-password.tsx`.
-2. **Test** — buat `tests/forgot-password-help-description.test.ts` (penjaga
-   statis: paragraf memuat id persis sebagai atribut pertama dan sekali, input
-   memuat ekspresi `aria-describedby` kondisional yang menyertakan
-   `forgot-password-help` sebelum `forgot-password-error`, atribut input
-   berurutan, teks/kelas paragraf, heading, paragraf galat `role="alert"`,
-   form, tombol submit, status `sr-only`, tautan kembali, cabang
-   fitur/`sent`, dan hitungan berkas utuh, serta tanpa `createServerFn`/
-   `graphCall`/`rpc-schemas`/migrasi). Test lama
-   `tests/auth-form-error-association.test.ts` hanya menyesuaikan literal
-   `aria-describedby` forgot-password (dan hitungan ` id="` bila dikunci)
-   tanpa melonggarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini); penjaga
-   baris smoke 2758 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
-   menandai milestone.
+1. Ubah paragraf penjelas dan kedua input di
+   `src/components/DeleteAccount.tsx`.
+2. **Test** — buat `tests/delete-account-hint-description.test.ts`
+   (penjaga statis: paragraf memuat `id={ids.hint}` sebagai atribut
+   pertama dan sekali, kedua input memuat `aria-describedby={ids.hint}`
+   di posisi yang ditentukan, teks paragraf + tautan `/privacy` + kelas,
+   label/`autoComplete`/`value`/`onChange`/kelas input utuh, tombol/
+   paragraf galat `role="alert"`/`aria-busy`/`disabled`/`data-testid`
+   utuh, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi). Test lama
+   `tests/privacy-explainer-link-focus.test.ts` menyinggung paragraf
+   intro per-panel — hanya menyesuaikan literal paragraf `DeleteAccount`
+   bila penjaganya mengunci tag polos, tanpa melonggarkan penjaga lain;
+   `tests/delete-account-pending-status.test.ts` dan
+   `tests/delete-account-keep-focus.test.ts` tidak mengunci
+   `aria-describedby`/`ids.hint` dan tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini);
+   penjaga baris smoke 2758 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
+   tidak menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
 di `$HOME` atau `/tmp/opencode`; port bebas — jangan pakai port sesi paralel;
@@ -405,6 +416,36 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-12: PR #393 — **Petunjuk "We will email you a link…" form
+  `/forgot-password` dikaitkan ke input email lewat `aria-describedby`** —
+  paragraf "We will email you a link to choose a new password." di
+  `src/routes/forgot-password.tsx` kini ber-`id="forgot-password-help"`
+  sebagai atribut pertama sebelum `className`, dan input email memasang
+  `aria-describedby={error ? 'forgot-password-help forgot-password-error' :
+  'forgot-password-help'}` — petunjuk selalu diumumkan pembaca layar saat
+  masuk field email, pesan galat menyusul saat ada (WCAG 1.3.1/3.3.2); id
+  statis tanpa `useId`/state baru. `id="reset-email"`, `type="email"`,
+  `className="form-input"`, `value={email}`/`onChange`, `autoComplete="email"`,
+  urutan atribut input (`id` → `type` → `className` → `value` → `onChange` →
+  `autoComplete` → `aria-describedby`), teks/kelas paragraf, label
+  `htmlFor="reset-email"`, paragraf galat `role="alert"
+  id="forgot-password-error"`, tombol submit **Send the reset link**,
+  status `sr-only`, tautan **Back to sign in**, heading **Reset your
+  password**, cabang `!features.passwordReset`/`sent`, dan kontrak Michi
+  tidak berubah. Hitungan berkas: `aria-describedby` 1 (tetap satu ekspresi,
+  kini memuat dua id), ` id="` 3 (2 lama + 1), `<form` 1, `<input` 1,
+  `<label` 1, `<button` 1, `type="submit"` 1, `type="button"` 0, `aria-busy`
+  1, `aria-live` 1, `disabled=` 1, `aria-pressed` 0. Test baru
+  `tests/forgot-password-help-description.test.ts` (penjaga statis: id
+  sebagai atribut pertama & sekali, posisi paragraf di dalam form di atas
+  label Email, ekspresi kondisional dengan help sebelum error tanpa
+  `undefined`, urutan atribut input, struktur sekitar, hitungan berkas, tanpa
+  jalur data baru); `tests/auth-form-error-association.test.ts` hanya
+  menyesuaikan literal `aria-describedby` forgot-password (hitungan tetap 1).
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (TMPDIR `$HOME/.cache/learngraph-ci-tmp-gentle-moon`, port 9761/9763).
 
 - 2026-12-11: PR #392 — **Paragraf instruksi halaman "Quiz Questions"
   dikaitkan ke form pertanyaan lewat `aria-describedby`** — paragraf "A
