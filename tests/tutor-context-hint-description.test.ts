@@ -139,7 +139,7 @@ describe('TutorContext: the rest of the panel stays locked', () => {
   });
 
   it('keeps the expected file-wide counts', () => {
-    assert.equal(count(tutor, /aria-describedby/g), 1, 'only the new input reference');
+    assert.equal(count(tutor, /aria-describedby/g), 2, 'the question hint plus the key hint reference');
     assert.equal(count(tutor, /ids\.hint/g), 2, 'the hint id and its one reference');
     assert.equal(count(tutor, /useId/g), 7, 'the import plus six ids');
     assert.equal(count(tutor, /<input/g), 4, 'three text inputs plus the checkboxes stay');
