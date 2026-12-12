@@ -1,77 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat form
-konfirmasi hapus akun `DeleteAccount.tsx` ke kedua input selesai lewat PR #395;
-berikutnya: `aria-describedby` pesan galat nama form onboarding ke input nama,
-sebagai lanjutan asosiasi galat)
+Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat nama form
+onboarding `Onboarding.tsx` ke input nama selesai lewat PR #397; berikutnya:
+`aria-describedby` pesan galat editor subjek ke grup pilihan subjek
+`FocusEditor.tsx`, sebagai lanjutan asosiasi galat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat nama form onboarding
-`src/components/Onboarding.tsx` belum dikaitkan ke input nama**. Audit
-2026-12-12 (setelah PR #395): paragraf galat `role="alert"` (~221) hanya
-diumumkan saat muncul, sementara input **1. What should we call you?** (~153)
-merujuk hanya `aria-describedby={ids.nameHint}`; ketika `submit` menolak dengan
-`Please enter your name.`, pembaca layar yang kembali ke field tidak mendengar
-pesan galat yang terlihat di bawah form (WCAG 3.3.1/3.3.3). Input itu sudah
-membawa `aria-invalid={error === 'Please enter your name.' || undefined}`.
+Poles aksesibilitas terlihat pelajar: **pesan galat editor subjek
+`FocusEditor.tsx` belum dikaitkan ke pilihan subjeknya**. Audit 2026-12-12
+(setelah PR #397): paragraf galat `role="alert"` (~126) hanya diumumkan saat
+muncul, sementara `<fieldset aria-describedby={ids.hint}>` (~109) hanya merujuk
+petunjuk; ketika `submit` gagal menyimpan (`Could not save your subjects: …`)
+atau memuat subjek, pembaca layar yang kembali ke grup checkbox tidak mendengar
+pesan galat yang terlihat di bawah grup (WCAG 3.3.1/3.3.3). Editor dipakai dua
+tempat (`LearningOverview` dan `StudyToday` pada dashboard) sehingga id galat
+harus unik per instance — pakai `useId`, bukan id statis.
 
-1. Paragraf galat (~221) — beri `id="onboarding-error"` sebagai atribut
-   **pertama**: `<p id="onboarding-error" role="alert"
-   className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm
-   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
-   berubah.
-2. Input nama (~153) — ubah `aria-describedby={ids.nameHint}` menjadi
-   `aria-describedby={error === 'Please enter your name.' ? \`${ids.nameHint}
-   onboarding-error\` : ids.nameHint}` tepat di posisi yang sama (sesudah
-   `aria-invalid={error === 'Please enter your name.' || undefined}`, sebelum
-   `className`). Galat server/**Start with an empty workspace** sengaja tidak
-   dikaitkan ke input nama.
+1. Objek `ids` (~31) — tambah `error: useId()` sesudah `hint: useId()` menjadi
+   `const ids = { heading: useId(), hint: useId(), error: useId() };`.
+2. Paragraf galat (~126) — beri `id={ids.error}` sebagai atribut **pertama**:
+   `<p id={ids.error} role="alert" className="mt-3 text-sm text-red-600
+   dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak berubah.
+3. `<fieldset>` (~109) — ubah `aria-describedby={ids.hint}` menjadi
+   `aria-describedby={error ? \`${ids.hint} ${ids.error}\` : ids.hint}` tepat
+   di posisi yang sama. Petunjuk selalu diumumkan, galat menyusul saat ada.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-live`/`role`/
-   state/handler/`useId`/entri `ids`/id lain; jangan mengubah `ids.nameHint`
-   (paragraf petunjuk ~165) maupun guard `aria-invalid`; jangan menyentuh
-   kontrak Michi `src/components/michi/`.
-2. Jangan mengubah label, `type`, `value`/`onChange`, `autoComplete`, `required`,
-   `maxLength`, kelas input, kedua fieldset/legend (**2. What do you want to
-   learn?** dan **3. Where are you starting?**), `SubjectChoices`, ketiga tombol
-   (**Start learning**/**Start with an empty workspace**/**Skip for now**),
-   `disabled={saving || !isReady}`/`aria-busy={submitting}`, `startEmpty`,
-   `submit`, atau copy.
+   state/handler/entri `ids` lain; jangan mengubah `ids.heading`/`ids.hint`
+   maupun paragraf petunjuk `id={ids.hint}`; jangan menyentuh kontrak Michi
+   `src/components/michi/`.
+2. Jangan mengubah heading `ref={headingRef}`/`tabIndex={-1}`, `id={panelId}`,
+   `onSubmit`/`onKeyDown`, `data-testid="focus-editor"`, `SubjectChoices`
+   (`domains`/`chosen`/`onToggle={toggle}`/`disabled={saving}`), teks petunjuk,
+   kedua tombol **Save subjects**/**Cancel**, `disabled`/`aria-busy={saving}`,
+   status `sr-only`, guard `submit`, atau copy.
 
-Setelah: `aria-describedby` 2 (input nama kondisional + fieldset
-`ids.subjectsHint` yang sudah ada), `onboarding-error` 2 (1 id + 1 rujukan),
-`ids.nameHint` 3 (1 id paragraf + 2 cabang ekspresi), ` id="` 1, ` id=` 5,
-`id={ids.` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3,
-`type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
-`disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (tetap satu ekspresi, kini memuat dua id),
+`useId` 4, `ids.error` 2, `ids.hint` 3, `id={ids.` 3, ` id=` 4,
+`role="alert"` 1, `<form` 1, `<fieldset` 1, `<button` 2, `type="submit"` 1,
+`type="button"` 1, `aria-busy` 1, `aria-live` 1, `disabled=` 3,
+`aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan ekspresi `aria-describedby` input nama di
-   `src/components/Onboarding.tsx`.
-2. **Test** — buat `tests/onboarding-error-description.test.ts` (penjaga
-   statis: paragraf galat memuat `id="onboarding-error"` sebagai atribut
-   pertama dan sekali, input nama memuat ekspresi kondisional persis yang
-   menyertakan `onboarding-error` sesudah `ids.nameHint` dan tanpa
-   `undefined`, posisi atribut tetap, paragraf petunjuk `id={ids.nameHint}`
-   dan `aria-invalid` utuh, label/`type`/`value`/`onChange`/`autoComplete`/
-   `required`/`maxLength`/kelas input, kedua fieldset/legend, `SubjectChoices`,
-   ketiga tombol/busy/status, `startEmpty`/`submit`, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
-   `tests/onboarding-start-status.test.ts` mengunci paragraf galat dan
-   `aria-describedby={ids.nameHint}` dan **wajib** menyesuaikan literal
-   keduanya ke id/ekspresi baru plus hitungan terkait, tanpa melonggarkan
+1. Ubah objek `ids`, paragraf galat, dan `<fieldset>` di
+   `src/components/FocusEditor.tsx`.
+2. **Test** — buat `tests/focus-editor-error-description.test.ts` (penjaga
+   statis: `ids` memuat `error: useId()` sesudah `hint: useId()`, paragraf
+   galat memuat `id={ids.error}` sebagai atribut pertama dan sekali, fieldset
+   memuat ekspresi kondisional persis yang menyertakan `ids.error` sesudah
+   `ids.hint` dan tanpa `undefined`, paragraf petunjuk `id={ids.hint}` serta
+   heading/`ref`/`tabIndex`/`panelId`/`data-testid` utuh, `SubjectChoices`,
+   kedua tombol/busy/status, `submit`/`onKeyDown`, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
+   `tests/focus-editor-saving-status.test.ts` mengunci literal paragraf galat
+   lama dan **wajib** menyesuaikannya ke `id={ids.error}` tanpa melonggarkan
    penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat onboarding dan
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat editor subjek dan
    tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
-di `$HOME` atau `/tmp/opencode`; port bebas — jangan pakai port sesi paralel;
+di `/home` atau `/tmp/opencode`; port bebas — jangan pakai port sesi paralel;
 lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
@@ -408,6 +402,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-12: PR #397 — **Pesan galat nama form onboarding `Onboarding.tsx`
+  dikaitkan ke input nama lewat `aria-describedby`** — paragraf galat
+  `role="alert"` kini ber-`id="onboarding-error"` sebagai atribut pertama
+  sebelum `role`/`className`, dan input **1. What should we call you?**
+  memasang ekspresi kondisional `aria-describedby` yang menyertakan
+  `onboarding-error` sesudah `ids.nameHint` tepat sesudah `aria-invalid` dan
+  sebelum `className`; petunjuk selalu diumumkan, galat nama menyusul saat
+  ada. Galat server dan alur hapus contoh sengaja tidak dikaitkan.
+  Teks/kelas paragraf dan petunjuk, label `htmlFor`, `type`, `value`/
+  `onChange`, `autoComplete`, `required`, `maxLength`, kelas input, kedua
+  fieldset/legend, `SubjectChoices`, ketiga tombol, `disabled`/
+  `aria-busy={submitting}`, status `sr-only`, `startEmpty`, dan `submit`
+  tetap. Hitungan: `aria-describedby` 2, `onboarding-error` 2,
+  `ids.nameHint` 3, ` id="` 1, ` id=` 5, `id={ids.` 4, `useId` 5, `<form` 1,
+  `<input` 2, `<label` 2, `<button` 3, `type="submit"` 1, `type="button"` 2,
+  `aria-busy` 1, `aria-live` 1, `disabled=` 3, `aria-pressed` 0. Test baru
+  `tests/onboarding-error-description.test.ts`;
+  `tests/onboarding-start-status.test.ts` menyesuaikan literal paragraf galat
+  + ekspresi `aria-describedby` baru dan hitungan `aria-describedby` 2.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-12: PR #395 — **Pesan galat form konfirmasi hapus akun
   `DeleteAccount.tsx` dikaitkan ke kedua input lewat `aria-describedby`** —
