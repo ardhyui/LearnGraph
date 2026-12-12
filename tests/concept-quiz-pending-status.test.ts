@@ -31,7 +31,8 @@ const quiz = source(QUIZ_FILE);
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
 /** The whole answer form, from `<form>` to its closing `</form>`. */
-const FORM_OPEN = '<form onSubmit={submit} noValidate aria-describedby="concept-quiz-hint">';
+const FORM_OPEN =
+  "<form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}>";
 const formStart = quiz.indexOf(FORM_OPEN);
 assert.ok(formStart > 0, 'the quiz answer form is rendered');
 const formEnd = quiz.indexOf('</form>', formStart) + '</form>'.length;
@@ -127,7 +128,7 @@ describe('ConceptQuiz: the error line and the untouched surroundings', () => {
   it('keeps the single role="alert" error line and the loading status line', () => {
     assert.equal(count(form, /role="alert"/g), 1, 'one alert line for errors');
     assert.ok(
-      form.includes('<p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">'),
+      form.includes('<p id="concept-quiz-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">'),
       'the error line keeps its role and classes',
     );
     assert.equal(count(form, /role="status"/g), 2, 'the loading line and the new busy line');
@@ -151,7 +152,12 @@ describe('ConceptQuiz: the error line and the untouched surroundings', () => {
   });
 
   it('keeps the rest of the quiz markup untouched', () => {
-    assert.ok(quiz.includes('<form onSubmit={submit} noValidate aria-describedby="concept-quiz-hint">'), 'the form stays');
+    assert.ok(
+      quiz.includes(
+        '<form onSubmit={submit} noValidate aria-describedby={error ? \'concept-quiz-hint concept-quiz-error\' : \'concept-quiz-hint\'}>',
+      ),
+      'the form stays',
+    );
     assert.ok(quiz.includes('{result.passed ? ('), 'the result branch stays');
     assert.ok(quiz.includes('Quick quiz: {conceptName}'), 'the heading copy stays');
     assert.ok(quiz.includes('data-testid="concept-quiz"'), 'the container test id stays');

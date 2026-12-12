@@ -1,70 +1,68 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat nama form
-onboarding `Onboarding.tsx` ke input nama selesai lewat PR #396; berikutnya:
-`aria-describedby` pesan galat kuis konsep `ConceptQuiz.tsx` ke form
-jawabannya, sebagai lanjutan asosiasi galat)
+Terakhir diperbarui: 2026-12-13 (`aria-describedby` pesan galat kuis konsep
+`ConceptQuiz.tsx` ke form jawabannya selesai lewat PR #401; berikutnya:
+`aria-describedby` pesan galat editor subjek `FocusEditor.tsx` ke kelompok
+pilihan subjeknya, sebagai lanjutan asosiasi galat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat kuis konsep
-`src/components/ConceptQuiz.tsx` belum dikaitkan ke form jawabannya**. Audit
-2026-12-12 (setelah PR #396): paragraf galat `role="alert"` (~152) hanya
-diumumkan saat muncul, sementara `<form onSubmit={submit} noValidate
-aria-describedby="concept-quiz-hint">` (~111) merujuk hanya petunjuk ambang
-lulus; ketika `submit` menolak dengan `Answer every question first.` atau
-pemeriksaan server gagal, pembaca layar yang kembali ke form tidak mendengar
-pesan galat yang terlihat di bawah pertanyaan (WCAG 3.3.1/3.3.3).
+Poles aksesibilitas terlihat pelajar: **pesan galat editor subjek
+`src/components/FocusEditor.tsx` belum dikaitkan ke kelompok pilihan
+subjeknya**. Audit 2026-12-13 (setelah PR #401): paragraf galat `role="alert"`
+(~126) hanya diumumkan saat muncul dan tidak ber-`id`, sementara
+`<fieldset aria-describedby={ids.hint} className="mt-1">` (~109) merujuk hanya
+paragraf petunjuk; ketika `submit` gagal menyimpan
+(`Could not save your subjects: …`) atau efek muat subjek gagal
+(`Could not load subjects. Please try again.`), pembaca layar yang kembali ke
+checkbox subjek tidak mendengar pesan galat yang terlihat di bawah fieldset
+(WCAG 3.3.1/3.3.3).
 
-1. Paragraf galat (~152) — beri `id="concept-quiz-error"` sebagai atribut
-   **pertama**: `<p id="concept-quiz-error" role="alert"
+1. Paragraf galat (~126) — beri `id="focus-editor-error"` sebagai atribut
+   **pertama**: `<p id="focus-editor-error" role="alert"
    className="mt-3 text-sm text-red-600 dark:text-red-400">`; `role`, kelas,
    dan isi `{error}` tidak berubah.
-2. Form (~111) — ubah `aria-describedby="concept-quiz-hint"` menjadi
-   `aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}`
-   tepat di posisi yang sama (sesudah `noValidate`, sebelum `>`). Petunjuk
-   selalu diumumkan; galat menyusul saat ada.
+2. Fieldset (~109) — ubah `aria-describedby={ids.hint}` menjadi
+   `aria-describedby={error ? \`${ids.hint} focus-editor-error\` : ids.hint}`
+   tepat di posisi yang sama (sebelum `className="mt-1"`). Petunjuk selalu
+   diumumkan; galat menyusul saat ada.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
    `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
-   mengubah `id="concept-quiz-hint"` (paragraf petunjuk ~115) maupun
+   mengubah `id={ids.hint}` (paragraf petunjuk ~111) maupun
    `aria-describedby` pada elemen lain; jangan menyentuh kontrak Michi
    `src/components/michi/`.
 2. Jangan mengubah heading (`id={ids.heading}`, `ref`, `tabIndex`), paragraf
-   petunjuk, loop pertanyaan/opsi/`fieldset`/`legend`, ketiga tombol
-   (**Check my answers**/**Not now**/**Done**), `disabled={busy}`/
-   `aria-busy={busy}`, status **Preparing questions…**/**Checking your
-   answers…**, cabang hasil (`data-testid="quiz-result"`, `ref={resultRef}`),
-   handler `submit`/`onCancel`/`onFinished`, atau copy.
+   petunjuk, `SubjectChoices`, baris **Loading subjects…**, tombol **Save
+   subjects**/**Cancel**, `disabled`/`aria-busy`, status **Saving your
+   subjects…**, handler `submit`/`toggle`/`onKeyDown`, `panelId`/
+   `data-testid="focus-editor"`, atau copy.
 
-Setelah: `aria-describedby` 1 (form, kini kondisional), `concept-quiz-hint`
-3 (1 id paragraf + 2 cabang ekspresi), `concept-quiz-error` 2 (1 id + 1
-rujukan), ` id="` 2, ` id=` 4, `id={ids.` 2, `useId` 3, `<form` 1, `<input` 1,
-`<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy` 1,
-`aria-live` 1, `disabled=` 2, `aria-pressed` 0, `role="alert"` 1,
+Setelah: `aria-describedby` 1 (fieldset, kini kondisional), `focus-editor-error`
+2 (1 id + 1 rujukan), `ids.hint` 3 (1 id paragraf + 2 cabang ekspresi),
+` id="` 1, ` id=` 4, `id={ids.` 2, `useId` 3, `<form` 1, `<input` 0,
+`<button` 2, `type="submit"` 1, `type="button"` 1, `aria-busy` 1,
+`aria-live` 1, `disabled=` 3, `aria-pressed` 0, `role="alert"` 1,
 `role="status"` 2. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan `aria-describedby` form di
-   `src/components/ConceptQuiz.tsx`.
-2. **Test** — buat `tests/concept-quiz-error-description.test.ts` (penjaga
-   statis: paragraf galat memuat `id="concept-quiz-error"` sebagai atribut
-   pertama dan sekali, form memuat ekspresi kondisional persis yang
-   menyertakan `concept-quiz-error` sesudah `concept-quiz-hint` dan tanpa
-   `undefined`, posisi atribut tetap, paragraf petunjuk `id`/teks utuh,
-   heading/loop pertanyaan/opsi/tiga tombol/busy/status/cabang hasil/handler
-   utuh, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). Dua test mengunci literal lama dan **wajib**
-   menyesuaikan tanpa melonggarkan penjaga lain:
-   `tests/concept-quiz-hint-description.test.ts` (tag form + hitungan
-   `concept-quiz-hint` 2→3/` id="` 1→2 + literal paragraf galat) dan
-   `tests/concept-quiz-pending-status.test.ts` (tag form + literal paragraf
-   galat).
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat kuis konsep dan
-   tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
+1. Ubah paragraf galat dan fieldset di `src/components/FocusEditor.tsx`.
+2. **Test** — buat `tests/focus-editor-error-description.test.ts` (penjaga
+   statis: paragraf galat memuat `id="focus-editor-error"` sebagai atribut
+   pertama dan sekali, fieldset memuat ekspresi kondisional persis yang
+   menyertakan `focus-editor-error` sesudah `ids.hint` dan tanpa `undefined`,
+   posisi atribut tetap, paragraf petunjuk `id`/teks utuh,
+   heading/`SubjectChoices`/baris loading/dua tombol/busy/status/handler
+   `submit`/`toggle`/`onKeyDown`/`panelId`/`data-testid` utuh, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Satu test
+   mengunci literal lama dan **wajib** menyesuaikan tanpa melonggarkan
+   penjaga lain: `tests/focus-editor-saving-status.test.ts` (literal paragraf
+   galat + hitungan ` id="`/` id=` bila ada).
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka editor subjek dan
+   tidak memicu galat simpan); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -407,6 +405,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-13: PR #401 — **Pesan galat kuis konsep `ConceptQuiz.tsx` dikaitkan
+  ke form jawabannya lewat `aria-describedby`** — paragraf galat `role="alert"`
+  kini ber-`id="concept-quiz-error"` sebagai atribut pertama sebelum
+  `role`/`className`, dan form jawaban memasang ekspresi kondisional
+  `aria-describedby` yang menyertakan `concept-quiz-error` sesudah
+  `concept-quiz-hint` tepat sesudah `noValidate`; petunjuk selalu diumumkan,
+  galat menyusul saat ada. Teks/kelas paragraf galat dan petunjuk, heading,
+  loop pertanyaan/opsi/`fieldset`/`legend`, ketiga tombol, `disabled`/
+  `aria-busy`, status **Preparing questions…**/**Checking your answers…**,
+  cabang hasil, dan handler tetap. Hitungan: `aria-describedby` 1,
+  `concept-quiz-hint` 3, `concept-quiz-error` 2, ` id="` 2, ` id=` 4,
+  `id={ids.` 2, `useId` 3, `<form` 1, `<input` 1, `<button` 3,
+  `type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
+  `disabled=` 2, `aria-pressed` 0, `role="alert"` 1, `role="status"` 2. Test
+  baru `tests/concept-quiz-error-description.test.ts`;
+  `tests/concept-quiz-hint-description.test.ts` dan
+  `tests/concept-quiz-pending-status.test.ts` hanya menyesuaikan literal yang
+  berubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri
+  log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-12: PR #396 — **Pesan galat nama form onboarding `Onboarding.tsx`
   dikaitkan ke input nama lewat `aria-describedby`** — paragraf galat
