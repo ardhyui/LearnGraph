@@ -1,78 +1,74 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-12 (`aria-describedby` paragraf penjelas panel
-**Your account** `DeleteAccount.tsx` ke kedua input form konfirmasinya selesai
-lewat PR #394; berikutnya: `aria-describedby` pesan galat form yang sama
-(`delete-account-error`) ke kedua input, sebagai lanjutan asosiasi galat)
+Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat form
+konfirmasi hapus akun `DeleteAccount.tsx` ke kedua input selesai lewat PR #395;
+berikutnya: `aria-describedby` pesan galat nama form onboarding ke input nama,
+sebagai lanjutan asosiasi galat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat form konfirmasi hapus akun
-`src/components/DeleteAccount.tsx` (dipakai `/profile`) belum dikaitkan ke
-kedua inputnya**. Audit 2026-12-12 (setelah PR #394): paragraf galat
-`role="alert"` (~98) hanya diumumkan saat muncul, tetapi input **Your password**
-(~76) dan **Type DELETE to confirm** (~90) merujuk hanya
-`aria-describedby={ids.hint}`; ketika `submit` menolak (mis.
-`Type DELETE to confirm.`, `Enter your password.`, atau galat server), pembaca
-layar yang kembali ke field tidak mendengar pesan galat yang terlihat tepat di
-bawahnya (WCAG 3.3.1/3.3.3). Pola rujukan kondisional sudah dipakai
-`/forgot-password` (PR #393): petunjuk selalu diumumkan, galat menyusul.
+Poles aksesibilitas terlihat pelajar: **pesan galat nama form onboarding
+`src/components/Onboarding.tsx` belum dikaitkan ke input nama**. Audit
+2026-12-12 (setelah PR #395): paragraf galat `role="alert"` (~221) hanya
+diumumkan saat muncul, sementara input **1. What should we call you?** (~153)
+merujuk hanya `aria-describedby={ids.nameHint}`; ketika `submit` menolak dengan
+`Please enter your name.`, pembaca layar yang kembali ke field tidak mendengar
+pesan galat yang terlihat di bawah form (WCAG 3.3.1/3.3.3). Input itu sudah
+membawa `aria-invalid={error === 'Please enter your name.' || undefined}`.
 
-1. Paragraf galat (~98) — beri `id="delete-account-error"` sebagai atribut
-   **pertama**: `<p id="delete-account-error" role="alert"
-   className="text-sm text-red-600 dark:text-red-400">`; `role`, kelas, dan
-   isi `{error}` tidak berubah.
-2. Input **Your password** (~76) — ubah `aria-describedby={ids.hint}` menjadi
-   `aria-describedby={error ? \`${ids.hint} delete-account-error\` : ids.hint}`
-   tepat di posisi yang sama (sesudah `id={ids.password}`, sebelum
-   `type="password"`).
-3. Input **Type DELETE to confirm** (~90) — ubah `aria-describedby={ids.hint}`
-   menjadi ekspresi kondisional yang sama tepat di posisi yang sama (sesudah
-   `id={ids.confirm}`, sebelum `value={confirmText}`).
+1. Paragraf galat (~221) — beri `id="onboarding-error"` sebagai atribut
+   **pertama**: `<p id="onboarding-error" role="alert"
+   className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm
+   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
+   berubah.
+2. Input nama (~153) — ubah `aria-describedby={ids.nameHint}` menjadi
+   `aria-describedby={error === 'Please enter your name.' ? \`${ids.nameHint}
+   onboarding-error\` : ids.nameHint}` tepat di posisi yang sama (sesudah
+   `aria-invalid={error === 'Please enter your name.' || undefined}`, sebelum
+   `className`). Galat server/**Start with an empty workspace** sengaja tidak
+   dikaitkan ke input nama.
 
 Aturan:
 
-1. Jangan menambah `aria-invalid`/`aria-errormessage`/`aria-labelledby`/
-   `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
-   mengubah paragraf penjelas `id={ids.hint}` (PR #394); jangan menyentuh
+1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-live`/`role`/
+   state/handler/`useId`/entri `ids`/id lain; jangan mengubah `ids.nameHint`
+   (paragraf petunjuk ~165) maupun guard `aria-invalid`; jangan menyentuh
    kontrak Michi `src/components/michi/`.
-2. Jangan mengubah label, `autoComplete`, `value`/`onChange`, kelas input,
-   tombol (**Delete my account…**, **Delete my account and all data**,
-   **Keep my account**), `disabled={busy}`/`aria-busy={busy}`,
-   `aria-labelledby={ids.heading}`, `data-testid="delete-account"`, guard
-   `LOCAL_OWNER_ID`, handler `submit`, struktur form/cabang `open`, status
-   `role="status"` `sr-only`, atau copy.
+2. Jangan mengubah label, `type`, `value`/`onChange`, `autoComplete`, `required`,
+   `maxLength`, kelas input, kedua fieldset/legend (**2. What do you want to
+   learn?** dan **3. Where are you starting?**), `SubjectChoices`, ketiga tombol
+   (**Start learning**/**Start with an empty workspace**/**Skip for now**),
+   `disabled={saving || !isReady}`/`aria-busy={submitting}`, `startEmpty`,
+   `submit`, atau copy.
 
-Setelah: `aria-describedby` 2 (dua ekspresi kondisional), `delete-account-error`
-3 (1 id + 2 rujukan), `ids.hint` 3, ` id="` 1, ` id=` 5, `id={ids.` 4,
-`useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3, `type="submit"` 1,
-`type="button"` 2, `aria-busy` 1, `aria-live` 1, `disabled=` 2, `aria-pressed`
-0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 2 (input nama kondisional + fieldset
+`ids.subjectsHint` yang sudah ada), `onboarding-error` 2 (1 id + 1 rujukan),
+`ids.nameHint` 3 (1 id paragraf + 2 cabang ekspresi), ` id="` 1, ` id=` 5,
+`id={ids.` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3,
+`type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
+`disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan ekspresi `aria-describedby` kedua input di
-   `src/components/DeleteAccount.tsx`.
-2. **Test** — buat `tests/delete-account-error-description.test.ts`
-   (penjaga statis: paragraf galat memuat `id="delete-account-error"` sebagai
-   atribut pertama dan sekali, kedua input memuat ekspresi kondisional persis
-   yang menyertakan `delete-account-error` sesudah `ids.hint` dan tanpa
-   `undefined`, posisi atribut tetap, teks paragraf hint + tautan `/privacy`
-   dari PR #394 utuh, label/`autoComplete`/`value`/`onChange`/kelas input,
-   tombol/busy/status/`data-testid`/section utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
-   `tests/delete-account-hint-description.test.ts` mengunci tag input persis
-   dengan `aria-describedby={ids.hint}` dan **wajib** menyesuaikan literal
-   keduanya ke ekspresi baru plus hitungan `ids.hint`/`delete-account-error`,
-   tanpa melonggarkan penjaga lain;
-   `tests/privacy-explainer-link-focus.test.ts`,
-   `tests/delete-account-pending-status.test.ts`, dan
-   `tests/delete-account-keep-focus.test.ts` tidak mengunci ekspresi ini dan
-   tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat form hapus akun
-   dan tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
-4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
-   tidak menandai milestone.
+1. Ubah paragraf galat dan ekspresi `aria-describedby` input nama di
+   `src/components/Onboarding.tsx`.
+2. **Test** — buat `tests/onboarding-error-description.test.ts` (penjaga
+   statis: paragraf galat memuat `id="onboarding-error"` sebagai atribut
+   pertama dan sekali, input nama memuat ekspresi kondisional persis yang
+   menyertakan `onboarding-error` sesudah `ids.nameHint` dan tanpa
+   `undefined`, posisi atribut tetap, paragraf petunjuk `id={ids.nameHint}`
+   dan `aria-invalid` utuh, label/`type`/`value`/`onChange`/`autoComplete`/
+   `required`/`maxLength`/kelas input, kedua fieldset/legend, `SubjectChoices`,
+   ketiga tombol/busy/status, `startEmpty`/`submit`, hitungan berkas, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
+   `tests/onboarding-start-status.test.ts` mengunci paragraf galat dan
+   `aria-describedby={ids.nameHint}` dan **wajib** menyesuaikan literal
+   keduanya ke id/ekspresi baru plus hitungan terkait, tanpa melonggarkan
+   penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat onboarding dan
+   tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
+4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+   menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
 di `$HOME` atau `/tmp/opencode`; port bebas — jangan pakai port sesi paralel;
@@ -412,6 +408,30 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-12: PR #395 — **Pesan galat form konfirmasi hapus akun
+  `DeleteAccount.tsx` dikaitkan ke kedua input lewat `aria-describedby`** —
+  paragraf galat `role="alert"` kini ber-`id="delete-account-error"` sebagai
+  atribut pertama sebelum `role`/`className`, dan input **Your password** serta
+  **Type DELETE to confirm** memasang ekspresi kondisional
+  `aria-describedby` yang menyertakan `delete-account-error` sesudah
+  `ids.hint` tepat sesudah id masing-masing; hint selalu diumumkan, galat
+  menyusul saat ada. Teks/kelas paragraf galat dan hint (termasuk tautan
+  **How your data is handled**), label, `autoComplete`, `value`/`onChange`,
+  kelas input, ketiga tombol, `disabled={busy}`/`aria-busy={busy}`,
+  `aria-labelledby={ids.heading}`, `data-testid="delete-account"`, guard
+  `LOCAL_OWNER_ID`, handler `submit`, dan status `sr-only` tetap. Hitungan:
+  `aria-describedby` 2, `delete-account-error` 3, `ids.hint` 5, ` id="` 1,
+  ` id=` 5, `id={ids.` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2,
+  `<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy` 1,
+  `aria-live` 1, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/delete-account-error-description.test.ts`;
+  `tests/delete-account-hint-description.test.ts` menyesuaikan kedua literal
+  input + hitungan, dan `tests/delete-account-pending-status.test.ts` serta
+  `tests/delete-account-keep-focus.test.ts` ternyata juga mengunci paragraf
+  galat sehingga hanya menyesuaikan id barunya. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-12: PR #394 — **Paragraf penjelas panel "Your account"
   `DeleteAccount.tsx` dikaitkan ke kedua input form konfirmasinya lewat
