@@ -131,7 +131,7 @@ describe('DeleteAccount: the error line and the untouched surroundings', () => {
   it('keeps the single role="alert" error line', () => {
     assert.equal(count(form, /role="alert"/g), 1, 'one alert line for errors');
     assert.ok(
-      form.includes('<p role="alert" className="text-sm text-red-600 dark:text-red-400">'),
+      form.includes('<p id="delete-account-error" role="alert" className="text-sm text-red-600 dark:text-red-400">'),
       'the error line keeps its role and classes',
     );
   });

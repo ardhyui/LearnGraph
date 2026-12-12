@@ -74,7 +74,7 @@ export function DeleteAccount() {
             </label>
             <input
               id={ids.password}
-              aria-describedby={ids.hint}
+              aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}
               type="password"
               autoComplete="current-password"
               value={password}
@@ -88,7 +88,7 @@ export function DeleteAccount() {
             </label>
             <input
               id={ids.confirm}
-              aria-describedby={ids.hint}
+              aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               autoComplete="off"
@@ -96,7 +96,7 @@ export function DeleteAccount() {
             />
           </div>
           {error && (
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            <p id="delete-account-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
               {error}
             </p>
           )}
