@@ -1,72 +1,65 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat form
-konfirmasi hapus akun `DeleteAccount.tsx` ke kedua input selesai lewat PR #395;
-berikutnya: `aria-describedby` pesan galat nama form onboarding ke input nama,
-sebagai lanjutan asosiasi galat)
+Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat nama form
+onboarding `Onboarding.tsx` ke input nama selesai lewat PR #400; berikutnya:
+`aria-describedby` pesan galat panel **Connect an AI assistant** `ApiAccess.tsx`
+ke input **Key name**, sebagai lanjutan asosiasi galat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat nama form onboarding
-`src/components/Onboarding.tsx` belum dikaitkan ke input nama**. Audit
-2026-12-12 (setelah PR #395): paragraf galat `role="alert"` (~221) hanya
-diumumkan saat muncul, sementara input **1. What should we call you?** (~153)
-merujuk hanya `aria-describedby={ids.nameHint}`; ketika `submit` menolak dengan
-`Please enter your name.`, pembaca layar yang kembali ke field tidak mendengar
-pesan galat yang terlihat di bawah form (WCAG 3.3.1/3.3.3). Input itu sudah
-membawa `aria-invalid={error === 'Please enter your name.' || undefined}`.
+Poles aksesibilitas terlihat pelajar: **pesan galat panel "Connect an AI
+assistant" `src/components/ApiAccess.tsx` belum dikaitkan ke input Key name**.
+Audit 2026-12-12 (setelah PR #400): paragraf galat `role="alert"` (~123) hanya
+diumumkan saat muncul, sementara input **Key name** (~99) merujuk hanya
+`aria-describedby="api-access-hint"`; ketika `create`, `revoke`, atau `copy`
+gagal, pembaca layar yang kembali ke field tidak mendengar pesan galat yang
+terlihat di bawah form (WCAG 3.3.1/3.3.3). Galat bisa berasal dari tiga jalur,
+jadi asosiasikan saat `error` ada — bukan per-cabang.
 
-1. Paragraf galat (~221) — beri `id="onboarding-error"` sebagai atribut
-   **pertama**: `<p id="onboarding-error" role="alert"
-   className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm
-   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
-   berubah.
-2. Input nama (~153) — ubah `aria-describedby={ids.nameHint}` menjadi
-   `aria-describedby={error === 'Please enter your name.' ? \`${ids.nameHint}
-   onboarding-error\` : ids.nameHint}` tepat di posisi yang sama (sesudah
-   `aria-invalid={error === 'Please enter your name.' || undefined}`, sebelum
-   `className`). Galat server/**Start with an empty workspace** sengaja tidak
-   dikaitkan ke input nama.
+1. Paragraf galat (~123) — beri `id="api-access-error"` sebagai atribut
+   **pertama**: `<p id="api-access-error" role="alert"
+   className="mt-2 text-sm text-red-600 dark:text-red-400">`; `role`, kelas,
+   dan isi `{error}` tidak berubah.
+2. Input Key name (~99) — ubah `aria-describedby="api-access-hint"` menjadi
+   `aria-describedby={error ? 'api-access-hint api-access-error' :
+   'api-access-hint'}` tepat di posisi yang sama (sesudah `id={ids.name}`,
+   sebelum `value={name}`). Petunjuk selalu diumumkan; galat menyusul saat ada.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-live`/`role`/
-   state/handler/`useId`/entri `ids`/id lain; jangan mengubah `ids.nameHint`
-   (paragraf petunjuk ~165) maupun guard `aria-invalid`; jangan menyentuh
-   kontrak Michi `src/components/michi/`.
-2. Jangan mengubah label, `type`, `value`/`onChange`, `autoComplete`, `required`,
-   `maxLength`, kelas input, kedua fieldset/legend (**2. What do you want to
-   learn?** dan **3. Where are you starting?**), `SubjectChoices`, ketiga tombol
-   (**Start learning**/**Start with an empty workspace**/**Skip for now**),
-   `disabled={saving || !isReady}`/`aria-busy={submitting}`, `startEmpty`,
-   `submit`, atau copy.
+   state/handler/`useId`/entri `ids`/id lain; jangan mengubah paragraf petunjuk
+   `id="api-access-hint"` (PR #386) maupun tautan **How your data is handled**.
+2. Jangan mengubah label `htmlFor`/`maxLength`/`onChange`/`placeholder`/kelas
+   input, tombol **Create a read-only key**/**Copy**/**Revoke** beserta
+   `disabled`/`aria-busy`, blok kunci baru (`ids.secret`,
+   `data-testid="new-api-key"`, perintah `curl`), daftar `aria-label="Your API
+   keys"`, kedua status `role="status"`, bagian `data-testid="api-access"`, atau
+   copy; kontrak Michi `src/components/michi/` jangan disentuh.
 
-Setelah: `aria-describedby` 2 (input nama kondisional + fieldset
-`ids.subjectsHint` yang sudah ada), `onboarding-error` 2 (1 id + 1 rujukan),
-`ids.nameHint` 3 (1 id paragraf + 2 cabang ekspresi), ` id="` 1, ` id=` 5,
-`id={ids.` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3,
-`type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
+Setelah: `aria-describedby` 1 (tetap satu ekspresi), `api-access-error` 2
+(1 id + 1 rujukan), `api-access-hint` 3 (1 id + 2 cabang), ` id="` 2, ` id=` 5,
+`id={ids.` 3, `useId` 4, `<form` 1, `<input` 2, `<label` 2, `<button` 3,
+`type="submit"` 1, `type="button"` 2, `aria-busy` 2, `aria-live` 2,
 `disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan ekspresi `aria-describedby` input nama di
-   `src/components/Onboarding.tsx`.
-2. **Test** — buat `tests/onboarding-error-description.test.ts` (penjaga
-   statis: paragraf galat memuat `id="onboarding-error"` sebagai atribut
-   pertama dan sekali, input nama memuat ekspresi kondisional persis yang
-   menyertakan `onboarding-error` sesudah `ids.nameHint` dan tanpa
-   `undefined`, posisi atribut tetap, paragraf petunjuk `id={ids.nameHint}`
-   dan `aria-invalid` utuh, label/`type`/`value`/`onChange`/`autoComplete`/
-   `required`/`maxLength`/kelas input, kedua fieldset/legend, `SubjectChoices`,
-   ketiga tombol/busy/status, `startEmpty`/`submit`, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
-   `tests/onboarding-start-status.test.ts` mengunci paragraf galat dan
-   `aria-describedby={ids.nameHint}` dan **wajib** menyesuaikan literal
-   keduanya ke id/ekspresi baru plus hitungan terkait, tanpa melonggarkan
-   penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat onboarding dan
-   tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
+1. Ubah paragraf galat dan ekspresi `aria-describedby` input Key name.
+2. **Test** — buat `tests/api-access-error-description.test.ts` (penjaga
+   statis: paragraf galat memuat id persis sebagai atribut pertama dan sekali,
+   input Key name memuat ekspresi kondisional persis dengan hint sebelum error
+   dan tanpa `undefined`, posisi atribut tetap, paragraf petunjuk + tautan
+   `/privacy` utuh, label/`maxLength`/`onChange`/`placeholder`/kelas input,
+   tombol/blok kunci/daftar kunci/status/alert/section utuh, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/api-access-key-name-description.test.ts` menyesuaikan literal
+   `aria-describedby` input ke ekspresi baru plus hitungan terkait;
+   `tests/api-access-create-status.test.ts` dan
+   `tests/api-access-button-focus.test.ts` hanya menyesuaikan literal paragraf
+   galat agar memuat `id` baru.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat panel API);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -400,14 +393,42 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `aria-describedby` paragraf instruksi halaman **Lesson Content**
    `admin/content.tsx` ke form itemnya selesai lewat PR #391, serta
    `aria-describedby` paragraf instruksi halaman **Quiz Questions**
-   `admin/questions.tsx` ke form pertanyaannya selesai lewat PR #392;
-   kandidat berikutnya (`aria-describedby` petunjuk "We will email you a
-   link…" form `/forgot-password` ke input email) ada di Tugas berikutnya.
+   `admin/questions.tsx` ke form pertanyaannya selesai lewat PR #392, dan
+   `aria-describedby` petunjuk "We will email you a link…" form
+   `/forgot-password` ke input email selesai lewat PR #393, serta
+   `aria-describedby` pesan galat nama form onboarding `Onboarding.tsx` ke
+   input nama selesai lewat PR #400; kandidat berikutnya (`aria-describedby`
+   pesan galat panel **Connect an AI assistant** `ApiAccess.tsx` ke input
+   **Key name**) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-12: PR #400 — **Pesan galat nama form onboarding `Onboarding.tsx`
+  dikaitkan ke input nama lewat `aria-describedby`** — paragraf galat
+  `role="alert"` kini ber-`id="onboarding-error"` sebagai atribut pertama
+  sebelum `role`/`className`, dan input **1. What should we call you?**
+  memasang ekspresi kondisional `aria-describedby={error === 'Please enter your
+  name.' ? `${ids.nameHint} onboarding-error` : ids.nameHint}` sesudah
+  `aria-invalid` dan sebelum `className`; petunjuk selalu diumumkan, galat nama
+  menyusul saat ada, sedangkan galat server dan **Start with an empty
+  workspace** sengaja tidak dikaitkan. Teks/kelas paragraf galat dan hint
+  (**Shown on your plan. Only you can see it.**), label `htmlFor={ids.name}`,
+  `type="text"`, `value`/`onChange`, `autoComplete="given-name"`,
+  `maxLength={200}`, `required`, `aria-invalid`, kelas input, kedua
+  fieldset/legend, `SubjectChoices`, ketiga tombol beserta
+  `disabled={saving || !isReady}`/`aria-busy={submitting}`, status `sr-only`,
+  `submit`/`startEmpty`, `data-testid="onboarding"`, dan kontrak Michi tetap.
+  Hitungan berkas: `aria-describedby` 2, `onboarding-error` 2, `ids.nameHint`
+  3, ` id="` 1, ` id=` 5, `id={ids.` 4, `useId` 5, `<form` 1, `<input` 2,
+  `<label` 2, `<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy`
+  1, `aria-live` 1, `disabled=` 3, `aria-pressed` 0. Test baru
+  `tests/onboarding-error-description.test.ts`; `tests/onboarding-start-status.test.ts`
+  hanya menyesuaikan literal paragraf galat dan `aria-describedby` input nama.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-12: PR #395 — **Pesan galat form konfirmasi hapus akun
   `DeleteAccount.tsx` dikaitkan ke kedua input lewat `aria-describedby`** —
