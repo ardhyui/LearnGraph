@@ -53,7 +53,13 @@ const panels = [
     tag: linkTagOf(api),
     intro: '<p id="api-access-hint" className="mt-1 text-sm text-muted-foreground">',
   },
-  { name: 'DeleteAccount', file: DELETE_FILE, page: account, tag: linkTagOf(account), intro: '<p className="mt-1 text-sm text-muted-foreground">' },
+  {
+    name: 'DeleteAccount',
+    file: DELETE_FILE,
+    page: account,
+    tag: linkTagOf(account),
+    intro: '<p id={ids.hint} className="mt-1 text-sm text-muted-foreground">',
+  },
 ];
 
 /** Already-focused literal class strings, shared with the older guard tests. */

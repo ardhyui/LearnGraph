@@ -50,7 +50,7 @@ export function DeleteAccount() {
       <h2 id={ids.heading} className="text-lg font-semibold text-foreground">
         Your account
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p id={ids.hint} className="mt-1 text-sm text-muted-foreground">
         Deleting your account removes your sign-in and everything in this workspace: learners, concepts, progress,
         quiz results, lessons and the activity log. This cannot be undone.
       {' '}
@@ -74,6 +74,7 @@ export function DeleteAccount() {
             </label>
             <input
               id={ids.password}
+              aria-describedby={ids.hint}
               type="password"
               autoComplete="current-password"
               value={password}
@@ -87,6 +88,7 @@ export function DeleteAccount() {
             </label>
             <input
               id={ids.confirm}
+              aria-describedby={ids.hint}
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               autoComplete="off"

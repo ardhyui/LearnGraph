@@ -1,80 +1,76 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-12 (`aria-describedby` petunjuk form
-`/forgot-password` ke input email selesai lewat PR #393; berikutnya:
-`aria-describedby` paragraf penjelas panel **Your account**
-`DeleteAccount.tsx` ke kedua input form konfirmasinya)
+Terakhir diperbarui: 2026-12-12 (`aria-describedby` paragraf penjelas panel
+**Your account** `DeleteAccount.tsx` ke kedua input form konfirmasinya selesai
+lewat PR #394; berikutnya: `aria-describedby` pesan galat form yang sama
+(`delete-account-error`) ke kedua input, sebagai lanjutan asosiasi galat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **paragraf penjelas panel "Your
-account" `src/components/DeleteAccount.tsx` (dipakai `/profile`) belum
-dikaitkan ke kedua input form konfirmasinya lewat `aria-describedby`**.
-Audit 2026-12-12 (setelah PR #393): objek `ids` sudah mendeklarasikan
-`hint: useId()` (~25) tetapi `ids.hint` tidak pernah dipakai — paragraf
-penjelas "Deleting your account removes your sign-in and everything in
-this workspace: learners, concepts, progress, quiz results, lessons and
-the activity log. This cannot be undone." (~53) tepat di bawah heading
-**Your account** tidak ber-`id`, dan kedua input form konfirmasi (**Your
-password** ~75, **Type DELETE to confirm** ~88) hanya bernama lewat label
-tanpa merujuk paragraf itu, sehingga pembaca layar yang menekan Tab
-langsung ke field hanya mendengar label tanpa konsekuensi penghapusan
-(WCAG 1.3.1/3.3.2). Gunakan `ids.hint` yang sudah ada — tanpa `useId`/
-entri `ids` baru; paragraf selalu tampil, form dirender saat `open`.
+Poles aksesibilitas terlihat pelajar: **pesan galat form konfirmasi hapus akun
+`src/components/DeleteAccount.tsx` (dipakai `/profile`) belum dikaitkan ke
+kedua inputnya**. Audit 2026-12-12 (setelah PR #394): paragraf galat
+`role="alert"` (~98) hanya diumumkan saat muncul, tetapi input **Your password**
+(~76) dan **Type DELETE to confirm** (~90) merujuk hanya
+`aria-describedby={ids.hint}`; ketika `submit` menolak (mis.
+`Type DELETE to confirm.`, `Enter your password.`, atau galat server), pembaca
+layar yang kembali ke field tidak mendengar pesan galat yang terlihat tepat di
+bawahnya (WCAG 3.3.1/3.3.3). Pola rujukan kondisional sudah dipakai
+`/forgot-password` (PR #393): petunjuk selalu diumumkan, galat menyusul.
 
-1. Paragraf penjelas (~53) — tambahkan `id={ids.hint}` sebagai atribut
-   **pertama** sebelum `className`; teks, tautan **How your data is
-   handled** beserta kelas fokusnya, dan kelas
-   `mt-1 text-sm text-muted-foreground` tidak berubah.
-2. Input **Your password** (~75) — tambahkan
-   `aria-describedby={ids.hint}` tepat sesudah `id={ids.password}` dan
-   sebelum `type="password"`; `autoComplete="current-password"`,
-   `value={password}`/`onChange` (`setPassword`), dan kelas tidak berubah.
-3. Input **Type DELETE to confirm** (~88) — tambahkan
-   `aria-describedby={ids.hint}` tepat sesudah `id={ids.confirm}` dan
-   sebelum `value={confirmText}`; `autoComplete="off"`,
-   `value={confirmText}`/`onChange` (`setConfirmText`), dan kelas tidak
-   berubah.
+1. Paragraf galat (~98) — beri `id="delete-account-error"` sebagai atribut
+   **pertama**: `<p id="delete-account-error" role="alert"
+   className="text-sm text-red-600 dark:text-red-400">`; `role`, kelas, dan
+   isi `{error}` tidak berubah.
+2. Input **Your password** (~76) — ubah `aria-describedby={ids.hint}` menjadi
+   `aria-describedby={error ? \`${ids.hint} delete-account-error\` : ids.hint}`
+   tepat di posisi yang sama (sesudah `id={ids.password}`, sebelum
+   `type="password"`).
+3. Input **Type DELETE to confirm** (~90) — ubah `aria-describedby={ids.hint}`
+   menjadi ekspresi kondisional yang sama tepat di posisi yang sama (sesudah
+   `id={ids.confirm}`, sebelum `value={confirmText}`).
 
 Aturan:
 
-1. Jangan menambah `aria-labelledby`/`aria-invalid`/`aria-errormessage`/
-   `role`/`aria-live`/state/handler/`useId`/entri `ids`/id lain; jangan
-   memberi `id` pada paragraf galat `role="alert"` (~97) — asosiasi galat
-   adalah tugas terpisah; jangan menyentuh kontrak Michi
-   `src/components/michi/`.
-2. Jangan mengubah label, tombol (**Delete my account…**, **Delete my
-   account and all data**, **Keep my account**), `disabled={busy}`/
-   `aria-busy={busy}`, `aria-labelledby={ids.heading}`,
-   `data-testid="delete-account"`, guard `LOCAL_OWNER_ID`, handler
-   `submit`, struktur form/cabang `open`, atau copy.
+1. Jangan menambah `aria-invalid`/`aria-errormessage`/`aria-labelledby`/
+   `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
+   mengubah paragraf penjelas `id={ids.hint}` (PR #394); jangan menyentuh
+   kontrak Michi `src/components/michi/`.
+2. Jangan mengubah label, `autoComplete`, `value`/`onChange`, kelas input,
+   tombol (**Delete my account…**, **Delete my account and all data**,
+   **Keep my account**), `disabled={busy}`/`aria-busy={busy}`,
+   `aria-labelledby={ids.heading}`, `data-testid="delete-account"`, guard
+   `LOCAL_OWNER_ID`, handler `submit`, struktur form/cabang `open`, status
+   `role="status"` `sr-only`, atau copy.
 
-Setelah: `aria-describedby` 2, `ids.hint` 4 (1 deklarasi + 3 pemakaian),
-`id={ids.` 4, ` id=` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2,
-`<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy` 1,
-`aria-live` 1, `disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/
-dependensi baru.
+Setelah: `aria-describedby` 2 (dua ekspresi kondisional), `delete-account-error`
+3 (1 id + 2 rujukan), `ids.hint` 3, ` id="` 1, ` id=` 5, `id={ids.` 4,
+`useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3, `type="submit"` 1,
+`type="button"` 2, `aria-busy` 1, `aria-live` 1, `disabled=` 2, `aria-pressed`
+0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf penjelas dan kedua input di
+1. Ubah paragraf galat dan ekspresi `aria-describedby` kedua input di
    `src/components/DeleteAccount.tsx`.
-2. **Test** — buat `tests/delete-account-hint-description.test.ts`
-   (penjaga statis: paragraf memuat `id={ids.hint}` sebagai atribut
-   pertama dan sekali, kedua input memuat `aria-describedby={ids.hint}`
-   di posisi yang ditentukan, teks paragraf + tautan `/privacy` + kelas,
-   label/`autoComplete`/`value`/`onChange`/kelas input utuh, tombol/
-   paragraf galat `role="alert"`/`aria-busy`/`disabled`/`data-testid`
-   utuh, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). Test lama
-   `tests/privacy-explainer-link-focus.test.ts` menyinggung paragraf
-   intro per-panel — hanya menyesuaikan literal paragraf `DeleteAccount`
-   bila penjaganya mengunci tag polos, tanpa melonggarkan penjaga lain;
-   `tests/delete-account-pending-status.test.ts` dan
-   `tests/delete-account-keep-focus.test.ts` tidak mengunci
-   `aria-describedby`/`ids.hint` dan tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak memeriksa atribut ini);
-   penjaga baris smoke 2758 tetap.
+2. **Test** — buat `tests/delete-account-error-description.test.ts`
+   (penjaga statis: paragraf galat memuat `id="delete-account-error"` sebagai
+   atribut pertama dan sekali, kedua input memuat ekspresi kondisional persis
+   yang menyertakan `delete-account-error` sesudah `ids.hint` dan tanpa
+   `undefined`, posisi atribut tetap, teks paragraf hint + tautan `/privacy`
+   dari PR #394 utuh, label/`autoComplete`/`value`/`onChange`/kelas input,
+   tombol/busy/status/`data-testid`/section utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
+   `tests/delete-account-hint-description.test.ts` mengunci tag input persis
+   dengan `aria-describedby={ids.hint}` dan **wajib** menyesuaikan literal
+   keduanya ke ekspresi baru plus hitungan `ids.hint`/`delete-account-error`,
+   tanpa melonggarkan penjaga lain;
+   `tests/privacy-explainer-link-focus.test.ts`,
+   `tests/delete-account-pending-status.test.ts`, dan
+   `tests/delete-account-keep-focus.test.ts` tidak mengunci ekspresi ini dan
+   tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat form hapus akun
+   dan tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`;
    tidak menandai milestone.
 
@@ -416,6 +412,38 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-12: PR #394 — **Paragraf penjelas panel "Your account"
+  `DeleteAccount.tsx` dikaitkan ke kedua input form konfirmasinya lewat
+  `aria-describedby`** — paragraf "Deleting your account removes your
+  sign-in and everything in this workspace: learners, concepts, progress,
+  quiz results, lessons and the activity log. This cannot be undone." kini
+  ber-`id={ids.hint}` sebagai atribut pertama sebelum `className`, dan
+  input **Your password** serta **Type DELETE to confirm** memasang
+  `aria-describedby={ids.hint}` tepat sesudah `id={ids.password}`/
+  `id={ids.confirm}` dan sebelum `type="password"`/`value={confirmText}`;
+  `ids.hint` yang sudah dideklarasikan dipakai tanpa `useId`/entri `ids`
+  baru. Teks/kelas paragraf, tautan **How your data is handled**, label
+  `htmlFor`, `autoComplete`, `value`/`onChange`, kelas kedua input, tombol
+  **Delete my account…**/**Delete my account and all data**/**Keep my
+  account**, `disabled={busy}`/`aria-busy={busy}`,
+  `aria-labelledby={ids.heading}`, `data-testid="delete-account"`, guard
+  `LOCAL_OWNER_ID`, handler `submit`, paragraf galat `role="alert"` (tanpa
+  id/asosiasi galat baru), status `sr-only`, dan kontrak Michi tetap.
+  Hitungan berkas: `aria-describedby` 2, `ids.hint` 3 + satu deklarasi
+  `hint: useId()`, `id={ids.` 4, ` id=` 4, `useId` 5, `<form` 1, `<input`
+  2, `<label` 2, `<button` 3, `type="submit"` 1, `type="button"` 2,
+  `aria-busy` 1, `aria-live` 1, `disabled=` 2, `aria-pressed` 0. Test baru
+  `tests/delete-account-hint-description.test.ts` (penjaga statis kelas/
+  atribut/urutan/hitungan, tanpa jalur data baru);
+  `tests/privacy-explainer-link-focus.test.ts` hanya menyesuaikan literal
+  paragraf intro `DeleteAccount`; `tests/delete-account-pending-status.test.ts`
+  dan `tests/delete-account-keep-focus.test.ts` tidak diubah. Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (TMPDIR
+  `$HOME/.cache/learngraph-ci-tmp-cfe24f`; install 149,7 dtk, typecheck
+  58,0 dtk, lint 0 warning, 380,4 dtk tests, build, bundle budget, CSP,
+  smoke Playwright + PGlite 720,4 dtk).
 
 - 2026-12-12: PR #393 — **Petunjuk "We will email you a link…" form
   `/forgot-password` dikaitkan ke input email lewat `aria-describedby`** —
