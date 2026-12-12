@@ -179,9 +179,9 @@ describe('onboarding: one dedicated status line speaks while submitting', () => 
     assert.ok(page.includes('Loading subjects…'), 'the loading copy stays');
     assert.ok(
       page.includes(
-        '<p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">',
+        '<p id="onboarding-error" role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">',
       ),
-      'the error alert stays',
+      'the error alert stays, now with an id',
     );
     assert.equal(count(page, /role="status"/g), 2, 'loading line and the new pending status');
     assert.equal(count(page, /role="alert"/g), 1, 'the single error alert stays');
@@ -218,7 +218,12 @@ describe('onboarding: the secondary actions stay independent', () => {
 
   it('keeps the name field, subjects and radio choices intact', () => {
     assert.ok(page.includes('maxLength={200}'), 'the name length stays');
-    assert.ok(page.includes('aria-describedby={ids.nameHint}'), 'the name hint stays');
+    assert.ok(
+      page.includes(
+        "aria-describedby={error === 'Please enter your name.' ? `${ids.nameHint} onboarding-error` : ids.nameHint}",
+      ),
+      'the name hint stays, with the error appended when the name is missing',
+    );
     assert.ok(page.includes('aria-invalid={error === \'Please enter your name.\' || undefined}'), 'the invalid marker stays');
     assert.ok(page.includes('<SubjectChoices domains={domains} chosen={chosen} onToggle={toggle} />'), 'the subject choices stay');
     assert.ok(page.includes('name="start"'), 'the radio group stays');
