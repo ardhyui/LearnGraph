@@ -218,7 +218,12 @@ describe('onboarding: the secondary actions stay independent', () => {
 
   it('keeps the name field, subjects and radio choices intact', () => {
     assert.ok(page.includes('maxLength={200}'), 'the name length stays');
-    assert.ok(page.includes('aria-describedby={ids.nameHint}'), 'the name hint stays');
+    assert.ok(
+      page.includes(
+        "aria-describedby={error === 'Please enter your name.' ? `${ids.nameHint} onboarding-error` : ids.nameHint}",
+      ),
+      'the name hint stays and the name error joins while present',
+    );
     assert.ok(page.includes('aria-invalid={error === \'Please enter your name.\' || undefined}'), 'the invalid marker stays');
     assert.ok(page.includes('<SubjectChoices domains={domains} chosen={chosen} onToggle={toggle} />'), 'the subject choices stay');
     assert.ok(page.includes('name="start"'), 'the radio group stays');
