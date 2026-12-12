@@ -159,7 +159,7 @@ export function Onboarding({ existingIds, onCreated, onSkip, onExamplesRemoved }
             maxLength={200}
             required
             aria-invalid={error === 'Please enter your name.' || undefined}
-            aria-describedby={ids.nameHint}
+            aria-describedby={error === 'Please enter your name.' ? `${ids.nameHint} onboarding-error` : ids.nameHint}
             className="mt-2 w-full max-w-sm rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           <p id={ids.nameHint} className="mt-1 text-xs text-muted-foreground">
@@ -219,7 +219,7 @@ export function Onboarding({ existingIds, onCreated, onSkip, onExamplesRemoved }
         </fieldset>
 
         {error && (
-          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">
+          <p id="onboarding-error" role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">
             {error}
           </p>
         )}
