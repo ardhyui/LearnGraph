@@ -31,7 +31,8 @@ const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).len
 
 const HINT_ID = 'concept-quiz-hint';
 const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="text-xs text-muted-foreground">`;
-const FORM_OPEN = `<form onSubmit={submit} noValidate aria-describedby="${HINT_ID}">`;
+const FORM_OPEN =
+  "<form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}>";
 
 /** The whole answer form, from `<form>` to its closing `</form>`. */
 const formStart = quiz.indexOf('<form');
@@ -44,7 +45,7 @@ const formTag = quiz.slice(formStart, formTagEnd);
 describe('ConceptQuiz: the pass-threshold hint carries a static id', () => {
   it('puts the id first on its paragraph, exactly once', () => {
     assert.equal(quiz.split(HINT_PARAGRAPH).length - 1, 1, 'the hint paragraph matches exactly once');
-    assert.equal(count(quiz, new RegExp(HINT_ID, 'g')), 2, 'the id appears on the paragraph and the form');
+    assert.equal(count(quiz, new RegExp(HINT_ID, 'g')), 3, 'the id appears on the paragraph and both branches of the form reference');
     assert.equal(quiz.indexOf(` id="${HINT_ID}"`), quiz.indexOf(HINT_PARAGRAPH) + '<p'.length, 'the id is the first attribute');
   });
 
@@ -106,7 +107,10 @@ describe('ConceptQuiz: questions, buttons and flows stay locked', () => {
       'the preparing status stays',
     );
     assert.ok(form.includes('Preparing questions…'), 'the preparing copy stays');
-    assert.ok(form.includes('<p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">'), 'the error line stays');
+    assert.ok(
+      form.includes('<p id="concept-quiz-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">'),
+      'the error line stays',
+    );
     assert.ok(quiz.includes('{result ? ('), 'the result branch stays');
     assert.ok(quiz.includes('data-testid="quiz-result"'), 'the result container stays');
     assert.ok(quiz.includes('ref={resultRef}'), 'the result heading focus target stays');
@@ -127,7 +131,7 @@ describe('ConceptQuiz: questions, buttons and flows stay locked', () => {
 describe('ConceptQuiz: file-wide counts and no new data path', () => {
   it('keeps the expected attribute counts', () => {
     assert.equal(count(quiz, /aria-describedby/g), 1, 'only the new form reference');
-    assert.equal(count(quiz, / id="/g), 1, 'only the new static hint id');
+    assert.equal(count(quiz, / id="/g), 2, 'the hint and error ids');
     assert.equal(count(quiz, /<form/g), 1, 'one form');
     assert.equal(count(quiz, /id={ids\./g), 2, 'the heading and result ids stay');
     assert.equal(count(quiz, /<button/g), 3, 'the three buttons stay');
