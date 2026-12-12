@@ -1,71 +1,69 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat form
-konfirmasi hapus akun `DeleteAccount.tsx` ke kedua input selesai lewat PR #395;
-berikutnya: `aria-describedby` pesan galat nama form onboarding ke input nama,
-sebagai lanjutan asosiasi galat)
+Terakhir diperbarui: 2026-12-12 (`aria-describedby` pesan galat nama form
+onboarding `Onboarding.tsx` ke input nama selesai lewat PR #396; berikutnya:
+`aria-describedby` pesan galat kuis konsep `ConceptQuiz.tsx` ke form
+jawabannya, sebagai lanjutan asosiasi galat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat nama form onboarding
-`src/components/Onboarding.tsx` belum dikaitkan ke input nama**. Audit
-2026-12-12 (setelah PR #395): paragraf galat `role="alert"` (~221) hanya
-diumumkan saat muncul, sementara input **1. What should we call you?** (~153)
-merujuk hanya `aria-describedby={ids.nameHint}`; ketika `submit` menolak dengan
-`Please enter your name.`, pembaca layar yang kembali ke field tidak mendengar
-pesan galat yang terlihat di bawah form (WCAG 3.3.1/3.3.3). Input itu sudah
-membawa `aria-invalid={error === 'Please enter your name.' || undefined}`.
+Poles aksesibilitas terlihat pelajar: **pesan galat kuis konsep
+`src/components/ConceptQuiz.tsx` belum dikaitkan ke form jawabannya**. Audit
+2026-12-12 (setelah PR #396): paragraf galat `role="alert"` (~152) hanya
+diumumkan saat muncul, sementara `<form onSubmit={submit} noValidate
+aria-describedby="concept-quiz-hint">` (~111) merujuk hanya petunjuk ambang
+lulus; ketika `submit` menolak dengan `Answer every question first.` atau
+pemeriksaan server gagal, pembaca layar yang kembali ke form tidak mendengar
+pesan galat yang terlihat di bawah pertanyaan (WCAG 3.3.1/3.3.3).
 
-1. Paragraf galat (~221) — beri `id="onboarding-error"` sebagai atribut
-   **pertama**: `<p id="onboarding-error" role="alert"
-   className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm
-   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
-   berubah.
-2. Input nama (~153) — ubah `aria-describedby={ids.nameHint}` menjadi
-   `aria-describedby={error === 'Please enter your name.' ? \`${ids.nameHint}
-   onboarding-error\` : ids.nameHint}` tepat di posisi yang sama (sesudah
-   `aria-invalid={error === 'Please enter your name.' || undefined}`, sebelum
-   `className`). Galat server/**Start with an empty workspace** sengaja tidak
-   dikaitkan ke input nama.
+1. Paragraf galat (~152) — beri `id="concept-quiz-error"` sebagai atribut
+   **pertama**: `<p id="concept-quiz-error" role="alert"
+   className="mt-3 text-sm text-red-600 dark:text-red-400">`; `role`, kelas,
+   dan isi `{error}` tidak berubah.
+2. Form (~111) — ubah `aria-describedby="concept-quiz-hint"` menjadi
+   `aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}`
+   tepat di posisi yang sama (sesudah `noValidate`, sebelum `>`). Petunjuk
+   selalu diumumkan; galat menyusul saat ada.
 
 Aturan:
 
-1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-live`/`role`/
-   state/handler/`useId`/entri `ids`/id lain; jangan mengubah `ids.nameHint`
-   (paragraf petunjuk ~165) maupun guard `aria-invalid`; jangan menyentuh
-   kontrak Michi `src/components/michi/`.
-2. Jangan mengubah label, `type`, `value`/`onChange`, `autoComplete`, `required`,
-   `maxLength`, kelas input, kedua fieldset/legend (**2. What do you want to
-   learn?** dan **3. Where are you starting?**), `SubjectChoices`, ketiga tombol
-   (**Start learning**/**Start with an empty workspace**/**Skip for now**),
-   `disabled={saving || !isReady}`/`aria-busy={submitting}`, `startEmpty`,
-   `submit`, atau copy.
+1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
+   `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
+   mengubah `id="concept-quiz-hint"` (paragraf petunjuk ~115) maupun
+   `aria-describedby` pada elemen lain; jangan menyentuh kontrak Michi
+   `src/components/michi/`.
+2. Jangan mengubah heading (`id={ids.heading}`, `ref`, `tabIndex`), paragraf
+   petunjuk, loop pertanyaan/opsi/`fieldset`/`legend`, ketiga tombol
+   (**Check my answers**/**Not now**/**Done**), `disabled={busy}`/
+   `aria-busy={busy}`, status **Preparing questions…**/**Checking your
+   answers…**, cabang hasil (`data-testid="quiz-result"`, `ref={resultRef}`),
+   handler `submit`/`onCancel`/`onFinished`, atau copy.
 
-Setelah: `aria-describedby` 2 (input nama kondisional + fieldset
-`ids.subjectsHint` yang sudah ada), `onboarding-error` 2 (1 id + 1 rujukan),
-`ids.nameHint` 3 (1 id paragraf + 2 cabang ekspresi), ` id="` 1, ` id=` 5,
-`id={ids.` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3,
-`type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
-`disabled=` 2, `aria-pressed` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (form, kini kondisional), `concept-quiz-hint`
+3 (1 id paragraf + 2 cabang ekspresi), `concept-quiz-error` 2 (1 id + 1
+rujukan), ` id="` 2, ` id=` 4, `id={ids.` 2, `useId` 3, `<form` 1, `<input` 1,
+`<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy` 1,
+`aria-live` 1, `disabled=` 2, `aria-pressed` 0, `role="alert"` 1,
+`role="status"` 2. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan ekspresi `aria-describedby` input nama di
-   `src/components/Onboarding.tsx`.
-2. **Test** — buat `tests/onboarding-error-description.test.ts` (penjaga
-   statis: paragraf galat memuat `id="onboarding-error"` sebagai atribut
-   pertama dan sekali, input nama memuat ekspresi kondisional persis yang
-   menyertakan `onboarding-error` sesudah `ids.nameHint` dan tanpa
-   `undefined`, posisi atribut tetap, paragraf petunjuk `id={ids.nameHint}`
-   dan `aria-invalid` utuh, label/`type`/`value`/`onChange`/`autoComplete`/
-   `required`/`maxLength`/kelas input, kedua fieldset/legend, `SubjectChoices`,
-   ketiga tombol/busy/status, `startEmpty`/`submit`, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test
-   `tests/onboarding-start-status.test.ts` mengunci paragraf galat dan
-   `aria-describedby={ids.nameHint}` dan **wajib** menyesuaikan literal
-   keduanya ke id/ekspresi baru plus hitungan terkait, tanpa melonggarkan
-   penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat onboarding dan
+1. Ubah paragraf galat dan `aria-describedby` form di
+   `src/components/ConceptQuiz.tsx`.
+2. **Test** — buat `tests/concept-quiz-error-description.test.ts` (penjaga
+   statis: paragraf galat memuat `id="concept-quiz-error"` sebagai atribut
+   pertama dan sekali, form memuat ekspresi kondisional persis yang
+   menyertakan `concept-quiz-error` sesudah `concept-quiz-hint` dan tanpa
+   `undefined`, posisi atribut tetap, paragraf petunjuk `id`/teks utuh,
+   heading/loop pertanyaan/opsi/tiga tombol/busy/status/cabang hasil/handler
+   utuh, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi). Dua test mengunci literal lama dan **wajib**
+   menyesuaikan tanpa melonggarkan penjaga lain:
+   `tests/concept-quiz-hint-description.test.ts` (tag form + hitungan
+   `concept-quiz-hint` 2→3/` id="` 1→2 + literal paragraf galat) dan
+   `tests/concept-quiz-pending-status.test.ts` (tag form + literal paragraf
+   galat).
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat kuis konsep dan
    tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -401,13 +399,36 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `admin/content.tsx` ke form itemnya selesai lewat PR #391, serta
    `aria-describedby` paragraf instruksi halaman **Quiz Questions**
    `admin/questions.tsx` ke form pertanyaannya selesai lewat PR #392;
-   kandidat berikutnya (`aria-describedby` petunjuk "We will email you a
-   link…" form `/forgot-password` ke input email) ada di Tugas berikutnya.
+   kandidat berikutnya (`aria-describedby` pesan galat kuis konsep
+   `src/components/ConceptQuiz.tsx` ke form jawabannya) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-12: PR #396 — **Pesan galat nama form onboarding `Onboarding.tsx`
+  dikaitkan ke input nama lewat `aria-describedby`** — paragraf galat
+  `role="alert"` kini ber-`id="onboarding-error"` sebagai atribut pertama
+  sebelum `role`/`className`, dan input **1. What should we call you?**
+  memasang ekspresi kondisional `aria-describedby` yang menyertakan
+  `onboarding-error` sesudah `ids.nameHint` tepat sesudah `aria-invalid`;
+  petunjuk selalu diumumkan, galat nama menyusul saat ada, sedangkan galat
+  server dan empty-workspace sengaja tidak dikaitkan. Teks/kelas paragraf,
+  paragraf petunjuk, label, `type`/`value`/`onChange`/`autoComplete`/
+  `required`/`maxLength`/kelas input, `aria-invalid`, kedua fieldset/legend,
+  `SubjectChoices`, ketiga tombol, `disabled`/`aria-busy`, status `sr-only`,
+  `startEmpty`/`submit`, dan kontrak Michi tetap. Hitungan: `aria-describedby`
+  2, `onboarding-error` 2, `ids.nameHint` 3, ` id="` 1, ` id=` 5,
+  `id={ids.` 4, `useId` 5, `<form` 1, `<input` 2, `<label` 2, `<button` 3,
+  `type="submit"` 1, `type="button"` 2, `aria-busy` 1, `aria-live` 1,
+  `disabled=` 3, `aria-pressed` 0. Test baru
+  `tests/onboarding-error-description.test.ts`;
+  `tests/onboarding-start-status.test.ts` hanya menyesuaikan literal paragraf
+  galat dan `aria-describedby` input nama. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-12: PR #395 — **Pesan galat form konfirmasi hapus akun
   `DeleteAccount.tsx` dikaitkan ke kedua input lewat `aria-describedby`** —
