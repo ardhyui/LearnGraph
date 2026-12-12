@@ -142,7 +142,7 @@ describe('FocusEditor: the other button and the existing status lines stay', () 
   it('keeps the single role="alert" error line', () => {
     assert.equal(count(editor, /role="alert"/g), 1, 'one alert line for errors');
     assert.ok(
-      editor.includes('<p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">'),
+      editor.includes('<p id="focus-editor-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">'),
       'the error line keeps its role and classes',
     );
   });
