@@ -15,7 +15,7 @@
  * !isReady}`, the untouched classes/label/icons, the separate state and the
  * `setSubmitting` calls in `submit`, one new `role="status"` +
  * `aria-live="polite"` + `sr-only` line as the last child of the form, the
- * untouched "Loading subjects…"/error lines, the secondary buttons without
+ * untouched "Loading subjects…" line and the error alert's id, the secondary buttons without
  * `aria-busy`, the `submit`/`startEmpty` flows, and that no server function,
  * RPC schema or migration was added.
  */
@@ -179,7 +179,7 @@ describe('onboarding: one dedicated status line speaks while submitting', () => 
     assert.ok(page.includes('Loading subjects…'), 'the loading copy stays');
     assert.ok(
       page.includes(
-        '<p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">',
+        '<p id="onboarding-error" role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">',
       ),
       'the error alert stays',
     );
@@ -218,7 +218,12 @@ describe('onboarding: the secondary actions stay independent', () => {
 
   it('keeps the name field, subjects and radio choices intact', () => {
     assert.ok(page.includes('maxLength={200}'), 'the name length stays');
-    assert.ok(page.includes('aria-describedby={ids.nameHint}'), 'the name hint stays');
+    assert.ok(
+      page.includes(
+        "aria-describedby={error === 'Please enter your name.' ? `${ids.nameHint} onboarding-error` : ids.nameHint}",
+      ),
+      'the name hint stays and the name error joins while present',
+    );
     assert.ok(page.includes('aria-invalid={error === \'Please enter your name.\' || undefined}'), 'the invalid marker stays');
     assert.ok(page.includes('<SubjectChoices domains={domains} chosen={chosen} onToggle={toggle} />'), 'the subject choices stay');
     assert.ok(page.includes('name="start"'), 'the radio group stays');
