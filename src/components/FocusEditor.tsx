@@ -106,7 +106,7 @@ export function FocusEditor({ learnerId, learnerName, focus, onSaved, onCancel, 
       <h3 ref={headingRef} id={ids.heading} tabIndex={-1} className="text-sm font-semibold text-foreground focus:outline-none">
         What should {learnerName}’s plan focus on?
       </h3>
-      <fieldset aria-describedby={ids.hint} className="mt-1">
+      <fieldset aria-describedby={error ? `${ids.hint} focus-editor-error` : ids.hint} className="mt-1">
         <legend className="sr-only">Subjects</legend>
         <p id={ids.hint} className="text-xs text-muted-foreground">
           Progress and “Learn next” follow these subjects. Reviews always include everything you have learned. Leave all
@@ -123,7 +123,7 @@ export function FocusEditor({ learnerId, learnerName, focus, onSaved, onCancel, 
         )}
       </fieldset>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
+        <p id="focus-editor-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
