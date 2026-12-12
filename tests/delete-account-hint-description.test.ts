@@ -41,10 +41,11 @@ const hint = account.slice(hintStart, hintEnd);
 
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const DESCRIBED_BY = 'aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}';
 const PASSWORD_TAG =
-  `<input\n              id={ids.password}\n              aria-describedby={ids.hint}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.password}\n              ${DESCRIBED_BY}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
 const CONFIRM_TAG =
-  `<input\n              id={ids.confirm}\n              aria-describedby={ids.hint}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
 
 /** The opening `<section>` tag of the panel. */
 const sectionTag = (() => {
@@ -56,7 +57,7 @@ const sectionTag = (() => {
 describe('DeleteAccount: the explainer paragraph describes both confirmation inputs', () => {
   it('gives the explainer paragraph the existing ids.hint id as its first attribute', () => {
     assert.ok(account.includes(HINT_OPEN), 'the paragraph starts with id={ids.hint} and keeps its classes');
-    assert.equal(count(account, /ids\.hint/g), 3, 'the paragraph id plus two aria-describedby references');
+    assert.equal(count(account, /ids\.hint/g), 5, 'the paragraph id plus two references with both branches');
     assert.equal(count(account, /hint: useId\(\)/g), 1, 'the existing ids.hint declaration stays');
     assert.match(hint, /^<p id=\{ids\.hint\} className="[^"]*">/, 'the id is the first attribute after <p');
     assert.equal(count(hint, / id=/g), 1, 'the paragraph has exactly one id');
@@ -88,9 +89,10 @@ describe('DeleteAccount: the explainer paragraph describes both confirmation inp
       ['password', PASSWORD_TAG],
       ['confirm', CONFIRM_TAG],
     ]) {
-      assert.equal(count(tag, /aria-describedby=\{ids\.hint\}/g), 1, `the ${name} input points at the hint once`);
+      assert.equal(count(tag, /aria-describedby=\{error \?/g), 1, `the ${name} input points at the hint once`);
+      assert.ok(tag.includes(DESCRIBED_BY), `the ${name} input keeps the conditional hint expression`);
       assert.ok(
-        tag.indexOf('id={ids.') < tag.indexOf('aria-describedby={ids.hint}'),
+        tag.indexOf('id={ids.') < tag.indexOf('aria-describedby='),
         `the ${name} input puts aria-describedby after its id`,
       );
     }
@@ -121,10 +123,10 @@ describe('DeleteAccount: buttons, error and status wiring stay locked', () => {
     assert.ok(account.includes('Delete my account…'), 'the closed-state trigger stays');
   });
 
-  it('keeps the error line and busy status untouched and unassociated', () => {
+  it('keeps the error line and busy status', () => {
     assert.ok(
-      account.includes('<p role="alert" className="text-sm text-red-600 dark:text-red-400">'),
-      'the error line keeps its role and classes',
+      account.includes('<p id="delete-account-error" role="alert" className="text-sm text-red-600 dark:text-red-400">'),
+      'the error line keeps its role and classes and now wears the association id',
     );
     assert.ok(
       account.includes('<p role="status" aria-live="polite" className="sr-only">'),
@@ -132,18 +134,18 @@ describe('DeleteAccount: buttons, error and status wiring stay locked', () => {
     );
     assert.equal(count(account, /aria-live=/g), 1, 'the busy line stays the only live region');
     assert.equal(count(account, /role="alert"/g), 1, 'one alert line stays');
-    // The alert is a separate task: it gains no id or error association.
-    assert.equal(count(account, /aria-errormessage|aria-invalid/g), 0, 'the error keeps no new association');
+    // The alert is referenced from the inputs by id; no ARIA error API is added.
+    assert.equal(count(account, /aria-errormessage|aria-invalid/g), 0, 'the error keeps no aria-invalid or aria-errormessage');
   });
 
-  it('keeps the section shell and the unused-id fix free of new ids or hooks', () => {
+  it('keeps the section shell and the unused-id fix free of new hooks', () => {
     assert.ok(
       sectionTag.includes('aria-labelledby={ids.heading}'),
       'the section keeps its own labelledby',
     );
     assert.equal(count(account, /useId/g), 5, 'the import plus the four existing ids stay');
     assert.equal(count(account, /id=\{ids\./g), 4, 'heading, hint and both inputs');
-    assert.equal(count(account, / id=/g), 4, 'exactly four ids in the file');
+    assert.equal(count(account, / id=/g), 5, 'four ids plus the static error id');
     assert.equal(count(account, /<form /g), 1, 'the single confirm form stays');
     assert.equal(count(account, /<input/g), 2, 'the two text fields stay');
     assert.equal(count(account, /aria-pressed/g), 0, 'no pressed toggle is introduced');

@@ -122,7 +122,7 @@ describe('DeleteAccount: the status, alert and shell stay locked', () => {
     );
     assert.ok(account.includes("{busy ? 'Deleting your account…' : ''}"), 'the busy copy stays');
     assert.ok(
-      account.includes('<p role="alert" className="text-sm text-red-600 dark:text-red-400">'),
+      account.includes('<p id="delete-account-error" role="alert" className="text-sm text-red-600 dark:text-red-400">'),
       'the error line keeps its role and classes',
     );
   });
