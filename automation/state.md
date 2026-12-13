@@ -1,73 +1,70 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-13 (`aria-describedby` pesan galat panel
-**Connect an AI assistant** `ApiAccess.tsx` ke input **Key name** selesai lewat
-PR #406; berikutnya: `aria-describedby` pesan galat panel **Draft questions
-with Claude** `AiQuestionDrafts.tsx` ke input **Anthropic API key**)
+**Draft questions with Claude** `AiQuestionDrafts.tsx` ke input **Anthropic API
+key** selesai lewat PR #408; berikutnya: `aria-describedby` pesan galat
+**Download workspace (JSON)** `DownloadWorkspace.tsx` ke tombolnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar/admin: **pesan galat panel Draft questions
-with Claude `src/components/AiQuestionDrafts.tsx` belum dikaitkan ke input API
-key-nya**. Audit 2026-12-13 (setelah PR #406): paragraf galat `role="alert"`
-(~137, `{error}`) hanya diumumkan saat muncul, tidak ber-`id`, dan input
-**Anthropic API key** (~97) hanya merujuk paragraf petunjuk
-`ai-drafts-key-hint`; ketika **Draft 4 questions** gagal (mis. kunci kosong/
-tidak valid atau galat server), pembaca layar yang kembali ke input tidak
-mendengar pesan galat yang terlihat di bawahnya (WCAG 3.3.1/3.3.3).
+Poles aksesibilitas terlihat admin: **pesan galat komponen Download workspace
+(JSON) `src/components/DownloadWorkspace.tsx` belum dikaitkan ke tombol
+pemicunya**. Audit 2026-12-13 (setelah PR #408): paragraf galat `role="alert"`
+(~87, `{error}`) hanya diumumkan saat muncul, tidak ber-`id`, dan tombol
+**Download workspace (JSON)** (~68) tidak punya `aria-describedby` sama sekali;
+ketika unduhan gagal (`Could not prepare your download. Please try again.`),
+pembaca layar yang kembali ke tombol tidak mendengar pesan galat yang terlihat
+di bawahnya (WCAG 3.3.1/3.3.3). Komponen ini dirender di halaman admin
+**Learners** (Roadmap P0 #6).
 
-1. Paragraf galat (~137) — beri `id="ai-drafts-error"` sebagai atribut
-   **pertama**: `<p id="ai-drafts-error" role="alert" className="mt-2 text-sm
-   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
-   berubah.
-2. Input **Anthropic API key** (~97) — ubah
-   `aria-describedby="ai-drafts-key-hint"` menjadi `aria-describedby={error ?
-   'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}` tepat di
-   posisi yang sama (sesudah `id={ids.key}`, sebelum `type="password"`).
-   Petunjuk selalu diumumkan; galat menyusul saat ada.
+1. Paragraf galat (~87) — beri `id="download-workspace-error"` sebagai atribut
+   **pertama**: `<p id="download-workspace-error" role="alert"
+   className="w-full mt-2 text-sm text-red-600 dark:text-red-400">`; `role`,
+   `className`, dan isi `{error}` tidak berubah.
+2. Tombol **Download workspace (JSON)** (~68) — tambahkan
+   `aria-describedby={error ? 'download-workspace-error' : undefined}` tepat
+   sesudah `aria-busy={busy}` dan sebelum `data-testid="download-workspace"`.
+   Tanpa galat tidak ada rujukan menggantung (`undefined`); saat galat ada,
+   tombol menunjuk paragraf galat.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
-   `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
-   mengubah `id="ai-drafts-key-hint"` (paragraf petunjuk ~89); jangan
-   menyentuh kontrak Michi `src/components/michi/`.
-2. Jangan mengubah heading **Draft questions with Claude**, label **Anthropic
-   API key** dan **Kind**, `<select>` kind, tombol **Draft 4 questions**
-   beserta `disabled`/`aria-busy`/ikon, ketiga tombol keputusan per-draf
-   (**Approve**/**Edit first**/**Discard**) beserta `disabled`/`aria-busy`/
-   ikon, daftar `aria-live="polite"`, kedua `role="status"`, handler
-   (`draft`/`edit`/`decide`), `data-testid="ai-question-drafts"`, atau copy.
+   `aria-live`/`role`/state/handler/id lain; jangan menyentuh kontrak Michi
+   `src/components/michi/`.
+2. Jangan mengubah `type="button"`, `onClick={() => void download()}`,
+   `disabled={!isReady || busy}`, `aria-busy={busy}`,
+   `data-testid="download-workspace"`, kelas persis tombol beserta pasangan
+   `focus-visible`, ikon `Loader2`/`Download` `aria-hidden`, label kondisional
+   `{busy ? 'Preparing workspace…' : 'Download workspace (JSON)'}`, baris
+   status `aria-live="polite" role="status"` + notice, alur `download`
+   (`db.listLearnerProfiles`/`listConcepts`/`listEdges`/
+   `getLearnerKnowledgeStates`, `buildWorkspaceExport`,
+   `workspaceExportFileName`, `saveFile`), atau copy.
 
-Setelah: `aria-describedby` 1 (kondisional), `ai-drafts-key-hint` 3 (1 id
-paragraf + 2 cabang), `ai-drafts-error` 2 (1 id + 1 rujukan), ` id="` 2,
-` id=` 4, `id={ids.` 2, `useId` 3, `<input` 1, `<select` 1, `<button` 4,
-`type="button"` 4, `aria-busy` 3, `aria-live` 3, `disabled=` 3,
-`aria-pressed` 0, `role="alert"` 1, `role="status"` 2. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (kondisional), `download-workspace-error` 2
+(1 id + 1 rujukan), ` id="` 1, ` id=` 1, `<button` 1, `type="button"` 1,
+`aria-busy` 1, `aria-live` 1, `disabled=` 1, `aria-pressed` 0,
+`role="alert"` 1, `role="status"` 1, `data-testid` 1, `<input` 0,
+`useId` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan input **Anthropic API key** di
-   `src/components/AiQuestionDrafts.tsx`.
-2. **Test** — buat `tests/ai-question-drafts-error-description.test.ts`
+1. Ubah paragraf galat dan tombol Download di
+   `src/components/DownloadWorkspace.tsx`.
+2. **Test** — buat `tests/workspace-download-error-description.test.ts`
    (penjaga statis: paragraf galat memuat id persis sebagai atribut pertama dan
-   sekali, input memuat ekspresi kondisional persis yang menyertakan
-   `ai-drafts-error` sesudah `ai-drafts-key-hint` dan tanpa `undefined`, posisi
-   atribut tetap, paragraf petunjuk utuh, heading/label input dan
-   kind/`<select>`/tombol Draft/ketiga tombol keputusan/daftar draf/dua
-   status/handler/`data-testid` utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama yang
-   mengunci literal dan **wajib** menyesuaikan tanpa melonggarkan penjaga
-   lain: `tests/ai-question-drafts-key-hint-description.test.ts` (input +
-   hitungan `ai-drafts-key-hint`/`aria-describedby`/` id="`),
-   `tests/ai-question-drafts-status.test.ts`,
-   `tests/ai-question-drafts-decide-status.test.ts`, dan
-   `tests/ai-question-drafts-decide-focus.test.ts` (literal paragraf galat).
-   `tests/ai-drafts.test.ts` tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel draf, tidak
-   memicu galat, dan tidak memeriksa atribut ini); penjaga baris smoke 2758
-   tetap.
+   sekali, tombol memuat ekspresi kondisional persis dengan cabang
+   `undefined`, posisi sesudah `aria-busy` dan sebelum `data-testid`, urutan
+   `type` → `onClick` → `disabled` → `aria-busy` → `aria-describedby` →
+   `data-testid` → `className` tetap, kelas/ikon/label kondisional/status/
+   notice/alur `download` utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/workspace-download-focus.test.ts` dan `tests/workspace-export.test.ts`
+   tidak diubah (penjaganya tetap hijau); sesuaikan hanya bila ada literal yang
+   memang bergeser, tanpa melonggarkan penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat unduhan workspace
+   dan tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -414,6 +411,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-13: PR #408 — **Pesan galat panel "Draft questions with Claude"
+  dikaitkan ke input Anthropic API key lewat `aria-describedby`** — paragraf
+  galat `role="alert"` `src/components/AiQuestionDrafts.tsx` kini diawali
+  `id="ai-drafts-error"` sebagai atribut pertama, dan input **Anthropic API
+  key** memakai `aria-describedby={error ? 'ai-drafts-key-hint
+  ai-drafts-error' : 'ai-drafts-key-hint'}` tepat sesudah `id={ids.key}` dan
+  sebelum `type="password"`, jadi petunjuk panel selalu diumumkan dan galat
+  menyusul saat ada. Teks/kelas paragraf galat dan petunjuk
+  `id="ai-drafts-key-hint"`, heading, label **Anthropic API key**/**Kind**,
+  `<select>` kind, tombol **Draft 4 questions** beserta `disabled`/`aria-busy`/
+  ikon, ketiga tombol keputusan per-draf beserta `disabled`/`aria-busy`/ikon,
+  daftar draf `aria-live="polite"`, kedua `role="status"`, handler
+  (`draft`/`edit`/`decide`), `data-testid="ai-question-drafts"`, dan kontrak
+  Michi tetap. Test baru `tests/ai-question-drafts-error-description.test.ts`;
+  `tests/ai-question-drafts-key-hint-description.test.ts`,
+  `tests/ai-question-drafts-status.test.ts`,
+  `tests/ai-question-drafts-decide-status.test.ts`, dan
+  `tests/ai-question-drafts-decide-focus.test.ts` hanya menyesuaikan literal/
+  hitungan yang bergeser. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge.
 
 - 2026-12-13: PR #406 — **Pesan galat panel "Connect an AI assistant"
   dikaitkan ke input Key name lewat `aria-describedby`** — paragraf galat
