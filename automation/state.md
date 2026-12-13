@@ -1,65 +1,64 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-14 (`aria-describedby` pesan galat panel
-**Draft questions with Claude** `AiQuestionDrafts.tsx` ke input **Anthropic API
-key** selesai lewat PR #410; berikutnya: `aria-describedby` pesan galat panel
-**Your data** `DownloadMyData.tsx` ke grup tombol unduhannya)
+**Your data** `DownloadMyData.tsx` ke grup tombol unduhannya selesai lewat PR
+#411; berikutnya: `aria-describedby` pesan galat tombol **Download workspace
+(JSON)** `DownloadWorkspace.tsx` ke tombolnya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat panel Your data
-`src/components/DownloadMyData.tsx` belum dikaitkan ke grup tombol unduh**.
-Audit 2026-12-14 (setelah PR #410): panel **Your data** (dipakai kartu **My
-learning**/`/profile`) merender paragraf galat `role="alert"` (~114, "Could not
-prepare your download. Please try again.") di bawah grup dua tombol unduh,
-tetapi paragraf itu tidak ber-`id` dan grup (`role="group"`, ~86) hanya merujuk
-paragraf petunjuk `your-data-hint`; ketika unduhan gagal, pembaca layar yang
-kembali ke tombol **Download progress (CSV)**/**Download everything (JSON)**
-tidak mendengar pesan galat yang terlihat (WCAG 3.3.1/3.3.3).
+Poles aksesibilitas terlihat admin: **pesan galat tombol Download workspace
+(JSON) `src/components/DownloadWorkspace.tsx` belum dikaitkan ke tombolnya**.
+Audit 2026-12-14 (setelah PR #411): tombol **Download workspace (JSON)** di
+halaman admin Learners merender paragraf galat `role="alert"` (~87, "Could not
+prepare your download. Please try again.") tepat di bawah tombol, tetapi
+paragraf itu tidak ber-`id` dan tombol tidak punya `aria-describedby`; ketika
+unduhan gagal, pembaca layar yang kembali ke tombol tidak mendengar pesan galat
+yang terlihat (WCAG 3.3.1/3.3.3).
 
-1. Paragraf galat (~114) — beri `id="your-data-error"` sebagai atribut
-   **pertama**: `<p id="your-data-error" role="alert" className="mt-2 text-sm
-   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
-   berubah.
-2. Grup tombol (~86) — ubah `aria-describedby="your-data-hint"` menjadi
-   `aria-describedby={error ? 'your-data-hint your-data-error' :
-   'your-data-hint'}` tepat di posisi yang sama (sesudah
-   `aria-labelledby="your-data-heading"`, sebelum `className`). Petunjuk selalu
-   diumumkan; galat menyusul saat ada.
+1. Paragraf galat (~87) — beri `id="download-workspace-error"` sebagai atribut
+   **pertama**: `<p id="download-workspace-error" role="alert" className="w-full
+   mt-2 text-sm text-red-600 dark:text-red-400">`; `role`, kelas, dan isi
+   `{error}` tidak berubah.
+2. Tombol (~68) — tambahkan `aria-describedby={error ? 'download-workspace-error'
+   : undefined}` tepat sesudah `aria-busy={busy}` dan sebelum
+   `data-testid="download-workspace"`; saat tidak ada galat, React tidak
+   merender atribut itu.
 
 Aturan:
 
-1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
-   `aria-live`/`role`/state/handler/`useId`/id lain; jangan mengubah
-   `id="your-data-heading"`/`id="your-data-hint"`; jangan menyentuh kontrak
+1. Jangan menambah `aria-errormessage`/`aria-invalid`/`aria-labelledby`/
+   `aria-live`/`role`/state/handler/`useId`/id lain; jangan menyentuh kontrak
    Michi `src/components/michi/`.
-2. Jangan mengubah heading **Your data**, teks petunjuk, kedua tombol unduh
-   beserta label/`onClick={() => download(kind)}`/`disabled`/`aria-busy`/ikon
-   `Loader2`/`Download`, baris status `role="status"`, kelas `button`, handler
-   `download`, atau copy.
+2. Jangan mengubah label kondisional **Preparing workspace…**/**Download
+   workspace (JSON)**, `onClick={() => void download()}`,
+   `disabled={!isReady || busy}`, `aria-busy={busy}`, ikon `Loader2`/`Download`,
+   kelas `btn btn-secondary ...`, baris status `role="status"`,
+   `data-testid`, handler `download`, atau copy.
 
-Setelah: `aria-describedby` 1 (kondisional), `your-data-hint` 3 (1 id + 2
-cabang), `your-data-error` 2 (1 id + 1 rujukan), ` id="` 3, ` id=` 3,
-`<button` 1, `type="button"` 1, `aria-busy` 1, `disabled=` 1,
-`role="alert"` 1, `role="status"` 1, `aria-labelledby` 1. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (kondisional), `download-workspace-error` 2 (1 id
++ 1 rujukan), ` id="` 1, ` id=` 1, `<button` 1, `type="button"` 1,
+`aria-busy` 1, `disabled=` 1, `role="alert"` 1, `role="status"` 1,
+`data-testid=` 1, `aria-label` 0. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan grup tombol di `src/components/DownloadMyData.tsx`.
-2. **Test** — buat `tests/download-my-data-error-description.test.ts` (penjaga
+1. Ubah paragraf galat dan tombol di
+   `src/components/DownloadWorkspace.tsx`.
+2. **Test** — buat `tests/workspace-download-error-description.test.ts` (penjaga
    statis: paragraf galat memuat id persis sebagai atribut pertama dan sekali,
-   grup memuat ekspresi kondisional persis yang menyertakan `your-data-error`
-   sesudah `your-data-hint` dan tanpa `undefined`, posisi atribut tetap,
-   heading/petunjuk/kedua tombol/status/handler utuh, hitungan berkas, serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Audit:
-   `tests/learning-overview-retry-focus.test.ts`,
-   `tests/learning-overview-retry-status.test.ts`, dan
-   `tests/about-privacy-icon-aria-hidden.test.ts` hanya menyebut pemakaian
-   `<DownloadMyData learnerId={learnerId} />`/copy, bukan literal grup atau
-   paragraf galat — jangan diubah bila tetap hijau.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat unduhan dan tidak
-   memeriksa atribut ini); penjaga baris smoke 2758 tetap.
+   tombol memuat ekspresi kondisional persis sesudah `aria-busy` dan sebelum
+   `data-testid`, label/handler/`disabled`/`aria-busy`/ikon/status/`data-testid`
+   utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Audit 2026-12-14:
+   `tests/workspace-download-focus.test.ts` mengunci urutan `aria-busy` →
+   `data-testid` → `className` serta hitungan `<button`/`focus-visible` —
+   atribut baru di antara `aria-busy` dan `data-testid` tidak melanggar, jangan
+   diubah bila tetap hijau; `tests/workspace-export.test.ts` hanya memeriksa
+   `role="alert"`, dan `tests/workspace-loading.test.ts`/
+   `tests/workspace-ready.test.ts` tidak menyentuh literal ini.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat unduhan workspace
+   dan tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -407,6 +406,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #411 — **Pesan galat panel "Your data" dikaitkan ke grup
+  tombol unduh lewat `aria-describedby`** — paragraf galat `role="alert"`
+  `src/components/DownloadMyData.tsx` kini diawali `id="your-data-error"`
+  sebagai atribut pertama, dan grup `role="group"` memakai
+  `aria-describedby={error ? 'your-data-hint your-data-error' :
+  'your-data-hint'}` tepat sesudah `aria-labelledby="your-data-heading"` dan
+  sebelum `className`, jadi petunjuk selalu diumumkan dan galat menyusul saat
+  ada (WCAG 3.3.1/3.3.3) — tanpa `aria-errormessage`/`aria-invalid`/
+  `aria-labelledby`/live region/role/state/handler/`useId`/id lain. Heading,
+  petunjuk `your-data-hint`, kedua tombol unduh beserta label/`onClick`/
+  `disabled`/`aria-busy`/ikon, baris status, kelas `button`, handler `download`,
+  `data-testid`, dan kontrak Michi tetap. Hitungan berkas: `aria-describedby` 1,
+  `your-data-hint` 3, `your-data-error` 2, ` id="` 3, ` id=` 3, `<button` 1,
+  `type="button"` 1, `aria-busy` 1, `disabled=` 1, `role="alert"` 1,
+  `role="status"` 1, `aria-labelledby` 1. Test baru
+  `tests/download-my-data-error-description.test.ts` (penjaga statis);
+  `tests/learning-overview-retry-focus.test.ts`,
+  `tests/learning-overview-retry-status.test.ts`, dan
+  `tests/about-privacy-icon-aria-hidden.test.ts` tidak diubah dan tetap hijau.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #410 — **Pesan galat panel "Draft questions with Claude"
   dikaitkan ke input Anthropic API key lewat `aria-describedby`** — paragraf
