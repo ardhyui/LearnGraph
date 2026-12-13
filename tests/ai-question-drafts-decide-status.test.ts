@@ -202,7 +202,7 @@ describe('ai question drafts: one dedicated status line speaks while deciding', 
     );
     assert.ok(page.includes('No drafts left to review.'), 'the empty state stays');
     assert.ok(
-      page.includes('<p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
+      page.includes('<p id="ai-drafts-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
       'the error alert stays',
     );
     assert.equal(count(page, /Drafting questions…/g), 1, 'the drafting pending copy stays');

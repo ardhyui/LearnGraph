@@ -96,7 +96,7 @@ export function AiQuestionDrafts({
           </label>
           <input
             id={ids.key}
-            aria-describedby="ai-drafts-key-hint"
+            aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}
             type="password"
             autoComplete="off"
             value={apiKey}
@@ -134,7 +134,7 @@ export function AiQuestionDrafts({
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+        <p id="ai-drafts-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
