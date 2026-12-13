@@ -34,6 +34,8 @@ const countLiteral = (text: string, needle: string) => text.split(needle).length
 const HINT_ID = 'ai-drafts-key-hint';
 const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="mt-1 text-xs text-muted-foreground">`;
 const HINT_COPY = 'Uses your own Anthropic API key.';
+const KEY_DESCRIPTION =
+  "aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}";
 
 /** The Anthropic API key input's opening tag, from `<input` to its closing `>`. */
 const keyStart = drafts.indexOf('<input\n            id={ids.key}');
@@ -42,19 +44,19 @@ const keyEnd = drafts.indexOf('/>', keyStart) + '/>'.length;
 const keyInput = drafts.slice(keyStart, keyEnd);
 
 describe('AiQuestionDrafts: the API key input is described by the panel explanation', () => {
-  it('puts aria-describedby="ai-drafts-key-hint" right after id={ids.key}, before type', () => {
+  it('puts the hint reference right after id={ids.key}, before type', () => {
     assert.equal(countLiteral(drafts, 'id={ids.key}'), 1, 'the key input id stays once');
-    assert.equal(countLiteral(drafts, `aria-describedby="${HINT_ID}"`), 1, 'one reference to the panel hint');
+    assert.equal(countLiteral(drafts, KEY_DESCRIPTION), 1, 'one reference to the panel hint');
     assert.equal(countLiteral(drafts, '<input'), 1, 'the single key input stays');
 
     assert.ok(keyInput.includes('id={ids.key}'), 'the input keeps its id');
-    assert.ok(keyInput.includes(`aria-describedby="${HINT_ID}"`), 'the input points at the panel explanation');
+    assert.ok(keyInput.includes(KEY_DESCRIPTION), 'the input points at the panel explanation');
     assert.ok(
-      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(`aria-describedby="${HINT_ID}"`),
+      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(KEY_DESCRIPTION),
       'the reference follows the id',
     );
     assert.ok(
-      keyInput.indexOf(`aria-describedby="${HINT_ID}"`) < keyInput.indexOf('type="password"'),
+      keyInput.indexOf(KEY_DESCRIPTION) < keyInput.indexOf('type="password"'),
       'the reference stays before the input type',
     );
   });
@@ -84,7 +86,7 @@ describe('AiQuestionDrafts: the explanation paragraph stays as the description t
   it('keeps its id as the first attribute, exactly once', () => {
     assert.equal(countLiteral(drafts, HINT_PARAGRAPH), 1, 'the hint paragraph matches exactly once');
     assert.equal(countLiteral(drafts, `id="${HINT_ID}"`), 1, 'the hint id is declared once');
-    assert.equal(count(drafts, / id="/g), 1, 'the static id is the only space-prefixed id attribute');
+    assert.equal(count(drafts, / id="/g), 2, 'the static hint and error ids are the only space-prefixed id attributes');
   });
 
   it('keeps the visible copy untouched', () => {
@@ -149,8 +151,8 @@ describe('AiQuestionDrafts: the rest of the panel stays locked', () => {
   });
 
   it('keeps the expected file-wide counts', () => {
-    assert.equal(count(drafts, /aria-describedby/g), 1, 'only the new hint reference');
-    assert.equal(count(drafts, / id="/g), 1, 'the new static hint id');
+    assert.equal(count(drafts, /aria-describedby/g), 1, 'only the key input references a description');
+    assert.equal(count(drafts, / id="/g), 2, 'the static hint and error ids');
     assert.equal(count(drafts, /ids\.key/g), 2, 'the key id and its label target');
     assert.equal(count(drafts, /ids\.kind/g), 2, 'the kind id and its label target');
     assert.equal(countLiteral(drafts, 'id={ids.key}'), 1, 'one key input');
