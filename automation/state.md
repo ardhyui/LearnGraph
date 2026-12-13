@@ -1,88 +1,79 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-13 (`aria-describedby` pesan galat editor subjek
-`FocusEditor.tsx` ke kelompok pilihan subjeknya selesai lewat PR #402;
-berikutnya: `aria-describedby` kedua pesan galat panel **Ask an AI tutor**
-`TutorContext.tsx` ke input pertanyaan dan input API key)
+Terakhir diperbarui: 2026-12-13 (`aria-describedby` kedua pesan galat panel
+**Ask an AI tutor** `TutorContext.tsx` ke input pertanyaan dan input API key
+selesai lewat PR #403; berikutnya: `aria-describedby` pesan galat panel
+**Connect an AI assistant** `ApiAccess.tsx` ke input **Key name**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **dua pesan galat panel Ask an AI tutor
-`src/components/TutorContext.tsx` belum dikaitkan ke input yang memicunya**.
-Audit 2026-12-13 (setelah PR #402): paragraf galat `role="alert"` untuk
-persiapan brief (~161, `{error}`) dan untuk obrolan Claude (~243,
-`{chatError}`) hanya diumumkan saat muncul dan tidak ber-`id`, sementara input
-pertanyaan (~139) hanya merujuk paragraf petunjuk `ids.hint` dan input API key
-(~209) hanya merujuk `tutor-api-key-hint`; ketika **Prepare the context** gagal
-(mis. brief tidak bisa disusun) atau **Ask Claude** gagal (mis. kunci/kuota),
+Poles aksesibilitas terlihat pelajar: **pesan galat panel Connect an AI
+assistant `src/components/ApiAccess.tsx` belum dikaitkan ke input namanya**.
+Audit 2026-12-13 (setelah PR #403): paragraf galat `role="alert"` (~124,
+`{error}`) hanya diumumkan saat muncul, tidak ber-`id`, dan input **Key name**
+(~102) hanya merujuk paragraf petunjuk `api-access-hint`; ketika **Create a
+read-only key** gagal (mis. nama kosong/terlalu panjang atau galat server),
 pembaca layar yang kembali ke input tidak mendengar pesan galat yang terlihat
 di bawahnya (WCAG 3.3.1/3.3.3).
 
-1. Paragraf galat persiapan (~161) — beri `id="tutor-prepare-error"` sebagai
-   atribut **pertama**: `<p id="tutor-prepare-error" role="alert"
-   className="mt-2 text-sm text-red-600 dark:text-red-400">`; `role`, kelas,
-   dan isi `{error}` tidak berubah.
-2. Input pertanyaan (~139) — ubah `aria-describedby={ids.hint}` menjadi
-   `aria-describedby={error ? \`${ids.hint} tutor-prepare-error\` : ids.hint}`
-   tepat di posisi yang sama (sesudah `id={ids.query}`, sebelum `value`).
-   Petunjuk selalu diumumkan; galat menyusul saat ada.
-3. Paragraf galat obrolan (~243) — beri `id="tutor-chat-error"` sebagai
-   atribut **pertama**: `<p id="tutor-chat-error" role="alert"
-   className="mt-2 text-sm text-red-600 dark:text-red-400">`; `role`, kelas,
-   dan isi `{chatError}` tidak berubah.
-4. Input API key (~209) — ubah `aria-describedby="tutor-api-key-hint"` menjadi
-   `aria-describedby={chatError ? 'tutor-api-key-hint tutor-chat-error' :
-   'tutor-api-key-hint'}` tepat di posisi yang sama (sesudah `id={ids.key}`,
-   sebelum `type="password"`). Petunjuk/privasi selalu diumumkan; galat
-   menyusul saat ada.
+1. Paragraf galat (~124) — beri `id="api-access-error"` sebagai atribut
+   **pertama**: `<p id="api-access-error" role="alert" className="mt-2 text-sm
+   text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
+   berubah.
+2. Input **Key name** (~102) — ubah `aria-describedby="api-access-hint"`
+   menjadi `aria-describedby={error ? 'api-access-hint api-access-error' :
+   'api-access-hint'}` tepat di posisi yang sama (sesudah `id={ids.name}`,
+   sebelum `value={name}`). Petunjuk selalu diumumkan; galat menyusul saat ada.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
    `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
-   mengubah `id={ids.hint}` (paragraf petunjuk ~128) maupun
-   `id="tutor-api-key-hint"` (paragraf petunjuk kunci ~198); jangan menyentuh
-   kontrak Michi `src/components/michi/`.
-2. Jangan mengubah heading (`id={ids.heading}`/`id={ids.chat}`), kedua label,
-   form `onSubmit={prepare}`, kedua tombol (**Prepare the context**/**Ask
-   Claude**) beserta `disabled`/`aria-busy`, textarea **What the tutor will
-   read** (`id={ids.text}`, `ref`, `readOnly`), tombol **Copy context for AI
-   tutor**, kedua checkbox, panel jawaban/grup penilaian, keempat
-   `role="status"`/`aria-live`, atau copy.
+   mengubah `id="api-access-hint"` (paragraf petunjuk ~88) beserta tautan
+   **How your data is handled**; jangan menyentuh kontrak Michi
+   `src/components/michi/`.
+2. Jangan mengubah heading (`id={ids.heading}`), label **Key name**, form
+   `onSubmit={create}`, tombol **Create a read-only key** beserta
+   `disabled`/`aria-busy`/ikon, blok `secret` (`data-testid="new-api-key"`,
+   label, input read-only `id={ids.secret}`, tombol **Copy**/**Copied**,
+   perintah `curl`), daftar kunci `aria-label="Your API keys"` beserta tombol
+   **Revoke**, kedua `role="status"`/`aria-live`, handler
+   (`create`/`copy()`/`revoke(k)`/`load`), atau copy.
 
-Setelah: `aria-describedby` 2 (keduanya kini kondisional), `tutor-prepare-error`
-2 (1 id + 1 rujukan), `tutor-chat-error` 2 (1 id + 1 rujukan), `ids.hint` 3
-(1 id paragraf + 2 cabang), `tutor-api-key-hint` 3 (1 id paragraf + 2 cabang),
-` id="` 3, ` id=` 9, `id={ids.` 6, `useId` 7, `<input` 4, `<textarea` 1,
-`<button` 5, `type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live`
-4, `disabled=` 2, `aria-pressed` 0, `role="alert"` 2, `role="status"` 4.
-Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (kondisional), `api-access-hint` 3 (1 id
+paragraf + 2 cabang), `api-access-error` 2 (1 id + 1 rujukan), ` id="` 2,
+` id=` 5, `id={ids.` 3, `useId` 4, `<input` 2, `<button` 3, `type="submit"` 1,
+`type="button"` 2, `aria-busy` 2, `aria-live` 2, `disabled=` 2,
+`aria-pressed` 0, `role="alert"` 1, `role="status"` 2. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah kedua paragraf galat dan kedua input di `src/components/TutorContext.tsx`.
-2. **Test** — buat `tests/tutor-context-error-description.test.ts` (penjaga
-   statis: kedua paragraf galat memuat id persis sebagai atribut pertama dan
-   sekali, kedua input memuat ekspresi kondisional persis yang menyertakan id
-   galatnya masing-masing sesudah id petunjuk dan tanpa `undefined`, posisi
-   atribut tetap, kedua paragraf petunjuk `id`/teks utuh, heading/label/form/
-   dua tombol/textarea/tombol Copy/dua checkbox/panel jawaban/status/handler
-   utuh, hitungan berkas, serta tanpa `createServerFn`/`graphCall`/
-   `rpc-schemas`/migrasi). Test lama yang mengunci literal dan **wajib**
-   menyesuaikan tanpa melonggarkan penjaga lain:
-   `tests/tutor-context-hint-description.test.ts` (input pertanyaan + hitungan
-   `ids.hint`) dan `tests/tutor-context-key-hint-description.test.ts` (input
-   API key + hitungan `tutor-api-key-hint`/` id="`/` id=` bila ada). Test
-   fokus/status tombol panel tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel tutor, tidak
+1. Ubah paragraf galat dan input **Key name** di
+   `src/components/ApiAccess.tsx`.
+2. **Test** — buat `tests/api-access-error-description.test.ts` (penjaga
+   statis: paragraf galat memuat id persis sebagai atribut pertama dan sekali,
+   input memuat ekspresi kondisional persis yang menyertakan
+   `api-access-error` sesudah `api-access-hint` dan tanpa `undefined`, posisi
+   atribut tetap, paragraf petunjuk + tautan `/privacy` utuh,
+   heading/label/form/tombol Create/blok secret/tombol Copy/daftar kunci/tombol
+   Revoke/dua status/handler utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama yang
+   mengunci literal dan **wajib** menyesuaikan tanpa melonggarkan penjaga
+   lain: `tests/api-access-key-name-description.test.ts` (input + hitungan
+   `api-access-hint`/`aria-describedby`), `tests/api-access-create-status.test.ts`
+   dan `tests/api-access-button-focus.test.ts` (literal paragraf galat), serta
+   `tests/api-access-revoke-status.test.ts` bila mengunci hitungan
+   `role="alert"` (tetap 1). Test fokus tombol lain tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel kunci API, tidak
    memicu galat, dan tidak memeriksa atribut ini); penjaga baris smoke 2758
    tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
-di `$HOME` atau `/tmp/opencode`; port bebas — jangan pakai port sesi paralel;
-lint 0 warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode` atau
+subdirektori tulis-able di `$HOME`; port bebas — jangan pakai port sesi
+paralel; lint 0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -419,6 +410,34 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-13: PR #403 — **Kedua pesan galat panel "Ask an AI tutor"
+  `TutorContext.tsx` dikaitkan ke input yang memicunya lewat
+  `aria-describedby`** — paragraf galat **Prepare the context** kini
+  ber-`id="tutor-prepare-error"` dan paragraf galat **Ask Claude** kini
+  ber-`id="tutor-chat-error"`, keduanya sebagai atribut pertama sebelum
+  `role`/`className`; input pertanyaan memasang ekspresi kondisional yang
+  menyertakan `tutor-prepare-error` sesudah `ids.hint`, dan input API key
+  memasang ekspresi kondisional yang menyertakan `tutor-chat-error` sesudah
+  `tutor-api-key-hint`, jadi petunjuk selalu diumumkan dan galat menyusul
+  saat ada. Teks/kelas kedua paragraf galat dan kedua paragraf petunjuk,
+  heading, label, form, kedua tombol (**Prepare the context**/**Ask Claude**)
+  beserta `disabled`/`aria-busy`, textarea **What the tutor will read**,
+  tombol **Copy context for AI tutor** dan label **Copied**, kedua checkbox,
+  panel jawaban/grup penilaian, keempat `role="status"`/`aria-live`,
+  handler, `data-testid`, dan kontrak Michi tetap. Hitungan berkas:
+  `aria-describedby` 2, `tutor-prepare-error` 2, `tutor-chat-error` 2,
+  `ids.hint` 3, `tutor-api-key-hint` 3, ` id="` 3, ` id=` 9,
+  `id={ids.` 6, `useId` 7, `<input` 4, `<textarea` 1, `<button` 5,
+  `type="submit"` 1, `type="button"` 4, `aria-busy` 2, `aria-live` 4,
+  `disabled=` 2, `aria-pressed` 0, `role="alert"` 2, `role="status"` 4.
+  Test baru `tests/tutor-context-error-description.test.ts` (penjaga statis);
+  `tests/tutor-context-hint-description.test.ts`,
+  `tests/tutor-context-key-hint-description.test.ts`,
+  `tests/tutor-context-prepare-status.test.ts`, dan
+  `tests/tutor-context-ask-status.test.ts` hanya menyesuaikan literal/ekspresi
+  baru. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-13: PR #402 — **Pesan galat editor subjek `FocusEditor.tsx`
   dikaitkan ke kelompok pilihan subjeknya lewat `aria-describedby`** — paragraf
