@@ -139,7 +139,7 @@ describe('ApiAccess: the surrounding structure stays locked', () => {
     assert.ok(page.includes("{busy ? 'Creating your key…' : ''}"), 'the creating status stays');
     assert.ok(page.includes("{revoking ? 'Revoking the key…' : ''}"), 'the revoking status stays');
     assert.ok(
-      page.includes('<p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
+      page.includes('<p id="api-access-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
       'the error alert stays',
     );
   });

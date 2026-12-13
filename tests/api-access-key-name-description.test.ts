@@ -33,6 +33,9 @@ const countLiteral = (text: string, needle: string) => text.split(needle).length
 const HINT_ID = 'api-access-hint';
 const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="mt-1 text-sm text-muted-foreground">`;
 const HINT_COPY = 'A key lets an assistant or tool you trust';
+const ERROR_ID = 'api-access-error';
+/** The hint always describes the input; a visible error is added while present. */
+const DESCRIPTION = `aria-describedby={error ? '${HINT_ID} ${ERROR_ID}' : '${HINT_ID}'}`;
 
 /** The Key name input's opening tag, from `<input` to its closing `>`. */
 const nameStart = account.indexOf('<input\n            id={ids.name}');
@@ -41,19 +44,26 @@ const nameEnd = account.indexOf('/>', nameStart) + '/>'.length;
 const nameInput = account.slice(nameStart, nameEnd);
 
 describe('ApiAccess: the Key name input is described by the panel explanation', () => {
-  it('puts aria-describedby="api-access-hint" right after id={ids.name}, before value', () => {
+  it('puts the conditional description right after id={ids.name}, before value', () => {
     assert.equal(countLiteral(account, 'id={ids.name}'), 1, 'the Key name input id stays once');
-    assert.equal(countLiteral(account, `aria-describedby="${HINT_ID}"`), 1, 'one reference to the panel hint');
+    assert.equal(countLiteral(account, DESCRIPTION), 1, 'one conditional reference to the hint and error');
+    assert.equal(countLiteral(nameInput, `'${HINT_ID}'`), 1, 'the hint still describes the idle input');
+    assert.equal(
+      countLiteral(nameInput, `'${HINT_ID} ${ERROR_ID}'`),
+      1,
+      'the error is added to the description while present',
+    );
+    assert.equal(nameInput.includes('undefined'), false, 'no undefined leaks into the description');
     assert.equal(countLiteral(account, '<input'), 2, 'the two inputs stay');
 
     assert.ok(nameInput.includes('id={ids.name}'), 'the input keeps its id');
-    assert.ok(nameInput.includes(`aria-describedby="${HINT_ID}"`), 'the input points at the panel explanation');
+    assert.ok(nameInput.includes(DESCRIPTION), 'the input points at the panel explanation and error');
     assert.ok(
-      nameInput.indexOf('id={ids.name}') < nameInput.indexOf(`aria-describedby="${HINT_ID}"`),
+      nameInput.indexOf('id={ids.name}') < nameInput.indexOf(DESCRIPTION),
       'the reference follows the id',
     );
     assert.ok(
-      nameInput.indexOf(`aria-describedby="${HINT_ID}"`) < nameInput.indexOf('value={name}'),
+      nameInput.indexOf(DESCRIPTION) < nameInput.indexOf('value={name}'),
       'the reference stays before the controlled value',
     );
   });
@@ -82,7 +92,7 @@ describe('ApiAccess: the explanation paragraph stays as the description target',
   it('keeps its id as the first attribute, exactly once', () => {
     assert.equal(countLiteral(account, HINT_PARAGRAPH), 1, 'the hint paragraph matches exactly once');
     assert.equal(countLiteral(account, `id="${HINT_ID}"`), 1, 'the hint id is declared once');
-    assert.equal(count(account, / id="/g), 1, 'the static id is the only space-prefixed id attribute');
+    assert.equal(count(account, / id="/g), 2, 'the hint and error ids are the space-prefixed id attributes');
   });
 
   it('keeps the visible copy untouched', () => {
@@ -144,7 +154,7 @@ describe('ApiAccess: the rest of the panel stays locked', () => {
 
   it('keeps the expected file-wide counts', () => {
     assert.equal(count(account, /aria-describedby/g), 1, 'only the new hint reference');
-    assert.equal(count(account, / id="/g), 1, 'the new static hint id');
+    assert.equal(count(account, / id="/g), 2, 'the hint and error static ids');
     assert.equal(count(account, /ids\.name/g), 2, 'the name id and its label target');
     assert.equal(count(account, /id=\{ids\.name\}/g), 1, 'one Key name input');
     assert.equal(count(account, /<input/g), 2, 'the name input plus the secret input stay');
