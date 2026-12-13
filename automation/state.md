@@ -1,71 +1,71 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-13 (`aria-describedby` kedua pesan galat panel
-**Ask an AI tutor** `TutorContext.tsx` ke input pertanyaan dan input API key
-selesai lewat PR #403; berikutnya: `aria-describedby` pesan galat panel
-**Connect an AI assistant** `ApiAccess.tsx` ke input **Key name**)
+Terakhir diperbarui: 2026-12-13 (`aria-describedby` pesan galat panel
+**Connect an AI assistant** `ApiAccess.tsx` ke input **Key name** selesai lewat
+PR #406; berikutnya: `aria-describedby` pesan galat panel **Draft questions
+with Claude** `AiQuestionDrafts.tsx` ke input **Anthropic API key**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat panel Connect an AI
-assistant `src/components/ApiAccess.tsx` belum dikaitkan ke input namanya**.
-Audit 2026-12-13 (setelah PR #403): paragraf galat `role="alert"` (~124,
-`{error}`) hanya diumumkan saat muncul, tidak ber-`id`, dan input **Key name**
-(~102) hanya merujuk paragraf petunjuk `api-access-hint`; ketika **Create a
-read-only key** gagal (mis. nama kosong/terlalu panjang atau galat server),
-pembaca layar yang kembali ke input tidak mendengar pesan galat yang terlihat
-di bawahnya (WCAG 3.3.1/3.3.3).
+Poles aksesibilitas terlihat pelajar/admin: **pesan galat panel Draft questions
+with Claude `src/components/AiQuestionDrafts.tsx` belum dikaitkan ke input API
+key-nya**. Audit 2026-12-13 (setelah PR #406): paragraf galat `role="alert"`
+(~137, `{error}`) hanya diumumkan saat muncul, tidak ber-`id`, dan input
+**Anthropic API key** (~97) hanya merujuk paragraf petunjuk
+`ai-drafts-key-hint`; ketika **Draft 4 questions** gagal (mis. kunci kosong/
+tidak valid atau galat server), pembaca layar yang kembali ke input tidak
+mendengar pesan galat yang terlihat di bawahnya (WCAG 3.3.1/3.3.3).
 
-1. Paragraf galat (~124) — beri `id="api-access-error"` sebagai atribut
-   **pertama**: `<p id="api-access-error" role="alert" className="mt-2 text-sm
+1. Paragraf galat (~137) — beri `id="ai-drafts-error"` sebagai atribut
+   **pertama**: `<p id="ai-drafts-error" role="alert" className="mt-2 text-sm
    text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
    berubah.
-2. Input **Key name** (~102) — ubah `aria-describedby="api-access-hint"`
-   menjadi `aria-describedby={error ? 'api-access-hint api-access-error' :
-   'api-access-hint'}` tepat di posisi yang sama (sesudah `id={ids.name}`,
-   sebelum `value={name}`). Petunjuk selalu diumumkan; galat menyusul saat ada.
+2. Input **Anthropic API key** (~97) — ubah
+   `aria-describedby="ai-drafts-key-hint"` menjadi `aria-describedby={error ?
+   'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}` tepat di
+   posisi yang sama (sesudah `id={ids.key}`, sebelum `type="password"`).
+   Petunjuk selalu diumumkan; galat menyusul saat ada.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
    `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
-   mengubah `id="api-access-hint"` (paragraf petunjuk ~88) beserta tautan
-   **How your data is handled**; jangan menyentuh kontrak Michi
-   `src/components/michi/`.
-2. Jangan mengubah heading (`id={ids.heading}`), label **Key name**, form
-   `onSubmit={create}`, tombol **Create a read-only key** beserta
-   `disabled`/`aria-busy`/ikon, blok `secret` (`data-testid="new-api-key"`,
-   label, input read-only `id={ids.secret}`, tombol **Copy**/**Copied**,
-   perintah `curl`), daftar kunci `aria-label="Your API keys"` beserta tombol
-   **Revoke**, kedua `role="status"`/`aria-live`, handler
-   (`create`/`copy()`/`revoke(k)`/`load`), atau copy.
+   mengubah `id="ai-drafts-key-hint"` (paragraf petunjuk ~89); jangan
+   menyentuh kontrak Michi `src/components/michi/`.
+2. Jangan mengubah heading **Draft questions with Claude**, label **Anthropic
+   API key** dan **Kind**, `<select>` kind, tombol **Draft 4 questions**
+   beserta `disabled`/`aria-busy`/ikon, ketiga tombol keputusan per-draf
+   (**Approve**/**Edit first**/**Discard**) beserta `disabled`/`aria-busy`/
+   ikon, daftar `aria-live="polite"`, kedua `role="status"`, handler
+   (`draft`/`edit`/`decide`), `data-testid="ai-question-drafts"`, atau copy.
 
-Setelah: `aria-describedby` 1 (kondisional), `api-access-hint` 3 (1 id
-paragraf + 2 cabang), `api-access-error` 2 (1 id + 1 rujukan), ` id="` 2,
-` id=` 5, `id={ids.` 3, `useId` 4, `<input` 2, `<button` 3, `type="submit"` 1,
-`type="button"` 2, `aria-busy` 2, `aria-live` 2, `disabled=` 2,
+Setelah: `aria-describedby` 1 (kondisional), `ai-drafts-key-hint` 3 (1 id
+paragraf + 2 cabang), `ai-drafts-error` 2 (1 id + 1 rujukan), ` id="` 2,
+` id=` 4, `id={ids.` 2, `useId` 3, `<input` 1, `<select` 1, `<button` 4,
+`type="button"` 4, `aria-busy` 3, `aria-live` 3, `disabled=` 3,
 `aria-pressed` 0, `role="alert"` 1, `role="status"` 2. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan input **Key name** di
-   `src/components/ApiAccess.tsx`.
-2. **Test** — buat `tests/api-access-error-description.test.ts` (penjaga
-   statis: paragraf galat memuat id persis sebagai atribut pertama dan sekali,
-   input memuat ekspresi kondisional persis yang menyertakan
-   `api-access-error` sesudah `api-access-hint` dan tanpa `undefined`, posisi
-   atribut tetap, paragraf petunjuk + tautan `/privacy` utuh,
-   heading/label/form/tombol Create/blok secret/tombol Copy/daftar kunci/tombol
-   Revoke/dua status/handler utuh, hitungan berkas, serta tanpa
+1. Ubah paragraf galat dan input **Anthropic API key** di
+   `src/components/AiQuestionDrafts.tsx`.
+2. **Test** — buat `tests/ai-question-drafts-error-description.test.ts`
+   (penjaga statis: paragraf galat memuat id persis sebagai atribut pertama dan
+   sekali, input memuat ekspresi kondisional persis yang menyertakan
+   `ai-drafts-error` sesudah `ai-drafts-key-hint` dan tanpa `undefined`, posisi
+   atribut tetap, paragraf petunjuk utuh, heading/label input dan
+   kind/`<select>`/tombol Draft/ketiga tombol keputusan/daftar draf/dua
+   status/handler/`data-testid` utuh, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama yang
    mengunci literal dan **wajib** menyesuaikan tanpa melonggarkan penjaga
-   lain: `tests/api-access-key-name-description.test.ts` (input + hitungan
-   `api-access-hint`/`aria-describedby`), `tests/api-access-create-status.test.ts`
-   dan `tests/api-access-button-focus.test.ts` (literal paragraf galat), serta
-   `tests/api-access-revoke-status.test.ts` bila mengunci hitungan
-   `role="alert"` (tetap 1). Test fokus tombol lain tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel kunci API, tidak
+   lain: `tests/ai-question-drafts-key-hint-description.test.ts` (input +
+   hitungan `ai-drafts-key-hint`/`aria-describedby`/` id="`),
+   `tests/ai-question-drafts-status.test.ts`,
+   `tests/ai-question-drafts-decide-status.test.ts`, dan
+   `tests/ai-question-drafts-decide-focus.test.ts` (literal paragraf galat).
+   `tests/ai-drafts.test.ts` tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel draf, tidak
    memicu galat, dan tidak memeriksa atribut ini); penjaga baris smoke 2758
    tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -401,15 +401,45 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `aria-describedby` paragraf instruksi halaman **Lesson Content**
    `admin/content.tsx` ke form itemnya selesai lewat PR #391, serta
    `aria-describedby` paragraf instruksi halaman **Quiz Questions**
-   `admin/questions.tsx` ke form pertanyaannya selesai lewat PR #392;
-   kandidat berikutnya (`aria-describedby` pesan galat kuis konsep
-   `src/components/ConceptQuiz.tsx` ke form jawabannya) ada di Tugas
-   berikutnya.
+   `admin/questions.tsx` ke form pertanyaannya selesai lewat PR #392; lalu
+   `aria-describedby` pesan galat kuis konsep `ConceptQuiz.tsx` selesai lewat
+   PR #401, pesan galat editor subjek `FocusEditor.tsx` lewat PR #402, kedua
+   pesan galat panel **Ask an AI tutor** `TutorContext.tsx` lewat PR #403, dan
+   pesan galat panel **Connect an AI assistant** `ApiAccess.tsx` lewat PR
+   #406; kandidat berikutnya (`aria-describedby` pesan galat panel **Draft
+   questions with Claude** `src/components/AiQuestionDrafts.tsx` ke input API
+   key-nya) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-13: PR #406 — **Pesan galat panel "Connect an AI assistant"
+  dikaitkan ke input Key name lewat `aria-describedby`** — paragraf galat
+  `role="alert"` `src/components/ApiAccess.tsx` kini diawali
+  `id="api-access-error"` sebagai atribut pertama, dan input **Key name**
+  memakai `aria-describedby={error ? 'api-access-hint api-access-error' :
+  'api-access-hint'}` tepat sesudah `id={ids.name}` dan sebelum
+  `value={name}`, jadi petunjuk panel selalu diumumkan dan galat menyusul saat
+  ada (WCAG 3.3.1/3.3.3) — tanpa `aria-errormessage`/`aria-invalid`/
+  `aria-labelledby`/live region/role/state/handler/`useId`/entri `ids`/id
+  lain. Teks/kelas paragraf galat dan petunjuk (`api-access-hint`,
+  `<strong>read</strong>`, tautan `/privacy`), label,
+  `value`/`maxLength`/`onChange`/`placeholder`/kelas input, form, tombol
+  **Create a read-only key**, status, blok secret (`data-testid="new-api-key"`,
+  **Copy**/**Copied**, `curl`), daftar kunci **Revoke**, heading, dan kontrak
+  Michi tetap. Hitungan berkas: `aria-describedby` 1, `api-access-hint` 3,
+  `api-access-error` 2, ` id="` 2, ` id=` 5, `id={ids.` 3, `useId` 4,
+  `<input` 2, `<button` 3, `type="submit"` 1, `type="button"` 2,
+  `aria-busy` 2, `aria-live` 2, `disabled=` 2, `aria-pressed` 0,
+  `role="alert"` 1, `role="status"` 2. Test baru
+  `tests/api-access-error-description.test.ts`; test lama hanya menyesuaikan
+  literal/ekspresi id (`api-access-key-name-description`,
+  `api-access-create-status`, `api-access-button-focus`), sementara
+  `api-access-revoke-status` dan `privacy-explainer-link-focus` tidak
+  berubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri
+  log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-13: PR #403 — **Kedua pesan galat panel "Ask an AI tutor"
   `TutorContext.tsx` dikaitkan ke input yang memicunya lewat
