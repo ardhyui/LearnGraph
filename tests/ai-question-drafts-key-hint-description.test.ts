@@ -11,9 +11,11 @@
  * static id is enough; no extra `useId`/`ids` entry is added.
  *
  * This file locks the paragraph id as its first attribute and the input's
- * `aria-describedby="ai-drafts-key-hint"` right after `id={ids.key}` and before
- * `type="password"`, the untouched copy/label/handler/classes, the rest of the
- * panel, the file-wide counts, and that no data path was added.
+ * always-present hint branch of `aria-describedby` right after `id={ids.key}`
+ * and before `type="password"` (the error id now appends conditionally; see
+ * `ai-question-drafts-error-description.test.ts`), the untouched
+ * copy/label/handler/classes, the rest of the panel, the file-wide counts, and
+ * that no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,6 +36,7 @@ const countLiteral = (text: string, needle: string) => text.split(needle).length
 const HINT_ID = 'ai-drafts-key-hint';
 const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="mt-1 text-xs text-muted-foreground">`;
 const HINT_COPY = 'Uses your own Anthropic API key.';
+const DESCRIBED_BY = `aria-describedby={error ? '${HINT_ID} ai-drafts-error' : '${HINT_ID}'}`;
 
 /** The Anthropic API key input's opening tag, from `<input` to its closing `>`. */
 const keyStart = drafts.indexOf('<input\n            id={ids.key}');
@@ -42,19 +45,20 @@ const keyEnd = drafts.indexOf('/>', keyStart) + '/>'.length;
 const keyInput = drafts.slice(keyStart, keyEnd);
 
 describe('AiQuestionDrafts: the API key input is described by the panel explanation', () => {
-  it('puts aria-describedby="ai-drafts-key-hint" right after id={ids.key}, before type', () => {
+  it('puts the conditional aria-describedby right after id={ids.key}, before type', () => {
     assert.equal(countLiteral(drafts, 'id={ids.key}'), 1, 'the key input id stays once');
-    assert.equal(countLiteral(drafts, `aria-describedby="${HINT_ID}"`), 1, 'one reference to the panel hint');
+    assert.equal(countLiteral(drafts, DESCRIBED_BY), 1, 'one reference to the panel hint');
+    assert.equal(countLiteral(drafts, HINT_ID), 3, 'one hint id and two conditional branches');
     assert.equal(countLiteral(drafts, '<input'), 1, 'the single key input stays');
 
     assert.ok(keyInput.includes('id={ids.key}'), 'the input keeps its id');
-    assert.ok(keyInput.includes(`aria-describedby="${HINT_ID}"`), 'the input points at the panel explanation');
+    assert.ok(keyInput.includes(DESCRIBED_BY), 'the input points at the panel explanation');
     assert.ok(
-      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(`aria-describedby="${HINT_ID}"`),
+      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(DESCRIBED_BY),
       'the reference follows the id',
     );
     assert.ok(
-      keyInput.indexOf(`aria-describedby="${HINT_ID}"`) < keyInput.indexOf('type="password"'),
+      keyInput.indexOf(DESCRIBED_BY) < keyInput.indexOf('type="password"'),
       'the reference stays before the input type',
     );
   });
@@ -84,7 +88,7 @@ describe('AiQuestionDrafts: the explanation paragraph stays as the description t
   it('keeps its id as the first attribute, exactly once', () => {
     assert.equal(countLiteral(drafts, HINT_PARAGRAPH), 1, 'the hint paragraph matches exactly once');
     assert.equal(countLiteral(drafts, `id="${HINT_ID}"`), 1, 'the hint id is declared once');
-    assert.equal(count(drafts, / id="/g), 1, 'the static id is the only space-prefixed id attribute');
+    assert.equal(count(drafts, / id="/g), 2, 'the hint and error paragraphs carry static ids');
   });
 
   it('keeps the visible copy untouched', () => {
@@ -149,8 +153,8 @@ describe('AiQuestionDrafts: the rest of the panel stays locked', () => {
   });
 
   it('keeps the expected file-wide counts', () => {
-    assert.equal(count(drafts, /aria-describedby/g), 1, 'only the new hint reference');
-    assert.equal(count(drafts, / id="/g), 1, 'the new static hint id');
+    assert.equal(count(drafts, /aria-describedby/g), 1, 'only the new conditional hint reference');
+    assert.equal(count(drafts, / id="/g), 2, 'the hint and error static ids');
     assert.equal(count(drafts, /ids\.key/g), 2, 'the key id and its label target');
     assert.equal(count(drafts, /ids\.kind/g), 2, 'the kind id and its label target');
     assert.equal(countLiteral(drafts, 'id={ids.key}'), 1, 'one key input');
