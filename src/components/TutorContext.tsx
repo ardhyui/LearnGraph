@@ -136,7 +136,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
           </label>
           <input
             id={ids.query}
-            aria-describedby={ids.hint}
+            aria-describedby={error ? `${ids.hint} tutor-prepare-error` : ids.hint}
             value={query}
             maxLength={1000}
             onChange={(e) => setQuery(e.target.value)}
@@ -158,7 +158,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
         </p>
       </form>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+        <p id="tutor-prepare-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -206,7 +206,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
             </label>
             <input
               id={ids.key}
-              aria-describedby="tutor-api-key-hint"
+              aria-describedby={chatError ? 'tutor-api-key-hint tutor-chat-error' : 'tutor-api-key-hint'}
               type="password"
               autoComplete="off"
               value={apiKey}
@@ -240,7 +240,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
           </label>
         </div>
         {chatError && (
-          <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+          <p id="tutor-chat-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
             {chatError}
           </p>
         )}

@@ -10,10 +10,11 @@
  * is enough; no extra `useId`/`ids` entry is added.
  *
  * This file locks the paragraph id as its first attribute and the input's
- * `aria-describedby="tutor-api-key-hint"` right after `id={ids.key}` and before
- * `type="password"`, the untouched copy/label/handler/classes, the earlier hint
- * reference from PR #379, the rest of the panel, the file-wide counts, and that
- * no data path was added.
+ * conditional `aria-describedby` (key hint, plus the chat error when it
+ * exists) right after `id={ids.key}` and before `type="password"`, the
+ * untouched copy/label/handler/classes, the earlier hint reference from
+ * PR #379, the rest of the panel, the file-wide counts, and that no data path
+ * was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,21 +42,23 @@ const keyStart = tutor.indexOf('<input\n              id={ids.key}');
 assert.ok(keyStart > 0, 'the API key input is rendered');
 const keyEnd = tutor.indexOf('/>', keyStart) + '/>'.length;
 const keyInput = tutor.slice(keyStart, keyEnd);
+const KEY_DESCRIPTION =
+  `aria-describedby={chatError ? '${KEY_HINT_ID} tutor-chat-error' : '${KEY_HINT_ID}'}`;
 
 describe('TutorContext: the API key input is described by the chat hint', () => {
-  it('puts aria-describedby="tutor-api-key-hint" right after id={ids.key}, before type', () => {
+  it('puts the conditional key hint reference right after id={ids.key}, before type', () => {
     assert.equal(countLiteral(tutor, 'id={ids.key}'), 1, 'the key input id stays once');
-    assert.equal(countLiteral(tutor, `aria-describedby="${KEY_HINT_ID}"`), 1, 'one reference to the key hint');
+    assert.equal(countLiteral(tutor, KEY_DESCRIPTION), 1, 'one conditional reference to the key hint');
     assert.equal(countLiteral(tutor, '<input'), 4, 'the four inputs stay');
 
     assert.ok(keyInput.includes('id={ids.key}'), 'the input keeps its id');
-    assert.ok(keyInput.includes(`aria-describedby="${KEY_HINT_ID}"`), 'the input points at the chat hint paragraph');
+    assert.ok(keyInput.includes(KEY_DESCRIPTION), 'the input points at the chat hint paragraph');
     assert.ok(
-      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(`aria-describedby="${KEY_HINT_ID}"`),
+      keyInput.indexOf('id={ids.key}') < keyInput.indexOf(KEY_DESCRIPTION),
       'the reference follows the id',
     );
     assert.ok(
-      keyInput.indexOf(`aria-describedby="${KEY_HINT_ID}"`) < keyInput.indexOf('type="password"'),
+      keyInput.indexOf(KEY_DESCRIPTION) < keyInput.indexOf('type="password"'),
       'the reference stays before the input type',
     );
   });
@@ -85,7 +88,7 @@ describe('TutorContext: the chat hint paragraph stays as the description target'
   it('keeps its id as the first attribute, exactly once', () => {
     assert.equal(countLiteral(tutor, KEY_HINT_PARAGRAPH), 1, 'the key hint paragraph matches exactly once');
     assert.equal(countLiteral(tutor, `id="${KEY_HINT_ID}"`), 1, 'the key hint id is declared once');
-    assert.equal(count(tutor, / id="/g), 1, 'the static id is the only space-prefixed id attribute');
+    assert.equal(count(tutor, / id="/g), 3, 'the two error ids join the static key hint id');
   });
 
   it('keeps the visible copy untouched', () => {
@@ -106,7 +109,11 @@ describe('TutorContext: the chat hint paragraph stays as the description target'
       ),
       'the key label and its htmlFor stay',
     );
-    assert.equal(countLiteral(tutor, 'aria-describedby={ids.hint}'), 1, 'the question input keeps its hint reference');
+    assert.equal(
+      countLiteral(tutor, 'aria-describedby={error ? `${ids.hint} tutor-prepare-error` : ids.hint}'),
+      1,
+      'the question input keeps its conditional hint reference',
+    );
     assert.ok(tutor.includes('<p id={ids.hint} className="mt-1 text-sm text-muted-foreground">'), 'the panel hint stays');
     assert.ok(tutor.includes('id={ids.chat}'), 'the chat heading id stays');
   });
@@ -132,7 +139,7 @@ describe('TutorContext: the rest of the panel stays locked', () => {
 
   it('keeps the expected file-wide counts', () => {
     assert.equal(count(tutor, /aria-describedby/g), 2, 'the question hint plus the new key hint reference');
-    assert.equal(count(tutor, /ids\.hint/g), 2, 'the hint id and its one reference');
+    assert.equal(count(tutor, /ids\.hint/g), 3, 'the hint id and both conditional references');
     assert.equal(count(tutor, /ids\.key/g), 2, 'the key id and its label target');
     assert.equal(count(tutor, /useId/g), 7, 'the import plus six ids');
     assert.equal(count(tutor, /<input/g), 4, 'three text inputs plus the checkboxes stay');

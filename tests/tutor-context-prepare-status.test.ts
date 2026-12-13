@@ -125,8 +125,12 @@ describe('TutorContext: the existing notices and the untouched surroundings', ()
   it('keeps the existing form error line and the chat error line', () => {
     assert.equal(count(tutor, /role="alert"/g), 2, 'the form error and the chat error stay');
     assert.ok(
-      tutor.includes('<p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
-      'the error lines keep their role and classes',
+      tutor.includes('<p id="tutor-prepare-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
+      'the form error line keeps its id, role and classes',
+    );
+    assert.ok(
+      tutor.includes('<p id="tutor-chat-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
+      'the chat error line keeps its id, role and classes',
     );
   });
 

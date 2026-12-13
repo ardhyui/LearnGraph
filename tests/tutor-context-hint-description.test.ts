@@ -10,8 +10,9 @@
  * (WCAG 1.3.1/3.3.2). The paragraph already had `id={ids.hint}` from `useId`,
  * so no new id is needed.
  *
- * This file locks `aria-describedby={ids.hint}` right after `id={ids.query}`
- * and before `value={query}` on that input, the untouched hint copy, label,
+ * This file locks the conditional `aria-describedby` (hint, plus the prepare
+ * error when it exists) right after `id={ids.query}` and before
+ * `value={query}` on that input, the untouched hint copy, label,
  * limits/handler/placeholder/classes, the rest of the form and copy button, the
  * chat panel (key, checkboxes, rating buttons, status/alert), the file-wide
  * counts, and that no data path was added.
@@ -42,21 +43,23 @@ const queryStart = tutor.indexOf('<input\n            id={ids.query}');
 assert.ok(queryStart > 0, 'the question input is rendered');
 const queryEnd = tutor.indexOf('/>', queryStart) + '/>'.length;
 const queryInput = tutor.slice(queryStart, queryEnd);
+const QUERY_DESCRIPTION =
+  'aria-describedby={error ? `${ids.hint} tutor-prepare-error` : ids.hint}';
 
 describe('TutorContext: the question input is described by the panel hint', () => {
-  it('puts aria-describedby={ids.hint} right after id={ids.query}, before value', () => {
+  it('puts the conditional hint reference right after id={ids.query}, before value', () => {
     assert.equal(countLiteral(tutor, 'id={ids.query}'), 1, 'the question input id stays once');
-    assert.equal(countLiteral(tutor, 'aria-describedby={ids.hint}'), 1, 'one reference to the hint');
+    assert.equal(countLiteral(tutor, QUERY_DESCRIPTION), 1, 'one conditional reference to the hint');
     assert.equal(countLiteral(tutor, '<input'), 4, 'the four inputs stay');
 
     assert.ok(queryInput.includes('id={ids.query}'), 'the input keeps its id');
-    assert.ok(queryInput.includes('aria-describedby={ids.hint}'), 'the input points at the hint paragraph');
+    assert.ok(queryInput.includes(QUERY_DESCRIPTION), 'the input points at the hint paragraph');
     assert.ok(
-      queryInput.indexOf('id={ids.query}') < queryInput.indexOf('aria-describedby={ids.hint}'),
+      queryInput.indexOf('id={ids.query}') < queryInput.indexOf(QUERY_DESCRIPTION),
       'the reference follows the id',
     );
     assert.ok(
-      queryInput.indexOf('aria-describedby={ids.hint}') < queryInput.indexOf('value={query}'),
+      queryInput.indexOf(QUERY_DESCRIPTION) < queryInput.indexOf('value={query}'),
       'the reference stays before the value binding',
     );
   });
@@ -88,7 +91,7 @@ describe('TutorContext: the hint paragraph stays as the description target', () 
   it('keeps its id as the first attribute, exactly once', () => {
     assert.equal(countLiteral(tutor, HINT_PARAGRAPH), 1, 'the hint paragraph matches exactly once');
     assert.equal(countLiteral(tutor, HINT_ID), 1, 'the hint id is declared once, on the paragraph');
-    assert.equal(count(tutor, /ids\.hint/g), 2, 'the hint id is declared once and referenced once');
+    assert.equal(count(tutor, /ids\.hint/g), 3, 'the hint id is declared once and referenced in both branches');
   });
 
   it('keeps the visible copy untouched', () => {
@@ -140,7 +143,7 @@ describe('TutorContext: the rest of the panel stays locked', () => {
 
   it('keeps the expected file-wide counts', () => {
     assert.equal(count(tutor, /aria-describedby/g), 2, 'the question hint plus the key hint reference');
-    assert.equal(count(tutor, /ids\.hint/g), 2, 'the hint id and its one reference');
+    assert.equal(count(tutor, /ids\.hint/g), 3, 'the hint id and both conditional references');
     assert.equal(count(tutor, /useId/g), 7, 'the import plus six ids');
     assert.equal(count(tutor, /<input/g), 4, 'three text inputs plus the checkboxes stay');
     assert.equal(countLiteral(tutor, 'id={ids.query}'), 1, 'one question input');
