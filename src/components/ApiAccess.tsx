@@ -98,7 +98,7 @@ export function ApiAccess() {
           </label>
           <input
             id={ids.name}
-            aria-describedby="api-access-hint"
+            aria-describedby={error ? 'api-access-hint api-access-error' : 'api-access-hint'}
             value={name}
             maxLength={100}
             onChange={(e) => setName(e.target.value)}
@@ -121,7 +121,7 @@ export function ApiAccess() {
       </form>
 
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+        <p id="api-access-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

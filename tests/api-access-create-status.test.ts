@@ -110,7 +110,7 @@ describe('ApiAccess: the error line and the untouched surroundings', () => {
   it('keeps the single role="alert" error line', () => {
     assert.equal(count(account, /role="alert"/g), 1, 'one alert line for errors');
     assert.ok(
-      account.includes('<p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
+      account.includes('<p id="api-access-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
       'the error line keeps its role and classes',
     );
   });
