@@ -1,73 +1,66 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-13 (`aria-describedby` kedua pesan galat panel
-**Ask an AI tutor** `TutorContext.tsx` ke input pertanyaan dan input API key
-selesai lewat PR #403; berikutnya: `aria-describedby` pesan galat panel
-**Connect an AI assistant** `ApiAccess.tsx` ke input **Key name**)
+Terakhir diperbarui: 2026-12-13 (`aria-describedby` pesan galat panel
+**Connect an AI assistant** `ApiAccess.tsx` ke input **Key name** selesai lewat
+PR #405; berikutnya: `aria-describedby` pesan galat panel **Your data**
+`DownloadMyData.tsx` ke grup tombol unduhannya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **pesan galat panel Connect an AI
-assistant `src/components/ApiAccess.tsx` belum dikaitkan ke input namanya**.
-Audit 2026-12-13 (setelah PR #403): paragraf galat `role="alert"` (~124,
-`{error}`) hanya diumumkan saat muncul, tidak ber-`id`, dan input **Key name**
-(~102) hanya merujuk paragraf petunjuk `api-access-hint`; ketika **Create a
-read-only key** gagal (mis. nama kosong/terlalu panjang atau galat server),
-pembaca layar yang kembali ke input tidak mendengar pesan galat yang terlihat
-di bawahnya (WCAG 3.3.1/3.3.3).
+Poles aksesibilitas terlihat pelajar: **pesan galat panel "Your data"
+`src/components/DownloadMyData.tsx` belum dikaitkan ke grup tombol unduhannya**.
+Audit 2026-12-13 (setelah PR #405): paragraf galat `role="alert"` (~114,
+`{error}`) tidak ber-`id`, dan grup `role="group"` (~86) hanya merujuk paragraf
+petunjuk `your-data-hint`; ketika salah satu tombol **Download progress
+(CSV)**/**Download everything (JSON)** gagal menyiapkan berkas, pembaca layar
+yang tetap di tombol grup tidak mendengar pesan galat yang terlihat di
+bawahnya (WCAG 3.3.1/3.3.3).
 
-1. Paragraf galat (~124) — beri `id="api-access-error"` sebagai atribut
-   **pertama**: `<p id="api-access-error" role="alert" className="mt-2 text-sm
+1. Paragraf galat (~114) — beri `id="your-data-error"` sebagai atribut
+   **pertama**: `<p id="your-data-error" role="alert" className="mt-2 text-sm
    text-red-600 dark:text-red-400">`; `role`, kelas, dan isi `{error}` tidak
    berubah.
-2. Input **Key name** (~102) — ubah `aria-describedby="api-access-hint"`
-   menjadi `aria-describedby={error ? 'api-access-hint api-access-error' :
-   'api-access-hint'}` tepat di posisi yang sama (sesudah `id={ids.name}`,
-   sebelum `value={name}`). Petunjuk selalu diumumkan; galat menyusul saat ada.
+2. Grup tombol (~86) — ubah `aria-describedby="your-data-hint"` menjadi
+   `aria-describedby={error ? 'your-data-hint your-data-error' :
+   'your-data-hint'}` tepat di posisi yang sama (sesudah
+   `aria-labelledby="your-data-heading"`, sebelum `className`). Petunjuk
+   selalu diumumkan; galat menyusul saat ada.
 
 Aturan:
 
 1. Jangan menambah `aria-errormessage`/`aria-labelledby`/`aria-invalid`/
-   `aria-live`/`role`/state/handler/`useId`/entri `ids`/id lain; jangan
-   mengubah `id="api-access-hint"` (paragraf petunjuk ~88) beserta tautan
-   **How your data is handled**; jangan menyentuh kontrak Michi
-   `src/components/michi/`.
-2. Jangan mengubah heading (`id={ids.heading}`), label **Key name**, form
-   `onSubmit={create}`, tombol **Create a read-only key** beserta
-   `disabled`/`aria-busy`/ikon, blok `secret` (`data-testid="new-api-key"`,
-   label, input read-only `id={ids.secret}`, tombol **Copy**/**Copied**,
-   perintah `curl`), daftar kunci `aria-label="Your API keys"` beserta tombol
-   **Revoke**, kedua `role="status"`/`aria-live`, handler
-   (`create`/`copy()`/`revoke(k)`/`load`), atau copy.
+   `aria-live`/`role`/state/handler/id lain; jangan mengubah
+   `id="your-data-heading"` (heading ~76), `id="your-data-hint"` (paragraf
+   petunjuk ~80), atau `aria-labelledby="your-data-heading"` grup; jangan
+   menyentuh kontrak Michi `src/components/michi/`.
+2. Jangan mengubah tombol CSV/JSON (label, handler `download(kind)`,
+   `disabled={!isReady || busy !== null}`, `aria-busy={busy === kind}`, ikon
+   `Loader2`/`Download`, kelas `button`), status `role="status"` (`notice`),
+   blok `data-testid="download-my-data"`, handler
+   `download`/`buildLearnerExport`/`saveFile`, atau copy.
 
-Setelah: `aria-describedby` 1 (kondisional), `api-access-hint` 3 (1 id
-paragraf + 2 cabang), `api-access-error` 2 (1 id + 1 rujukan), ` id="` 2,
-` id=` 5, `id={ids.` 3, `useId` 4, `<input` 2, `<button` 3, `type="submit"` 1,
-`type="button"` 2, `aria-busy` 2, `aria-live` 2, `disabled=` 2,
-`aria-pressed` 0, `role="alert"` 1, `role="status"` 2. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `aria-describedby` 1 (kondisional), `your-data-hint` 3 (1 id
+paragraf + 2 cabang), `your-data-error` 2 (1 id + 1 rujukan), ` id="` 3,
+` id=` 3, `role="alert"` 1, `role="status"` 1, `<button` 1, `disabled=` 1,
+`aria-busy` 1, `aria-live` 1. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan input **Key name** di
-   `src/components/ApiAccess.tsx`.
-2. **Test** — buat `tests/api-access-error-description.test.ts` (penjaga
+1. Ubah paragraf galat dan grup tombol di
+   `src/components/DownloadMyData.tsx`.
+2. **Test** — buat `tests/download-my-data-error-description.test.ts` (penjaga
    statis: paragraf galat memuat id persis sebagai atribut pertama dan sekali,
-   input memuat ekspresi kondisional persis yang menyertakan
-   `api-access-error` sesudah `api-access-hint` dan tanpa `undefined`, posisi
-   atribut tetap, paragraf petunjuk + tautan `/privacy` utuh,
-   heading/label/form/tombol Create/blok secret/tombol Copy/daftar kunci/tombol
-   Revoke/dua status/handler utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Test lama yang
-   mengunci literal dan **wajib** menyesuaikan tanpa melonggarkan penjaga
-   lain: `tests/api-access-key-name-description.test.ts` (input + hitungan
-   `api-access-hint`/`aria-describedby`), `tests/api-access-create-status.test.ts`
-   dan `tests/api-access-button-focus.test.ts` (literal paragraf galat), serta
-   `tests/api-access-revoke-status.test.ts` bila mengunci hitungan
-   `role="alert"` (tetap 1). Test fokus tombol lain tidak diubah.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel kunci API, tidak
-   memicu galat, dan tidak memeriksa atribut ini); penjaga baris smoke 2758
-   tetap.
+   grup memuat ekspresi kondisional persis yang menyertakan `your-data-error`
+   sesudah `your-data-hint` dan tanpa `undefined`, posisi atribut tetap,
+   heading + paragraf petunjuk utuh, kedua tombol CSV/JSON beserta
+   `disabled`/`aria-busy`/ikon/kelas utuh, status `role="status"`, blok
+   `data-testid`, handler `download`/`buildLearnerExport`/`saveFile` utuh,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Audit 2026-12-13: belum ada test yang mengunci berkas ini;
+   `tests/workspace-download-focus.test.ts` hanya untuk `DownloadWorkspace.tsx`
+   dan tidak diubah.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat unduhan dan tidak
+   memeriksa atribut ini); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -410,6 +403,32 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-13: PR #405 — **Pesan galat panel "Connect an AI assistant"
+  `ApiAccess.tsx` dikaitkan ke input **Key name** lewat `aria-describedby`** —
+  paragraf galat kini ber-`id="api-access-error"` sebagai atribut pertama
+  sebelum `role`/`className`, dan input **Key name** memasang ekspresi
+  kondisional `aria-describedby={error ? 'api-access-hint api-access-error' :
+  'api-access-hint'}` tepat sesudah `id={ids.name}` dan sebelum `value={name}`,
+  jadi petunjuk selalu diumumkan dan galat menyusul saat ada. Teks/kelas
+  paragraf galat dan petunjuk (termasuk tautan **How your data is handled**),
+  heading, label, form, tombol **Create a read-only key** beserta
+  `disabled`/`aria-busy`/ikon, blok `secret` (`data-testid="new-api-key"`,
+  tombol **Copy**/**Copied**, perintah `curl`), daftar kunci `aria-label="Your
+  API keys"` beserta tombol **Revoke**, kedua `role="status"`/`aria-live`,
+  handler (`create`/`copy()`/`revoke(k)`/`load`), dan kontrak Michi tetap.
+  Hitungan berkas: `aria-describedby` 1 (kondisional), `api-access-hint` 3,
+  `api-access-error` 2, ` id="` 2, ` id=` 5, `id={ids.` 3, `useId` 4,
+  `<input` 2, `<button` 3, `type="submit"` 1, `type="button"` 2, `aria-busy`
+  2, `aria-live` 2, `disabled=` 2, `role="alert"` 1, `role="status"` 2,
+  `aria-pressed` 0. Test baru `tests/api-access-error-description.test.ts`
+  (penjaga statis kelas/atribut/ekspresi, struktur panel, hitungan, tanpa jalur
+  data baru); `tests/api-access-key-name-description.test.ts` menyesuaikan
+  literal input dan hitungan ` id="` 1→2, serta
+  `tests/api-access-create-status.test.ts` dan
+  `tests/api-access-button-focus.test.ts` hanya literal paragraf galat.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-13: PR #403 — **Kedua pesan galat panel "Ask an AI tutor"
   `TutorContext.tsx` dikaitkan ke input yang memicunya lewat
