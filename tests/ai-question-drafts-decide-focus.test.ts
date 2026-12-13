@@ -125,7 +125,7 @@ describe('AiQuestionDrafts: the panel structure stays locked', () => {
       'the drafts container stays live',
     );
     assert.ok(
-      page.includes('<p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
+      page.includes('<p id="ai-drafts-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">'),
       'the error alert stays',
     );
   });
