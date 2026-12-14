@@ -35,9 +35,9 @@ const PAGES = [
   {
     name: 'concepts',
     file: join(ROOT, 'src', 'routes', 'admin', 'concepts.tsx'),
-    editSignature: 'function openEditForm(concept: ConceptNode) {',
-    editTrigger: 'onClick={() => openEditForm(concept)}',
-    newTrigger: 'onClick={openNewForm}',
+    editSignature: 'function openEditForm(concept: ConceptNode, trigger: HTMLButtonElement) {',
+    editTrigger: 'onClick={(e) => openEditForm(concept, e.currentTarget)}',
+    newTrigger: 'onClick={(e) => openNewForm(e.currentTarget)}',
     h2Text: "{editingConcept ? 'Edit Concept' : 'New Concept'}",
     buttons: 8,
     typeButton: 7,
@@ -52,9 +52,9 @@ const PAGES = [
     name: 'learners',
     file: join(ROOT, 'src', 'routes', 'admin', 'learners.tsx'),
     editSignature:
-      'function openEditForm(learner: { userId: string; name?: string; email?: string }) {',
-    editTrigger: 'onClick={() => openEditForm(learner)}',
-    newTrigger: 'onClick={openNewForm}',
+      'function openEditForm(learner: { userId: string; name?: string; email?: string }, trigger: HTMLButtonElement) {',
+    editTrigger: 'onClick={(e) => openEditForm(learner, e.currentTarget)}',
+    newTrigger: 'onClick={(e) => openNewForm(e.currentTarget)}',
     h2Text: "{editingLearner ? 'Edit Learner' : 'New Learner'}",
     buttons: 8,
     typeButton: 7,
@@ -110,10 +110,10 @@ describe('admin CRUD form: opening it moves focus to the form heading', () => {
 
     it(`${spec.name}: both openers refocus the heading after revealing the form`, () => {
       const edit = functionOf(page, spec.editSignature);
-      const create = functionOf(page, 'function openNewForm() {');
+      const create = functionOf(page, 'function openNewForm(trigger: HTMLButtonElement) {');
       assert.ok(edit.endsWith(FOCUS_TAIL), 'the edit opener ends with the focus frame');
       assert.ok(create.endsWith(FOCUS_TAIL), 'the new opener ends with the focus frame');
-      assert.equal(count(page, /requestAnimationFrame/g), 3, 'the banner plus both openers');
+      assert.equal(count(page, /requestAnimationFrame/g), 4, 'the banner, both openers and the closer');
       assert.equal(count(page, /formHeadingRef\.current\?\.focus\(\)/g), 2, 'two focus calls');
       assert.ok(
         page.indexOf('setShowForm(true);') < page.indexOf('formHeadingRef.current?.focus()'),
@@ -134,10 +134,10 @@ describe('admin CRUD form: opening it moves focus to the form heading', () => {
     });
 
     it(`${spec.name}: the triggers and the form controls are untouched`, () => {
-      assert.equal(count(page, /onClick=\{openNewForm\}/g), 2, 'both Add buttons still open the form');
+      assert.equal(count(page, /onClick=\{\(e\) => openNewForm\(e\.currentTarget\)\}/g), 2, 'both Add buttons still open the form');
       assert.equal(count(page, new RegExp(spec.editTrigger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')), 1);
       assert.equal(count(page, /aria-label="Close the form"/g), 1, 'the close button stays');
-      assert.equal(count(page, /onClick=\{\(\) => setShowForm\(false\)\}/g), 2, 'the close and Cancel still hide the form');
+      assert.equal(count(page, /onClick=\{closeForm\}/g), 2, 'the close and Cancel still hide the form');
       assert.equal(count(page, /Cancel\s*<\/button>/g), 1, 'Cancel stays');
       assert.equal(count(page, /<button/g), spec.buttons, 'the button count stays');
       assert.equal(count(page, /type="button"/g), spec.typeButton, 'the plain-button count stays');
