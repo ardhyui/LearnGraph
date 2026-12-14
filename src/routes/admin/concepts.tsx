@@ -60,6 +60,7 @@ function ConceptsPage() {
   const filterSelectId = useId();
   const ids = { conceptId: useId(), name: useId(), domain: useId(), subdomain: useId(), description: useId(), tags: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formHeadingRef = useRef<HTMLHeadingElement>(null);
 
   function dismissBanner() {
     setError('');
@@ -169,12 +170,14 @@ function ConceptsPage() {
       tags: concept.tags?.join(', ') || '',
     });
     setShowForm(true);
+    requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
   function openNewForm() {
     setEditingConcept(null);
     resetForm();
     setShowForm(true);
+    requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
   function getDifficultyColor(difficulty: number): string {
@@ -302,7 +305,7 @@ function ConceptsPage() {
                 className="glass-card p-6 mb-6"
               >
                 <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-lg font-semibold text-foreground">
+                  <h2 ref={formHeadingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">
                     {editingConcept ? 'Edit Concept' : 'New Concept'}
                   </h2>
                   <button
