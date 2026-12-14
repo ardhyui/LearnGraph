@@ -174,7 +174,7 @@ describe('/admin/concepts: one polite status line after the buttons', () => {
 describe('/admin/concepts: Cancel and the existing flows stay intact', () => {
   it('leaves Cancel disabled while saving without aria-busy', () => {
     assert.ok(CANCEL.includes('type="button"'), 'Cancel stays a plain button');
-    assert.ok(CANCEL.includes('onClick={() => setShowForm(false)}'), 'Cancel still closes the form');
+    assert.ok(CANCEL.includes('onClick={closeForm}'), 'Cancel still closes the form');
     assert.ok(
       CANCEL.includes(
         'className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"',
@@ -207,8 +207,11 @@ describe('/admin/concepts: Cancel and the existing flows stay intact', () => {
     assert.ok(page.includes('rememberRowFocus(button)'), 'row focus is still remembered');
     assert.ok(page.includes('restoreRowFocus(focus)'), 'row focus is still restored');
     assert.ok(page.includes('function resetForm() {'), 'resetForm stays');
-    assert.ok(page.includes('function openEditForm(concept: ConceptNode) {'), 'openEditForm stays');
-    assert.ok(page.includes('function openNewForm() {'), 'openNewForm stays');
+    assert.ok(
+      page.includes('function openEditForm(concept: ConceptNode, trigger: HTMLButtonElement) {'),
+      'openEditForm stays',
+    );
+    assert.ok(page.includes('function openNewForm(trigger: HTMLButtonElement) {'), 'openNewForm stays');
   });
 
   it('adds no server function, RPC schema or migration', () => {
