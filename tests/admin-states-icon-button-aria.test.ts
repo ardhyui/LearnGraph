@@ -214,7 +214,7 @@ describe('/admin/states: the page stays locked', () => {
   it('adds no live region, role or tabIndex beyond the existing ones', () => {
     assert.equal(count(page, /aria-live/g), 2, 'no new live region');
     assert.equal(count(page, /role=/g), 20, 'no new role beyond the error alert');
-    assert.equal(count(page, /tabIndex/g), 1, 'only the heading is focusable');
+    assert.equal(count(page, /tabIndex/g), 2, 'the page and form headings are focusable');
   });
 
   it('adds no server function, RPC schema or migration', () => {

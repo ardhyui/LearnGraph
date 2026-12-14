@@ -61,9 +61,9 @@ const PAGES = [
     roles: 20,
     ariaLive: 2,
     motionDivs: 8,
-    headingRefs: 1,
-    focusFrames: 1,
-    tabIndexes: 1,
+    headingRefs: 2,
+    focusFrames: 2,
+    tabIndexes: 2,
   },
   {
     name: 'prerequisites',
@@ -72,9 +72,9 @@ const PAGES = [
     roles: 18,
     ariaLive: 2,
     motionDivs: 8,
-    headingRefs: 1,
-    focusFrames: 1,
-    tabIndexes: 1,
+    headingRefs: 2,
+    focusFrames: 2,
+    tabIndexes: 2,
   },
 ] as const;
 

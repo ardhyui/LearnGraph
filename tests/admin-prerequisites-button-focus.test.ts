@@ -142,7 +142,7 @@ describe('/admin/prerequisites: the buttons keep their behaviour', () => {
       ['header', ADD_HEADER],
       ['empty state', ADD_EMPTY],
     ] as const) {
-      assert.ok(element.includes('onClick={() => setShowForm(true)}'), `${name} opens the form`);
+      assert.ok(element.includes('onClick={openNewForm}'), `${name} opens the form`);
       assert.ok(element.includes('disabled={concepts.length < 2}'), `${name} keeps its guard`);
       assert.ok(element.includes('Add Prerequisite'), `${name} keeps its label`);
     }
