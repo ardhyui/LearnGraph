@@ -149,7 +149,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
       ['header', ADD_HEADER],
       ['empty state', ADD_EMPTY],
     ] as const) {
-      assert.ok(element.includes('onClick={openNewForm}'), `${name} opens the new form`);
+      assert.ok(element.includes('onClick={(e) => openNewForm(e.currentTarget)}'), `${name} opens the new form`);
       assert.ok(element.includes('Add Concept'), `${name} keeps its label`);
     }
     assert.ok(ADD_HEADER.includes('<Plus className="w-4 h-4" aria-hidden="true" />'), 'the header Plus icon stays');
@@ -161,7 +161,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
       ['form close', FORM_CLOSE],
       ['Cancel', CANCEL],
     ] as const) {
-      assert.ok(element.includes('onClick={() => setShowForm(false)}'), `${name} closes the form`);
+      assert.ok(element.includes('onClick={closeForm}'), `${name} closes the form`);
     }
     assert.ok(
       FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
@@ -194,7 +194,7 @@ describe('/admin/concepts: the buttons keep their behaviour', () => {
   });
 
   it('the per-card Edit button still opens the edit form without a busy marker', () => {
-    assert.ok(EDIT.includes('onClick={() => openEditForm(concept)}'), 'Edit opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => openEditForm(concept, e.currentTarget)}'), 'Edit opens the form');
     assert.ok(EDIT.includes('title="Edit"'), 'Edit keeps its title');
     assert.ok(EDIT.includes('<Edit className="w-4 h-4" aria-hidden="true" />'), 'the Edit icon stays');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
@@ -234,8 +234,8 @@ describe('/admin/concepts: the page structure stays', () => {
       'the deleting status line stays',
     );
     assert.ok(page.includes('filteredConcepts'), 'the domain filter stays');
-    assert.ok(page.includes('function openEditForm(concept: ConceptNode)'), 'openEditForm stays');
-    assert.ok(page.includes('function openNewForm()'), 'openNewForm stays');
+    assert.ok(page.includes('function openEditForm(concept: ConceptNode, trigger: HTMLButtonElement)'), 'openEditForm stays');
+    assert.ok(page.includes('function openNewForm(trigger: HTMLButtonElement)'), 'openNewForm stays');
     assert.ok(page.includes('async function handleDelete('), 'handleDelete stays');
   });
 });
