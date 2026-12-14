@@ -239,7 +239,7 @@ describe('/admin/states: the file counts stay locked', () => {
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button');
     assert.equal(count(page, /aria-busy/g), 2, 'the save marker plus the delete row marker');
     assert.equal(count(page, /aria-live/g), 2, 'the saving and deleting status lines');
-    assert.equal(count(page, /role=/g), 19, 'the table semantics and status roles stay');
+    assert.equal(count(page, /role=/g), 20, 'the table semantics, status roles and error alert stay');
     assert.equal(count(page, /className="sr-only"/g), 3, 'the caption and the two sr-only nodes stay');
     assert.equal(count(page, /disabled=/g), 4, 'the Add guard, submit, Cancel and Delete guards stay');
     assert.equal(count(page, /disabled=\{!canCreateState\}/g), 1, 'the header Add keeps its guard');
