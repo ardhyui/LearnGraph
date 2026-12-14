@@ -145,7 +145,7 @@ describe('/admin/prerequisites: the icon-only button icons are hidden too', () =
   });
 
   it('keeps the form close button and hides its X icon', () => {
-    assert.ok(FORM_CLOSE.includes('onClick={() => setShowForm(false)}'), 'the close handler stays');
+    assert.ok(FORM_CLOSE.includes('onClick={closeForm}'), 'the close handler stays');
     assert.ok(
       FORM_CLOSE.includes(
         'className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"',

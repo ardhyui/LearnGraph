@@ -46,15 +46,22 @@ function PrerequisitesPage() {
   const ids = { from: useId(), to: useId(), reason: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   function dismissBanner() {
     setError('');
     requestAnimationFrame(() => bannerHeadingRef.current?.focus());
   }
 
-  function openNewForm() {
+  function openNewForm(trigger: HTMLButtonElement) {
+    formTriggerRef.current = trigger;
     setShowForm(true);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    requestAnimationFrame(() => formTriggerRef.current?.focus());
   }
 
   const loading = dbLoading || edgesLoading || conceptsLoading;
@@ -209,7 +216,7 @@ function PrerequisitesPage() {
           >
             <button
               type="button"
-              onClick={openNewForm}
+              onClick={(e) => openNewForm(e.currentTarget)}
               disabled={concepts.length < 2}
               className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
             >
@@ -232,7 +239,7 @@ function PrerequisitesPage() {
                   <button
                     type="button"
                     aria-label="Close the form"
-                    onClick={() => setShowForm(false)}
+                    onClick={closeForm}
                     className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
@@ -354,7 +361,7 @@ function PrerequisitesPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowForm(false)}
+                      onClick={closeForm}
                       className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={saving}
                     >
@@ -392,7 +399,7 @@ function PrerequisitesPage() {
               </p>
               <button
                 type="button"
-                onClick={openNewForm}
+                onClick={(e) => openNewForm(e.currentTarget)}
                 disabled={concepts.length < 2}
                 className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
               >

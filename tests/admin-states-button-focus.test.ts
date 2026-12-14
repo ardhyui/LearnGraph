@@ -142,7 +142,7 @@ describe('/admin/states: the buttons keep their behaviour', () => {
       ['header', ADD_HEADER],
       ['empty state', ADD_EMPTY],
     ] as const) {
-      assert.ok(element.includes('onClick={openNewForm}'), `${name} opens the form`);
+      assert.ok(element.includes('onClick={(e) => openNewForm(e.currentTarget)}'), `${name} opens the form`);
       assert.ok(element.includes('Add Knowledge State'), `${name} keeps its label`);
     }
     assert.ok(ADD_HEADER.includes('disabled={!canCreateState}'), 'the header keeps its guard');
@@ -156,7 +156,7 @@ describe('/admin/states: the buttons keep their behaviour', () => {
       ['form close', FORM_CLOSE],
       ['Cancel', CANCEL],
     ] as const) {
-      assert.ok(element.includes('onClick={() => setShowForm(false)}'), `${name} closes the form`);
+      assert.ok(element.includes('onClick={closeForm}'), `${name} closes the form`);
     }
     assert.ok(
       FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),

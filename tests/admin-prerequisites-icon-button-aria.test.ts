@@ -104,7 +104,7 @@ describe('/admin/prerequisites: the three icon-only buttons carry accessible nam
   });
 
   it('keeps the form close handler and classes', () => {
-    assert.ok(FORM_CLOSE.includes('onClick={() => setShowForm(false)}'), 'the close handler stays');
+    assert.ok(FORM_CLOSE.includes('onClick={closeForm}'), 'the close handler stays');
     assert.ok(
       FORM_CLOSE.includes(
         'className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"',

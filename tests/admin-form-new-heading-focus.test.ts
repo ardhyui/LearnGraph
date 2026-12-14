@@ -8,9 +8,10 @@
  * keyboard or screen-reader user was not told that the form had opened
  * (WCAG 2.4.3). Following the pattern of PR #418 (`/admin/concepts` and
  * `/admin/learners`), each page now carries a second heading ref, both openers
- * call `openNewForm()` which ends with the focus frame after
- * `setShowForm(true)`, and the form `<h2>` is programmatically focusable
- * (`tabIndex={-1}`) with a visible-focus-free `focus:outline-none` class.
+ * call `openNewForm(trigger)` which remembers the trigger and ends with the
+ * focus frame after `setShowForm(true)`, and the form `<h2>` is programmatically
+ * focusable (`tabIndex={-1}`) with a visible-focus-free `focus:outline-none`
+ * class.
  *
  * This file locks, per page: the ref declaration next to the banner ref, the
  * helper body ending with the focus call, the two triggers calling the helper
@@ -77,7 +78,8 @@ const functionOf = (page: string, signature: string) => {
   return page.slice(start, end + '\n  }'.length);
 };
 
-const FOCUS_TAIL = `    setShowForm(true);
+const FOCUS_TAIL = `    formTriggerRef.current = trigger;
+    setShowForm(true);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
   }`;
 
@@ -119,10 +121,10 @@ describe('admin add form: opening it moves focus to the form heading', () => {
     });
 
     it(`${spec.name}: the opener refocuses the heading after revealing the form`, () => {
-      const create = functionOf(page, 'function openNewForm() {');
+      const create = functionOf(page, 'function openNewForm(trigger: HTMLButtonElement) {');
       assert.ok(create.endsWith(FOCUS_TAIL), 'the opener ends with the focus frame');
-      assert.equal(count(page, /requestAnimationFrame/g), 2, 'the banner dismiss plus the opener');
-      assert.equal(count(page, /formHeadingRef\.current\?\.focus\(\)/g), 1, 'one focus call');
+      assert.equal(count(page, /requestAnimationFrame/g), 3, 'the banner dismiss, the opener and the closer');
+      assert.equal(count(page, /formHeadingRef\.current\?\.focus\(\)/g), 1, 'one heading focus call');
       assert.ok(
         page.indexOf('setShowForm(true);') < page.indexOf('formHeadingRef.current?.focus()'),
         'the form is revealed before focus moves',
@@ -142,14 +144,14 @@ describe('admin add form: opening it moves focus to the form heading', () => {
     });
 
     it(`${spec.name}: both Add buttons call the opener and keep their labels and guards`, () => {
-      assert.equal(count(page, /onClick=\{openNewForm\}/g), 2, 'both Add buttons open the form');
+      assert.equal(count(page, /onClick=\{\(e\) => openNewForm\(e\.currentTarget\)\}/g), 2, 'both Add buttons open the form');
       assert.equal(count(page, /onClick=\{\(\) => setShowForm\(true\)\}/g), 0, 'no trigger keeps the bare setter');
       const header = buttonAt(page, spec.addLabel);
-      assert.ok(header.includes('onClick={openNewForm}'), 'the header trigger calls the helper');
+      assert.ok(header.includes('onClick={(e) => openNewForm(e.currentTarget)}'), 'the header trigger calls the helper');
       assert.ok(header.includes(spec.headerGuard), 'the header keeps its guard');
       assert.ok(page.includes(spec.addLabel), 'the trigger keeps its label');
       if (spec.emptyGuard) {
-        assert.equal(count(page, /onClick=\{openNewForm\}/g), 2, 'both triggers call the helper');
+        assert.equal(count(page, /onClick=\{\(e\) => openNewForm\(e\.currentTarget\)\}/g), 2, 'both triggers call the helper');
         assert.equal(
           count(page, /disabled=\{concepts\.length < 2\}/g),
           2,
@@ -160,7 +162,7 @@ describe('admin add form: opening it moves focus to the form heading', () => {
 
     it(`${spec.name}: the close, Cancel and submit controls are untouched`, () => {
       assert.equal(count(page, /aria-label="Close the form"/g), 1, 'the close button stays');
-      assert.equal(count(page, /onClick=\{\(\) => setShowForm\(false\)\}/g), 2, 'the close and Cancel still hide the form');
+      assert.equal(count(page, /onClick=\{closeForm\}/g), 2, 'the close and Cancel still hide the form');
       assert.equal(count(page, /Cancel\s*<\/button>/g), 1, 'Cancel stays');
       assert.equal(count(page, /<button/g), spec.buttons, 'the button count stays');
       assert.equal(count(page, /type="button"/g), spec.typeButton, 'the plain-button count stays');
