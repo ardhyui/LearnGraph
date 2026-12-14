@@ -45,6 +45,7 @@ function LearnersPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const ids = { userId: useId(), name: useId(), email: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formHeadingRef = useRef<HTMLHeadingElement>(null);
 
   function dismissBanner() {
     setError('');
@@ -127,12 +128,14 @@ function LearnersPage() {
       email: learner.email || '',
     });
     setShowForm(true);
+    requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
   function openNewForm() {
     setEditingLearner(null);
     setFormData({ userId: '', name: '', email: '' });
     setShowForm(true);
+    requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
   // Show DB loading state
@@ -263,7 +266,7 @@ function LearnersPage() {
                 className="glass-card p-6 mb-6"
               >
                 <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-lg font-semibold text-foreground">
+                  <h2 ref={formHeadingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">
                     {editingLearner ? 'Edit Learner' : 'New Learner'}
                   </h2>
                   <button

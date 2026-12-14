@@ -39,6 +39,9 @@ const PAGES = [
     roles: 3,
     ariaLive: 2,
     motionDivs: 8,
+    headingRefs: 2,
+    focusFrames: 3,
+    tabIndexes: 2,
   },
   {
     name: 'learners',
@@ -47,6 +50,9 @@ const PAGES = [
     roles: 19,
     ariaLive: 3,
     motionDivs: 7,
+    headingRefs: 2,
+    focusFrames: 3,
+    tabIndexes: 2,
   },
   {
     name: 'states',
@@ -55,6 +61,9 @@ const PAGES = [
     roles: 20,
     ariaLive: 2,
     motionDivs: 8,
+    headingRefs: 1,
+    focusFrames: 1,
+    tabIndexes: 1,
   },
   {
     name: 'prerequisites',
@@ -63,6 +72,9 @@ const PAGES = [
     roles: 18,
     ariaLive: 2,
     motionDivs: 8,
+    headingRefs: 1,
+    focusFrames: 1,
+    tabIndexes: 1,
   },
 ] as const;
 
@@ -118,14 +130,14 @@ describe('admin CRUD error banner: closing it moves focus to the heading', () =>
 
     it(`${spec.name}: declares one heading ref next to the existing ids`, () => {
       assert.equal(count(page, /const bannerHeadingRef = useRef<HTMLHeadingElement>\(null\);/g), 1);
-      assert.equal(count(page, /useRef<HTMLHeadingElement>/g), 1);
+      assert.equal(count(page, /useRef<HTMLHeadingElement>/g), spec.headingRefs);
       assert.ok(page.includes(spec.reactImport), 'useRef joins the existing React import');
     });
 
     it(`${spec.name}: adds one dismissBanner helper that clears then refocuses`, () => {
       assert.equal(count(page, /function dismissBanner\(\)/g), 1);
       assert.ok(page.includes(HELPER), 'the helper clears the error then refocuses the heading');
-      assert.equal(count(page, /requestAnimationFrame/g), 1, 'focus moves after the banner leaves');
+      assert.equal(count(page, /requestAnimationFrame/g), spec.focusFrames, 'focus moves after the banner leaves');
       assert.equal(count(page, /bannerHeadingRef\.current\?\.focus\(\)/g), 1, 'the heading takes focus');
       assert.ok(
         page.indexOf("setError('');") < page.indexOf('requestAnimationFrame('),
@@ -147,7 +159,7 @@ describe('admin CRUD error banner: closing it moves focus to the heading', () =>
       assert.equal(count(page, /role=/g), spec.roles, 'no extra role is added');
       assert.equal(count(page, /aria-live/g), spec.ariaLive, 'no extra live region is added');
       assert.equal(count(page, /<motion\.div/g), spec.motionDivs, 'the motion.div nodes stay');
-      assert.equal(count(page, /tabIndex=\{-1\}/g), 1, 'only the heading is focusable');
+      assert.equal(count(page, /tabIndex=\{-1\}/g), spec.tabIndexes, 'the banner (and, on two pages, the form heading) is focusable');
       assert.equal(count(page, /dismissBanner\(/g), 2, 'the helper is defined and called once');
       assert.equal(count(page, /onClick=\{\(\) => setError\(''\)\}/g), 0, 'no inline error clear');
     });
