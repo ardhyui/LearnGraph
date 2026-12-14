@@ -163,7 +163,7 @@ describe('/admin/learners: the icon-only button icons are hidden inside their na
   });
 
   it('keeps the form close button and its named hidden X icon', () => {
-    assert.ok(FORM_CLOSE.includes('onClick={() => setShowForm(false)}'), 'the close handler stays');
+    assert.ok(FORM_CLOSE.includes('onClick={closeForm}'), 'the close handler stays');
     assert.ok(
       FORM_CLOSE.includes(
         'className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"',
@@ -178,7 +178,7 @@ describe('/admin/learners: the icon-only button icons are hidden inside their na
   });
 
   it('keeps the per-row Edit button, its name, title and hidden icon', () => {
-    assert.ok(EDIT.includes('onClick={() => openEditForm(learner)}'), 'Edit opens the edit form');
+    assert.ok(EDIT.includes('onClick={(e) => openEditForm(learner, e.currentTarget)}'), 'Edit opens the edit form');
     assert.ok(EDIT.includes('title="Edit"'), 'Edit keeps its title');
     assert.ok(EDIT.includes('aria-label={`Edit ${learner.name}`}'), 'Edit names its learner');
     assert.ok(EDIT.includes('<Edit className="w-4 h-4" aria-hidden="true" />'), 'the Edit icon is hidden');
@@ -236,7 +236,7 @@ describe('/admin/learners: the text companions stay', () => {
     const addButtons = [...page.matchAll(/Add Learner\s*<\/button>/g)];
     assert.equal(addButtons.length, 2, 'both Add Learner buttons stay labelled');
     for (const element of [buttonAt('btn btn-primary flex items-center gap-2 focus-visible'), buttonAt('btn btn-primary focus-visible')]) {
-      assert.ok(element.includes('onClick={openNewForm}'), 'the button opens the new form');
+      assert.ok(element.includes('onClick={(e) => openNewForm(e.currentTarget)}'), 'the button opens the new form');
     }
   });
 

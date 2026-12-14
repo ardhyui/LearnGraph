@@ -89,7 +89,7 @@ describe('/admin/concepts: the per-card Delete button announces it is busy', () 
   });
 
   it('leaves the synchronous Edit button without a busy marker', () => {
-    assert.ok(EDIT.includes('onClick={() => openEditForm(concept)}'), 'Edit still opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => openEditForm(concept, e.currentTarget)}'), 'Edit still opens the form');
     assert.ok(EDIT.includes('title="Edit"'), 'Edit keeps its title');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
     assert.equal(EDIT.includes('aria-busy'), false, 'no aria-busy on Edit');
@@ -184,7 +184,7 @@ describe('/admin/concepts: the save status and page counts stay locked', () => {
       'the submit label still follows the edit mode',
     );
     assert.ok(CANCEL.includes('type="button"'), 'Cancel stays a plain button');
-    assert.ok(CANCEL.includes('onClick={() => setShowForm(false)}'), 'Cancel still closes the form');
+    assert.ok(CANCEL.includes('onClick={closeForm}'), 'Cancel still closes the form');
     assert.ok(
       CANCEL.includes(
         'className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"',

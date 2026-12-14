@@ -46,6 +46,7 @@ function LearnersPage() {
   const ids = { userId: useId(), name: useId(), email: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   function dismissBanner() {
     setError('');
@@ -116,7 +117,7 @@ function LearnersPage() {
     }
   }
 
-  function openEditForm(learner: { userId: string; name?: string; email?: string }) {
+  function openEditForm(learner: { userId: string; name?: string; email?: string }, trigger: HTMLButtonElement) {
     setEditingLearner({
       userId: learner.userId,
       name: learner.name || '',
@@ -127,15 +128,22 @@ function LearnersPage() {
       name: learner.name || '',
       email: learner.email || '',
     });
+    formTriggerRef.current = trigger;
     setShowForm(true);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
-  function openNewForm() {
+  function openNewForm(trigger: HTMLButtonElement) {
+    formTriggerRef.current = trigger;
     setEditingLearner(null);
     setFormData({ userId: '', name: '', email: '' });
     setShowForm(true);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    requestAnimationFrame(() => formTriggerRef.current?.focus());
   }
 
   // Show DB loading state
@@ -220,7 +228,7 @@ function LearnersPage() {
           >
             <button
               type="button"
-              onClick={openNewForm}
+              onClick={(e) => openNewForm(e.currentTarget)}
               className="btn btn-primary flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
@@ -272,7 +280,7 @@ function LearnersPage() {
                   <button
                     type="button"
                     aria-label="Close the form"
-                    onClick={() => setShowForm(false)}
+                    onClick={closeForm}
                     className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
@@ -332,7 +340,7 @@ function LearnersPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowForm(false)}
+                      onClick={closeForm}
                       className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       Cancel
@@ -366,7 +374,7 @@ function LearnersPage() {
               <p className="text-muted-foreground mb-6">
                 Click &quot;Add Learner&quot; to create your first learner profile
               </p>
-              <button type="button" onClick={openNewForm} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
+              <button type="button" onClick={(e) => openNewForm(e.currentTarget)} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
                 <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                 Add Learner
               </button>
@@ -436,7 +444,7 @@ function LearnersPage() {
                             <button
                               type="button"
                               aria-label={`Edit ${learner.name}`}
-                              onClick={() => openEditForm(learner)}
+                              onClick={(e) => openEditForm(learner, e.currentTarget)}
                               className="p-2 rounded-lg hover:bg-blue-500/10 text-blue-500 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                               title="Edit"
                             >
