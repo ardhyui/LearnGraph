@@ -60,7 +60,7 @@ describe('/admin/psychometrics: the error banner is a live alert', () => {
     assert.equal(count(page, /role="alert"/g), 1, 'one alert');
     assert.equal(countLiteral(block, 'role="alert"'), 1, 'one role in the banner');
     assert.equal(count(page, /<motion\.div/g), 12, 'the twelve motion.div nodes stay');
-    assert.equal(count(page, /role=/g), 2, 'the error alert and the success status');
+    assert.equal(count(page, /role=/g), 3, 'the status line, the error alert and the success status');
   });
 
   it('the banner adds no other live-region wiring', () => {
@@ -99,12 +99,13 @@ describe('/admin/psychometrics: the error banner is a live alert', () => {
     );
   });
 
-  it('the success banner stays a plain status, without the alert role', () => {
+  it('the success banner is a status, never an alert', () => {
     const successMarker = page.indexOf('{/* Success Message */}');
     assert.ok(successMarker > 0, 'the success block is rendered');
     const successOpen = page.indexOf('<motion.div', successMarker);
     const successTag = page.slice(successOpen, page.indexOf('>', successOpen) + 1);
-    assert.equal(successTag.includes('role='), false, 'the success banner gains no role');
+    assert.ok(/^<motion\.div\s+role="status"\s+initial=\{\{/.test(successTag), 'role="status" leads the success banner');
+    assert.equal(successTag.includes('role="alert"'), false, 'the success banner is not an alert');
     assert.ok(successTag.includes('initial={{ opacity: 0, y: -10 }}'), 'the success animation stays');
   });
 

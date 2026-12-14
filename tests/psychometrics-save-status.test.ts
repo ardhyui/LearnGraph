@@ -168,7 +168,7 @@ describe('Psychometrics: one polite status line names the running action', () =>
       'the progress line is a sr-only paragraph carrying role and politeness',
     );
     assert.equal(count(page, /aria-live="polite"/g), 1, 'one polite live region on the page');
-    assert.equal(count(page, /role="status"/g), 1, 'one status line on the page');
+    assert.equal(count(page, /role="status"/g), 2, 'the status line and the success banner');
     assert.equal(count(page, /role="alert"/g), 1, 'the error banner is announced as an alert');
   });
 

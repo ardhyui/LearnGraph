@@ -1,63 +1,64 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (`role="alert"` banner galat simpan
-`/admin/psychometrics` selesai lewat PR #414; berikutnya: `role="status"` pada
-banner sukses `/admin/psychometrics` yang masih hanya terlihat)
+Terakhir diperbarui: 2026-12-14 (`role="status"` banner sukses
+`/admin/psychometrics` selesai lewat PR #415; berikutnya: fokus kembali ke judul
+halaman setelah menutup banner galat/sukses `/admin/psychometrics`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **banner sukses `/admin/psychometrics`
-belum diumumkan**. Audit 2026-12-14 (setelah PR #414): berkas
-`src/routes/admin/psychometrics.tsx` merender banner sukses di dalam
-`<AnimatePresence>` — `<motion.div>` dengan `initial`/`animate`/`exit`/
-`className` hijau, ikon `CheckCircle2` `aria-hidden="true"`,
-`<span className="text-emerald-600 dark:text-emerald-400">{success}</span>`, dan
-tombol tutup `aria-label="Dismiss success message"` — tetapi tanpa
-`role="status"` maupun `aria-live`, sehingga keberhasilan **Compute
-Profiles**/**Save Scores** hanya terlihat dan tidak diumumkan ke pembaca layar
-(WCAG 4.1.3). Banner galat kini sudah `role="alert"`; satu-satunya
-`role="status"` yang ada adalah baris `sr-only`
-`Computing profiles…/Saving scores…`.
+Poles aksesibilitas terlihat admin: **fokus keyboard hilang setelah menutup
+banner `/admin/psychometrics`**. Audit 2026-12-14 (setelah PR #415): kedua
+tombol tutup banner — galat `aria-label="Dismiss error message"` (~342) dan
+sukses `aria-label="Dismiss success message"` (~365) — memanggil
+`setError('')`/`setSuccess('')` langsung, sehingga banner tempat fokus berada
+dilepas dari DOM dan fokus jatuh ke `<body>`; pengguna keyboard/pembaca layar
+kehilangan posisi tepat setelah menutup pesan (WCAG 2.4.3).
 
-1. `src/routes/admin/psychometrics.tsx` (~356) — tambahkan `role="status"`
-   sebagai atribut **pertama** `<motion.div>` sukses, sebelum
-   `initial={{ opacity: 0, y: -10 }}`.
+1. `src/routes/admin/psychometrics.tsx` — tambahkan `useRef` ke impor React
+   yang sudah ada (`useState, useEffect, useCallback, useId`) dan satu
+   `const bannerHeadingRef = useRef<HTMLHeadingElement>(null);` di dalam
+   komponen.
+2. `<h1 className="text-3xl font-bold text-foreground">Psychometric
+   Profiles</h1>` (~319) menjadi `<h1 ref={bannerHeadingRef} tabIndex={-1}
+   className="text-3xl font-bold text-foreground">` — `ref`/`tabIndex` sebelum
+   `className`, kelas literal tidak berubah.
+3. Tambahkan satu helper di dalam komponen:
+   `function dismissBanner(kind: 'error' | 'success') { if (kind === 'error')
+   setError(''); else setSuccess(''); requestAnimationFrame(() =>
+   bannerHeadingRef.current?.focus()); }`
+4. `onClick` tombol tutup galat menjadi `() => dismissBanner('error')` dan
+   `onClick` tombol tutup sukses menjadi `() => dismissBanner('success')`.
 
 Aturan:
 
-1. Jangan menambah `aria-live`/`aria-atomic`/`aria-labelledby`/
-   `aria-describedby`/`tabIndex`/state/handler/`useId`/id baru;
-   `role="status"` sudah implisit polite, jadi satu peran saja. Jangan
-   menyentuh banner galat (`role="alert"`), baris status `sr-only`, kontrak
-   Michi `src/components/michi/`.
-2. Jangan mengubah `initial`/`animate`/`exit`/`className`, ikon `CheckCircle2`
-   (`aria-hidden="true"`), `<span className="text-emerald-600
-   dark:text-emerald-400">{success}</span>`, tombol tutup beserta
-   `aria-label="Dismiss success message"`/`onClick={() => setSuccess('')}`/
-   kelas fokus, form, tabel skor, atau copy.
+1. Jangan menambah `role`/`aria-live`/`aria-label`/`tabIndex` lain, state,
+   event handler, `useId`/id, atau kelas baru di luar yang di atas.
+2. Jangan mengubah `aria-label` kedua tombol, ikon `X`/`AlertCircle`/
+   `CheckCircle2`, `role="alert"` banner galat, `role="status"` banner sukses,
+   teks/prop animasi/kelas kedua banner, baris status `sr-only`, form, tabel
+   skor, akordeon, atau copy. Kontrak Michi `src/components/michi/` tidak
+   disentuh.
 
-Setelah: `role="status"` 2 (baris `sr-only` + banner sukses), `role=` 3 (dari
-2), `aria-live` 1, `<motion.div` 12, dan `aria-label="Dismiss success
-message"` 1 tetap. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah: `useRef` 1, `tabIndex={-1}` 1, `role="status"` 2, `role=` 3,
+`aria-live` 1, `aria-label="Dismiss error message"` 1,
+`aria-label="Dismiss success message"` 1, `onClick={() => setError('')}` 0,
+`onClick={() => setSuccess('')}` 0, `<motion.div` 12. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah `<motion.div>` sukses.
-2. **Test** — buat `tests/admin-psychometrics-success-banner-status.test.ts`
-   (penjaga statis: banner sukses diawali `role="status"` sebelum `initial`,
-   tepat satu; ikon/teks/tombol tutup beserta label+handler+kelas fokus serta
-   prop animasi/kelas banner utuh; banner galat tetap memuat `role="alert"`
-   sebagai atribut pertama tanpa peran tambahan; hitungan
-   `role="status"`/`role=`/`aria-live`/`<motion.div`; serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Perbarui lima test
-   penjaga hitungan tanpa melonggarkan penjaga lain:
-   `tests/admin-psychometrics-error-banner-role.test.ts` menaikkan `role=`
-   2 → 3; `tests/admin-psychometrics-accordion-a11y.test.ts`,
-   `tests/admin-psychometrics-banner-close-aria.test.ts`,
-   `tests/admin-psychometrics-button-focus.test.ts`, dan
-   `tests/admin-psychometrics-icon-aria-hidden.test.ts` menaikkan `role=`
-   2 → 3; `tests/psychometrics-save-status.test.ts` menaikkan
-   `role="status"` 1 → 2.
+1. Ubah impor, `h1`, kedua `onClick`, dan tambahkan helper.
+2. **Test** — buat `tests/admin-psychometrics-banner-dismiss-focus.test.ts`
+   (penjaga statis: `h1` memuat `ref={bannerHeadingRef} tabIndex={-1}` sebelum
+   `className`, helper `dismissBanner` tepat satu, memanggil
+   `requestAnimationFrame` dan `bannerHeadingRef.current?.focus()`, kedua
+   tombol tutup memanggil helper dengan kind yang benar serta tetap memuat
+   label/ikon/kelas fokus, kedua banner tetap `role="alert"`/`role="status"`,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Sesuaikan hanya literal handler pada
+   `tests/admin-psychometrics-error-banner-role.test.ts` dan
+   `tests/admin-psychometrics-success-banner-status.test.ts`; test hitungan
+   `role=`/`role="status"` tidak berubah dan tidak perlu disentuh.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
    Psychometrics); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
