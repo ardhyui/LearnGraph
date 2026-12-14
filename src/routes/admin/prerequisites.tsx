@@ -45,10 +45,16 @@ function PrerequisitesPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const ids = { from: useId(), to: useId(), reason: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formHeadingRef = useRef<HTMLHeadingElement>(null);
 
   function dismissBanner() {
     setError('');
     requestAnimationFrame(() => bannerHeadingRef.current?.focus());
+  }
+
+  function openNewForm() {
+    setShowForm(true);
+    requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
   const loading = dbLoading || edgesLoading || conceptsLoading;
@@ -203,7 +209,7 @@ function PrerequisitesPage() {
           >
             <button
               type="button"
-              onClick={() => setShowForm(true)}
+              onClick={openNewForm}
               disabled={concepts.length < 2}
               className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
             >
@@ -222,7 +228,7 @@ function PrerequisitesPage() {
                 className="glass-card p-6 mb-6"
               >
                 <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-lg font-semibold text-foreground">New Prerequisite</h2>
+                  <h2 ref={formHeadingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">New Prerequisite</h2>
                   <button
                     type="button"
                     aria-label="Close the form"
@@ -386,7 +392,7 @@ function PrerequisitesPage() {
               </p>
               <button
                 type="button"
-                onClick={() => setShowForm(true)}
+                onClick={openNewForm}
                 disabled={concepts.length < 2}
                 className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
               >

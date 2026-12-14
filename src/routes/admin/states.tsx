@@ -71,10 +71,16 @@ function StatesPage() {
   const [filterConcept, setFilterConcept] = useState('');
   const ids = { filterLearner: useId(), filterConcept: useId(), learner: useId(), concept: useId(), bloomLevel: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formHeadingRef = useRef<HTMLHeadingElement>(null);
 
   function dismissBanner() {
     setError('');
     requestAnimationFrame(() => bannerHeadingRef.current?.focus());
+  }
+
+  function openNewForm() {
+    setShowForm(true);
+    requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
   // Fetch all knowledge states
@@ -274,7 +280,7 @@ function StatesPage() {
           >
             <button
               type="button"
-              onClick={() => setShowForm(true)}
+              onClick={openNewForm}
               disabled={!canCreateState}
               className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
             >
@@ -329,7 +335,7 @@ function StatesPage() {
                 className="glass-card p-6 mb-6"
               >
                 <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-lg font-semibold text-foreground">
+                  <h2 ref={formHeadingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">
                     Track Knowledge State
                   </h2>
                   <button
@@ -480,7 +486,7 @@ function StatesPage() {
                 Click &quot;Add Knowledge State&quot; to start tracking learner progress
               </p>
               {canCreateState && (
-                <button type="button" onClick={() => setShowForm(true)} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
+                <button type="button" onClick={openNewForm} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
                   <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                   Add Knowledge State
                 </button>
