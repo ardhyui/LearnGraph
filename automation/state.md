@@ -1,61 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (`aria-describedby` pesan galat tombol
-**Download workspace (JSON)** `DownloadWorkspace.tsx` ke tombolnya selesai
-lewat PR #412; berikutnya: `role="alert"` pada banner galat simpan/hapus empat
-halaman admin CRUD)
+Terakhir diperbarui: 2026-12-14 (`role="alert"` banner galat simpan/hapus empat
+halaman admin CRUD — concepts, learners, states, prerequisites — selesai lewat
+PR #413; berikutnya: `role="alert"` banner galat simpan `/admin/psychometrics`
+yang bentuknya identik dan terlewat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **banner galat simpan/hapus empat halaman
-admin CRUD belum diumumkan**. Audit 2026-12-14 (setelah PR #412): keempat
-halaman merender banner galat yang sama persis — `<motion.div>` di dalam
-`<AnimatePresence>` dengan `initial`/`animate`/`exit`/`className` — tetapi
-tanpa `role="alert"` maupun `aria-live`, sehingga kegagalan simpan/hapus hanya
-terlihat dan tidak diumumkan ke pembaca layar (WCAG 4.1.3). Tombol tutup
-banner (`aria-label="Dismiss error message"`) dan teks galatnya sudah benar;
-hanya peran live region yang hilang.
+Poles aksesibilitas terlihat admin: **banner galat simpan
+`/admin/psychometrics` belum diumumkan**. Audit 2026-12-14 (setelah PR #413):
+berkas `src/routes/admin/psychometrics.tsx` masih merender banner galat yang
+bentuknya identik dengan empat halaman CRUD yang baru diperbaiki —
+`<motion.div>` di dalam `<AnimatePresence>` dengan
+`initial`/`animate`/`exit`/`className`, ikon `AlertCircle`
+`aria-hidden="true"`, `<span className="text-destructive">{error}</span>`, dan
+tombol tutup `aria-label="Dismiss error message"` — tetapi tanpa `role="alert"`
+maupun `aria-live`, sehingga kegagalan **Compute Profiles**/**Save Scores**
+hanya terlihat dan tidak diumumkan ke pembaca layar (WCAG 4.1.3). Berkas ini
+terlewat dari PR #413; satu-satunya `role=` yang ada sekarang adalah status
+sukses.
 
-1. `src/routes/admin/concepts.tsx` (~231) — tambahkan `role="alert"` sebagai
-   atribut **pertama** `<motion.div>` galat, sebelum
+1. `src/routes/admin/psychometrics.tsx` (~332) — tambahkan `role="alert"`
+   sebagai atribut **pertama** `<motion.div>` galat, sebelum
    `initial={{ opacity: 0, y: -10 }}`.
-2. `src/routes/admin/learners.tsx` (~184), `src/routes/admin/states.tsx`
-   (~224), dan `src/routes/admin/prerequisites.tsx` (~156) — pola yang sama
-   pada `<motion.div>` galat masing-masing.
 
 Aturan:
 
 1. Jangan menambah `aria-live`/`aria-atomic`/`aria-labelledby`/
    `aria-describedby`/`tabIndex`/state/handler/`useId`/id baru;
    `role="alert"` sudah implisit assertive, jadi satu peran saja. Jangan
-   menyentuh kontrak Michi `src/components/michi/`.
+   menyentuh banner sukses, kontrak Michi `src/components/michi/`.
 2. Jangan mengubah `initial`/`animate`/`exit`/`className`, ikon `AlertCircle`
    (`aria-hidden="true"`), `<span className="text-destructive">{error}</span>`,
    tombol tutup beserta `aria-label="Dismiss error message"`/
-   `onClick={() => setError('')}`/kelas fokus, banner/halaman lain, form,
-   tabel, atau copy.
+   `onClick={() => setError('')}`/kelas fokus, banner sukses, form, tabel,
+   atau copy.
 
-Setelah (per berkas): `role="alert"` 1, total `role=` naik satu —
-`concepts.tsx` 2 → 3, `learners.tsx` 18 → 19, `states.tsx` 19 → 20, dan
-`prerequisites.tsx` 17 → 18; `aria-live` 2/3/2/2, `<motion.div` 8/7/8/8, dan
-`aria-label="Dismiss error message"` tetap. Tanpa
+Setelah: `role="alert"` 1, `role=` 2 (dari 1), `aria-live` 1, `<motion.div`
+12, dan `aria-label="Dismiss error message"` 1 tetap. Tanpa
 query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah keempat `<motion.div>` galat.
-2. **Test** — buat `tests/admin-error-banner-role.test.ts` (penjaga statis:
-   setiap banner galat diawali `role="alert"` sebelum `initial`, tepat satu per
-   berkas; ikon/teks/tombol tutup beserta label+handler+kelasnya utuh;
-   hitungan `role="alert"`/`role=`/`aria-live`/`<motion.div` per berkas; serta
-   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Perbarui empat
-   test penjaga hitungan `role=`: `tests/admin-concepts-icon-button-aria.test.ts`
-   2 → 3 (dua tempat), `tests/admin-learners-icon-button-aria.test.ts`
-   18 → 19, `tests/admin-states-icon-button-aria.test.ts` 19 → 20, dan
-   `tests/admin-prerequisites-icon-button-aria.test.ts` 17 → 18, tanpa
-   melonggarkan penjaga `aria-label`/ikon.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat simpan/hapus);
-   penjaga baris smoke 2758 tetap.
+1. Ubah `<motion.div>` galat.
+2. **Test** — buat `tests/admin-psychometrics-error-banner-role.test.ts`
+   (penjaga statis: banner galat diawali `role="alert"` sebelum `initial`,
+   tepat satu per berkas; ikon/teks/tombol tutup beserta label+handler+kelas
+   fokus serta prop animasi/kelas banner utuh; hitungan
+   `role="alert"`/`role=`/`aria-live`/`<motion.div`; serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Perbarui lima test
+   penjaga hitungan tanpa melonggarkan penjaga lain:
+   `tests/admin-psychometrics-accordion-a11y.test.ts`,
+   `tests/admin-psychometrics-banner-close-aria.test.ts`,
+   `tests/admin-psychometrics-button-focus.test.ts`, dan
+   `tests/admin-psychometrics-icon-aria-hidden.test.ts` menaikkan `role=`
+   1 → 2; `tests/psychometrics-save-status.test.ts` menaikkan
+   `role="alert"` 0 → 1.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
+   Psychometrics); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -397,15 +399,38 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    #406, dan pesan galat panel **Draft questions with Claude**
    `src/components/AiQuestionDrafts.tsx` lewat PR #410, pesan galat panel
    **Your data** `DownloadMyData.tsx` lewat PR #411, dan pesan galat tombol
-   **Download workspace (JSON)** `DownloadWorkspace.tsx` lewat PR #412;
-   kandidat berikutnya (`role="alert"` pada banner galat simpan/hapus empat
-   halaman admin CRUD: `admin/concepts.tsx`, `admin/learners.tsx`,
-   `admin/states.tsx`, `admin/prerequisites.tsx`) ada di Tugas berikutnya.
+   **Download workspace (JSON)** `DownloadWorkspace.tsx` lewat PR #412, dan
+   `role="alert"` banner galat simpan/hapus empat halaman admin CRUD
+   (`admin/concepts.tsx`, `admin/learners.tsx`, `admin/states.tsx`,
+   `admin/prerequisites.tsx`) lewat PR #413; kandidat berikutnya
+   (`role="alert"` banner galat simpan `/admin/psychometrics`) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #413 — **Banner galat simpan/hapus empat halaman admin CRUD
+  diumumkan lewat `role="alert"`** — `<motion.div>` galat
+  `src/routes/admin/concepts.tsx` (~231), `learners.tsx` (~184), `states.tsx`
+  (~224), dan `prerequisites.tsx` (~156) kini memakai `role="alert"` sebagai
+  atribut pertama sebelum `initial`, jadi kegagalan simpan/hapus diumumkan ke
+  pembaca layar (WCAG 4.1.3) — tanpa `aria-live`/`aria-atomic`/
+  `aria-labelledby`/`aria-describedby`/`tabIndex`/state/handler/`useId`/id
+  baru. Ikon `AlertCircle`, `<span className="text-destructive">{error}</span>`,
+  tombol tutup beserta label/handler/kelas fokus, prop animasi/kelas banner,
+  form, tabel, dan copy tetap. Hitungan per berkas: `role="alert"` 1 dan
+  `role=` 3/19/20/18 (dari 2/18/19/17); `aria-live` 2/3/2/2, `<motion.div`
+  8/7/8/8, `aria-label="Dismiss error message"` 1. Test baru
+  `tests/admin-error-banner-role.test.ts` (penjaga statis); 17 test penjaga
+  hitungan `role=`/`role="alert"` hanya menyesuaikan angka dan pesan
+  (`admin-{concepts,learners,states,prerequisites}-{icon-button-aria,
+  button-focus,icon-aria-hidden}`, `admin-concepts-domain-filter-label`,
+  `learners-import-status`, keenam `concept-*`/`knowledge-state-*`/
+  `learner-delete`/`prerequisite-*` status). Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #412 — **Pesan galat tombol "Download workspace (JSON)"
   dikaitkan ke tombolnya lewat `aria-describedby`** — paragraf galat
