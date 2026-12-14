@@ -115,7 +115,7 @@ describe('/admin/prerequisites: the three form fields are named by their visible
 
   it('declares the ids in one object right after the last state declaration', () => {
     assert.ok(
-      page.includes("import { useState, useId } from 'react';"),
+      page.includes("import { useState, useId, useRef } from 'react';"),
       'useId is imported once from react',
     );
     assert.equal(count(page, /from 'react'/g), 1, 'there is a single react import');

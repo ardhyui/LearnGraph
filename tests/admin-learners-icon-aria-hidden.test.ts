@@ -90,7 +90,7 @@ const buttonAt = (anchor: string) => {
   return page.slice(open, close + '</button>'.length);
 };
 
-const BANNER_CLOSE = buttonAt("onClick={() => setError('')}");
+const BANNER_CLOSE = buttonAt("onClick={() => dismissBanner()}");
 const FORM_CLOSE = buttonAt('p-2 rounded-lg hover:bg-muted transition-colors');
 const EDIT = buttonAt('title="Edit"');
 const DELETE = buttonAt('title="Delete"');
@@ -145,7 +145,7 @@ describe('/admin/learners: the icon-only button icons are hidden inside their na
   });
 
   it('keeps the error banner close button and its named hidden X icon', () => {
-    assert.ok(BANNER_CLOSE.includes("onClick={() => setError('')}"), 'the dismiss handler stays');
+    assert.ok(BANNER_CLOSE.includes("onClick={() => dismissBanner()}"), 'the dismiss handler stays');
     assert.ok(
       BANNER_CLOSE.includes(
         'className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"',
@@ -209,7 +209,7 @@ describe('/admin/learners: the text companions stay', () => {
 
   it('keeps every heading and message that carries the icon meaning', () => {
     assert.ok(
-      page.includes('<h1 className="text-3xl font-bold text-foreground">Learners</h1>'),
+      page.includes('<h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold text-foreground">Learners</h1>'),
       'the page heading stays',
     );
     assert.ok(
