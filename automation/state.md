@@ -1,64 +1,61 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (`aria-describedby` pesan galat panel
-**Your data** `DownloadMyData.tsx` ke grup tombol unduhannya selesai lewat PR
-#411; berikutnya: `aria-describedby` pesan galat tombol **Download workspace
-(JSON)** `DownloadWorkspace.tsx` ke tombolnya)
+Terakhir diperbarui: 2026-12-14 (`aria-describedby` pesan galat tombol
+**Download workspace (JSON)** `DownloadWorkspace.tsx` ke tombolnya selesai
+lewat PR #412; berikutnya: `role="alert"` pada banner galat simpan/hapus empat
+halaman admin CRUD)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **pesan galat tombol Download workspace
-(JSON) `src/components/DownloadWorkspace.tsx` belum dikaitkan ke tombolnya**.
-Audit 2026-12-14 (setelah PR #411): tombol **Download workspace (JSON)** di
-halaman admin Learners merender paragraf galat `role="alert"` (~87, "Could not
-prepare your download. Please try again.") tepat di bawah tombol, tetapi
-paragraf itu tidak ber-`id` dan tombol tidak punya `aria-describedby`; ketika
-unduhan gagal, pembaca layar yang kembali ke tombol tidak mendengar pesan galat
-yang terlihat (WCAG 3.3.1/3.3.3).
+Poles aksesibilitas terlihat admin: **banner galat simpan/hapus empat halaman
+admin CRUD belum diumumkan**. Audit 2026-12-14 (setelah PR #412): keempat
+halaman merender banner galat yang sama persis — `<motion.div>` di dalam
+`<AnimatePresence>` dengan `initial`/`animate`/`exit`/`className` — tetapi
+tanpa `role="alert"` maupun `aria-live`, sehingga kegagalan simpan/hapus hanya
+terlihat dan tidak diumumkan ke pembaca layar (WCAG 4.1.3). Tombol tutup
+banner (`aria-label="Dismiss error message"`) dan teks galatnya sudah benar;
+hanya peran live region yang hilang.
 
-1. Paragraf galat (~87) — beri `id="download-workspace-error"` sebagai atribut
-   **pertama**: `<p id="download-workspace-error" role="alert" className="w-full
-   mt-2 text-sm text-red-600 dark:text-red-400">`; `role`, kelas, dan isi
-   `{error}` tidak berubah.
-2. Tombol (~68) — tambahkan `aria-describedby={error ? 'download-workspace-error'
-   : undefined}` tepat sesudah `aria-busy={busy}` dan sebelum
-   `data-testid="download-workspace"`; saat tidak ada galat, React tidak
-   merender atribut itu.
+1. `src/routes/admin/concepts.tsx` (~231) — tambahkan `role="alert"` sebagai
+   atribut **pertama** `<motion.div>` galat, sebelum
+   `initial={{ opacity: 0, y: -10 }}`.
+2. `src/routes/admin/learners.tsx` (~184), `src/routes/admin/states.tsx`
+   (~224), dan `src/routes/admin/prerequisites.tsx` (~156) — pola yang sama
+   pada `<motion.div>` galat masing-masing.
 
 Aturan:
 
-1. Jangan menambah `aria-errormessage`/`aria-invalid`/`aria-labelledby`/
-   `aria-live`/`role`/state/handler/`useId`/id lain; jangan menyentuh kontrak
-   Michi `src/components/michi/`.
-2. Jangan mengubah label kondisional **Preparing workspace…**/**Download
-   workspace (JSON)**, `onClick={() => void download()}`,
-   `disabled={!isReady || busy}`, `aria-busy={busy}`, ikon `Loader2`/`Download`,
-   kelas `btn btn-secondary ...`, baris status `role="status"`,
-   `data-testid`, handler `download`, atau copy.
+1. Jangan menambah `aria-live`/`aria-atomic`/`aria-labelledby`/
+   `aria-describedby`/`tabIndex`/state/handler/`useId`/id baru;
+   `role="alert"` sudah implisit assertive, jadi satu peran saja. Jangan
+   menyentuh kontrak Michi `src/components/michi/`.
+2. Jangan mengubah `initial`/`animate`/`exit`/`className`, ikon `AlertCircle`
+   (`aria-hidden="true"`), `<span className="text-destructive">{error}</span>`,
+   tombol tutup beserta `aria-label="Dismiss error message"`/
+   `onClick={() => setError('')}`/kelas fokus, banner/halaman lain, form,
+   tabel, atau copy.
 
-Setelah: `aria-describedby` 1 (kondisional), `download-workspace-error` 2 (1 id
-+ 1 rujukan), ` id="` 1, ` id=` 1, `<button` 1, `type="button"` 1,
-`aria-busy` 1, `disabled=` 1, `role="alert"` 1, `role="status"` 1,
-`data-testid=` 1, `aria-label` 0. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah (per berkas): `role="alert"` 1, total `role=` naik satu —
+`concepts.tsx` 2 → 3, `learners.tsx` 18 → 19, `states.tsx` 19 → 20, dan
+`prerequisites.tsx` 17 → 18; `aria-live` 2/3/2/2, `<motion.div` 8/7/8/8, dan
+`aria-label="Dismiss error message"` tetap. Tanpa
+query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah paragraf galat dan tombol di
-   `src/components/DownloadWorkspace.tsx`.
-2. **Test** — buat `tests/workspace-download-error-description.test.ts` (penjaga
-   statis: paragraf galat memuat id persis sebagai atribut pertama dan sekali,
-   tombol memuat ekspresi kondisional persis sesudah `aria-busy` dan sebelum
-   `data-testid`, label/handler/`disabled`/`aria-busy`/ikon/status/`data-testid`
-   utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Audit 2026-12-14:
-   `tests/workspace-download-focus.test.ts` mengunci urutan `aria-busy` →
-   `data-testid` → `className` serta hitungan `<button`/`focus-visible` —
-   atribut baru di antara `aria-busy` dan `data-testid` tidak melanggar, jangan
-   diubah bila tetap hijau; `tests/workspace-export.test.ts` hanya memeriksa
-   `role="alert"`, dan `tests/workspace-loading.test.ts`/
-   `tests/workspace-ready.test.ts` tidak menyentuh literal ini.
-3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat unduhan workspace
-   dan tidak memeriksa atribut ini); penjaga baris smoke 2758 tetap.
+1. Ubah keempat `<motion.div>` galat.
+2. **Test** — buat `tests/admin-error-banner-role.test.ts` (penjaga statis:
+   setiap banner galat diawali `role="alert"` sebelum `initial`, tepat satu per
+   berkas; ikon/teks/tombol tutup beserta label+handler+kelasnya utuh;
+   hitungan `role="alert"`/`role=`/`aria-live`/`<motion.div` per berkas; serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Perbarui empat
+   test penjaga hitungan `role=`: `tests/admin-concepts-icon-button-aria.test.ts`
+   2 → 3 (dua tempat), `tests/admin-learners-icon-button-aria.test.ts`
+   18 → 19, `tests/admin-states-icon-button-aria.test.ts` 19 → 20, dan
+   `tests/admin-prerequisites-icon-button-aria.test.ts` 17 → 18, tanpa
+   melonggarkan penjaga `aria-label`/ikon.
+3. **Smoke** — tidak ada cek baru (smoke tidak memicu galat simpan/hapus);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -398,14 +395,43 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    pesan galat panel **Ask an AI tutor** `TutorContext.tsx` lewat PR #403,
    pesan galat panel **Connect an AI assistant** `ApiAccess.tsx` lewat PR
    #406, dan pesan galat panel **Draft questions with Claude**
-   `src/components/AiQuestionDrafts.tsx` lewat PR #410; kandidat berikutnya
-   (`aria-describedby` pesan galat panel **Your data** `DownloadMyData.tsx` ke
-   grup tombol unduhannya) ada di Tugas berikutnya.
+   `src/components/AiQuestionDrafts.tsx` lewat PR #410, pesan galat panel
+   **Your data** `DownloadMyData.tsx` lewat PR #411, dan pesan galat tombol
+   **Download workspace (JSON)** `DownloadWorkspace.tsx` lewat PR #412;
+   kandidat berikutnya (`role="alert"` pada banner galat simpan/hapus empat
+   halaman admin CRUD: `admin/concepts.tsx`, `admin/learners.tsx`,
+   `admin/states.tsx`, `admin/prerequisites.tsx`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #412 — **Pesan galat tombol "Download workspace (JSON)"
+  dikaitkan ke tombolnya lewat `aria-describedby`** — paragraf galat
+  `role="alert"` `src/components/DownloadWorkspace.tsx` kini diawali
+  `id="download-workspace-error"` sebagai atribut pertama, dan tombol
+  **Download workspace (JSON)** memakai `aria-describedby={error ?
+  'download-workspace-error' : undefined}` tepat sesudah `aria-busy={busy}` dan
+  sebelum `data-testid="download-workspace"`, jadi pembaca layar yang kembali
+  ke tombol mendengar pesan galat yang terlihat saat unduhan gagal (WCAG
+  3.3.1/3.3.3) — tanpa `aria-errormessage`/`aria-invalid`/`aria-labelledby`/
+  live region/role/state/handler/`useId`/id lain. Teks/kelas paragraf galat,
+  label kondisional **Preparing workspace…**/**Download workspace (JSON)**,
+  handler `download`, `disabled={!isReady || busy}`, `aria-busy`, ikon
+  `Loader2`/`Download`, kelas `btn btn-secondary` beserta pasangan fokus,
+  baris status `role="status"`, `data-testid`, dan kontrak Michi tetap.
+  Hitungan berkas: `aria-describedby` 1, `download-workspace-error` 2,
+  ` id="` 1, ` id=` 1, `focus-visible` 2, `<button` 1, `type="button"` 1,
+  `aria-busy` 1, `disabled=` 1, `role="alert"` 1, `role="status"` 1,
+  `data-testid=` 1, `aria-label` 0. Test baru
+  `tests/workspace-download-error-description.test.ts` (penjaga statis);
+  `tests/workspace-download-focus.test.ts` (urutan `aria-busy` →
+  `data-testid` → `className` serta hitungan tombol/fokus),
+  `tests/workspace-export.test.ts`, `tests/workspace-loading.test.ts`, dan
+  `tests/workspace-ready.test.ts` tidak diubah dan tetap hijau. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #411 — **Pesan galat panel "Your data" dikaitkan ke grup
   tombol unduh lewat `aria-describedby`** — paragraf galat `role="alert"`
