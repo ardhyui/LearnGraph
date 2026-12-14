@@ -1,78 +1,88 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (fokus ke judul form saat form tambah/edit
-dibuka di `/admin/concepts` dan `/admin/learners` selesai lewat PR #418;
-berikutnya: fokus ke judul form saat form tambah dibuka di `/admin/states` dan
-`/admin/prerequisites`)
+Terakhir diperbarui: 2026-12-14 (fokus ke judul form saat form tambah dibuka
+di `/admin/states` dan `/admin/prerequisites` selesai lewat PR #419;
+berikutnya: fokus kembali ke tombol pemicu saat form tambah ditutup di dua
+halaman yang sama)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard pindah ke judul form saat
-form tambah dibuka di `/admin/states` dan `/admin/prerequisites`**. Setelah PR
-#418 menyelesaikan dua halaman berform edit, dua halaman admin CRUD tersisa
-masih memunculkan kartu form lewat `AnimatePresence` dari tombol **Add
-Knowledge State**/**Add Prerequisite** yang memanggil `setShowForm(true)`
-langsung, tanpa memindahkan fokus: pengguna keyboard tetap di tombol pemicu dan
-tidak tahu form baru muncul (WCAG 2.4.3). Pola PR #418 (`openNewForm()` →
-`requestAnimationFrame` → `formHeadingRef.current?.focus()`) menjadi acuan.
+Poles aksesibilitas terlihat admin: **menutup form tambah mengembalikan fokus
+ke tombol pemicunya di `/admin/states` dan `/admin/prerequisites`**. PR #419
+memindahkan fokus ke judul form saat kartu form dibuka lewat `openNewForm()`,
+tetapi tombol tutup **X** dan **Cancel** masih memanggil
+`setShowForm(false)` langsung: kartu form (tempat fokus berada) dilepas dari
+DOM sehingga fokus jatuh ke `<body>` dan pengguna keyboard/pembaca layar
+kehilangan posisi (WCAG 2.4.3). Pemicu bisa tombol **Add Knowledge
+State**/**Add Prerequisite** di header atau tombol yang sama di empty state,
+jadi pemicu yang terakhir diklik harus diingat.
 
-Berkas dan titik ubah:
+Berkas dan titik ubah (keduanya sudah punya `formHeadingRef`/`openNewForm`
+dari PR #419):
 
-1. `src/routes/admin/states.tsx` — `const bannerHeadingRef = ...` (~73); dua
-   tombol `onClick={() => setShowForm(true)}` (~277 tombol header, ~483 empty
-   state) dan `<h2 className="text-lg font-semibold text-foreground">` (~332)
-   dengan teks **Track Knowledge State**.
-2. `src/routes/admin/prerequisites.tsx` — `const bannerHeadingRef = ...` (~47);
-   dua tombol `onClick={() => setShowForm(true)}` (~206 tombol header, ~389
-   empty state) dan `<h2 className="text-lg font-semibold text-foreground">New
-   Prerequisite</h2>` (~225).
+1. `src/routes/admin/states.tsx` — `formHeadingRef` (~74), `openNewForm()`
+   (~80), tombol tutup form (~344), **Cancel** (~450), dan dua pemicu
+   (~282/~488).
+2. `src/routes/admin/prerequisites.tsx` — `formHeadingRef` (~48),
+   `openNewForm()` (~54), tombol tutup form (~235), **Cancel** (~357), dan dua
+   pemicu (~208/~391).
 
 Di **setiap** berkas:
 
-1. `const formHeadingRef = useRef<HTMLHeadingElement>(null);` tepat sesudah
-   `bannerHeadingRef` yang sudah ada (impor `useRef` sudah tersedia).
-2. Tambahkan satu helper `function openNewForm() { setShowForm(true);
-   requestAnimationFrame(() => formHeadingRef.current?.focus()); }` di dekat
-   `dismissBanner`/handler form, lalu ganti **kedua** `onClick` pemicu menjadi
-   `onClick={openNewForm}`.
-3. `<h2 ref={formHeadingRef} tabIndex={-1} className="text-lg font-semibold
-   text-foreground focus:outline-none">` — `ref`/`tabIndex` sebelum
-   `className`; teks tetap.
+1. Tambahkan
+   `const formTriggerRef = useRef<HTMLButtonElement | null>(null);` tepat
+   sesudah `formHeadingRef`.
+2. Ubah helper menjadi
+   `function openNewForm(trigger: HTMLButtonElement) {
+   formTriggerRef.current = trigger; setShowForm(true);
+   requestAnimationFrame(() => formHeadingRef.current?.focus()); }`, lalu
+   **kedua** pemicu memakai `onClick={(e) => openNewForm(e.currentTarget)}`.
+3. Tambahkan
+   `function closeForm() { setShowForm(false);
+   requestAnimationFrame(() => formTriggerRef.current?.focus()); }` di dekat
+   `openNewForm`, lalu ganti `onClick` tombol **X** dan **Cancel** menjadi
+   `onClick={closeForm}`.
 
 Aturan:
 
-1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/state/handler lain
-   atau mengubah `disabled` (`!canCreateState`/`concepts.length < 2`), label,
-   dan ikon tombol pemicu.
-2. Jangan mengubah tombol tutup form, **Cancel**, submit, `disabled`/
-   `aria-busy`, banner galat `role="alert"`, tabel/kartu, kelas tombol, atau
-   copy. Kontrak Michi `src/components/michi/` tidak disentuh.
+1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/`aria-expanded`/
+   state/handler lain atau mengubah label, ikon, `disabled`
+   (`!canCreateState`/`concepts.length < 2`), kelas tombol, `type`, dan
+   `aria-busy`.
+2. Jangan mengubah `setShowForm(false);` di jalur sukses `handleSubmit`, judul
+   form `ref`/`tabIndex`/kelas/teks, banner galat `role="alert"`, tabel/kartu,
+   atau copy. Kontrak Michi `src/components/michi/` tidak disentuh.
 3. Tanpa query/RPC/migrasi/dependensi baru.
 
-Setelah (per berkas): `useRef` 3 (impor + dua deklarasi), `formHeadingRef` 4
-(deklarasi + `ref=` + dua fokus), `tabIndex={-1}` 2, `requestAnimationFrame` 3,
-`focus:outline-none` 1, `onClick={openNewForm}` 2, `openNewForm(` 3,
-`onClick={() => setShowForm(true)}` 0; hitungan `role=`/`aria-live`/
-`<motion.div` tidak berubah dari PR #417.
+Setelah (per berkas): `formTriggerRef` 3 (deklarasi + simpan + fokus),
+`openNewForm(` 3 (deklarasi + dua pemicu), `closeForm(` 3 (deklarasi + X +
+Cancel), `onClick={() => setShowForm(false)}` 0, `onClick={closeForm}` 2,
+`requestAnimationFrame` 3, `formHeadingRef` 3, `tabIndex={-1}` 2,
+`focus:outline-none` 1; hitungan `role=`/`aria-live`/`<button` tidak berubah
+dari PR #419.
 
 Rancangan:
 
 1. Ubah kedua berkas.
-2. **Test** — buat `tests/admin-form-new-heading-focus.test.ts` (penjaga statis
-   untuk kedua berkas: `formHeadingRef` dideklarasikan sesudah
-   `bannerHeadingRef`, `openNewForm` memanggil `setShowForm(true)` lalu
-   `requestAnimationFrame` + `formHeadingRef.current?.focus()`, kedua pemicu
-   memanggil helper dan tetap memuat label/ikon/`disabled` aslinya, `h2`
-   memuat `ref={formHeadingRef} tabIndex={-1}` sebelum kelas persis dengan teks
-   utuh, tombol tutup/Cancel/submit serta banner `role="alert"` tetap,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). Sesuaikan literal handler di
-   `tests/admin-states-button-focus.test.ts` dan
-   `tests/admin-prerequisites-button-focus.test.ts`, hitungan `tabIndex` 1 → 2
-   di `tests/admin-states-icon-button-aria.test.ts` dan
-   `tests/admin-prerequisites-icon-button-aria.test.ts`, serta
-   `headingRefs`/`focusFrames`/`tabIndexes` states+prerequisites 1/1/1 →
-   2/3/2 di `tests/admin-error-banner-dismiss-focus.test.ts`.
+2. **Test** — perluas `tests/admin-form-new-heading-focus.test.ts` (atau buat
+   `tests/admin-form-close-heading-focus.test.ts`): `formTriggerRef`
+   dideklarasikan sesudah `formHeadingRef`, `openNewForm` menerima
+   `trigger: HTMLButtonElement`, menyimpan `trigger` sebelum
+   `setShowForm(true)` lalu memindahkan fokus ke judul, `closeForm` memanggil
+   `setShowForm(false)` lalu `requestAnimationFrame` +
+   `formTriggerRef.current?.focus()`, kedua pemicu memakai `(e) =>
+   openNewForm(e.currentTarget)`, X dan Cancel memakai `onClick={closeForm}`,
+   jalur sukses `handleSubmit` tetap `setShowForm(false);`, serta hitungan dan
+   larangan jalur data seperti test PR #419. Sesuaikan literal handler di
+   `tests/admin-states-button-focus.test.ts`,
+   `tests/admin-prerequisites-button-focus.test.ts`,
+   `tests/admin-states-icon-button-aria.test.ts`,
+   `tests/admin-prerequisites-icon-button-aria.test.ts`,
+   `tests/admin-states-icon-aria-hidden.test.ts`,
+   `tests/admin-prerequisites-icon-aria-hidden.test.ts`,
+   `tests/knowledge-state-save-status.test.ts`, dan
+   `tests/prerequisite-save-status.test.ts` (Cancel/handler tutup), tanpa
+   melonggarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin CRUD);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -432,6 +442,33 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #419 — **Fokus ke judul form saat form tambah dibuka di
+  `/admin/states` dan `/admin/prerequisites`** — dua halaman admin CRUD terakhir
+  yang memunculkan kartu form lewat `AnimatePresence` kini memindahkan fokus
+  keyboard dari tombol pemicu ke judul form, mengikuti pola PR #418. Di
+  `src/routes/admin/states.tsx` dan `src/routes/admin/prerequisites.tsx` ada
+  `formHeadingRef` tepat sesudah `bannerHeadingRef`, helper `openNewForm()` yang
+  `setShowForm(true)` lalu `requestAnimationFrame(() =>
+  formHeadingRef.current?.focus())`, kedua tombol pemicu (**Add Knowledge
+  State**/**Add Prerequisite** di header dan empty state) memakai
+  `onClick={openNewForm}`, dan `<h2 ref={formHeadingRef} tabIndex={-1}
+  className="text-lg font-semibold text-foreground focus:outline-none">`
+  dengan teks **Track Knowledge State**/**New Prerequisite**. Label, ikon
+  `Plus`, `type="button"`, `disabled={!canCreateState}`/
+  `disabled={concepts.length < 2}`, tombol tutup/Cancel/submit, banner galat
+  `role="alert"`, dan copy tetap. Hitungan per berkas: `useRef<HTMLHeadingElement>`
+  2, `formHeadingRef` 3, `tabIndex={-1}` 2, `requestAnimationFrame` 2,
+  `focus:outline-none` 1, `onClick={openNewForm}` 2, `<button` 7,
+  `type="button"` 6, `type="submit"` 1, `aria-busy` 2, `aria-live` 2,
+  `role=` 20/18, `disabled=` 4/5, `focus-visible` 17/14. Test baru
+  `tests/admin-form-new-heading-focus.test.ts`; `tests/admin-states-button-focus.test.ts`
+  dan `tests/admin-prerequisites-button-focus.test.ts` hanya menyesuaikan
+  literal handler pemicu; dua test icon-button-aria menyesuaikan `tabIndex`
+  1 → 2; `tests/admin-error-banner-dismiss-focus.test.ts` menyesuaikan
+  `headingRefs`/`focusFrames`/`tabIndexes` states+prerequisites 1/1/1 → 2/2/2.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #418 — **Fokus ke judul form saat form tambah/edit dibuka di
   `/admin/concepts` dan `/admin/learners`** — kedua halaman kini punya
