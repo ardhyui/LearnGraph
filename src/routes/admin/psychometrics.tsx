@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useEffect, useCallback, useId } from 'react';
+import { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -91,6 +91,13 @@ function PsychometricsPage() {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['Big Five', 'Cognitive']));
   const [editedScores, setEditedScores] = useState<Record<string, number>>({});
   const learnerSelectId = useId();
+  const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  function dismissBanner(kind: 'error' | 'success') {
+    if (kind === 'error') setError('');
+    else setSuccess('');
+    requestAnimationFrame(() => bannerHeadingRef.current?.focus());
+  }
 
   const fetchPsychometricData = useCallback(async (userId: string) => {
     if (!db) return;
@@ -320,7 +327,7 @@ function PsychometricsPage() {
               <div className="p-2.5 rounded-xl bg-pink-500/10">
                 <Brain className="w-6 h-6 text-pink-500" aria-hidden="true" />
               </div>
-              <h1 className="text-3xl font-bold text-foreground">Psychometric Profiles</h1>
+              <h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold text-foreground">Psychometric Profiles</h1>
             </div>
             <p className="text-muted-foreground ml-14">
               View and edit learner psychometric scores
@@ -342,7 +349,7 @@ function PsychometricsPage() {
                 <button
                   type="button"
                   aria-label="Dismiss error message"
-                  onClick={() => setError('')}
+                  onClick={() => dismissBanner('error')}
                   className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
@@ -366,7 +373,7 @@ function PsychometricsPage() {
                 <button
                   type="button"
                   aria-label="Dismiss success message"
-                  onClick={() => setSuccess('')}
+                  onClick={() => dismissBanner('success')}
                   className="ml-auto text-emerald-500/70 hover:text-emerald-500 focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />

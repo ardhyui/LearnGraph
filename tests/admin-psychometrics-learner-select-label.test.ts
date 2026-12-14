@@ -81,7 +81,7 @@ describe('/admin/psychometrics: the toolbar learner select is named by its visib
 
   it('declares the id right after the last state declaration', () => {
     assert.ok(
-      page.includes("import { useState, useEffect, useCallback, useId } from 'react';"),
+      page.includes("import { useState, useEffect, useCallback, useId, useRef } from 'react';"),
       'useId is imported once from react',
     );
     assert.equal(count(page, /from 'react'/g), 1, 'there is a single react import');

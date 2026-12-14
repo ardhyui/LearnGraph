@@ -1,72 +1,100 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (`role="status"` banner sukses
-`/admin/psychometrics` selesai lewat PR #415; berikutnya: fokus kembali ke judul
-halaman setelah menutup banner galat/sukses `/admin/psychometrics`)
+Terakhir diperbarui: 2026-12-14 (fokus kembali ke judul setelah menutup
+banner galat/sukses `/admin/psychometrics` selesai lewat PR #416; berikutnya:
+fokus kembali ke judul setelah menutup banner galat di empat halaman admin
+CRUD — `/admin/concepts`, `/admin/learners`, `/admin/states`,
+`/admin/prerequisites`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **fokus keyboard hilang setelah menutup
-banner `/admin/psychometrics`**. Audit 2026-12-14 (setelah PR #415): kedua
-tombol tutup banner — galat `aria-label="Dismiss error message"` (~342) dan
-sukses `aria-label="Dismiss success message"` (~365) — memanggil
-`setError('')`/`setSuccess('')` langsung, sehingga banner tempat fokus berada
-dilepas dari DOM dan fokus jatuh ke `<body>`; pengguna keyboard/pembaca layar
-kehilangan posisi tepat setelah menutup pesan (WCAG 2.4.3).
+banner galat di empat halaman admin CRUD**. Audit 2026-12-14 (setelah PR #416
+pada `/admin/psychometrics`): keempat tombol tutup banner galat — semuanya
+`aria-label="Dismiss error message"` dengan `onClick={() => setError('')}` —
+melepas banner tempat fokus berada dari DOM sehingga fokus jatuh ke `<body>`
+(WCAG 2.4.3). Keempat halaman punya `<h1>` literal yang sama bentuknya.
 
-1. `src/routes/admin/psychometrics.tsx` — tambahkan `useRef` ke impor React
-   yang sudah ada (`useState, useEffect, useCallback, useId`) dan satu
-   `const bannerHeadingRef = useRef<HTMLHeadingElement>(null);` di dalam
-   komponen.
-2. `<h1 className="text-3xl font-bold text-foreground">Psychometric
-   Profiles</h1>` (~319) menjadi `<h1 ref={bannerHeadingRef} tabIndex={-1}
-   className="text-3xl font-bold text-foreground">` — `ref`/`tabIndex` sebelum
-   `className`, kelas literal tidak berubah.
-3. Tambahkan satu helper di dalam komponen:
-   `function dismissBanner(kind: 'error' | 'success') { if (kind === 'error')
-   setError(''); else setSuccess(''); requestAnimationFrame(() =>
+Berkas dan titik ubah:
+
+1. `src/routes/admin/concepts.tsx` — impor React
+   `useState, useMemo, useId` → tambah `useRef`; `<h1 ...>Concepts</h1>`
+   (~221); tutup banner galat (~242–243).
+2. `src/routes/admin/learners.tsx` — impor React `useState, useId` → tambah
+   `useRef`; `<h1 ...>Learners</h1>` (~174); tutup banner galat (~195–196).
+3. `src/routes/admin/states.tsx` — impor React
+   `useState, useMemo, useEffect, useCallback, useId` → tambah `useRef`;
+   `<h1 ...>Knowledge States</h1>` (~214); tutup banner galat (~235–236).
+4. `src/routes/admin/prerequisites.tsx` — impor React `useState, useId` →
+   tambah `useRef`; `<h1 ...>Prerequisites</h1>` (~146); tutup banner galat
+   (~167–168).
+
+Di **setiap** berkas, pola yang sama seperti PR #416:
+
+1. `const bannerHeadingRef = useRef<HTMLHeadingElement>(null);` sesudah state
+   terakhir/`useId` yang ada.
+2. `<h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold
+   text-foreground">` — `ref`/`tabIndex` sebelum `className`; teks dan kelas
+   literal tidak berubah.
+3. Satu helper di dalam komponen:
+   `function dismissBanner() { setError(''); requestAnimationFrame(() =>
    bannerHeadingRef.current?.focus()); }`
-4. `onClick` tombol tutup galat menjadi `() => dismissBanner('error')` dan
-   `onClick` tombol tutup sukses menjadi `() => dismissBanner('success')`.
+4. `onClick` tombol tutup galat menjadi `() => dismissBanner()`.
 
 Aturan:
 
-1. Jangan menambah `role`/`aria-live`/`aria-label`/`tabIndex` lain, state,
-   event handler, `useId`/id, atau kelas baru di luar yang di atas.
-2. Jangan mengubah `aria-label` kedua tombol, ikon `X`/`AlertCircle`/
-   `CheckCircle2`, `role="alert"` banner galat, `role="status"` banner sukses,
-   teks/prop animasi/kelas kedua banner, baris status `sr-only`, form, tabel
-   skor, akordeon, atau copy. Kontrak Michi `src/components/michi/` tidak
-   disentuh.
+1. Jangan menambah `role`/`aria-live`/`aria-label`/`tabIndex`/state/handler
+   lain, id, atau kelas baru di luar yang di atas.
+2. Jangan mengubah `aria-label="Dismiss error message"`, ikon `AlertCircle`/
+   `X`, `role="alert"` banner, prop animasi/kelas banner, baris status
+   `sr-only`, form, tabel, akordeon, tombol lain, atau copy. Kontrak Michi
+   `src/components/michi/` tidak disentuh.
+3. Posisi helper boleh berbeda antarberkas; yang dikunci perilaku dan bentuk
+   literal di atas.
 
-Setelah: `useRef` 1, `tabIndex={-1}` 1, `role="status"` 2, `role=` 3,
-`aria-live` 1, `aria-label="Dismiss error message"` 1,
-`aria-label="Dismiss success message"` 1, `onClick={() => setError('')}` 0,
-`onClick={() => setSuccess('')}` 0, `<motion.div` 12. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah (per berkas): `useRef` (pemakaian hook) 1, `tabIndex={-1}` 1,
+`onClick={() => setError('')}` 0, `dismissBanner(` 2 (definisi + panggilan),
+`requestAnimationFrame` 1; hitungan `role=`/`aria-live`/`<motion.div` tidak
+berubah dari main. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah impor, `h1`, kedua `onClick`, dan tambahkan helper.
-2. **Test** — buat `tests/admin-psychometrics-banner-dismiss-focus.test.ts`
-   (penjaga statis: `h1` memuat `ref={bannerHeadingRef} tabIndex={-1}` sebelum
-   `className`, helper `dismissBanner` tepat satu, memanggil
-   `requestAnimationFrame` dan `bannerHeadingRef.current?.focus()`, kedua
-   tombol tutup memanggil helper dengan kind yang benar serta tetap memuat
-   label/ikon/kelas fokus, kedua banner tetap `role="alert"`/`role="status"`,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). Sesuaikan hanya literal handler pada
-   `tests/admin-psychometrics-error-banner-role.test.ts` dan
-   `tests/admin-psychometrics-success-banner-status.test.ts`; test hitungan
-   `role=`/`role="status"` tidak berubah dan tidak perlu disentuh.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
-   Psychometrics); penjaga baris smoke 2758 tetap.
+1. Ubah keempat berkas.
+2. **Test** — buat `tests/admin-error-banner-dismiss-focus.test.ts` (penjaga
+   statis untuk keempat berkas: `h1` memuat `ref={bannerHeadingRef}
+   tabIndex={-1}` sebelum `className` dengan teks/kelas persis, helper
+   `dismissBanner` tepat satu dan memanggil `requestAnimationFrame` +
+   `bannerHeadingRef.current?.focus()`, tombol tutup memanggil helper serta
+   tetap memuat label/ikon/kelas fokus, banner tetap `role="alert"`, hitungan
+   per berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Sesuaikan hanya literal/anchor `onClick={() => setError('')}`
+   pada `tests/admin-error-banner-role.test.ts`, empat
+   `tests/admin-{concepts,learners,states,prerequisites}-button-focus.test.ts`,
+   tujuh test ikon yang memakai anchor/literal handler
+   (`tests/admin-concepts-icon-button-aria.test.ts`,
+   `tests/admin-learners-icon-aria-hidden.test.ts`,
+   `tests/admin-learners-icon-button-aria.test.ts`,
+   `tests/admin-prerequisites-icon-aria-hidden.test.ts`,
+   `tests/admin-prerequisites-icon-button-aria.test.ts`,
+   `tests/admin-states-icon-aria-hidden.test.ts`, dan
+   `tests/admin-states-icon-button-aria.test.ts`); lima test yang mengunci
+   impor React (`tests/admin-concepts-domain-filter-label.test.ts`,
+   `tests/admin-concepts-form-field-labels.test.ts`,
+   `tests/admin-learners-form-field-labels.test.ts`,
+   `tests/admin-states-select-field-labels.test.ts`, dan
+   `tests/admin-prerequisites-form-field-labels.test.ts`) hanya menambah
+   `useRef`; test ikon yang juga mengunci literal `<h1>`
+   (`tests/admin-concepts-icon-aria-hidden.test.ts` dan empat
+   `tests/admin-*-icon-aria-hidden.test.ts` lain yang sudah disebut) hanya
+   menyesuaikan atribut baru.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin CRUD);
+   penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR=/tmp/opencode` atau
-subdirektori tulis-able di `$HOME`; port bebas — jangan pakai port sesi
-paralel; lint 0 warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
+tulis-able di `$HOME`; port bebas — jangan pakai port sesi paralel; lint
+0 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -415,6 +443,25 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #416 — **Fokus kembali ke judul setelah menutup banner
+  `/admin/psychometrics`** — kedua tombol tutup banner galat/sukses kini
+  memanggil satu helper `dismissBanner(kind)` yang membersihkan pesan yang
+  tepat lalu memindahkan fokus ke `<h1>` **Psychometric Profiles** lewat
+  `requestAnimationFrame`, sehingga pengguna keyboard/pembaca layar tidak
+  kehilangan posisi saat banner dilepas dari DOM (WCAG 2.4.3). `<h1>` diberi
+  `ref={bannerHeadingRef} tabIndex={-1}` sebelum kelas literal yang tidak
+  berubah; `aria-label` kedua tombol, ikon `X`/`AlertCircle`/`CheckCircle2`,
+  `role="alert"` banner galat, `role="status"` banner sukses, prop
+  animasi/kelas kedua banner, baris status `sr-only`, form, tabel skor,
+  akordeon, dan copy tetap. Test baru
+  `tests/admin-psychometrics-banner-dismiss-focus.test.ts`; empat test yang
+  mengunci literal/anchor handler hanya menyesuaikan pemanggilan helper, dan
+  dua test yang mengunci literal `<h1>`/impor React hanya menyesuaikan
+  atribut/hook baru. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge (install, typecheck, lint 0 warning, tests, build, bundle
+  budget, CSP produksi, smoke Playwright + PGlite).
 
 - 2026-12-14: PR #415 — **Banner sukses `/admin/psychometrics` diumumkan lewat
   `role="status"`** — `<motion.div>` sukses `src/routes/admin/psychometrics.tsx`

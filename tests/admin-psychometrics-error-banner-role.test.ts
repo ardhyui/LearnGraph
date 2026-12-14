@@ -78,7 +78,7 @@ describe('/admin/psychometrics: the error banner is a live alert', () => {
     );
     assert.ok(block.includes('<span className="text-destructive">{error}</span>'), 'the error text stays');
     assert.ok(block.includes('aria-label="Dismiss error message"'), 'the close button keeps its name');
-    assert.ok(block.includes("onClick={() => setError('')}"), 'the close handler stays');
+    assert.ok(block.includes("onClick={() => dismissBanner('error')}"), 'the close handler stays');
     assert.ok(
       block.includes(
         'className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"',

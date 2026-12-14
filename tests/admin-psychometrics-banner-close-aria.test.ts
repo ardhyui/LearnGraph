@@ -49,8 +49,8 @@ const buttonAt = (anchor: string) => {
   return page.slice(open, close + '</button>'.length);
 };
 
-const BANNER = buttonAt("onClick={() => setError('')}");
-const SUCCESS = buttonAt("onClick={() => setSuccess('')}");
+const BANNER = buttonAt("onClick={() => dismissBanner('error')}");
+const SUCCESS = buttonAt("onClick={() => dismissBanner('success')}");
 
 const HIDDEN_X = '<X className="w-4 h-4" aria-hidden="true" />';
 
@@ -60,14 +60,14 @@ const BUTTONS: Array<{ name: string; element: string; label: string; handler: st
     name: 'error banner close',
     element: BANNER,
     label: 'aria-label="Dismiss error message"',
-    handler: "onClick={() => setError('')}",
+    handler: "onClick={() => dismissBanner('error')}",
     className: `ml-auto text-destructive/70 hover:text-destructive ${FOCUS_PAIR}`,
   },
   {
     name: 'success banner close',
     element: SUCCESS,
     label: 'aria-label="Dismiss success message"',
-    handler: "onClick={() => setSuccess('')}",
+    handler: "onClick={() => dismissBanner('success')}",
     className: `ml-auto text-emerald-500/70 hover:text-emerald-500 ${FOCUS_PAIR}`,
   },
 ];

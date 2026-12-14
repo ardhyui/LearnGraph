@@ -82,7 +82,7 @@ describe('/admin/psychometrics: the success banner is a live status', () => {
       'the success text stays',
     );
     assert.ok(block.includes('aria-label="Dismiss success message"'), 'the close button keeps its name');
-    assert.ok(block.includes("onClick={() => setSuccess('')}"), 'the close handler stays');
+    assert.ok(block.includes("onClick={() => dismissBanner('success')}"), 'the close handler stays');
     assert.ok(
       block.includes(
         'className="ml-auto text-emerald-500/70 hover:text-emerald-500 focus-visible:outline-2 focus-visible:outline-primary"',

@@ -129,7 +129,7 @@ describe('/admin/psychometrics: the text companions stay', () => {
 
   it('keeps every heading and message that carries the icon meaning', () => {
     assert.ok(
-      page.includes('<h1 className="text-3xl font-bold text-foreground">Psychometric Profiles</h1>'),
+      page.includes('<h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold text-foreground">Psychometric Profiles</h1>'),
       'the page heading stays',
     );
     assert.ok(page.includes('<span className="text-destructive">{error}</span>'), 'the error message stays');
