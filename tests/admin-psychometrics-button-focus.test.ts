@@ -46,8 +46,8 @@ const buttonAt = (anchor: string) => {
   return page.slice(open, close + '</button>'.length);
 };
 
-const BANNER = buttonAt("onClick={() => setError('')}");
-const SUCCESS = buttonAt("onClick={() => setSuccess('')}");
+const BANNER = buttonAt("onClick={() => dismissBanner('error')}");
+const SUCCESS = buttonAt("onClick={() => dismissBanner('success')}");
 const COMPUTE = buttonAt('onClick={handleComputeProfiles}');
 const SAVE = buttonAt('onClick={handleSaveScores}');
 const CATEGORY = buttonAt('onClick={() => toggleCategory(category)}');
@@ -113,9 +113,9 @@ describe('/admin/psychometrics: every button shows keyboard focus', () => {
 
 describe('/admin/psychometrics: the buttons keep their behaviour', () => {
   it('both banner closes still clear their message', () => {
-    assert.ok(BANNER.includes("onClick={() => setError('')}"), 'the error dismiss handler stays');
+    assert.ok(BANNER.includes("onClick={() => dismissBanner('error')}"), 'the error dismiss handler stays');
     assert.ok(BANNER.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the error X icon stays hidden');
-    assert.ok(SUCCESS.includes("onClick={() => setSuccess('')}"), 'the success dismiss handler stays');
+    assert.ok(SUCCESS.includes("onClick={() => dismissBanner('success')}"), 'the success dismiss handler stays');
     assert.ok(SUCCESS.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the success X icon stays hidden');
   });
 
