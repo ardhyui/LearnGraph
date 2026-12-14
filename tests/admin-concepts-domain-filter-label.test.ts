@@ -179,7 +179,7 @@ describe('/admin/concepts: the page around the label stays locked', () => {
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button');
     assert.equal(count(page, /aria-busy/g), 2, 'the save and delete markers stay');
     assert.equal(count(page, /aria-live/g), 2, 'the two status lines stay');
-    assert.equal(count(page, /role=/g), 2, 'the two status roles stay');
+    assert.equal(count(page, /role=/g), 3, 'the two status roles and the error alert stay');
     assert.equal(count(page, /className="sr-only"/g), 2, 'the two sr-only lines stay');
     assert.equal(count(page, /disabled=/g), 4, 'the id, save and delete guards stay');
     assert.equal(count(page, /title="Edit"/g), 1, 'Edit keeps its title');
@@ -188,7 +188,7 @@ describe('/admin/concepts: the page around the label stays locked', () => {
 
   it('adds no live region, role or tabIndex beyond the existing ones', () => {
     assert.equal(count(page, /aria-live/g), 2, 'no new live region');
-    assert.equal(count(page, /role=/g), 2, 'no new role');
+    assert.equal(count(page, /role=/g), 3, 'no new role beyond the error alert');
     assert.equal(count(page, /tabIndex/g), 0, 'no tabIndex is added');
   });
 

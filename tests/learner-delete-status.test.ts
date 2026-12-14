@@ -184,12 +184,12 @@ describe('/admin/learners: the import status and page counts stay locked', () =>
     assert.equal(count(page, /aria-busy=/g), 2, 'two aria-busy attributes');
     assert.equal(count(page, /aria-live/g), 3, 'import line, result notice and deleting line');
     assert.equal(count(page, /role="status"/g), 3, 'import line, result notice and deleting line');
-    assert.equal(count(page, /role="alert"/g), 0, 'no alert is added');
+    assert.equal(count(page, /role="alert"/g), 1, 'the save/delete banner is the only alert');
     assert.equal(count(page, /aria-label=/g), 4, 'the four icon-only buttons are named');
     assert.equal(count(page, /aria-labelledby/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic/g), 0, 'no aria-atomic is added');
     assert.equal(count(page, /className="sr-only"/g), 4, 'caption, file input, import line and deleting line');
-    assert.equal(count(page, /role="/g), 18, 'the table semantics plus the three status lines');
+    assert.equal(count(page, /role="/g), 19, 'the table semantics plus the three status lines and the error alert');
   });
 
   it('adds no server function, RPC schema or migration', () => {

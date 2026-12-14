@@ -165,7 +165,7 @@ describe('/admin/concepts: the page around the icons stays locked', () => {
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button');
     assert.equal(count(page, /aria-busy/g), 2, 'the save and delete markers stay');
     assert.equal(count(page, /aria-live/g), 2, 'the two status lines stay');
-    assert.equal(count(page, /role=/g), 2, 'the two status roles stay');
+    assert.equal(count(page, /role=/g), 3, 'the two status roles and the error alert stay');
     assert.equal(count(page, /className="sr-only"/g), 2, 'the two sr-only lines stay');
     assert.equal(count(page, /disabled=/g), 4, 'the id, save and delete guards stay');
     assert.equal(count(page, /title="Edit"/g), 1, 'Edit keeps its title');
