@@ -73,7 +73,7 @@ const EDIT: Target = {
   element: buttonOf('aria-label={`Edit ${c.title}`}'),
   className: `rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary ${FOCUS_PAIR}`,
   icon: 'Pencil',
-  handler: 'onClick={() => edit(c)}',
+  handler: 'onClick={(e) => edit(c, e.currentTarget)}',
   label: 'aria-label={`Edit ${c.title}`}',
 };
 
@@ -166,7 +166,7 @@ describe('Lesson Content: the form and item list stay locked', () => {
   });
 
   it('keeps the item list rows, the deleting status and the compact previews', () => {
-    assert.ok(list.includes('onClick={() => edit(c)}'), 'the list still holds the Edit buttons');
+    assert.ok(list.includes('onClick={(e) => edit(c, e.currentTarget)}'), 'the list still holds the Edit buttons');
     assert.ok(list.includes('onClick={(e) => remove(c, e.currentTarget)}'), 'the list still holds the Delete buttons');
     assert.ok(list.includes('aria-label={`Lesson content for ${concept.name}`}'), 'the list keeps its aria-label');
     assert.ok(

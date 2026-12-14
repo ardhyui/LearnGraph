@@ -86,7 +86,7 @@ describe('Lesson Content: the per-row Delete button announces it is busy', () =>
 
   it('leaves the synchronous Edit button without a busy marker', () => {
     assert.ok(EDIT.includes('type="button"'), 'Edit stays a plain button');
-    assert.ok(EDIT.includes('onClick={() => edit(c)}'), 'Edit still opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => edit(c, e.currentTarget)}'), 'Edit still opens the form');
     assert.ok(page.includes('aria-label={`Edit ${c.title}`}'), 'Edit keeps its label');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
     assert.equal(EDIT.includes('aria-busy'), false, 'no aria-busy on Edit');
@@ -173,7 +173,7 @@ describe('Lesson Content: the save status and page counts stay locked', () => {
     assert.ok(page.includes('disabled={saving} aria-busy={saving}'), 'Save item keeps its busy marker');
     assert.ok(page.includes("{saving ? 'Saving the item…' : ''}"), 'the save status stays');
     assert.ok(
-      page.includes('onClick={() => setDraft(null)} disabled={saving} className="btn btn-secondary"'),
+      page.includes('onClick={closeForm} disabled={saving} className="btn btn-secondary"'),
       'Cancel stays disabled',
     );
   });

@@ -48,6 +48,7 @@ function ContentPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formTriggerRef = useRef<HTMLButtonElement | null>(null);
   const ids = {
     concept: useId(),
     kind: useId(),
@@ -89,14 +90,15 @@ function ContentPage() {
   const concept = concepts.find((c) => c.conceptId === conceptId);
   const list = (items ?? []).filter((c) => c.conceptId === conceptId);
 
-  const openForm = (next: Draft) => {
+  const openForm = (next: Draft, trigger: HTMLButtonElement) => {
+    formTriggerRef.current = trigger;
     setDraft(next);
     setError(null);
     setNotice(null);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
   };
 
-  const edit = (c: ContentItem) =>
+  const edit = (c: ContentItem, trigger: HTMLButtonElement) =>
     openForm({
       id: c.id,
       kind: c.kind,
@@ -107,7 +109,12 @@ function ContentPage() {
       minutes: c.minutes ? String(c.minutes) : '',
       source: c.source,
       position: String(c.position),
-    });
+    }, trigger);
+
+  const closeForm = () => {
+    setDraft(null);
+    requestAnimationFrame(() => formTriggerRef.current?.focus());
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -256,7 +263,7 @@ function ContentPage() {
                     {concept.name}: {list.length} {list.length === 1 ? 'item' : 'items'}
                   </h2>
                   {!draft && (
-                    <button type="button" onClick={() => openForm({ ...EMPTY })} className="btn btn-primary flex items-center gap-2">
+                    <button type="button" onClick={(e) => openForm({ ...EMPTY }, e.currentTarget)} className="btn btn-primary flex items-center gap-2">
                       <Plus className="h-4 w-4" aria-hidden="true" /> Add item
                     </button>
                   )}
@@ -339,7 +346,7 @@ function ContentPage() {
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
                         Save item
                       </button>
-                      <button type="button" onClick={() => setDraft(null)} disabled={saving} className="btn btn-secondary">
+                      <button type="button" onClick={closeForm} disabled={saving} className="btn btn-secondary">
                         Cancel
                       </button>
                     </div>
@@ -366,7 +373,7 @@ function ContentPage() {
                           <div className="flex shrink-0 gap-1">
                             <button
                               type="button"
-                              onClick={() => edit(c)}
+                              onClick={(e) => edit(c, e.currentTarget)}
                               aria-label={`Edit ${c.title}`}
                               className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                             >
