@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useMemo, useId } from 'react';
+import { useState, useMemo, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -59,6 +59,12 @@ function ConceptsPage() {
   const [filterDomain, setFilterDomain] = useState('');
   const filterSelectId = useId();
   const ids = { conceptId: useId(), name: useId(), domain: useId(), subdomain: useId(), description: useId(), tags: useId() };
+  const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  function dismissBanner() {
+    setError('');
+    requestAnimationFrame(() => bannerHeadingRef.current?.focus());
+  }
 
   // Filter concepts by domain
   const filteredConcepts = useMemo(() => {
@@ -218,7 +224,7 @@ function ConceptsPage() {
               <div className="p-2.5 rounded-xl bg-emerald-500/10">
                 <BookOpen className="w-6 h-6 text-emerald-500" aria-hidden="true" />
               </div>
-              <h1 className="text-3xl font-bold text-foreground">Concepts</h1>
+              <h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold text-foreground">Concepts</h1>
             </div>
             <p className="text-muted-foreground ml-14">
               Build your knowledge graph with concept nodes
@@ -240,7 +246,7 @@ function ConceptsPage() {
                 <button
                   type="button"
                   aria-label="Dismiss error message"
-                  onClick={() => setError('')}
+                  onClick={() => dismissBanner()}
                   className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />

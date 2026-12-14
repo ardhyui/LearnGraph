@@ -83,7 +83,7 @@ const buttonAt = (anchor: string) => {
   return page.slice(open, close + '</button>'.length);
 };
 
-const BANNER_CLOSE = buttonAt("onClick={() => setError('')}");
+const BANNER_CLOSE = buttonAt("onClick={() => dismissBanner()}");
 const FORM_CLOSE = buttonAt('p-2 rounded-lg hover:bg-muted transition-colors');
 const SUBMIT = buttonAt('type="submit"');
 const DELETE = buttonAt('title="Delete"');
@@ -132,7 +132,7 @@ describe('/admin/states: the icon-only button icons are now hidden', () => {
   });
 
   it('keeps the error banner close button and its hidden X icon', () => {
-    assert.ok(BANNER_CLOSE.includes("onClick={() => setError('')}"), 'the dismiss handler stays');
+    assert.ok(BANNER_CLOSE.includes("onClick={() => dismissBanner()}"), 'the dismiss handler stays');
     assert.ok(
       BANNER_CLOSE.includes(
         'className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"',
@@ -186,7 +186,7 @@ describe('/admin/states: the text companions stay', () => {
 
   it('keeps every heading and message that carries the icon meaning', () => {
     assert.ok(
-      page.includes('<h1 className="text-3xl font-bold text-foreground">Knowledge States</h1>'),
+      page.includes('<h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold text-foreground">Knowledge States</h1>'),
       'the page heading stays',
     );
     assert.ok(page.includes('<span className="text-destructive">{error}</span>'), 'the error message stays');

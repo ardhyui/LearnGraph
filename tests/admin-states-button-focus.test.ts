@@ -43,7 +43,7 @@ const buttonAt = (anchor: string) => {
   return page.slice(open, close + '</button>'.length);
 };
 
-const BANNER = buttonAt("onClick={() => setError('')}");
+const BANNER = buttonAt("onClick={() => dismissBanner()}");
 const ADD_HEADER = buttonAt('disabled:opacity-50');
 const FORM_CLOSE = buttonAt('p-2 rounded-lg hover:bg-muted transition-colors');
 const SUBMIT = buttonAt('type="submit"');
@@ -133,7 +133,7 @@ describe('/admin/states: every button shows keyboard focus', () => {
 
 describe('/admin/states: the buttons keep their behaviour', () => {
   it('the error banner close still clears the error', () => {
-    assert.ok(BANNER.includes("onClick={() => setError('')}"), 'the dismiss handler stays');
+    assert.ok(BANNER.includes("onClick={() => dismissBanner()}"), 'the dismiss handler stays');
     assert.ok(BANNER.includes('<X className="w-4 h-4" aria-hidden="true" />'), 'the small X icon stays');
   });
 

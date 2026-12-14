@@ -93,7 +93,7 @@ describe('/admin/states: the three icon-only buttons carry accessible names', ()
   });
 
   it('keeps the banner close exactly as PR #274 shaped it', () => {
-    assert.ok(BANNER_CLOSE.includes("onClick={() => setError('')}"), 'the dismiss handler stays');
+    assert.ok(BANNER_CLOSE.includes("onClick={() => dismissBanner()}"), 'the dismiss handler stays');
     assert.ok(
       BANNER_CLOSE.includes(
         'className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"',
@@ -214,7 +214,7 @@ describe('/admin/states: the page stays locked', () => {
   it('adds no live region, role or tabIndex beyond the existing ones', () => {
     assert.equal(count(page, /aria-live/g), 2, 'no new live region');
     assert.equal(count(page, /role=/g), 20, 'no new role beyond the error alert');
-    assert.equal(count(page, /tabIndex/g), 0, 'no tabIndex is added');
+    assert.equal(count(page, /tabIndex/g), 1, 'only the heading is focusable');
   });
 
   it('adds no server function, RPC schema or migration', () => {

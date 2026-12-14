@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useMemo, useEffect, useCallback, useId } from 'react';
+import { useState, useMemo, useEffect, useCallback, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sidebar } from '@/components/Sidebar';
 import { EtherealShadow } from '@/components/ui/ethereal-shadow';
@@ -70,6 +70,12 @@ function StatesPage() {
   const [filterUser, setFilterUser] = useState('');
   const [filterConcept, setFilterConcept] = useState('');
   const ids = { filterLearner: useId(), filterConcept: useId(), learner: useId(), concept: useId(), bloomLevel: useId() };
+  const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  function dismissBanner() {
+    setError('');
+    requestAnimationFrame(() => bannerHeadingRef.current?.focus());
+  }
 
   // Fetch all knowledge states
   const fetchStates = useCallback(async () => {
@@ -211,7 +217,7 @@ function StatesPage() {
               <div className="p-2.5 rounded-xl bg-amber-500/10">
                 <BarChart3 className="w-6 h-6 text-amber-500" aria-hidden="true" />
               </div>
-              <h1 className="text-3xl font-bold text-foreground">Knowledge States</h1>
+              <h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold text-foreground">Knowledge States</h1>
             </div>
             <p className="text-muted-foreground ml-14">
               Track learner progress on concepts
@@ -233,7 +239,7 @@ function StatesPage() {
                 <button
                   type="button"
                   aria-label="Dismiss error message"
-                  onClick={() => setError('')}
+                  onClick={() => dismissBanner()}
                   className="ml-auto text-destructive/70 hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />

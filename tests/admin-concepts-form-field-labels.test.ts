@@ -130,7 +130,7 @@ describe('/admin/concepts: the six concept-form labels point at their fields', (
 
   it('declares the ids in one object right after the filter select id', () => {
     assert.ok(
-      page.includes("import { useState, useMemo, useId } from 'react';"),
+      page.includes("import { useState, useMemo, useId, useRef } from 'react';"),
       'useId stays imported from react',
     );
     const lines = page.split('\n').filter((line) => line.includes('const ids = {'));

@@ -92,7 +92,7 @@ describe('/admin/concepts: the domain filter select is labelled', () => {
 
   it('declares the id with a single useId call after the filterDomain state', () => {
     assert.ok(
-      page.includes("import { useState, useMemo, useId } from 'react';"),
+      page.includes("import { useState, useMemo, useId, useRef } from 'react';"),
       'useId is imported from react',
     );
     assert.equal(page.split('useId()').length - 1, 7, 'the filter id and six field ids call useId');
@@ -189,7 +189,7 @@ describe('/admin/concepts: the page around the label stays locked', () => {
   it('adds no live region, role or tabIndex beyond the existing ones', () => {
     assert.equal(count(page, /aria-live/g), 2, 'no new live region');
     assert.equal(count(page, /role=/g), 3, 'no new role beyond the error alert');
-    assert.equal(count(page, /tabIndex/g), 0, 'no tabIndex is added');
+    assert.equal(count(page, /tabIndex/g), 1, 'only the heading is focusable');
   });
 
   it('adds no server function, RPC schema or migration', () => {

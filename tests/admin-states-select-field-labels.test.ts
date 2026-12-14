@@ -116,7 +116,7 @@ describe('/admin/states: the five selects are named by their visible labels', ()
 
   it('declares the ids in one object right after the last state declaration', () => {
     assert.ok(
-      page.includes("import { useState, useMemo, useEffect, useCallback, useId } from 'react';"),
+      page.includes("import { useState, useMemo, useEffect, useCallback, useId, useRef } from 'react';"),
       'useId is imported once from react',
     );
     assert.equal(count(page, /from 'react'/g), 1, 'there is a single react import');
