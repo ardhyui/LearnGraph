@@ -405,14 +405,39 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    **Download workspace (JSON)** `DownloadWorkspace.tsx` lewat PR #412, dan
    `role="alert"` banner galat simpan/hapus empat halaman admin CRUD
    (`admin/concepts.tsx`, `admin/learners.tsx`, `admin/states.tsx`,
-   `admin/prerequisites.tsx`) lewat PR #413; kandidat berikutnya
-   (`role="alert"` banner galat simpan `/admin/psychometrics`) ada di Tugas
+   `admin/prerequisites.tsx`) lewat PR #413, `role="alert"` banner galat simpan
+   `/admin/psychometrics` lewat PR #414, dan `role="status"` banner sukses
+   `/admin/psychometrics` lewat PR #415; kandidat berikutnya (fokus kembali ke
+   judul halaman setelah menutup banner `/admin/psychometrics`) ada di Tugas
    berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #415 — **Banner sukses `/admin/psychometrics` diumumkan lewat
+  `role="status"`** — `<motion.div>` sukses `src/routes/admin/psychometrics.tsx`
+  (~357) kini memakai `role="status"` sebagai atribut pertama sebelum
+  `initial`, jadi keberhasilan **Compute Profiles**/**Save Scores** diumumkan
+  ke pembaca layar (WCAG 4.1.3) — tanpa `aria-live`/`aria-atomic`/
+  `aria-labelledby`/`aria-describedby`/`tabIndex`/state/handler/`useId`/id
+  baru. Ikon `CheckCircle2` (`aria-hidden="true"`), teks sukses, tombol tutup
+  beserta `aria-label="Dismiss success message"`/`onClick={() => setSuccess('')}`
+  /kelas fokus, prop animasi/kelas banner, banner galat (`role="alert"`), baris
+  status `sr-only`, form, tabel skor, dan akordeon tetap; kontrak Michi
+  `src/components/michi/` tidak disentuh. Hitungan berkas: `role="status"` 2
+  (baris `sr-only` + banner sukses), `role=` 3 (dari 2), `aria-live` 1,
+  `<motion.div` 12, `aria-label="Dismiss success message"` 1. Test baru
+  `tests/admin-psychometrics-success-banner-status.test.ts` (penjaga statis
+  kelas/atribut, kedua banner, hitungan, tanpa jalur data baru);
+  `tests/admin-psychometrics-error-banner-role.test.ts` menyesuaikan penjaga
+  banner sukses dan `role=` 2 → 3, empat test hitungan `role=` naik 2 → 3, dan
+  `tests/psychometrics-save-status.test.ts` menaikkan `role="status"` 1 → 2.
+  Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/lg-ci-tmp-cfe24f`; preview port 8083 dipakai sesi
+  paralel sehingga CI memilih port bebas).
 
 - 2026-12-14: PR #414 — **Banner galat simpan `/admin/psychometrics` diumumkan
   lewat `role="alert"`** — `<motion.div>` galat `src/routes/admin/psychometrics.tsx`
