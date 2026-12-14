@@ -1,61 +1,63 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (`role="alert"` banner galat simpan/hapus empat
-halaman admin CRUD — concepts, learners, states, prerequisites — selesai lewat
-PR #413; berikutnya: `role="alert"` banner galat simpan `/admin/psychometrics`
-yang bentuknya identik dan terlewat)
+Terakhir diperbarui: 2026-12-14 (`role="alert"` banner galat simpan
+`/admin/psychometrics` selesai lewat PR #414; berikutnya: `role="status"` pada
+banner sukses `/admin/psychometrics` yang masih hanya terlihat)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **banner galat simpan
-`/admin/psychometrics` belum diumumkan**. Audit 2026-12-14 (setelah PR #413):
-berkas `src/routes/admin/psychometrics.tsx` masih merender banner galat yang
-bentuknya identik dengan empat halaman CRUD yang baru diperbaiki —
-`<motion.div>` di dalam `<AnimatePresence>` dengan
-`initial`/`animate`/`exit`/`className`, ikon `AlertCircle`
-`aria-hidden="true"`, `<span className="text-destructive">{error}</span>`, dan
-tombol tutup `aria-label="Dismiss error message"` — tetapi tanpa `role="alert"`
-maupun `aria-live`, sehingga kegagalan **Compute Profiles**/**Save Scores**
-hanya terlihat dan tidak diumumkan ke pembaca layar (WCAG 4.1.3). Berkas ini
-terlewat dari PR #413; satu-satunya `role=` yang ada sekarang adalah status
-sukses.
+Poles aksesibilitas terlihat admin: **banner sukses `/admin/psychometrics`
+belum diumumkan**. Audit 2026-12-14 (setelah PR #414): berkas
+`src/routes/admin/psychometrics.tsx` merender banner sukses di dalam
+`<AnimatePresence>` — `<motion.div>` dengan `initial`/`animate`/`exit`/
+`className` hijau, ikon `CheckCircle2` `aria-hidden="true"`,
+`<span className="text-emerald-600 dark:text-emerald-400">{success}</span>`, dan
+tombol tutup `aria-label="Dismiss success message"` — tetapi tanpa
+`role="status"` maupun `aria-live`, sehingga keberhasilan **Compute
+Profiles**/**Save Scores** hanya terlihat dan tidak diumumkan ke pembaca layar
+(WCAG 4.1.3). Banner galat kini sudah `role="alert"`; satu-satunya
+`role="status"` yang ada adalah baris `sr-only`
+`Computing profiles…/Saving scores…`.
 
-1. `src/routes/admin/psychometrics.tsx` (~332) — tambahkan `role="alert"`
-   sebagai atribut **pertama** `<motion.div>` galat, sebelum
+1. `src/routes/admin/psychometrics.tsx` (~356) — tambahkan `role="status"`
+   sebagai atribut **pertama** `<motion.div>` sukses, sebelum
    `initial={{ opacity: 0, y: -10 }}`.
 
 Aturan:
 
 1. Jangan menambah `aria-live`/`aria-atomic`/`aria-labelledby`/
    `aria-describedby`/`tabIndex`/state/handler/`useId`/id baru;
-   `role="alert"` sudah implisit assertive, jadi satu peran saja. Jangan
-   menyentuh banner sukses, kontrak Michi `src/components/michi/`.
-2. Jangan mengubah `initial`/`animate`/`exit`/`className`, ikon `AlertCircle`
-   (`aria-hidden="true"`), `<span className="text-destructive">{error}</span>`,
-   tombol tutup beserta `aria-label="Dismiss error message"`/
-   `onClick={() => setError('')}`/kelas fokus, banner sukses, form, tabel,
-   atau copy.
+   `role="status"` sudah implisit polite, jadi satu peran saja. Jangan
+   menyentuh banner galat (`role="alert"`), baris status `sr-only`, kontrak
+   Michi `src/components/michi/`.
+2. Jangan mengubah `initial`/`animate`/`exit`/`className`, ikon `CheckCircle2`
+   (`aria-hidden="true"`), `<span className="text-emerald-600
+   dark:text-emerald-400">{success}</span>`, tombol tutup beserta
+   `aria-label="Dismiss success message"`/`onClick={() => setSuccess('')}`/
+   kelas fokus, form, tabel skor, atau copy.
 
-Setelah: `role="alert"` 1, `role=` 2 (dari 1), `aria-live` 1, `<motion.div`
-12, dan `aria-label="Dismiss error message"` 1 tetap. Tanpa
-query/RPC/migrasi/dependensi baru.
+Setelah: `role="status"` 2 (baris `sr-only` + banner sukses), `role=` 3 (dari
+2), `aria-live` 1, `<motion.div` 12, dan `aria-label="Dismiss success
+message"` 1 tetap. Tanpa query/RPC/migrasi/dependensi baru.
 
 Rancangan:
 
-1. Ubah `<motion.div>` galat.
-2. **Test** — buat `tests/admin-psychometrics-error-banner-role.test.ts`
-   (penjaga statis: banner galat diawali `role="alert"` sebelum `initial`,
-   tepat satu per berkas; ikon/teks/tombol tutup beserta label+handler+kelas
-   fokus serta prop animasi/kelas banner utuh; hitungan
-   `role="alert"`/`role=`/`aria-live`/`<motion.div`; serta tanpa
+1. Ubah `<motion.div>` sukses.
+2. **Test** — buat `tests/admin-psychometrics-success-banner-status.test.ts`
+   (penjaga statis: banner sukses diawali `role="status"` sebelum `initial`,
+   tepat satu; ikon/teks/tombol tutup beserta label+handler+kelas fokus serta
+   prop animasi/kelas banner utuh; banner galat tetap memuat `role="alert"`
+   sebagai atribut pertama tanpa peran tambahan; hitungan
+   `role="status"`/`role=`/`aria-live`/`<motion.div`; serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Perbarui lima test
    penjaga hitungan tanpa melonggarkan penjaga lain:
-   `tests/admin-psychometrics-accordion-a11y.test.ts`,
+   `tests/admin-psychometrics-error-banner-role.test.ts` menaikkan `role=`
+   2 → 3; `tests/admin-psychometrics-accordion-a11y.test.ts`,
    `tests/admin-psychometrics-banner-close-aria.test.ts`,
    `tests/admin-psychometrics-button-focus.test.ts`, dan
    `tests/admin-psychometrics-icon-aria-hidden.test.ts` menaikkan `role=`
-   1 → 2; `tests/psychometrics-save-status.test.ts` menaikkan
-   `role="alert"` 0 → 1.
+   2 → 3; `tests/psychometrics-save-status.test.ts` menaikkan
+   `role="status"` 1 → 2.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin
    Psychometrics); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -410,6 +412,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #414 — **Banner galat simpan `/admin/psychometrics` diumumkan
+  lewat `role="alert"`** — `<motion.div>` galat `src/routes/admin/psychometrics.tsx`
+  (~333) kini memakai `role="alert"` sebagai atribut pertama sebelum `initial`,
+  jadi kegagalan **Compute Profiles**/**Save Scores** diumumkan ke pembaca layar
+  (WCAG 4.1.3) — tanpa `aria-live`/`aria-atomic`/`aria-labelledby`/
+  `aria-describedby`/`tabIndex`/state/handler/`useId`/id baru. Ikon
+  `AlertCircle`, `<span className="text-destructive">{error}</span>`, tombol
+  tutup beserta label/handler/kelas fokus, prop animasi/kelas banner, banner
+  sukses, form, tabel, dan copy tetap. Hitungan berkas: `role="alert"` 1,
+  `role=` 2 (dari 1), `aria-live` 1, `<motion.div` 12,
+  `aria-label="Dismiss error message"` 1. Test baru
+  `tests/admin-psychometrics-error-banner-role.test.ts` (penjaga statis);
+  `tests/admin-psychometrics-accordion-a11y.test.ts`,
+  `banner-close-aria`, `button-focus`, dan `icon-aria-hidden` hanya menaikkan
+  `role=` 1 → 2; `tests/psychometrics-save-status.test.ts` menaikkan
+  `role="alert"` 0 → 1. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f`,
+  `CI_PORT=9931 CI_PREVIEW_PORT=9933`).
 
 - 2026-12-14: PR #413 — **Banner galat simpan/hapus empat halaman admin CRUD
   diumumkan lewat `role="alert"`** — `<motion.div>` galat
