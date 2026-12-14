@@ -221,14 +221,14 @@ describe('/admin/learners: the page stays locked', () => {
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button');
     assert.equal(count(page, /aria-busy/g), 2, 'the import and delete markers stay');
     assert.equal(count(page, /aria-live/g), 3, 'the three status lines stay');
-    assert.equal(count(page, /role=/g), 18, 'the table semantics and status roles stay');
+    assert.equal(count(page, /role=/g), 19, 'the table semantics, status roles and error alert stay');
     assert.equal(count(page, /className="sr-only"/g), 4, 'the caption and the three sr-only nodes stay');
     assert.equal(count(page, /disabled=/g), 3, 'the import, userId and delete guards stay');
   });
 
   it('adds no live region, role or tabIndex beyond the existing ones', () => {
     assert.equal(count(page, /aria-live/g), 3, 'no new live region');
-    assert.equal(count(page, /role=/g), 18, 'no new role');
+    assert.equal(count(page, /role=/g), 19, 'no new role beyond the error alert');
     assert.equal(count(page, /tabIndex/g), 0, 'no tabIndex is added');
   });
 
