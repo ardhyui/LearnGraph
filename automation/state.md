@@ -1,101 +1,85 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (menutup form tambah `/admin/states` dan
-`/admin/prerequisites` mengembalikan fokus ke tombol pemicunya selesai lewat
-PR #420; berikutnya: hal yang sama untuk form tambah/edit `/admin/concepts`
-dan `/admin/learners`, termasuk pemicu **Edit** per baris)
+Terakhir diperbarui: 2026-12-15 (menutup form tambah/edit `/admin/concepts`
+dan `/admin/learners` mengembalikan fokus ke tombol pemicunya selesai lewat
+PR #424; berikutnya: hal yang sama untuk form tambah/edit `/admin/content`,
+termasuk pemicu **Edit** per baris)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **menutup form tambah/edit mengembalikan
-fokus ke tombol pemicunya di `/admin/concepts` dan `/admin/learners`**. PR #417
-memindahkan fokus ke judul form saat kartu dibuka, tetapi tombol tutup **X**
-dan **Cancel** masih memanggil `setShowForm(false)` langsung dan pemicu
-per-baris **Edit** tidak diingat, sehingga kartu form (tempat fokus berada)
-dilepas dari DOM dan fokus jatuh ke `<body>` (WCAG 2.4.3). Pemicu bisa
-**Add Concept**/**Add Learner** di header, tombol yang sama di empty state,
-atau **Edit** per baris — pemicu yang terakhir diklik harus diingat.
+fokus ke tombol pemicunya di `/admin/content`**. `openForm` sudah memindahkan
+fokus ke judul form (`formHeadingRef`), tetapi tombol **Cancel** masih memanggil
+`setDraft(null)` langsung dan pemicu **Add item** / **Edit** per baris tidak
+diingat, sehingga form (tempat fokus berada) dilepas dari DOM dan fokus jatuh
+ke `<body>` (WCAG 2.4.3). Pemicu bisa **Add item** di header atau **Edit** per
+item — pemicu yang terakhir diklik harus diingat.
 
-Berkas dan titik ubah (keduanya sudah punya `formHeadingRef` dari PR #417):
-
-1. `src/routes/admin/concepts.tsx` — `formHeadingRef` (~63),
-   `openEditForm(concept)` (~159), `openNewForm()` (~176), tombol tutup form
-   (~314), **Cancel** (~483), pemicu Add header (~270), pemicu Add empty state
-   (~521), dan **Edit** per baris (~573).
-2. `src/routes/admin/learners.tsx` — `formHeadingRef` (~48),
-   `openEditForm(learner)` (~119), `openNewForm()` (~134), tombol tutup form
-   (~275), **Cancel** (~335), pemicu Add header (~223), pemicu Add empty state
-   (~369), dan **Edit** per baris (~439).
-
-Di **setiap** berkas:
+Berkas dan titik ubah (`src/routes/admin/content.tsx`, sudah punya
+`formHeadingRef` ~50):
 
 1. Tambahkan
    `const formTriggerRef = useRef<HTMLButtonElement | null>(null);` tepat
    sesudah `formHeadingRef`.
-2. Ubah `openNewForm` menjadi
-   `function openNewForm(trigger: HTMLButtonElement) {
-   formTriggerRef.current = trigger; setShowForm(true);
-   requestAnimationFrame(() => formHeadingRef.current?.focus()); }`, lalu
-   **kedua** pemicu Add memakai
-   `onClick={(e) => openNewForm(e.currentTarget)}`.
-3. Ubah `openEditForm` menerima pemicu sebagai argumen terakhir —
-   `openEditForm(concept: ConceptNode, trigger: HTMLButtonElement)` di
-   concepts, `openEditForm(learner: { userId: string; name?: string; email?:
-   string }, trigger: HTMLButtonElement)` di learners — simpan
-   `formTriggerRef.current = trigger;` tepat sebelum `setShowForm(true)`
-   (badan lama tidak berubah), lalu tombol **Edit** per baris memakai
-   `onClick={(e) => openEditForm(concept, e.currentTarget)}` (learners:
-   `openEditForm(learner, e.currentTarget)`).
-4. Tambahkan `function closeForm() { setShowForm(false);
-   requestAnimationFrame(() => formTriggerRef.current?.focus()); }` di dekat
-   kedua opener, lalu ganti `onClick` tombol **X** dan **Cancel** menjadi
+2. Ubah `openForm` (~92) menerima pemicu sebagai argumen kedua:
+   `const openForm = (next: Draft, trigger: HTMLButtonElement) => {` dan
+   simpan `formTriggerRef.current = trigger;` sebelum `setDraft(next);` (badan
+   lama `setError(null)`/`setNotice(null)`/`requestAnimationFrame` ke
+   `formHeadingRef` tetap).
+3. Ubah `edit` (~99) menjadi `const edit = (c: ContentItem, trigger:
+   HTMLButtonElement) => openForm({ ... }, trigger);` dengan objek Draft lama
+   tidak berubah. Tombol **Add item** (~259) memakai
+   `onClick={(e) => openForm({ ...EMPTY }, e.currentTarget)}`; tombol **Edit**
+   per item (~369) memakai `onClick={(e) => edit(c, e.currentTarget)}`.
+4. Tambahkan
+   `const closeForm = () => { setDraft(null);
+   requestAnimationFrame(() => formTriggerRef.current?.focus()); };` di dekat
+   `openForm`, lalu ganti `onClick` tombol **Cancel** (~342) menjadi
    `onClick={closeForm}`.
 
 Aturan:
 
 1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/`aria-expanded`/
    state/handler lain atau mengubah label, ikon, `aria-label` Edit, `title`,
-   `disabled` yang ada (`!!editingConcept`/`!!editingLearner`/`saving`/
-   `deleting !== null`/`importing`), kelas tombol, `type`, dan `aria-busy`.
-2. Jangan mengubah `setShowForm(false);` di jalur sukses `handleSubmit`, judul
-   form `ref`/`tabIndex`/kelas/teks, banner galat `role="alert"`, tabel/kartu,
-   label impor `focus-within`, atau copy. Kontrak Michi
-   `src/components/michi/` tidak disentuh.
+   `disabled={saving}`/`aria-busy={saving}`, kelas tombol, `type`, `data-testid`,
+   atau copy.
+2. Jangan mengubah `setDraft(null)` di jalur sukses `submit` (~142), di
+   `if (draft?.id === c.id) setDraft(null);` jalur delete (~160), atau di
+   `onChange` select konsep (~212) — ketiganya tanpa fokus baru. Jangan ubah
+   judul form `ref={formHeadingRef}`/`tabIndex={-1}`/`focus:outline-none`/teks
+   `{draft.id ? 'Edit item' : 'New item'}`, `aria-labelledby={ids.form}`,
+   `aria-describedby="lesson-content-intro"`, banner galat `role="alert"`,
+   kedua baris status, field/label, daftar item, atau `Empty` copy. Kontrak
+   Michi `src/components/michi/` tidak disentuh.
 3. Tanpa query/RPC/migrasi/dependensi baru.
 
-Setelah (per berkas): `formTriggerRef` 3 (deklarasi + simpan + fokus),
-`openNewForm(` 3 (deklarasi + dua pemicu Add), `openEditForm(` 2 (deklarasi +
-pemicu Edit), `onClick={closeForm}` 2, `onClick={() => setShowForm(false)}` 0,
-`requestAnimationFrame` 3, `formHeadingRef` 3, `tabIndex={-1}` 2,
-`focus:outline-none` 1; hitungan `role=`/`aria-live`/`<button` tidak berubah
-dari PR #417 (`role=` 3/19, `aria-live` 2/3, `<button` 8/8).
+Setelah (`src/routes/admin/content.tsx`): `formTriggerRef` 3 (deklarasi +
+simpan + fokus), `openForm(` 2 (pemicu Add + badan `edit`), `edit(` 2
+(edit + pemicu Edit; plus deklarasi `const edit = (` bila dihitung), `closeForm`
+2 (deklarasi + Cancel) dan `onClick={closeForm}` 1,
+`onClick={() => setDraft(null)}` 0, `requestAnimationFrame` 2,
+`formHeadingRef` 3, `tabIndex={-1}` 1, `focus:outline-none` 2, `setDraft(null)`
+tetap 4 (sukses + delete + select + `closeForm`), `<button` 5, `aria-busy` 2,
+`role=` 5, `aria-live` 3, `disabled=` 4, `focus-visible` 8.
 
 Rancangan:
 
-1. Ubah kedua berkas.
-2. **Test** — buat `tests/admin-form-close-focus.test.ts` untuk kedua berkas:
-   `formTriggerRef` dideklarasikan sesudah `formHeadingRef`, `openNewForm`
-   menerima `trigger: HTMLButtonElement` dan menyimpannya sebelum
-   `setShowForm(true)` lalu memindahkan fokus ke judul, `openEditForm` menerima
-   pemicu sebagai argumen terakhir dan menyimpannya sebelum `setShowForm(true)`
-   tanpa mengubah badan lama, `closeForm` memanggil `setShowForm(false)` lalu
-   `requestAnimationFrame` + `formTriggerRef.current?.focus()`, kedua pemicu Add
-   memakai `(e) => openNewForm(e.currentTarget)`, pemicu Edit memakai
-   `(e) => openEditForm(..., e.currentTarget)`, X dan Cancel memakai
-   `onClick={closeForm}`, jalur sukses `handleSubmit` tetap `setShowForm(false);`
-   tanpa fokus, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Sesuaikan literal handler
-   di `tests/admin-form-heading-focus.test.ts`,
-   `tests/admin-concepts-button-focus.test.ts`,
-   `tests/admin-learners-button-focus.test.ts`,
-   `tests/admin-concepts-icon-button-aria.test.ts`,
-   `tests/admin-learners-icon-button-aria.test.ts`,
-   `tests/admin-concepts-icon-aria-hidden.test.ts`,
-   `tests/admin-learners-icon-aria-hidden.test.ts`,
-   `tests/concept-save-status.test.ts`,
-   `tests/concept-delete-status.test.ts`,
-   `tests/learner-delete-status.test.ts`, dan
-   `tests/learners-import-status.test.ts`, tanpa melonggarkan penjaga lain.
+1. Ubah `src/routes/admin/content.tsx`.
+2. **Test** — buat `tests/admin-content-close-focus.test.ts`: `formTriggerRef`
+   dideklarasikan sesudah `formHeadingRef`, `openForm` menerima
+   `trigger: HTMLButtonElement` dan menyimpannya sebelum `setDraft(next)` lalu
+   memindahkan fokus ke judul, `edit` meneruskan pemicu sebagai argumen kedua
+   tanpa mengubah objek Draft, pemicu **Add item** memakai
+   `(e) => openForm({ ...EMPTY }, e.currentTarget)`, pemicu **Edit** memakai
+   `(e) => edit(c, e.currentTarget)`, `closeForm` memanggil `setDraft(null)`
+   lalu `requestAnimationFrame` + `formTriggerRef.current?.focus()`, Cancel
+   memakai `onClick={closeForm}`, jalur sukses `submit` tetap `setDraft(null);`
+   tanpa fokus, jalur delete/select konsep tetap `setDraft(null)`, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi.
+   Sesuaikan literal handler/signature di `tests/content-save-status.test.ts`
+   (`openForm`/`edit`/Cancel), `tests/content-delete-status.test.ts`
+   (Edit/Cancel/anchor Cancel), dan `tests/content-intro-description.test.ts`
+   bila anchor tombol Add item berubah, tanpa melonggarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin CRUD);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -447,14 +431,62 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/admin/psychometrics` lewat PR #416, dan fokus kembali ke judul setelah
    menutup banner galat empat halaman admin CRUD lewat PR #417, serta fokus ke
    judul form saat form tambah/edit dibuka `/admin/concepts` dan
-   `/admin/learners` lewat PR #418; kandidat berikutnya (fokus ke judul form
-   saat form tambah dibuka `/admin/states` dan `/admin/prerequisites`) ada di
-   Tugas berikutnya.
+   `/admin/learners` lewat PR #418, serta fokus ke judul form `/admin/states`
+   dan `/admin/prerequisites` lewat PR #419, dan fokus kembali ke tombol
+   pemicu saat form ditutup `/admin/states`/`/admin/prerequisites` lewat PR
+   #420, lalu `/admin/concepts`/`/admin/learners` lewat PR #424; kandidat
+   berikutnya (fokus kembali ke tombol pemicu saat form `/admin/content`
+   ditutup) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-15: PR #424 — **Menutup form tambah/edit `/admin/concepts` dan
+  `/admin/learners` mengembalikan fokus ke tombol pemicunya** — tombol **X**
+  dan **Cancel** sebelumnya memanggil `setShowForm(false)` langsung, sehingga
+  kartu form tempat fokus berada dilepas dari DOM dan fokus jatuh ke `<body>`
+  (WCAG 2.4.3). Kedua berkas kini punya
+  `formTriggerRef = useRef<HTMLButtonElement | null>(null)` tepat sesudah
+  `formHeadingRef`; `openNewForm(trigger: HTMLButtonElement)` dan
+  `openEditForm(..., trigger: HTMLButtonElement)` menyimpan
+  `formTriggerRef.current = trigger;` sebelum `setShowForm(true)` lalu tetap
+  memindahkan fokus ke judul form; kedua pemicu Add memakai
+  `onClick={(e) => openNewForm(e.currentTarget)}`, pemicu **Edit** memakai
+  `onClick={(e) => openEditForm(concept, e.currentTarget)}` /
+  `onClick={(e) => openEditForm(learner, e.currentTarget)}`; dan helper baru
+  `closeForm()` melakukan `setShowForm(false);` lalu
+  `requestAnimationFrame(() => formTriggerRef.current?.focus())`, dipakai oleh
+  X dan Cancel (`onClick={closeForm}`). Jalur sukses `handleSubmit` tetap
+  `setShowForm(false);` tanpa memindahkan fokus, dan `formHeadingRef`/
+  `tabIndex={-1}`/`focus:outline-none`/teks judul, `type`, label, ikon,
+  `aria-label` Edit, `title`, `disabled`/`aria-busy`, banner galat
+  `role="alert"`, tabel/kartu, label impor `focus-within`, kelas tombol, dan
+  copy tidak berubah; tanpa `id`/`aria-labelledby`/`role`/`aria-live`/
+  `aria-expanded`/state/handler lain atau `useId` baru; kontrak Michi
+  `src/components/michi/` tidak disentuh. Hitungan berkas sesudah
+  (concepts/learners): `formTriggerRef` 4 (deklarasi + dua opener + fokus),
+  `openNewForm(` 3, `openEditForm(` 2, `onClick={closeForm}` 2,
+  `onClick={() => setShowForm(false)}` 0, `requestAnimationFrame` 4,
+  `formHeadingRef` 4, `tabIndex={-1}` 2, `focus:outline-none` 1, `<button` 8,
+  `aria-busy` 2, `role=` 3/19, `aria-live` 2/3. Test baru
+  `tests/admin-form-close-focus.test.ts` (penjaga statis untuk kedua berkas:
+  urutan deklarasi ref, badan kedua opener/`closeForm`, handler Add/Edit/X/
+  Cancel, jalur sukses `handleSubmit`, hitungan berkas, serta tanpa jalur data
+  baru); `tests/admin-form-heading-focus.test.ts` memperluas penjaga pembukaan
+  (trigger disimpan, `requestAnimationFrame` 3 → 4, literal handler), dan
+  delapan test lain hanya menyesuaikan literal handler tanpa melonggarkan
+  penjaga label/ikon/kelas/urutan/fokus —
+  `tests/admin-concepts-button-focus.test.ts`,
+  `tests/admin-learners-button-focus.test.ts`,
+  `tests/admin-concepts-icon-button-aria.test.ts`,
+  `tests/admin-learners-icon-button-aria.test.ts`,
+  `tests/admin-learners-icon-aria-hidden.test.ts`,
+  `tests/concept-save-status.test.ts`, `tests/concept-delete-status.test.ts`,
+  dan `tests/learner-delete-status.test.ts`. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #420 — **Menutup form tambah `/admin/states` dan
   `/admin/prerequisites` mengembalikan fokus ke tombol pemicunya** — tombol
