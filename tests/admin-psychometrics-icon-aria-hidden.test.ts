@@ -173,7 +173,7 @@ describe('/admin/psychometrics: the page around the icons stays locked', () => {
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-live/g), 1, 'the single polite status line stays');
-    assert.equal(count(page, /role=/g), 2, 'the status and error-alert roles stay');
+    assert.equal(count(page, /role=/g), 3, 'the status, error-alert and success-status roles stay');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
     assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
   });
