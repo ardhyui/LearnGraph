@@ -1,92 +1,72 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-14 (fokus kembali ke judul setelah menutup
-banner galat/sukses `/admin/psychometrics` selesai lewat PR #416; berikutnya:
-fokus kembali ke judul setelah menutup banner galat di empat halaman admin
-CRUD — `/admin/concepts`, `/admin/learners`, `/admin/states`,
-`/admin/prerequisites`)
+Terakhir diperbarui: 2026-12-14 (fokus kembali ke judul setelah menutup banner
+galat empat halaman admin CRUD selesai lewat PR #417; berikutnya: pindahkan
+fokus ke judul form saat form tambah/edit dibuka di `/admin/concepts` dan
+`/admin/learners`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard hilang setelah menutup
-banner galat di empat halaman admin CRUD**. Audit 2026-12-14 (setelah PR #416
-pada `/admin/psychometrics`): keempat tombol tutup banner galat — semuanya
-`aria-label="Dismiss error message"` dengan `onClick={() => setError('')}` —
-melepas banner tempat fokus berada dari DOM sehingga fokus jatuh ke `<body>`
-(WCAG 2.4.3). Keempat halaman punya `<h1>` literal yang sama bentuknya.
+Poles aksesibilitas terlihat admin: **fokus keyboard pindah ke judul form saat
+form tambah/edit dibuka di `/admin/concepts` dan `/admin/learners`**. Setelah
+PR #417, `<h1>` kedua halaman sudah bisa difokus untuk tombol tutup banner,
+tetapi menekan **Add Concept**/**Add Learner** atau **Edit** memunculkan kartu
+form lewat `AnimatePresence` tanpa memindahkan fokus: pengguna keyboard tetap
+di tombol pemicu dan tidak tahu form baru muncul (WCAG 2.4.3). Pola yang sudah
+dipakai `src/routes/admin/content.tsx` (`openForm` → `requestAnimationFrame`
+→ `formHeadingRef.current?.focus()`) menjadi acuan.
 
 Berkas dan titik ubah:
 
-1. `src/routes/admin/concepts.tsx` — impor React
-   `useState, useMemo, useId` → tambah `useRef`; `<h1 ...>Concepts</h1>`
-   (~221); tutup banner galat (~242–243).
-2. `src/routes/admin/learners.tsx` — impor React `useState, useId` → tambah
-   `useRef`; `<h1 ...>Learners</h1>` (~174); tutup banner galat (~195–196).
-3. `src/routes/admin/states.tsx` — impor React
-   `useState, useMemo, useEffect, useCallback, useId` → tambah `useRef`;
-   `<h1 ...>Knowledge States</h1>` (~214); tutup banner galat (~235–236).
-4. `src/routes/admin/prerequisites.tsx` — impor React `useState, useId` →
-   tambah `useRef`; `<h1 ...>Prerequisites</h1>` (~146); tutup banner galat
-   (~167–168).
+1. `src/routes/admin/concepts.tsx` — `openEditForm(concept)` (~158) dan
+   `openNewForm()` (~174), keduanya berakhir `setShowForm(true);`; `<h2
+   className="text-lg font-semibold text-foreground">` (~305) dengan teks
+   kondisional `{editingConcept ? 'Edit Concept' : 'New Concept'}`.
+2. `src/routes/admin/learners.tsx` — `openEditForm(learner)` (~118) dan
+   `openNewForm()` (~132), keduanya berakhir `setShowForm(true);`; `<h2
+   className="text-lg font-semibold text-foreground">` (~266) dengan teks
+   kondisional `{editingLearner ? 'Edit Learner' : 'New Learner'}`.
 
-Di **setiap** berkas, pola yang sama seperti PR #416:
+Di **setiap** berkas:
 
-1. `const bannerHeadingRef = useRef<HTMLHeadingElement>(null);` sesudah state
-   terakhir/`useId` yang ada.
-2. `<h1 ref={bannerHeadingRef} tabIndex={-1} className="text-3xl font-bold
-   text-foreground">` — `ref`/`tabIndex` sebelum `className`; teks dan kelas
-   literal tidak berubah.
-3. Satu helper di dalam komponen:
-   `function dismissBanner() { setError(''); requestAnimationFrame(() =>
-   bannerHeadingRef.current?.focus()); }`
-4. `onClick` tombol tutup galat menjadi `() => dismissBanner()`.
+1. `const formHeadingRef = useRef<HTMLHeadingElement>(null);` tepat sesudah
+   `bannerHeadingRef` yang sudah ada (impor `useRef` sudah tersedia).
+2. Tambahkan `requestAnimationFrame(() => formHeadingRef.current?.focus());`
+   sebagai baris terakhir **kedua** fungsi pembuka form, sesudah
+   `setShowForm(true);`.
+3. `<h2 ref={formHeadingRef} tabIndex={-1} className="text-lg font-semibold
+   text-foreground focus:outline-none">` — `ref`/`tabIndex` sebelum
+   `className`; teks kondisional tetap.
 
 Aturan:
 
-1. Jangan menambah `role`/`aria-live`/`aria-label`/`tabIndex`/state/handler
-   lain, id, atau kelas baru di luar yang di atas.
-2. Jangan mengubah `aria-label="Dismiss error message"`, ikon `AlertCircle`/
-   `X`, `role="alert"` banner, prop animasi/kelas banner, baris status
-   `sr-only`, form, tabel, akordeon, tombol lain, atau copy. Kontrak Michi
-   `src/components/michi/` tidak disentuh.
-3. Posisi helper boleh berbeda antarberkas; yang dikunci perilaku dan bentuk
-   literal di atas.
+1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/state/handler
+   lain atau mengubah handler tombol **Add**/**Edit**.
+2. Jangan mengubah tombol tutup form, **Cancel**, submit **Create**/
+   **Update**, `disabled`/`aria-busy`, banner galat, tabel/kartu, kelas
+   tombol, atau copy. Kontrak Michi `src/components/michi/` tidak disentuh.
+3. Tanpa query/RPC/migrasi/dependensi baru.
 
-Setelah (per berkas): `useRef` (pemakaian hook) 1, `tabIndex={-1}` 1,
-`onClick={() => setError('')}` 0, `dismissBanner(` 2 (definisi + panggilan),
-`requestAnimationFrame` 1; hitungan `role=`/`aria-live`/`<motion.div` tidak
-berubah dari main. Tanpa query/RPC/migrasi/dependensi baru.
+Setelah (per berkas): `useRef` (pemakaian hook) 2, `tabIndex={-1}` 2,
+`requestAnimationFrame` 2, `formHeadingRef` 3 (deklarasi + `ref=` + fokus),
+`focus:outline-none` 1 pada `h2`; hitungan `role=`/`aria-live`/`<motion.div`
+tidak berubah dari PR #417.
 
 Rancangan:
 
-1. Ubah keempat berkas.
-2. **Test** — buat `tests/admin-error-banner-dismiss-focus.test.ts` (penjaga
-   statis untuk keempat berkas: `h1` memuat `ref={bannerHeadingRef}
-   tabIndex={-1}` sebelum `className` dengan teks/kelas persis, helper
-   `dismissBanner` tepat satu dan memanggil `requestAnimationFrame` +
-   `bannerHeadingRef.current?.focus()`, tombol tutup memanggil helper serta
-   tetap memuat label/ikon/kelas fokus, banner tetap `role="alert"`, hitungan
-   per berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). Sesuaikan hanya literal/anchor `onClick={() => setError('')}`
-   pada `tests/admin-error-banner-role.test.ts`, empat
-   `tests/admin-{concepts,learners,states,prerequisites}-button-focus.test.ts`,
-   tujuh test ikon yang memakai anchor/literal handler
-   (`tests/admin-concepts-icon-button-aria.test.ts`,
-   `tests/admin-learners-icon-aria-hidden.test.ts`,
-   `tests/admin-learners-icon-button-aria.test.ts`,
-   `tests/admin-prerequisites-icon-aria-hidden.test.ts`,
-   `tests/admin-prerequisites-icon-button-aria.test.ts`,
-   `tests/admin-states-icon-aria-hidden.test.ts`, dan
-   `tests/admin-states-icon-button-aria.test.ts`); lima test yang mengunci
-   impor React (`tests/admin-concepts-domain-filter-label.test.ts`,
-   `tests/admin-concepts-form-field-labels.test.ts`,
-   `tests/admin-learners-form-field-labels.test.ts`,
-   `tests/admin-states-select-field-labels.test.ts`, dan
-   `tests/admin-prerequisites-form-field-labels.test.ts`) hanya menambah
-   `useRef`; test ikon yang juga mengunci literal `<h1>`
-   (`tests/admin-concepts-icon-aria-hidden.test.ts` dan empat
-   `tests/admin-*-icon-aria-hidden.test.ts` lain yang sudah disebut) hanya
-   menyesuaikan atribut baru.
+1. Ubah kedua berkas.
+2. **Test** — buat `tests/admin-form-heading-focus.test.ts` (penjaga statis
+   untuk kedua berkas: `formHeadingRef` dideklarasikan sesudah
+   `bannerHeadingRef`, `openNewForm`/`openEditForm` memanggil
+   `requestAnimationFrame` + `formHeadingRef.current?.focus()` sesudah
+   `setShowForm(true)`, `h2` memuat `ref={formHeadingRef} tabIndex={-1}`
+   sebelum kelas persis dengan teks kondisional utuh, handler tombol
+   Add/Edit/tutup/Cancel/submit tidak berubah, banner `role="alert"` tetap,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Sesuaikan hanya hitungan `tabIndex` 1 → 2 pada
+   `tests/admin-concepts-icon-button-aria.test.ts`,
+   `tests/admin-learners-icon-button-aria.test.ts`, dan
+   `tests/admin-concepts-domain-filter-label.test.ts`.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin CRUD);
    penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -435,14 +415,35 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    (`admin/concepts.tsx`, `admin/learners.tsx`, `admin/states.tsx`,
    `admin/prerequisites.tsx`) lewat PR #413, `role="alert"` banner galat simpan
    `/admin/psychometrics` lewat PR #414, dan `role="status"` banner sukses
-   `/admin/psychometrics` lewat PR #415; kandidat berikutnya (fokus kembali ke
-   judul halaman setelah menutup banner `/admin/psychometrics`) ada di Tugas
-   berikutnya.
+   `/admin/psychometrics` lewat PR #416, dan fokus kembali ke judul setelah
+   menutup banner galat empat halaman admin CRUD lewat PR #417; kandidat
+   berikutnya (fokus ke judul form saat form tambah/edit dibuka
+   `/admin/concepts` dan `/admin/learners`) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-14: PR #417 — **Fokus kembali ke judul setelah menutup banner galat
+  empat halaman admin CRUD** — tombol tutup banner galat
+  `aria-label="Dismiss error message"` di `src/routes/admin/concepts.tsx`
+  (~248), `learners.tsx` (~201), `states.tsx` (~241), dan `prerequisites.tsx`
+  (~173) kini memanggil satu helper `dismissBanner()` yang `setError('')` lalu
+  memindahkan fokus ke `<h1>` halaman lewat `requestAnimationFrame`, sehingga
+  pengguna keyboard/pembaca layar tidak kehilangan posisi saat banner dilepas
+  dari DOM (WCAG 2.4.3). Keempat `<h1>` — **Concepts**/**Learners**/**Knowledge
+  States**/**Prerequisites** — diberi `ref={bannerHeadingRef} tabIndex={-1}`
+  sebelum kelas literal yang tidak berubah; `type`/`aria-label` tombol, ikon
+  `AlertCircle`/`X`, `role="alert"` banner, prop animasi/kelas banner, baris
+  status `sr-only`, form, tabel, akordeon, dan copy tetap. Tanpa
+  `role`/`aria-live`/`aria-label`/`tabIndex`/state/handler lain, id,
+  query/RPC/migrasi, atau dependensi baru; kontrak Michi tidak disentuh. Test
+  baru `tests/admin-error-banner-dismiss-focus.test.ts`; test yang mengunci
+  literal/anchor handler, `<h1>`, impor React, dan hitungan `tabIndex` hanya
+  disesuaikan tanpa melonggarkan penjaga label/ikon/kelas/urutan/fokus. Tanpa
+  cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #416 — **Fokus kembali ke judul setelah menutup banner
   `/admin/psychometrics`** — kedua tombol tutup banner galat/sukses kini
