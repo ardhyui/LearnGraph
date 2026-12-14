@@ -62,7 +62,7 @@ describe('DownloadWorkspace: the button is described by the error too', () => {
   it('references the error id conditionally, after aria-busy and before data-testid', () => {
     assert.equal(countLiteral(component, DESCRIPTION), 1, 'one conditional description reference');
     assert.ok(button.includes(DESCRIPTION), 'the button references the error');
-    assert.ok(button.includes('undefined'), true, 'the idle branch clears the reference');
+    assert.ok(button.includes('undefined'), 'the idle branch clears the reference');
     assert.ok(
       button.indexOf('aria-busy={busy}') < button.indexOf(DESCRIPTION),
       'the reference follows the busy marker',
