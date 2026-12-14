@@ -61,6 +61,7 @@ function ConceptsPage() {
   const ids = { conceptId: useId(), name: useId(), domain: useId(), subdomain: useId(), description: useId(), tags: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   function dismissBanner() {
     setError('');
@@ -156,7 +157,8 @@ function ConceptsPage() {
     });
   }
 
-  function openEditForm(concept: ConceptNode) {
+  function openEditForm(concept: ConceptNode, trigger: HTMLButtonElement) {
+    formTriggerRef.current = trigger;
     setEditingConcept(concept);
     setFormData({
       conceptId: concept.conceptId,
@@ -173,11 +175,17 @@ function ConceptsPage() {
     requestAnimationFrame(() => formHeadingRef.current?.focus());
   }
 
-  function openNewForm() {
+  function openNewForm(trigger: HTMLButtonElement) {
+    formTriggerRef.current = trigger;
     setEditingConcept(null);
     resetForm();
     setShowForm(true);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    requestAnimationFrame(() => formTriggerRef.current?.focus());
   }
 
   function getDifficultyColor(difficulty: number): string {
@@ -267,7 +275,7 @@ function ConceptsPage() {
           >
             <button
               type="button"
-              onClick={openNewForm}
+              onClick={(e) => openNewForm(e.currentTarget)}
               className="btn btn-primary flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
@@ -311,7 +319,7 @@ function ConceptsPage() {
                   <button
                     type="button"
                     aria-label="Close the form"
-                    onClick={() => setShowForm(false)}
+                    onClick={closeForm}
                     className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
@@ -480,7 +488,7 @@ function ConceptsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowForm(false)}
+                      onClick={closeForm}
                       className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={saving}
                     >
@@ -518,7 +526,7 @@ function ConceptsPage() {
               </p>
               <button
                 type="button"
-                onClick={openNewForm}
+                onClick={(e) => openNewForm(e.currentTarget)}
                 className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
@@ -570,7 +578,7 @@ function ConceptsPage() {
                       <button
                         type="button"
                         aria-label={`Edit ${concept.name}`}
-                        onClick={() => openEditForm(concept)}
+                        onClick={(e) => openEditForm(concept, e.currentTarget)}
                         className="p-2 rounded-lg hover:bg-blue-500/10 text-blue-500 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                         title="Edit"
                       >
