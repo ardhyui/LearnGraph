@@ -149,7 +149,7 @@ describe('/admin/learners: the buttons keep their behaviour', () => {
       ['header', ADD_HEADER],
       ['empty state', ADD_EMPTY],
     ] as const) {
-      assert.ok(element.includes('onClick={openNewForm}'), `${name} opens the new form`);
+      assert.ok(element.includes('onClick={(e) => openNewForm(e.currentTarget)}'), `${name} opens the new form`);
       assert.ok(element.includes('Add Learner'), `${name} keeps its label`);
     }
     assert.ok(ADD_HEADER.includes('<Plus className="w-4 h-4" aria-hidden="true" />'), 'the header Plus icon stays hidden');
@@ -161,7 +161,7 @@ describe('/admin/learners: the buttons keep their behaviour', () => {
       ['form close', FORM_CLOSE],
       ['Cancel', CANCEL],
     ] as const) {
-      assert.ok(element.includes('onClick={() => setShowForm(false)}'), `${name} closes the form`);
+      assert.ok(element.includes('onClick={closeForm}'), `${name} closes the form`);
     }
     assert.ok(
       FORM_CLOSE.includes('<X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />'),
@@ -189,7 +189,7 @@ describe('/admin/learners: the buttons keep their behaviour', () => {
   });
 
   it('the per-row Edit button still opens the edit form without a busy marker', () => {
-    assert.ok(EDIT.includes('onClick={() => openEditForm(learner)}'), 'Edit opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => openEditForm(learner, e.currentTarget)}'), 'Edit opens the form');
     assert.ok(EDIT.includes('title="Edit"'), 'Edit keeps its title');
     assert.ok(EDIT.includes('<Edit className="w-4 h-4" aria-hidden="true" />'), 'the Edit icon stays hidden');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
@@ -235,8 +235,8 @@ describe('/admin/learners: the page structure stays', () => {
       'the deleting status line stays',
     );
     assert.ok(page.includes('data-testid="import-notice"'), 'the import notice stays');
-    assert.ok(page.includes('function openEditForm(learner:'), 'openEditForm stays');
-    assert.ok(page.includes('function openNewForm()'), 'openNewForm stays');
+    assert.ok(page.includes('function openEditForm(learner: { userId: string; name?: string; email?: string }, trigger: HTMLButtonElement)'), 'openEditForm stays');
+    assert.ok(page.includes('function openNewForm(trigger: HTMLButtonElement)'), 'openNewForm stays');
     assert.ok(page.includes('async function handleDelete('), 'handleDelete stays');
   });
 });

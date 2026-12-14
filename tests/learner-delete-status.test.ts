@@ -87,7 +87,7 @@ describe('/admin/learners: the per-row Delete button announces it is busy', () =
   });
 
   it('leaves the synchronous Edit button without a busy marker', () => {
-    assert.ok(EDIT.includes('onClick={() => openEditForm(learner)}'), 'Edit still opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => openEditForm(learner, e.currentTarget)}'), 'Edit still opens the form');
     assert.ok(EDIT.includes('title="Edit"'), 'Edit keeps its title');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
     assert.equal(EDIT.includes('aria-busy'), false, 'no aria-busy on Edit');
@@ -174,7 +174,7 @@ describe('/admin/learners: the import status and page counts stay locked', () =>
     assert.ok(page.includes("{importing ? 'Importing the learner file…' : ''}"), 'the import status stays');
     assert.ok(page.includes('data-testid="import-notice"'), 'the result notice stays');
     assert.ok(
-      page.includes('onClick={openNewForm}'),
+      page.includes('onClick={(e) => openNewForm(e.currentTarget)}'),
       'the Add Learner button stays',
     );
   });

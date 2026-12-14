@@ -102,7 +102,7 @@ describe('/admin/concepts: the four icon-only buttons carry accessible names', (
   });
 
   it('keeps the form close handler and classes', () => {
-    assert.ok(FORM_CLOSE.includes('onClick={() => setShowForm(false)}'), 'the close handler stays');
+    assert.ok(FORM_CLOSE.includes('onClick={closeForm}'), 'the close handler stays');
     assert.ok(
       FORM_CLOSE.includes(
         'className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"',
@@ -113,7 +113,7 @@ describe('/admin/concepts: the four icon-only buttons carry accessible names', (
   });
 
   it('keeps the Edit button wiring and its title', () => {
-    assert.ok(EDIT.includes('onClick={() => openEditForm(concept)}'), 'Edit opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => openEditForm(concept, e.currentTarget)}'), 'Edit opens the form');
     assert.ok(
       EDIT.includes(
         'className="p-2 rounded-lg hover:bg-blue-500/10 text-blue-500 transition-colors focus-visible:outline-2 focus-visible:outline-primary"',
