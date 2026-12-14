@@ -484,8 +484,9 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/admin-learners-icon-button-aria.test.ts`,
   `tests/admin-learners-icon-aria-hidden.test.ts`,
   `tests/concept-save-status.test.ts`, `tests/concept-delete-status.test.ts`,
-  dan `tests/learner-delete-status.test.ts`. Tanpa cek smoke baru; penjaga
-  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  dan `tests/learner-delete-status.test.ts`; `tests/admin-error-banner-dismiss-focus.test.ts`
+  hanya menaikkan `focusFrames` concepts+learners 3 → 4 (banner + dua opener
+  + penutup). Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
   `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-14: PR #420 — **Menutup form tambah `/admin/states` dan
