@@ -169,7 +169,7 @@ describe('Psychometrics: one polite status line names the running action', () =>
     );
     assert.equal(count(page, /aria-live="polite"/g), 1, 'one polite live region on the page');
     assert.equal(count(page, /role="status"/g), 1, 'one status line on the page');
-    assert.equal(count(page, /role="alert"/g), 0, 'no alert role added');
+    assert.equal(count(page, /role="alert"/g), 1, 'the error banner is announced as an alert');
   });
 
   it('names each action and clears when idle', () => {
