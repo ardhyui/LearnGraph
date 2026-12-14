@@ -252,7 +252,7 @@ describe('/admin/states: Cancel and the existing flows stay intact', () => {
     );
     assert.ok(
       page.includes(
-        '{canCreateState && (\n                <button type="button" onClick={() => setShowForm(true)} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">',
+        '{canCreateState && (\n                <button type="button" onClick={openNewForm} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">',
       ),
       'the empty-state button stays render-guarded',
     );
