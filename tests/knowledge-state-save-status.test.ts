@@ -183,7 +183,7 @@ describe('/admin/states: one polite status line after the buttons', () => {
 describe('/admin/states: Cancel and the existing flows stay intact', () => {
   it('leaves Cancel disabled while saving without aria-busy', () => {
     assert.ok(CANCEL.includes('type="button"'), 'Cancel stays a plain button');
-    assert.ok(CANCEL.includes('onClick={() => setShowForm(false)}'), 'Cancel still closes the form');
+    assert.ok(CANCEL.includes('onClick={closeForm}'), 'Cancel still closes the form');
     assert.ok(
       CANCEL.includes('className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"'),
       'Cancel classes are untouched',
@@ -252,7 +252,7 @@ describe('/admin/states: Cancel and the existing flows stay intact', () => {
     );
     assert.ok(
       page.includes(
-        '{canCreateState && (\n                <button type="button" onClick={openNewForm} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">',
+        '{canCreateState && (\n                <button type="button" onClick={(e) => openNewForm(e.currentTarget)} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">',
       ),
       'the empty-state button stays render-guarded',
     );

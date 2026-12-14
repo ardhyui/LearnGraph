@@ -72,15 +72,22 @@ function StatesPage() {
   const ids = { filterLearner: useId(), filterConcept: useId(), learner: useId(), concept: useId(), bloomLevel: useId() };
   const bannerHeadingRef = useRef<HTMLHeadingElement>(null);
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   function dismissBanner() {
     setError('');
     requestAnimationFrame(() => bannerHeadingRef.current?.focus());
   }
 
-  function openNewForm() {
+  function openNewForm(trigger: HTMLButtonElement) {
+    formTriggerRef.current = trigger;
     setShowForm(true);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    requestAnimationFrame(() => formTriggerRef.current?.focus());
   }
 
   // Fetch all knowledge states
@@ -280,7 +287,7 @@ function StatesPage() {
           >
             <button
               type="button"
-              onClick={openNewForm}
+              onClick={(e) => openNewForm(e.currentTarget)}
               disabled={!canCreateState}
               className="btn btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary"
             >
@@ -341,7 +348,7 @@ function StatesPage() {
                   <button
                     type="button"
                     aria-label="Close the form"
-                    onClick={() => setShowForm(false)}
+                    onClick={closeForm}
                     className="p-2 rounded-lg hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <X className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
@@ -447,7 +454,7 @@ function StatesPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowForm(false)}
+                      onClick={closeForm}
                       className="btn btn-secondary focus-visible:outline-2 focus-visible:outline-primary"
                       disabled={saving}
                     >
@@ -486,7 +493,7 @@ function StatesPage() {
                 Click &quot;Add Knowledge State&quot; to start tracking learner progress
               </p>
               {canCreateState && (
-                <button type="button" onClick={openNewForm} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
+                <button type="button" onClick={(e) => openNewForm(e.currentTarget)} className="btn btn-primary focus-visible:outline-2 focus-visible:outline-primary">
                   <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
                   Add Knowledge State
                 </button>
