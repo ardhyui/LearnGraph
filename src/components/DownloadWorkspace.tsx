@@ -70,6 +70,7 @@ export function DownloadWorkspace() {
         onClick={() => void download()}
         disabled={!isReady || busy}
         aria-busy={busy}
+        aria-describedby={error ? 'download-workspace-error' : undefined}
         data-testid="download-workspace"
         className="btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
       >
@@ -84,7 +85,7 @@ export function DownloadWorkspace() {
         {notice}
       </p>
       {error && (
-        <p role="alert" className="w-full mt-2 text-sm text-red-600 dark:text-red-400">
+        <p id="download-workspace-error" role="alert" className="w-full mt-2 text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
