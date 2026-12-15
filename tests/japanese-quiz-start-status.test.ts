@@ -197,7 +197,7 @@ describe('/japanese: other session buttons stay without aria-busy', () => {
       'quiz grading status stays',
     );
     assert.ok(
-      page.includes('<p role="status" className="my-4 text-xl font-semibold">'),
+      page.includes('<p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">'),
       'result stays a status',
     );
     assert.ok(page.includes('Hasil: {result.correct}/{result.total}'), 'the result copy stays');
