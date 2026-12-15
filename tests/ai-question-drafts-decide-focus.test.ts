@@ -53,7 +53,7 @@ const BUTTONS: Array<{ name: string; element: string; className: string; icon: s
     element: buttonOf('Edit first'),
     className: `inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10 ${FOCUS_PAIR}`,
     icon: 'Pencil',
-    handler: 'onClick={() => edit(d)}',
+    handler: 'onClick={(e) => edit(d, e.currentTarget)}',
   },
   {
     name: 'Discard',
