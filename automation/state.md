@@ -463,8 +463,14 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/delete-account-form-focus.test.ts` (penjaga statis);
   `tests/delete-account-error-description.test.ts` dan
   `tests/delete-account-hint-description.test.ts` hanya menyesuaikan literal
-  tag input password dengan `ref={passwordRef}`; test DeleteAccount lain tidak
-  diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  tag input password dengan `ref={passwordRef}`, dan
+  `tests/privacy-explainer-link-focus.test.ts` hanya menyesuaikan penjaga fokus
+  menjadi `ApiAccess` tanpa `.focus(` sedangkan `DeleteAccount` tepat dua
+  `.focus(` dengan dua `requestAnimationFrame`; test DeleteAccount lain tidak
+  diubah. Catatan lingkungan: percobaan CI pertama gagal hanya di tahap tests
+  pada penjaga lama `tests/privacy-explainer-link-focus.test.ts` ("adds no
+  focus call") — setelah penjaga disesuaikan tanpa melonggarkan, gerbang
+  diulang utuh. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
   bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-15: PR #434 — **Menutup form tambah/edit `/admin/questions`
