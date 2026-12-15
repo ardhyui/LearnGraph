@@ -112,7 +112,7 @@ describe('/japanese quiz options: the radio and its label stay intact', () => {
 
 describe('/japanese quiz options: the quiz branches and focused controls stay', () => {
   it('keeps the result, form and grading copy', () => {
-    assert.ok(page.includes('<p role="status" className="my-4 text-xl font-semibold">'), 'the result line stays');
+    assert.ok(page.includes('<p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">'), 'the result line stays');
     assert.ok(page.includes('Hasil: {result.correct}/{result.total}'), 'the result copy stays');
     assert.ok(form.includes('aria-busy={gradingQuiz}'), 'the grading status stays');
     assert.ok(page.includes('Kuis: {data.modules.find((m) => m.id === topic)?.name}'), 'the quiz heading stays');
