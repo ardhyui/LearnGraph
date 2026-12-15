@@ -464,8 +464,10 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `tests/delete-account-form-focus.test.ts` (penjaga statis);
   `tests/delete-account-error-description.test.ts` dan
   `tests/delete-account-hint-description.test.ts` hanya menyesuaikan literal
-  `PASSWORD_TAG` dengan baris `ref={passwordRef}`; test DeleteAccount lain
-  tidak diubah dan tetap hijau. Tanpa cek smoke baru; penjaga baris smoke 2758
+  `PASSWORD_TAG` dengan baris `ref={passwordRef}`;
+  `tests/privacy-explainer-link-focus.test.ts` hanya mempersempit penjaga
+  tanpa panggilan fokus ke `ApiAccess` lalu mengunci dua panggilan fokus
+  `DeleteAccount`; test DeleteAccount lain tidak diubah dan tetap hijau. Tanpa cek smoke baru; penjaga baris smoke 2758
   tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
   hijau sebelum merge.
 
