@@ -201,7 +201,7 @@ describe('/japanese: other buttons keep their own state', () => {
     );
     assert.ok(page.includes("{startingQuiz ? 'Menyiapkan kuis…' : ''}"), 'quiz start status stays');
     assert.ok(
-      page.includes('<p role="status" className="my-4 text-xl font-semibold">'),
+      page.includes('<p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">'),
       'result stays a status',
     );
     assert.ok(page.includes('Hasil: {result.correct}/{result.total}'), 'the result copy stays');
