@@ -1,91 +1,90 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-15 (menutup form tambah/edit `/admin/questions`
-mengembalikan fokus ke tombol pemicunya selesai lewat PR #434; berikutnya:
-fokus keyboard saat form **Your account** `DeleteAccount.tsx` dibuka dan saat
-**Keep my account** menutupnya kembali)
+Terakhir diperbarui: 2026-12-15 (membuka/menutup panel **Your account**
+`DeleteAccount.tsx` memindahkan fokus keyboard selesai lewat PR #437;
+berikutnya: fokus keyboard pada hasil draf `/admin/curriculum` — judul
+**Review the draft** saat draf selesai dan tombol **Draft with Claude** saat
+draf disimpan)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard saat panel "Your account"
-`src/components/DeleteAccount.tsx` dibuka dan ditutup kembali**. Saat ini tombol
-pemicu **Delete my account…** (~67) mengganti dirinya dengan form konfirmasi
-(`{!open ? (...) : (<form ...>)}`) tanpa memindahkan fokus, sehingga setelah
-klik/Tab+Enter fokus jatuh ke `<body>`; tombol **Keep my account** (~116)
-menutup form dengan `setOpen(false)` tanpa mengembalikan fokus ke pemicu yang
-baru terpasang, jadi fokus jatuh ke `<body>` lagi (WCAG 2.4.3). Kedua input
-(password ~89, konfirmasi DELETE ~102) sudah ber-ring fokus, begitupun ketiga
-tombol; jangan mengubah kelas. `DeleteAccount` hanya dirender di `/profile`
-untuk akun non-lokal (`if (!user || user.id === LOCAL_OWNER_ID) return null;`
-tepat setelah `ids`, jadi semua hook baru wajib dideklarasikan **sebelum**
-guard itu).
+Poles aksesibilitas terlihat admin: **fokus keyboard pada hasil draf
+`/admin/curriculum` `src/routes/admin/curriculum.tsx`** — setelah **Draft with
+Claude** berhasil, section **Review the draft** muncul di bawah form tanpa
+memindahkan fokus dan tanpa pengumuman sukses yang bisa difokus, sehingga
+pengguna keyboard/pembaca layar tetap di tombol submit dan halaman baru tidak
+diketahui; setelah **Save what I kept** berhasil, `setPlan(null)` melepas
+tombol yang sedang berfokus sehingga fokus jatuh ke `<body>` (WCAG 2.4.3).
+Halaman ini belum memakai `useRef`/fokus sama sekali. Nama/teks, kelas `btn`,
+`aria-busy`, baris status `sr-only`, notice, banner error, form, fieldset,
+checkbox, dan `data-testid="curriculum-draft"` tetap.
 
 Berkas dan titik ubah:
 
-- `src/components/DeleteAccount.tsx` — import React (~5), state `open` (~16),
-  `const ids = ...` (~21), tombol pemicu **Delete my account…** (~67), input
-  `password` (~89), form konfirmasi (~80), tombol **Keep my account** (~116).
+- `src/routes/admin/curriculum.tsx` — import React (~5), `const ids = ...`
+  (~38), handler `draft` (~94, sukses di sekitar `setKeepEdges`), handler
+  `save` (~116, sukses di sekitar `setNotice`/`setPlan(null)`/`await loadAi()`),
+  tombol **Draft with Claude** (~233), heading **Review the draft** (~255).
 
 Langkah:
 
-1. Tambahkan `useRef` ke import dari `react` (tetap `useId, useRef, useState,
-   type FormEvent`).
-2. Tepat sesudah `const ids = ...` (sebelum guard `if (!user ...)`) tambahkan
-   `const triggerRef = useRef<HTMLButtonElement | null>(null);` dan
-   `const passwordRef = useRef<HTMLInputElement | null>(null);`.
-3. Tombol pemicu **Delete my account…** memakai `ref={triggerRef}` (sesudah
-   `type="button"`) dan `onClick={() => { setOpen(true);
-   requestAnimationFrame(() => passwordRef.current?.focus()); }}` (badan blok
-   dua baris; tidak ada reset field saat membuka).
-4. Input **Your password** memakai `ref={passwordRef}` tepat sesudah
-   `id={ids.password}` (sebelum `aria-describedby`), tanpa mengubah atribut
-   lain.
-5. Di `onClick` tombol **Keep my account**, pertahankan urutan reset lama
-   (`setOpen(false); setPassword(''); setConfirmText(''); setError(null);`)
-   lalu tambahkan baris terakhir
-   `requestAnimationFrame(() => triggerRef.current?.focus());` di dalam blok
-   yang sama, sebelum `}}`.
+1. Tambahkan `useRef` ke import dari `react` (menjadi `useCallback, useEffect,
+   useId, useRef, useState, type FormEvent`).
+2. Tepat sesudah `const ids = ...` deklarasikan
+   `const draftHeadingRef = useRef<HTMLHeadingElement | null>(null);` dan
+   `const draftButtonRef = useRef<HTMLButtonElement | null>(null);`.
+3. Pada `<h2>` **Review the draft**, tambahkan `ref={draftHeadingRef}` dan
+   `tabIndex={-1}` sebelum `className`, dan akhiri kelas literalnya dengan
+   `focus:outline-none` (kelas lama `text-lg font-semibold text-foreground`
+   dipertahankan urutannya).
+4. Pada tombol **Draft with Claude**, tambahkan `ref={draftButtonRef}` tepat
+   sesudah `type="submit"` sebelum `disabled={busy}`.
+5. Di dalam `try` handler `draft`, tepat sesudah
+   `setKeepEdges(new Set(result.edges.map(edgeKey)));` tambahkan
+   `requestAnimationFrame(() => draftHeadingRef.current?.focus());` (hanya
+   jalur sukses; jangan pindah di catch/finally).
+6. Di dalam `try` handler `save`, tepat sesudah `setPlan(null);` tambahkan
+   `requestAnimationFrame(() => draftButtonRef.current?.focus());` sebelum
+   `await loadAi();` (hanya jalur sukses).
 
 Aturan:
 
 1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/`aria-expanded`/
-   state/handler/`useId` lain atau mengubah label, ikon `Trash2`, `Loader2`,
-   `disabled={busy}`, `aria-busy={busy}`, `type`, kelas apa pun, `focus-visible`,
-   `aria-describedby`, copy, atau `data-testid="delete-account"`.
-2. Jangan ubah `submit` (guard, validasi `Type DELETE to confirm.`/`Enter your
-   password.`, `authClient.deleteUser`, `window.location.assign('/sign-in?deleted=1')`,
-   `setError`, `setBusy`), banner galat `role="alert"` (`delete-account-error`),
-   baris status `sr-only` `Deleting your account…`, guard akun lokal
-   `LOCAL_OWNER_ID`, atau tautan `/privacy`. Kontrak Michi
-   `src/components/michi/` tidak disentuh.
-3. Tanpa query/RPC/migrasi/dependensi baru; UI bahasa Inggris (D2).
+   state/handler/`useId` lain, tidak mengubah label, ikon `Sparkles`/`Loader2`/
+   `Save`/`Wand2`/`AlertCircle`, `disabled={busy}`, `aria-busy`, `type`,
+   kelas selain `focus:outline-none` pada `<h2>`, `aria-describedby`, copy,
+   notice, banner galat, atau `data-testid="curriculum-draft"`.
+2. Jangan ubah validasi `draft` (`sk-ant-`, subject, description/PDF), panggilan
+   `draftCurriculumWithAI`/`applyCurriculumDraft`, `toggleAi`/`loadAi`,
+   `pickFile`/`docxText`, `KEY_STORAGE`, checkbox konsep/prasyarat, atau copy
+   bahasa Inggris (D2). Kontrak Michi `src/components/michi/` tidak disentuh.
+3. Tanpa query/RPC/migrasi/dependensi baru.
 
-Setelah (perkiraan hitungan yang dikunci): di `DeleteAccount.tsx` `useRef` 3
-(import + dua deklarasi), `triggerRef` 3 (deklarasi + `ref` + fokus di
-penutup), `passwordRef` 3 (deklarasi + `ref` + fokus di pembuka),
-`requestAnimationFrame` 2 (pembuka + penutup), `setOpen(true)` 1,
-`setOpen(false)` 1, `onClick={() => setOpen(true)}` 0, `<button` 3,
-`type="button"` 2, `type="submit"` 1, `aria-busy` 1, `disabled=` 2,
-`role="alert"` 1, `role="status"` 1, `aria-live` 1, `focus-visible` 13,
-`data-testid="delete-account"` 1.
+Setelah (perkiraan hitungan yang dikunci): di `curriculum.tsx` `useRef` 3
+(import + dua deklarasi), `draftHeadingRef` 3 (deklarasi + `ref` + fokus),
+`draftButtonRef` 3 (deklarasi + `ref` + fokus), `requestAnimationFrame` 2
+(draft + save), `tabIndex={-1}` 1, `focus:outline-none` 1, `<h2` 2, `<button`
+2, `type="submit"` 1, `type="button"` 1, `aria-busy=` 2, `role="status"` 3,
+`role="alert"` 1, `data-testid="curriculum-draft"` 1, `disabled=` 3.
 
 Rancangan:
 
-1. Ubah `src/components/DeleteAccount.tsx`.
-2. **Test** — buat `tests/delete-account-form-focus.test.ts` (penjaga statis:
-   `useRef` diimpor, kedua ref dideklarasikan sesudah `ids` dan sebelum guard
-   akun lokal, pemicu punya `ref={triggerRef}` serta `onClick` yang memanggil
-   `setOpen(true)` lalu `requestAnimationFrame` fokus ke `passwordRef`,
-   input password punya `ref={passwordRef}` sesudah `id`, handler **Keep my
-   account** mempertahankan keempat reset lama lalu memfokuskan `triggerRef`
-   lewat `requestAnimationFrame`, `submit`/guard akun lokal/error/status/
-   tautan privasi utuh, hitungan berkas, serta tanpa
+1. Ubah `src/routes/admin/curriculum.tsx`.
+2. **Test** — buat `tests/curriculum-draft-focus.test.ts` (penjaga statis:
+   `useRef` diimpor, kedua ref dideklarasikan sesudah `ids`, `<h2>` **Review
+   the draft** memuat `ref`/`tabIndex={-1}` sebelum kelas persis yang berakhir
+   `focus:outline-none`, tombol **Draft with Claude** memuat `ref={draftButtonRef}`
+   sesudah `type="submit"` dan sebelum `disabled`, `draft` memfokuskan
+   `draftHeadingRef` tepat sesudah `setKeepEdges` di jalur sukses,
+   `save` memfokuskan `draftButtonRef` tepat sesudah `setPlan(null)` dan
+   sebelum `await loadAi()`, handler/validasi/notice/status/checkbox/fieldset/
+   `data-testid` utuh, hitungan berkas, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Biarkan
-   `tests/delete-account-keep-focus.test.ts` dan test DeleteAccount lain tetap
-   hijau; sesuaikan hanya bila literal handler membuatnya gagal tanpa
-   melonggarkan penjaga.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab; alur hapus akun
-   lewat tombol dan form tetap berjalan sama); penjaga baris smoke 2758 tetap.
+   `tests/curriculum-draft-status.test.ts` dan
+   `tests/curriculum-intro-description.test.ts` hijau; sesuaikan hanya bila
+   literal atribut membuatnya gagal tanpa melonggarkan penjaga.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/curriculum` dan
+   tidak menekan Tab); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -443,6 +442,24 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-15: PR #437 — **Membuka dan menutup panel "Your account" `/profile`
+  (`DeleteAccount`) memindahkan fokus keyboard** — `src/components/DeleteAccount.tsx`
+  kini mengimpor `useRef`, mendeklarasikan `triggerRef`/`passwordRef` sesudah
+  `ids` sebelum guard akun lokal, pemicu **Delete my account…** memakai
+  `ref={triggerRef}` dan `onClick` yang `setOpen(true)` lalu
+  `requestAnimationFrame` fokus ke `passwordRef`, input **Your password**
+  memakai `ref={passwordRef}` sesudah `id={ids.password}` sebelum
+  `aria-describedby`, dan **Keep my account** mempertahankan keempat reset lama
+  lalu memfokuskan `triggerRef` lewat `requestAnimationFrame`; `submit`,
+  banner galat, status `sr-only`, guard akun lokal, kelas, `focus-visible`,
+  tautan `/privacy`, dan `data-testid="delete-account"` tidak berubah. Test
+  baru `tests/delete-account-form-focus.test.ts`; `delete-account-hint-description`
+  dan `delete-account-error-description` hanya menyesuaikan literal
+  `PASSWORD_TAG` dengan ref, `privacy-explainer-link-focus` mempersempit
+  penjaga `.focus(` ke `ApiAccess` dan mengunci tepat dua di `DeleteAccount`.
+  Satu entri log bertanggal di `docs/ROADMAP.md`; tanpa cek smoke baru
+  (penjaga baris smoke 2758 tetap). `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-15: PR #434 — **Menutup form tambah/edit `/admin/questions`
   mengembalikan fokus ke tombol pemicunya** — `src/routes/admin/questions.tsx`
