@@ -87,7 +87,7 @@ describe('Quiz Questions: the per-row Delete button announces it is busy', () =>
 
   it('leaves the synchronous Edit button without a busy marker', () => {
     assert.ok(EDIT.includes('type="button"'), 'Edit stays a plain button');
-    assert.ok(EDIT.includes('onClick={() => edit(q)}'), 'Edit still opens the form');
+    assert.ok(EDIT.includes('onClick={(e) => edit(q, e.currentTarget)}'), 'Edit still opens the form');
     assert.ok(page.includes('aria-label={`Edit question ${n + 1}`}'), 'Edit keeps its label');
     assert.equal(EDIT.includes('disabled'), false, 'no disabled on Edit');
     assert.equal(EDIT.includes('aria-busy'), false, 'no aria-busy on Edit');

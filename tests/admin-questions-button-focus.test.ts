@@ -89,7 +89,7 @@ const EDIT: Target = {
   element: buttonOf('aria-label={`Edit question ${n + 1}`}'),
   className: `rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary ${FOCUS_PAIR}`,
   icon: 'Pencil',
-  handler: 'onClick={() => edit(q)}',
+  handler: 'onClick={(e) => edit(q, e.currentTarget)}',
 };
 
 const DELETE: Target = {
@@ -179,7 +179,7 @@ describe('Quiz Questions: the form and question list stay locked', () => {
   });
 
   it('keeps the question list rows and the saving/deleting status lines', () => {
-    assert.ok(list.includes('onClick={() => edit(q)}'), 'the list still holds the Edit buttons');
+    assert.ok(list.includes('onClick={(e) => edit(q, e.currentTarget)}'), 'the list still holds the Edit buttons');
     assert.ok(list.includes('onClick={(e) => remove(q, e.currentTarget)}'), 'the list still holds the Delete buttons');
     assert.ok(form.includes("{saving ? 'Saving the question…' : ''}"), 'the saving status stays');
     assert.ok(list.includes("{deleting ? 'Deleting the question…' : ''}"), 'the deleting status stays');
