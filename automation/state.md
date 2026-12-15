@@ -1,92 +1,96 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (membuka form **Your account**
-`DeleteAccount.tsx` memindahkan fokus ke input password dan **Keep my
-account** mengembalikannya ke tombol pemicu selesai lewat PR #439; berikutnya:
-fokus keyboard saat draf kurikulum `/admin/curriculum` muncul dan setelah
-disimpan)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard saat draft `/admin/curriculum`
+muncul dan setelah disimpan selesai lewat PR #440; berikutnya: fokus keyboard
+saat kuis `/japanese` dimulai dan saat hasilnya muncul)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard saat draf "Review the
-draft" `/admin/curriculum` muncul dan setelah "Save what I kept" menutupnya**.
-`src/routes/admin/curriculum.tsx` merender panel draf secara kondisional lewat
-`{plan && (<section ... data-testid="curriculum-draft">)}`. Saat
-`draftCurriculumWithAI` selesai (`setPlan(result)`), fokus tetap di tombol
-**Draft with Claude** sehingga pembaca layar tidak diberi tahu panel baru
-muncul; saat **Save what I kept** sukses (`setNotice(...)`, `setPlan(null)`),
-tombol yang sedang fokus ikut dilepas dari DOM dan fokus jatuh ke `<body>`
-(WCAG 2.4.3), padahal pesan sukses `role="status"` sudah ada di atas form.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard saat kuis `/japanese`
+dimulai dan saat hasilnya muncul** `src/routes/japanese.tsx` (UI bahasa
+Indonesia, D2). Audit 2026-12-16 (setelah PR #440): `begin(id)` memanggil
+`startJapaneseQuiz` lalu `setQuiz(...)` tanpa memindahkan fokus, sehingga
+setelah tombol **Mulai kuis yang disarankan** (~151) atau **Latihan kuis** (~348)
+ditekan, panel kuis baru muncul tetapi fokus tertinggal di tombol pemicu dan
+pembaca layar tidak diberi tahu panel baru ada. Saat form kuis dinilai,
+`submitJapaneseQuiz` lalu `setResult(...)` menampilkan hasil `<p role="status">`
+(~208) tanpa memindahkan fokus ke hasil. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh. Penutupan kuis (**Selesai
+membahas**/**Tutup tanpa menilai**) masih menjadi kandidat sesi berikutnya dan
+tidak diubah pada tugas ini.
 
 Berkas dan titik ubah:
 
-- `src/routes/admin/curriculum.tsx` — import React (~8), `const ids = ...`
-  (~39), paragraf notice `role="status"` (~198), fungsi `draft` (~102, blok
-  sukses `setPlan(result)`/`setKeepConcepts`/`setKeepEdges` ~113–118), fungsi
-  `save` (~126, blok sukses `setNotice`/`setPlan(null)`/`await loadAi()` ~143–145),
-  dan `<h2>Review the draft</h2>` (~257) di dalam `plan && (...)`.
+- `src/routes/japanese.tsx` — import React (~3), state (`useRef` baru
+  sesudah `refreshing` ~46), `begin` (~64), form `onSubmit` yang memanggil
+  `submitJapaneseQuiz` (~230), `<h2 id="quiz-title">` (~199), dan
+  `<p role="status" className="my-4 text-xl font-semibold">` (~208).
 
 Langkah:
 
-1. Tambahkan `useRef` ke import dari `react` (tetap `useCallback, useEffect,
-   useId, useRef, useState, type FormEvent`).
-2. Tepat sesudah `const ids = ...` tambahkan
-   `const draftHeadingRef = useRef<HTMLHeadingElement>(null);` dan
-   `const noticeRef = useRef<HTMLParagraphElement>(null);`.
-3. Pada `draft`, sesudah `setKeepEdges(...)` di blok sukses tambahkan
-   `requestAnimationFrame(() => draftHeadingRef.current?.focus());`.
-4. Jadikan judul panel draf
-   `<h2 ref={draftHeadingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">Review the draft</h2>`
-   (`ref`/`tabIndex` sebelum kelas, kelas lama + `focus:outline-none`).
-5. Paragraf notice menjadi
-   `<p ref={noticeRef} role="status" aria-live="polite" tabIndex={-1} className={notice ? 'mb-4 text-sm text-emerald-700 dark:text-emerald-400 focus:outline-none' : 'sr-only'}>`
-   (atribut lama tetap; kelas `focus:outline-none` hanya di cabang terlihat).
-6. Pada `save`, sesudah `setPlan(null);` tambahkan
-   `requestAnimationFrame(() => noticeRef.current?.focus());` sebelum
-   `await loadAi();`.
+1. Ubah import React menjadi
+   `import { useEffect, useRef, useState } from 'react';`.
+2. Tepat sesudah `const [refreshing, setRefreshing] = useState(false);` dan
+   sebelum `async function refresh()` tambahkan
+   `const quizHeadingRef = useRef<HTMLHeadingElement>(null);` dan
+   `const quizResultRef = useRef<HTMLParagraphElement>(null);`.
+3. Pada `begin`, sesudah `setQuiz(await startJapaneseQuiz({ data: { concept: id } }));`
+   tambahkan `requestAnimationFrame(() => quizHeadingRef.current?.focus());`.
+4. Judul panel kuis menjadi
+   `<h2 id="quiz-title" ref={quizHeadingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">`
+   (`id="quiz-title"` tetap atribut pertama; `ref`/`tabIndex` sebelum kelas;
+   kelas lama + `focus:outline-none`).
+5. Pada `onSubmit` form kuis, sesudah
+   `setResult(await submitJapaneseQuiz({ data: { id: quiz.id, answers } }));`
+   dan sebelum `await refresh();` tambahkan
+   `requestAnimationFrame(() => quizResultRef.current?.focus());`.
+6. Paragraf hasil menjadi
+   `<p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">`
+   (`ref`/`role`/`tabIndex` sebelum kelas; kelas lama + `focus:outline-none`).
 
 Aturan:
 
-1. Jangan menambah `id`/`aria-label`/`aria-labelledby`/`aria-live`/`role`/
-   state/handler/`useId` lain atau mengubah label, ikon (`AlertCircle`,
-   `Loader2`, `Save`, `Sparkles`, `Wand2`), `disabled={busy}`,
-   `aria-busy` (`drafting`/`saving`), `type`, kelas lain, copy, `data-testid`,
-   checkbox, fieldset, atau `aria-describedby`.
-2. Jangan ubah validasi `draft` (format key, subjek, panjang teks), panggilan
-   `draftCurriculumWithAI`/`applyCurriculumDraft`, jalur galat, `toggleAi`,
-   `pickFile`, `toggle`, atau `loadAi`. Kontrak Michi
+1. Jangan menambah `type`, `role`, `aria-live`, `aria-label`,
+   `aria-labelledby`, `aria-describedby`, state, handler, `useId`, atau `id`
+   baru; jangan mengubah label/copy Indonesia, ikon, `disabled`/`aria-busy`
+   (`startingQuiz`/`gradingQuiz`), kelas lain, `aria-pressed`, tombol pemicu,
+   atau `MichiSkillEvidence`.
+2. Jangan mengubah alur `begin`, `run`, `refresh`, `recordJapanesePractice`,
+   validasi pilihan jawaban/`required`, jalur galat, atau penutupan kuis
+   (`setQuiz(null)`/`setResult(null)`); kontrak Michi
    `src/components/michi/` tidak disentuh.
-3. Tanpa query/RPC/migrasi/dependensi baru; UI bahasa Inggris (D2).
+3. Tanpa query/RPC/migrasi/dependensi baru; UI `/japanese` bahasa Indonesia
+   (D2).
 
-Setelah (perkiraan hitungan yang dikunci): di `curriculum.tsx` `useRef` 3
-(import + dua deklarasi), `draftHeadingRef` 3 (deklarasi + `ref` + fokus),
-`noticeRef` 3 (deklarasi + `ref` + fokus), `requestAnimationFrame` 2,
-`tabIndex={-1}` 2, `focus:outline-none` 2, `<h2` 2, `role="status"` 2,
-`role="alert"` 1, `aria-live` 1, `<form` 1, belum ada `id=` statis baru.
+Setelah (perkiraan hitungan yang dikunci): di `src/routes/japanese.tsx`
+`useRef` 3 (import + dua deklarasi), `quizHeadingRef` 3, `quizResultRef` 3,
+`requestAnimationFrame` 2, `tabIndex={-1}` 2, `focus:outline-none` 4 (dua field
+lama + judul + hasil), `<h2` 4, `role="status"` 7, `role="alert"` 1,
+`aria-live` 4, `id="quiz-title"` 1, `aria-labelledby="quiz-title"` 1.
 
 Rancangan:
 
-1. Ubah `src/routes/admin/curriculum.tsx`.
-2. **Test** — buat `tests/admin-curriculum-draft-focus.test.ts` (penjaga
-   statis: `useRef` diimpor, kedua ref dideklarasikan sesudah `ids`, blok
-   sukses `draft` memanggil `requestAnimationFrame` fokus ke
-   `draftHeadingRef` sesudah `setKeepEdges(...)`, judul draf memuat
-   `ref={draftHeadingRef} tabIndex={-1}` sebelum kelas persis, paragraf notice
-   memuat `ref={noticeRef} ... tabIndex={-1}` dan kelas kondisional lama +
-   `focus:outline-none` di cabang terlihat saja, `save` memfokuskan
-   `noticeRef` sesudah `setPlan(null)` dan sebelum `await loadAi()`, validasi/
-   panggilan server/galat/`toggleAi`/`pickFile`/`toggle` utuh, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   Biarkan test `/admin/curriculum` lama tetap hijau; sesuaikan hanya literal
-   yang gagal tanpa melonggarkan penjaga.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/curriculum`);
-   penjaga baris smoke 2758 tetap.
+1. Ubah `src/routes/japanese.tsx`.
+2. **Test** — buat `tests/japanese-quiz-focus.test.ts` (penjaga statis:
+   `useRef` diimpor, kedua ref dideklarasikan sesudah state `refreshing`,
+   `begin` memfokuskan `quizHeadingRef` sesudah `setQuiz(await
+   startJapaneseQuiz(...))`, judul `#quiz-title` memuat `ref={quizHeadingRef}
+   tabIndex={-1}` sebelum kelas persis termasuk `focus:outline-none`, form
+   memfokuskan `quizResultRef` sesudah `setResult(await submitJapaneseQuiz(...))`
+   sebelum `await refresh()`, paragraf hasil memuat `ref={quizResultRef}
+   role="status" tabIndex={-1}` sebelum kelas persis, label/copy Indonesia dan
+   alur/handler/aria/Michi utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Biarkan test `/japanese`
+   lama tetap hijau; sesuaikan hanya literal yang gagal tanpa melonggarkan
+   penjaga.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/japanese`); penjaga
+   baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
-tulis-able di `$HOME`; port bebas — jangan pakai port sesi paralel; lint
-0 warning); commit bahasa Indonesia `feat:`.
+tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
+warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -438,6 +442,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #440 — **Membuka draft kurikulum `/admin/curriculum`
+  memindahkan fokus ke judul draft dan menyimpannya mengembalikan fokus ke
+  pesan hasil** — `src/routes/admin/curriculum.tsx` kini mengimpor `useRef`,
+  mendeklarasikan `draftHeadingRef` dan `noticeRef` sesudah `ids`, memfokuskan
+  judul **Review the draft** sesudah `setKeepEdges(...)` di blok sukses `draft`,
+  menjadikan judul itu `ref={draftHeadingRef} tabIndex={-1}` dengan kelas persis
+  + `focus:outline-none`, menjadikan paragraf notice `ref={noticeRef}
+  role="status" aria-live="polite" tabIndex={-1}` dengan `focus:outline-none`
+  hanya di cabang terlihat, dan memfokuskan `noticeRef` sesudah `setPlan(null)`
+  sebelum `await loadAi()` di blok sukses `save`. Validasi, panggilan server,
+  jalur galat, `toggleAi`/`pickFile`/`toggle`/`loadAi`, ikon, `disabled`/
+  `aria-busy`, `type`, copy, checkbox, fieldset, dan `aria-describedby` utuh.
+  Hitungan berkas sesudah: `useRef` 3, `draftHeadingRef` 3, `noticeRef` 3,
+  `requestAnimationFrame` 2, `tabIndex={-1}` 2, `focus:outline-none` 3 (kelas
+  `field` lama + judul + notice terlihat), `<h2` 1, `role="status"` 3,
+  `role="alert"` 1, `aria-live` 3, `<form` 1, id statis baru 0. Test baru
+  `tests/admin-curriculum-draft-focus.test.ts`; `tests/curriculum-draft-status.test.ts`
+  hanya menyesuaikan literal paragraf notice; `tests/curriculum-intro-description.test.ts`
+  tidak diubah. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  entri log bertanggal di `docs/ROADMAP.md`. Percobaan CI pertama gagal hanya
+  di test baru (hitungan `<h2` dikira 2 padahal berkas hanya punya 1) —
+  diperbaiki lalu `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-16: PR #439 — **Membuka dan menutup form "Your account"
   `DeleteAccount.tsx` memindahkan fokus keyboard** — tombol pemicu **Delete my

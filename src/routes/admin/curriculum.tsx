@@ -5,7 +5,7 @@
  * Existing concepts are never overwritten by a draft.
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { AlertCircle, Loader2, Save, Sparkles, Wand2 } from 'lucide-react';
 import { pageHead } from '@/lib/page-titles';
 import { Sidebar } from '@/components/Sidebar';
@@ -37,6 +37,8 @@ function CurriculumPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const ids = { subject: useId(), text: useId(), key: useId(), pdf: useId() };
+  const draftHeadingRef = useRef<HTMLHeadingElement>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
 
   // A PDF is sent as is; a Word file is read here into the description box,
   // so the person sees (and can edit) exactly what will be sent.
@@ -115,6 +117,7 @@ function CurriculumPage() {
       setPlan(result);
       setKeepConcepts(new Set(result.concepts.filter((c) => !c.exists).map((c) => c.conceptId)));
       setKeepEdges(new Set(result.edges.map(edgeKey)));
+      requestAnimationFrame(() => draftHeadingRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not draft the curriculum.');
     } finally {
@@ -142,6 +145,7 @@ function CurriculumPage() {
       const result = await applyCurriculumDraft({ data: { subject, proposed: strip(plan), kept: strip(kept) } });
       setNotice(`Saved ${result.concepts} concepts and ${result.edges} prerequisites to “${subject}”.`);
       setPlan(null);
+      requestAnimationFrame(() => noticeRef.current?.focus());
       await loadAi();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save.');
@@ -195,7 +199,7 @@ function CurriculumPage() {
             </div>
           )}
 
-          <p role="status" aria-live="polite" className={notice ? 'mb-4 text-sm text-emerald-700 dark:text-emerald-400' : 'sr-only'}>
+          <p ref={noticeRef} role="status" aria-live="polite" tabIndex={-1} className={notice ? 'mb-4 text-sm text-emerald-700 dark:text-emerald-400 focus:outline-none' : 'sr-only'}>
             {notice}
           </p>
           {error && (
@@ -254,7 +258,7 @@ function CurriculumPage() {
 
           {plan && (
             <section className="mt-6 space-y-4" aria-label="Review the draft" data-testid="curriculum-draft">
-              <h2 className="text-lg font-semibold text-foreground">Review the draft</h2>
+              <h2 ref={draftHeadingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">Review the draft</h2>
               {plan.problems.length > 0 && (
                 <ul className="list-disc space-y-1 pl-5 text-sm text-amber-700 dark:text-amber-400">
                   {plan.problems.map((p) => (
