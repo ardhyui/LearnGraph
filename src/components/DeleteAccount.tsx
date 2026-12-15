@@ -3,7 +3,7 @@
  * after the password is confirmed. Better Auth verifies the password and
  * deletes the user; every table of the account cascades from that row.
  */
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useRouteContext } from '@tanstack/react-router';
 import { Loader2, Trash2 } from 'lucide-react';
 import { authClient } from '@/lib/auth/client';
@@ -19,6 +19,8 @@ export function DeleteAccount() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ids = { heading: useId(), password: useId(), confirm: useId(), hint: useId() };
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const passwordRef = useRef<HTMLInputElement | null>(null);
 
   // The local workstation owner has no password and is not deleted from here.
   if (!user || user.id === LOCAL_OWNER_ID) return null;
@@ -61,7 +63,11 @@ export function DeleteAccount() {
       {!open ? (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          ref={triggerRef}
+          onClick={() => {
+            setOpen(true);
+            requestAnimationFrame(() => passwordRef.current?.focus());
+          }}
           className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-500/40 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-red-400"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" /> Delete my account…
@@ -74,6 +80,7 @@ export function DeleteAccount() {
             </label>
             <input
               id={ids.password}
+              ref={passwordRef}
               aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}
               type="password"
               autoComplete="current-password"
@@ -117,6 +124,7 @@ export function DeleteAccount() {
                 setPassword('');
                 setConfirmText('');
                 setError(null);
+                requestAnimationFrame(() => triggerRef.current?.focus());
               }}
               disabled={busy}
               className="inline-flex min-h-9 items-center rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-primary/10 hover:text-foreground disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
