@@ -156,7 +156,7 @@ describe('/japanese: the quiz submit flow stays intact', () => {
   });
 
   it('keeps the result block, answer fields, notice and error', () => {
-    assert.ok(page.includes('<p role="status" className="my-4 text-xl font-semibold">'), 'result stays a status');
+    assert.ok(page.includes('<p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">'), 'result stays a status');
     assert.ok(page.includes('Hasil: {result.correct}/{result.total}'), 'the result copy stays');
     assert.ok(page.includes('<fieldset key={q.id} className="my-5">'), 'answers stay fieldsets');
     assert.ok(page.includes('type="radio"'), 'answers stay radios');

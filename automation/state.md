@@ -1,88 +1,92 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (fokus keyboard saat draft `/admin/curriculum`
-muncul dan setelah disimpan selesai lewat PR #440; berikutnya: fokus keyboard
-saat kuis `/japanese` dimulai dan saat hasilnya muncul)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard kuis `/japanese` saat dimulai
+dan saat hasil dinilai selesai lewat PR #441; berikutnya: fokus keyboard saat
+kuis `/japanese` ditutup mengembalikan fokus ke tombol pemicunya)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard saat kuis `/japanese`
-dimulai dan saat hasilnya muncul** `src/routes/japanese.tsx` (UI bahasa
-Indonesia, D2). Audit 2026-12-16 (setelah PR #440): `begin(id)` memanggil
-`startJapaneseQuiz` lalu `setQuiz(...)` tanpa memindahkan fokus, sehingga
-setelah tombol **Mulai kuis yang disarankan** (~151) atau **Latihan kuis** (~348)
-ditekan, panel kuis baru muncul tetapi fokus tertinggal di tombol pemicu dan
-pembaca layar tidak diberi tahu panel baru ada. Saat form kuis dinilai,
-`submitJapaneseQuiz` lalu `setResult(...)` menampilkan hasil `<p role="status">`
-(~208) tanpa memindahkan fokus ke hasil. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh. Penutupan kuis (**Selesai
-membahas**/**Tutup tanpa menilai**) masih menjadi kandidat sesi berikutnya dan
-tidak diubah pada tugas ini.
+Poles aksesibilitas terlihat pelajar: **saat kuis `/japanese` ditutup, fokus
+keyboard kembali ke tombol pemicu yang membukanya** `src/routes/japanese.tsx`
+(UI bahasa Indonesia, D2). Audit 2026-12-16 (setelah PR #441): panel kuis
+dirender kondisional lewat `{quiz ? (...)}` dan ditutup dari dua tombol —
+**Selesai membahas** (~236, handler inline `setQuiz(null); setResult(null);`)
+dan **Tutup tanpa menilai** (~291, `onClick={() => setQuiz(null)}`). Karena
+tombol yang ditekan ikut dilepas dari DOM, fokus jatuh ke `<body>` dan pengguna
+keyboard/pembaca layar kehilangan posisi (WCAG 2.4.3). Kuis bisa dibuka dari
+dua pemicu — **Mulai kuis yang disarankan** (~154, `begin(next.id)`) dan
+**Latihan kuis** per modul (~352, `begin(m.id)`) — jadi pemicu yang aktif harus
+diingat. Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Berkas dan titik ubah:
 
-- `src/routes/japanese.tsx` — import React (~3), state (`useRef` baru
-  sesudah `refreshing` ~46), `begin` (~64), form `onSubmit` yang memanggil
-  `submitJapaneseQuiz` (~230), `<h2 id="quiz-title">` (~199), dan
-  `<p role="status" className="my-4 text-xl font-semibold">` (~208).
+- `src/routes/japanese.tsx` — deklarasi ref (~42, sesudah `quizResultRef`),
+  `begin` (~66), kedua pemicu (~154 dan ~352), tombol **Selesai membahas**
+  (~234–236), dan tombol **Tutup tanpa menilai** (~290–291).
 
 Langkah:
 
-1. Ubah import React menjadi
-   `import { useEffect, useRef, useState } from 'react';`.
-2. Tepat sesudah `const [refreshing, setRefreshing] = useState(false);` dan
-   sebelum `async function refresh()` tambahkan
-   `const quizHeadingRef = useRef<HTMLHeadingElement>(null);` dan
-   `const quizResultRef = useRef<HTMLParagraphElement>(null);`.
-3. Pada `begin`, sesudah `setQuiz(await startJapaneseQuiz({ data: { concept: id } }));`
-   tambahkan `requestAnimationFrame(() => quizHeadingRef.current?.focus());`.
-4. Judul panel kuis menjadi
-   `<h2 id="quiz-title" ref={quizHeadingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">`
-   (`id="quiz-title"` tetap atribut pertama; `ref`/`tabIndex` sebelum kelas;
-   kelas lama + `focus:outline-none`).
-5. Pada `onSubmit` form kuis, sesudah
-   `setResult(await submitJapaneseQuiz({ data: { id: quiz.id, answers } }));`
-   dan sebelum `await refresh();` tambahkan
-   `requestAnimationFrame(() => quizResultRef.current?.focus());`.
-6. Paragraf hasil menjadi
-   `<p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">`
-   (`ref`/`role`/`tabIndex` sebelum kelas; kelas lama + `focus:outline-none`).
+1. Tepat sesudah `const quizResultRef = useRef<HTMLParagraphElement>(null);`
+   tambahkan `const quizTriggerRef = useRef<HTMLButtonElement | null>(null);`.
+2. Ubah tanda tangan `begin` menjadi
+   `function begin(id: string, trigger: HTMLButtonElement) {` dan tambahkan
+   `quizTriggerRef.current = trigger;` sebagai baris pertama badan `begin`
+   (sebelum `void run(async () => {`).
+3. Tambahkan helper persis sebelum `const next =`:
+   ```ts
+   function closeQuiz() {
+     setQuiz(null);
+     setResult(null);
+     requestAnimationFrame(() => quizTriggerRef.current?.focus());
+   }
+   ```
+4. Kedua pemicu memakai `onClick={(e) => begin(next.id, e.currentTarget)}` dan
+   `onClick={(e) => begin(m.id, e.currentTarget)}`.
+5. Tombol **Selesai membahas** memakai `onClick={closeQuiz}` (blok handler
+   inline `setQuiz(null); setResult(null);` dihapus), dan tombol **Tutup tanpa
+   menilai** memakai `onClick={closeQuiz}` (menggantikan
+   `onClick={() => setQuiz(null)}`).
 
 Aturan:
 
-1. Jangan menambah `type`, `role`, `aria-live`, `aria-label`,
-   `aria-labelledby`, `aria-describedby`, state, handler, `useId`, atau `id`
-   baru; jangan mengubah label/copy Indonesia, ikon, `disabled`/`aria-busy`
-   (`startingQuiz`/`gradingQuiz`), kelas lain, `aria-pressed`, tombol pemicu,
-   atau `MichiSkillEvidence`.
-2. Jangan mengubah alur `begin`, `run`, `refresh`, `recordJapanesePractice`,
-   validasi pilihan jawaban/`required`, jalur galat, atau penutupan kuis
-   (`setQuiz(null)`/`setResult(null)`); kontrak Michi
-   `src/components/michi/` tidak disentuh.
-3. Tanpa query/RPC/migrasi/dependensi baru; UI `/japanese` bahasa Indonesia
-   (D2).
+1. Jangan mengubah `begin` selain tanda tangan dan penyimpanan pemicu; jangan
+   mengubah `requestAnimationFrame(() => quizHeadingRef.current?.focus())` atau
+   `requestAnimationFrame(() => quizResultRef.current?.focus())`, alur
+   `run`/`refresh`/`recordJapanesePractice`, `disabled`/`aria-busy`
+   (`startingQuiz`/`gradingQuiz`), `aria-pressed`, label/copy Indonesia, ikon,
+   kelas, `type`, `role`, `aria-live`, atau `MichiSkillEvidence`; jangan menambah
+   state/handler/`useId`/`id`/error path baru.
+2. Jangan mengubah `setResult(null)` saat kuis dimulai, validasi `required`
+   pilihan jawaban, jalur galat, atau pembukaan kuis LEARN; UI `/japanese`
+   bahasa Indonesia (D2) dan `src/components/michi/` tidak disentuh.
+3. Tanpa query/RPC/migrasi/dependensi baru.
 
 Setelah (perkiraan hitungan yang dikunci): di `src/routes/japanese.tsx`
-`useRef` 3 (import + dua deklarasi), `quizHeadingRef` 3, `quizResultRef` 3,
-`requestAnimationFrame` 2, `tabIndex={-1}` 2, `focus:outline-none` 4 (dua field
-lama + judul + hasil), `<h2` 4, `role="status"` 7, `role="alert"` 1,
+`useRef` 4 (import + tiga deklarasi), `quizTriggerRef` 3 (deklarasi, simpan,
+fokus), `requestAnimationFrame` 3, `.focus()` 3, `tabIndex={-1}` 2,
+`focus:outline-none` 4, `closeQuiz` 3 (deklarasi + dua `onClick={closeQuiz}`),
+`begin(` 3 (deklarasi + dua pemicu), `e.currentTarget` 2,
+`onClick={() => setQuiz(null)}` 0, `setQuiz(null)` 1, `<button` 10,
+`type="button"` 8, `type="submit"` 2, `role="status"` 7, `role="alert"` 1,
 `aria-live` 4, `id="quiz-title"` 1, `aria-labelledby="quiz-title"` 1.
 
 Rancangan:
 
 1. Ubah `src/routes/japanese.tsx`.
-2. **Test** — buat `tests/japanese-quiz-focus.test.ts` (penjaga statis:
-   `useRef` diimpor, kedua ref dideklarasikan sesudah state `refreshing`,
-   `begin` memfokuskan `quizHeadingRef` sesudah `setQuiz(await
-   startJapaneseQuiz(...))`, judul `#quiz-title` memuat `ref={quizHeadingRef}
-   tabIndex={-1}` sebelum kelas persis termasuk `focus:outline-none`, form
-   memfokuskan `quizResultRef` sesudah `setResult(await submitJapaneseQuiz(...))`
-   sebelum `await refresh()`, paragraf hasil memuat `ref={quizResultRef}
-   role="status" tabIndex={-1}` sebelum kelas persis, label/copy Indonesia dan
-   alur/handler/aria/Michi utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Biarkan test `/japanese`
-   lama tetap hijau; sesuaikan hanya literal yang gagal tanpa melonggarkan
-   penjaga.
+2. **Test** — buat `tests/japanese-quiz-close-focus.test.ts` (penjaga statis:
+   `quizTriggerRef` dideklarasikan sesudah `quizResultRef` sebelum `refresh()`,
+   `begin` menerima `trigger: HTMLButtonElement` dan menyimpannya sebelum
+   `void run(...)` tanpa mengubah isi lama, helper `closeQuiz` berada sebelum
+   `const next` dengan urutan `setQuiz(null)` → `setResult(null)` →
+   `requestAnimationFrame`/`quizTriggerRef.current?.focus()`, kedua pemicu
+   memakai `(e) => begin(..., e.currentTarget)`, tombol **Selesai membahas** dan
+   **Tutup tanpa menilai** sama-sama `onClick={closeQuiz}` dengan label/kelas
+   persis, fokus judul/hasil dari PR #441 serta copy/alur/aria/Michi utuh,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Perbarui test lama yang menjaga literal `begin(...)`/`onClick`
+   penutupan (`tests/japanese-quiz-focus.test.ts`, `tests/japanese-lists.test.ts`,
+   lima test status/kontrol `/japanese`, `tests/japanese-button-focus.test.ts`)
+   hanya pada literal yang gagal, tanpa melonggarkan penjaga.
 3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/japanese`); penjaga
    baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -442,6 +446,31 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #441 — **Kuis `/japanese` memindahkan fokus keyboard ke judul
+  saat dimulai dan ke hasil saat dinilai** — `src/routes/japanese.tsx` kini
+  mengimpor `useRef`, mendeklarasikan `quizHeadingRef` dan `quizResultRef`
+  sesudah state `refreshing`, memfokuskan judul **Kuis** sesudah
+  `setQuiz(await startJapaneseQuiz(...))` di `begin`, menjadikan
+  `<h2 id="quiz-title">` `ref={quizHeadingRef} tabIndex={-1}` dengan kelas
+  persis + `focus:outline-none`, memfokuskan paragraf hasil sesudah
+  `setResult(await submitJapaneseQuiz(...))` sebelum `await refresh()`, dan
+  menjadikan paragraf hasil `ref={quizResultRef} role="status" tabIndex={-1}`
+  dengan kelas persis + `focus:outline-none`. Label/copy Indonesia, ikon,
+  `disabled`/`aria-busy` (`startingQuiz`/`gradingQuiz`), `aria-pressed`, kedua
+  pemicu, alur `begin`/`run`/`refresh`/`recordJapanesePractice`, validasi
+  `required`, jalur galat, penutupan kuis (`Selesai membahas`/`Tutup tanpa
+  menilai`), dan kontrak Michi utuh. Hitungan berkas sesudah: `useRef` 3,
+  `quizHeadingRef` 3, `quizResultRef` 3, `requestAnimationFrame` 2,
+  `tabIndex={-1}` 2, `focus:outline-none` 4, `<h2` 4, `role="status"` 7,
+  `role="alert"` 1, `aria-live` 4, `id="quiz-title"` 1,
+  `aria-labelledby="quiz-title"` 1. Test baru
+  `tests/japanese-quiz-focus.test.ts`; lima test status/kontrol `/japanese`
+  hanya menyesuaikan literal pembuka paragraf hasil, dan
+  `tests/japanese-lists.test.ts` mengganti penjaga "tanpa fokus paksa" dengan
+  penjaga tepat dua `tabIndex={-1}`/`.focus()`. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-16: PR #440 — **Membuka draft kurikulum `/admin/curriculum`
   memindahkan fokus ke judul draft dan menyimpannya mengembalikan fokus ke
