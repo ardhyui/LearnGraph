@@ -187,7 +187,7 @@ describe('curriculum import: one dedicated status line speaks per action', () =>
   it('keeps the result notice and the error alert untouched', () => {
     assert.ok(
       page.includes(
-        `<p role="status" aria-live="polite" className={notice ? 'mb-4 text-sm text-emerald-700 dark:text-emerald-400' : 'sr-only'}>`,
+        `<p ref={noticeRef} role="status" aria-live="polite" tabIndex={-1} className={notice ? 'mb-4 text-sm text-emerald-700 dark:text-emerald-400 focus:outline-none' : 'sr-only'}>`,
       ),
       'the result notice keeps its conditional classes',
     );
