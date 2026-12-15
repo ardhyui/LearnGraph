@@ -128,7 +128,7 @@ describe('AiQuestionDrafts: the rest of the panel stays locked', () => {
     assert.ok(drafts.includes('onClick={() => void draft()}'), 'the draft handler stays');
     assert.ok(drafts.includes('Draft 4 questions'), 'the draft label stays');
     assert.ok(drafts.includes("onClick={() => void decide(d, 'approved')}"), 'Approve stays wired');
-    assert.ok(drafts.includes('onClick={() => edit(d)}'), 'Edit first stays wired');
+    assert.ok(drafts.includes('onClick={(e) => edit(d, e.currentTarget)}'), 'Edit first stays wired');
     assert.ok(drafts.includes("onClick={() => void decide(d, 'discarded')}"), 'Discard stays wired');
   });
 
