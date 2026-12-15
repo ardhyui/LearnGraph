@@ -133,12 +133,17 @@ describe('Privacy explainer links: both panels show keyboard focus', () => {
     );
   });
 
-  it('adds no focus handler or pressed state', () => {
+  it('keeps tab order and pressed state untouched and adds no focus call in ApiAccess', () => {
     for (const { name, page } of panels) {
       assert.doesNotMatch(page, /tabIndex|tabindex/, `${name} adds no tab order change`);
-      assert.doesNotMatch(page, /\.focus\(/, `${name} adds no focus call`);
       assert.equal(count(page, /aria-pressed/g), 0, `${name} adds no pressed toggle`);
     }
+    assert.doesNotMatch(api, /\.focus\(/, 'ApiAccess adds no focus call');
+    assert.equal(
+      count(account, /\.focus\(/g),
+      2,
+      'DeleteAccount has only the two form focus calls locked by its own guard test',
+    );
   });
 
   it('matches the file-wide counts', () => {
