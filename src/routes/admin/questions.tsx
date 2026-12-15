@@ -74,6 +74,8 @@ function QuestionsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const formHeadingRef = useRef<HTMLHeadingElement>(null);
+  const formTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const addButtonRef = useRef<HTMLButtonElement | null>(null);
   const ids = { concept: useId(), prompt: useId(), explanation: useId(), form: useId() };
 
   const load = useCallback(async () => {
@@ -104,21 +106,34 @@ function QuestionsPage() {
   const concept = concepts.find((c) => c.conceptId === conceptId);
   const bank = (questions ?? []).filter((q) => q.conceptId === conceptId);
 
-  const openForm = (next: Draft) => {
+  const openForm = (next: Draft, trigger: HTMLButtonElement) => {
+    formTriggerRef.current = trigger;
     setDraft(next);
     setError(null);
     setNotice(null);
     requestAnimationFrame(() => formHeadingRef.current?.focus());
   };
 
-  const edit = (q: QuizQuestion) =>
+  const closeForm = () => {
+    const trigger = formTriggerRef.current;
+    // Closing an opened AI draft without saving counts as discarding it.
+    if (aiOriginal) void reviewQuestionDraft({ data: { draft: aiOriginal, decision: 'discarded' } }).then(loadAi, () => {});
+    setAiOriginal(null);
+    setDraft(null);
+    requestAnimationFrame(() => {
+      if (trigger?.isConnected) trigger.focus();
+      else addButtonRef.current?.focus();
+    });
+  };
+
+  const edit = (q: QuizQuestion, trigger: HTMLButtonElement) =>
     openForm({
       id: q.id,
       prompt: q.prompt,
       options: [...q.options],
       correct: Math.max(0, q.options.indexOf(q.answer)),
       explanation: q.explanation,
-    });
+    }, trigger);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -265,7 +280,7 @@ function QuestionsPage() {
                     {concept.name}: {bank.length} {bank.length === 1 ? 'question' : 'questions'}
                   </h2>
                   {!draft && (
-                    <button type="button" onClick={() => openForm({ ...EMPTY_DRAFT, options: [...EMPTY_DRAFT.options] })} className="btn btn-primary flex items-center gap-2">
+                    <button ref={addButtonRef} type="button" onClick={(e) => openForm({ ...EMPTY_DRAFT, options: [...EMPTY_DRAFT.options] }, e.currentTarget)} className="btn btn-primary flex items-center gap-2">
                       <Plus className="h-4 w-4" aria-hidden="true" /> Add question
                     </button>
                   )}
@@ -292,14 +307,14 @@ function QuestionsPage() {
                       void load();
                       void loadAi();
                     }}
-                    onEdit={(d) => {
+                    onEdit={(d, trigger) => {
                       setAiOriginal(d);
                       openForm({
                         prompt: d.prompt,
                         options: [...d.options],
                         correct: Math.max(0, d.options.indexOf(d.answer)),
                         explanation: d.explanation ?? '',
-                      });
+                      }, trigger);
                     }}
                   />
                 )}
@@ -393,12 +408,7 @@ function QuestionsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          // Closing an opened AI draft without saving counts as discarding it.
-                          if (aiOriginal) void reviewQuestionDraft({ data: { draft: aiOriginal, decision: 'discarded' } }).then(loadAi, () => {});
-                          setAiOriginal(null);
-                          setDraft(null);
-                        }}
+                        onClick={closeForm}
                         disabled={saving}
                         className="btn btn-secondary"
                       >
@@ -426,7 +436,7 @@ function QuestionsPage() {
                           <div className="flex shrink-0 gap-1">
                             <button
                               type="button"
-                              onClick={() => edit(q)}
+                              onClick={(e) => edit(q, e.currentTarget)}
                               aria-label={`Edit question ${n + 1}`}
                               className="rounded-lg p-2 text-muted-foreground hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
                             >
