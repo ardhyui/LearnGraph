@@ -107,7 +107,7 @@ describe('ai question drafts: the decision buttons announce they are working', (
 
   it('keeps Edit first without aria-busy or disabled', () => {
     assert.ok(EDIT_FIRST.includes('type="button"'), 'Edit first keeps its button type');
-    assert.ok(EDIT_FIRST.includes('onClick={() => edit(d)}'), 'Edit first keeps its handler');
+    assert.ok(EDIT_FIRST.includes('onClick={(e) => edit(d, e.currentTarget)}'), 'Edit first keeps its handler');
     assert.ok(
       EDIT_FIRST.includes(
         'className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary"',
@@ -162,7 +162,7 @@ describe('ai question drafts: the decide flow guards one decision at a time', ()
     assert.ok(decide.includes("decision === 'approved'"), 'onSaved stays keyed to approvals');
     assert.ok(decide.includes("'Could not save the decision.'"), 'the fallback error message stays');
     const edit = page.slice(page.indexOf('const edit ='), page.indexOf('  return (', page.indexOf('const edit =')));
-    assert.ok(edit.includes('onEdit(d);'), 'the edit callback stays');
+    assert.ok(edit.includes('onEdit(d, trigger);'), 'the edit callback stays');
   });
 });
 
