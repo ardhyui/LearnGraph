@@ -1,91 +1,89 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-15 (menutup form tambah/edit `/admin/questions`
-mengembalikan fokus ke tombol pemicunya selesai lewat PR #434; berikutnya:
-fokus keyboard saat form **Your account** `DeleteAccount.tsx` dibuka dan saat
-**Keep my account** menutupnya kembali)
+Terakhir diperbarui: 2026-12-15 (membuka/menutup form konfirmasi hapus akun
+`DeleteAccount.tsx` memindahkan fokus selesai lewat PR #438; berikutnya:
+fokus kembali ke tombol **Create my own learning plan** saat panel onboarding
+`StudyToday.tsx` ditutup lewat **Explore the example learners first**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard saat panel "Your account"
-`src/components/DeleteAccount.tsx` dibuka dan ditutup kembali**. Saat ini tombol
-pemicu **Delete my account…** (~67) mengganti dirinya dengan form konfirmasi
-(`{!open ? (...) : (<form ...>)}`) tanpa memindahkan fokus, sehingga setelah
-klik/Tab+Enter fokus jatuh ke `<body>`; tombol **Keep my account** (~116)
-menutup form dengan `setOpen(false)` tanpa mengembalikan fokus ke pemicu yang
-baru terpasang, jadi fokus jatuh ke `<body>` lagi (WCAG 2.4.3). Kedua input
-(password ~89, konfirmasi DELETE ~102) sudah ber-ring fokus, begitupun ketiga
-tombol; jangan mengubah kelas. `DeleteAccount` hanya dirender di `/profile`
-untuk akun non-lokal (`if (!user || user.id === LOCAL_OWNER_ID) return null;`
-tepat setelah `ids`, jadi semua hook baru wajib dideklarasikan **sebelum**
-guard itu).
+Poles aksesibilitas terlihat pelajar: **fokus keyboard kembali ke tombol
+"Create my own learning plan" saat panel onboarding `StudyToday.tsx` ditutup**
+`src/components/StudyToday.tsx`. Saat ini `StudyToday` merender `<Onboarding>`
+menggantikan seluruh kartu Today ketika `onboardingOpen` atau
+`noOwnLearner && !onboardingSkipped`. Tombol **Explore the example learners
+first** di `Onboarding` memanggil `onSkip`, yang saat `onboardingOpen &&
+onboardingSkipped` hanya menjalankan `() => setOnboardingOpen(false)`, dan
+`skipOnboarding()` juga hanya `setOnboardingOpen(false)` — keduanya melepas
+panel onboarding tempat fokus berada lalu merender ulang kartu Today tanpa
+memindahkan fokus, sehingga fokus jatuh ke `<body>` (WCAG 2.4.3).
 
 Berkas dan titik ubah:
 
-- `src/components/DeleteAccount.tsx` — import React (~5), state `open` (~16),
-  `const ids = ...` (~21), tombol pemicu **Delete my account…** (~67), input
-  `password` (~89), form konfirmasi (~80), tombol **Keep my account** (~116).
+- `src/components/StudyToday.tsx` — impor React (~9, `useRef` sudah ada),
+  refs (~146 `changeSubjectsRef`, ~147 `activeLearnerIdRef`),
+  `skipOnboarding` (~320), `onSkip` di render `<Onboarding>` (~507–513), tombol
+  **Create my own learning plan** (~549–557).
 
 Langkah:
 
-1. Tambahkan `useRef` ke import dari `react` (tetap `useId, useRef, useState,
-   type FormEvent`).
-2. Tepat sesudah `const ids = ...` (sebelum guard `if (!user ...)`) tambahkan
-   `const triggerRef = useRef<HTMLButtonElement | null>(null);` dan
-   `const passwordRef = useRef<HTMLInputElement | null>(null);`.
-3. Tombol pemicu **Delete my account…** memakai `ref={triggerRef}` (sesudah
-   `type="button"`) dan `onClick={() => { setOpen(true);
-   requestAnimationFrame(() => passwordRef.current?.focus()); }}` (badan blok
-   dua baris; tidak ada reset field saat membuka).
-4. Input **Your password** memakai `ref={passwordRef}` tepat sesudah
-   `id={ids.password}` (sebelum `aria-describedby`), tanpa mengubah atribut
-   lain.
-5. Di `onClick` tombol **Keep my account**, pertahankan urutan reset lama
-   (`setOpen(false); setPassword(''); setConfirmText(''); setError(null);`)
-   lalu tambahkan baris terakhir
-   `requestAnimationFrame(() => triggerRef.current?.focus());` di dalam blok
-   yang sama, sebelum `}}`.
+1. Tepat sesudah `const changeSubjectsRef = useRef<HTMLButtonElement>(null);`
+   tambahkan `const createOwnRef = useRef<HTMLButtonElement | null>(null);`.
+2. Tambahkan helper tepat sebelum `skipOnboarding`:
+   ```ts
+   const closeOnboarding = () => {
+     setOnboardingOpen(false);
+     requestAnimationFrame(() => createOwnRef.current?.focus());
+   };
+   ```
+3. Di `skipOnboarding`, ganti baris `setOnboardingOpen(false);` (yang tetap
+   berada sesudah `store(skippedKey, '1'); setOnboardingSkipped(true);` dan
+   sebelum `if (!user?.id) return;`) dengan `closeOnboarding();`.
+4. Di prop `onSkip` milik `<Onboarding>`, ganti cabang
+   `onboardingOpen && onboardingSkipped ? () => setOnboardingOpen(false)` menjadi
+   `onboardingOpen && onboardingSkipped ? closeOnboarding`, membiarkan
+   `: skipOnboarding` dan cabang `learners.length === 0 ? undefined` utuh.
+5. Tombol **Create my own learning plan** memakai `ref={createOwnRef}` sesudah
+   `type="button"` (sebelum `onClick={() => setOnboardingOpen(true)}` dan
+   `className`), tanpa mengubah handler, ikon `UserPlus`, atau label.
 
 Aturan:
 
-1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/`aria-expanded`/
-   state/handler/`useId` lain atau mengubah label, ikon `Trash2`, `Loader2`,
-   `disabled={busy}`, `aria-busy={busy}`, `type`, kelas apa pun, `focus-visible`,
-   `aria-describedby`, copy, atau `data-testid="delete-account"`.
-2. Jangan ubah `submit` (guard, validasi `Type DELETE to confirm.`/`Enter your
-   password.`, `authClient.deleteUser`, `window.location.assign('/sign-in?deleted=1')`,
-   `setError`, `setBusy`), banner galat `role="alert"` (`delete-account-error`),
-   baris status `sr-only` `Deleting your account…`, guard akun lokal
-   `LOCAL_OWNER_ID`, atau tautan `/privacy`. Kontrak Michi
-   `src/components/michi/` tidak disentuh.
+1. Jangan mengubah `onCreated`/`onboarded`, `onExamplesRemoved`, `onSkip` selain
+   cabang di atas, `store`/`saveOnboardingSkipped`, `learners.length === 0`
+   (tetap tidak bisa di-skip), `chooseLearner`, `closeFocusEditor`,
+   `focusSaved`, state lain, hook lain, handler lain, label, ikon, kelas apa
+   pun, `focus-visible`, `aria-busy`/`aria-live`, atau copy.
+2. Jangan ubah `src/components/Onboarding.tsx` (tombol skip tetap memanggil
+   `onSkip`), kartu Today, atau kontrak Michi `src/components/michi/`.
 3. Tanpa query/RPC/migrasi/dependensi baru; UI bahasa Inggris (D2).
 
-Setelah (perkiraan hitungan yang dikunci): di `DeleteAccount.tsx` `useRef` 3
-(import + dua deklarasi), `triggerRef` 3 (deklarasi + `ref` + fokus di
-penutup), `passwordRef` 3 (deklarasi + `ref` + fokus di pembuka),
-`requestAnimationFrame` 2 (pembuka + penutup), `setOpen(true)` 1,
-`setOpen(false)` 1, `onClick={() => setOpen(true)}` 0, `<button` 3,
-`type="button"` 2, `type="submit"` 1, `aria-busy` 1, `disabled=` 2,
-`role="alert"` 1, `role="status"` 1, `aria-live` 1, `focus-visible` 13,
-`data-testid="delete-account"` 1.
+Setelah (perkiraan hitungan yang dikunci): di `StudyToday.tsx` `useRef` 8→9,
+`createOwnRef` 3 (deklarasi + `ref` + fokus penutup), `closeOnboarding` 3
+(deklarasi + panggilan `skipOnboarding` + cabang `onSkip`),
+`onboardingOpen` 3, `setOnboardingOpen(false)` 0,
+`onClick={() => setOnboardingOpen(true)}` 1, `requestAnimationFrame` 3→4,
+`onSkip` 1, `<Onboarding` 1, `<button` 7, `type="button"` 7,
+`type="submit"` 0, `focus-visible` 37, `aria-busy` 3, `aria-live` 4,
+`disabled=` 11.
 
 Rancangan:
 
-1. Ubah `src/components/DeleteAccount.tsx`.
-2. **Test** — buat `tests/delete-account-form-focus.test.ts` (penjaga statis:
-   `useRef` diimpor, kedua ref dideklarasikan sesudah `ids` dan sebelum guard
-   akun lokal, pemicu punya `ref={triggerRef}` serta `onClick` yang memanggil
-   `setOpen(true)` lalu `requestAnimationFrame` fokus ke `passwordRef`,
-   input password punya `ref={passwordRef}` sesudah `id`, handler **Keep my
-   account** mempertahankan keempat reset lama lalu memfokuskan `triggerRef`
-   lewat `requestAnimationFrame`, `submit`/guard akun lokal/error/status/
-   tautan privasi utuh, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Biarkan
-   `tests/delete-account-keep-focus.test.ts` dan test DeleteAccount lain tetap
-   hijau; sesuaikan hanya bila literal handler membuatnya gagal tanpa
-   melonggarkan penjaga.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab; alur hapus akun
-   lewat tombol dan form tetap berjalan sama); penjaga baris smoke 2758 tetap.
+1. Ubah `src/components/StudyToday.tsx`.
+2. **Test** — buat `tests/study-today-onboarding-close-focus.test.ts` (penjaga
+   statis: `createOwnRef` dideklarasikan tepat sesudah `changeSubjectsRef`,
+   helper `closeOnboarding` memanggil `setOnboardingOpen(false)` lalu
+   `requestAnimationFrame` fokus ke `createOwnRef`, `skipOnboarding`
+   memanggil helper tanpa `setOnboardingOpen(false)` langsung, cabang `onSkip`
+   memakai `closeOnboarding` lewat ternary yang sama, tombol **Create my own
+   learning plan** memuat `ref={createOwnRef}` sesudah `type="button"` dengan
+   handler/ikon/label utuh, `learners.length === 0` tetap `onSkip` undefined,
+   `store`/`saveOnboardingSkipped`/`onCreated`/`onExamplesRemoved` utuh,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Biarkan test `StudyToday` lain tetap hijau; sesuaikan literal
+   hanya bila perlu tanpa melonggarkan penjaga.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan tombol skip onboarding;
+   alur Today tetap); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -443,6 +441,37 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-15: PR #438 — **Membuka dan menutup form konfirmasi hapus akun
+  `/profile` memindahkan fokus ke input dan tombol pemicunya** —
+  `src/components/DeleteAccount.tsx` kini mengimpor `useRef`, mendeklarasikan
+  `triggerRef` dan `passwordRef` tepat sesudah `ids` dan sebelum guard akun
+  lokal, tombol **Delete my account…** memakai `ref={triggerRef}` sesudah
+  `type="button"` serta `onClick` dua baris (`setOpen(true)` lalu
+  `requestAnimationFrame` fokus ke `passwordRef`), input **Your password**
+  memakai `ref={passwordRef}` sesudah `id={ids.password}`, dan tombol **Keep my
+  account** mempertahankan empat reset lama lalu memfokuskan `triggerRef` lewat
+  `requestAnimationFrame`. Handler `submit`, guard `LOCAL_OWNER_ID`, banner
+  `role="alert"` (`delete-account-error`), baris status `sr-only`, tautan
+  `/privacy`, kelas tombol/input, `disabled`/`aria-busy`, label, ikon, dan
+  `data-testid="delete-account"` tetap. Hitungan berkas: `useRef` 3,
+  `triggerRef` 3, `passwordRef` 3, `requestAnimationFrame` 2, `setOpen(true)` 1,
+  `setOpen(false)` 1, `onClick={() => setOpen(true)}` 0, `<button` 3,
+  `type="button"` 2, `type="submit"` 1, `aria-busy` 1, `disabled=` 2,
+  `role="alert"` 1, `role="status"` 1, `aria-live` 1, `focus-visible` 13,
+  `data-testid="delete-account"` 1. Test baru
+  `tests/delete-account-form-focus.test.ts` (penjaga statis);
+  `tests/delete-account-error-description.test.ts` dan
+  `tests/delete-account-hint-description.test.ts` hanya menyesuaikan literal
+  tag input password dengan `ref={passwordRef}`, dan
+  `tests/privacy-explainer-link-focus.test.ts` hanya menyesuaikan penjaga fokus
+  menjadi `ApiAccess` tanpa `.focus(` sedangkan `DeleteAccount` tepat dua
+  `.focus(` dengan dua `requestAnimationFrame`; test DeleteAccount lain tidak
+  diubah. Catatan lingkungan: percobaan CI pertama gagal hanya di tahap tests
+  pada penjaga lama `tests/privacy-explainer-link-focus.test.ts` ("adds no
+  focus call") — setelah penjaga disesuaikan tanpa melonggarkan, gerbang
+  diulang utuh. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-15: PR #434 — **Menutup form tambah/edit `/admin/questions`
   mengembalikan fokus ke tombol pemicunya** — `src/routes/admin/questions.tsx`
