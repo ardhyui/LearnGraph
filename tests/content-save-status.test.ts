@@ -122,7 +122,7 @@ describe('Lesson Content: one polite status line after the buttons', () => {
 describe('Lesson Content: the other buttons and the existing status lines stay', () => {
   it('leaves Cancel disabled while saving without aria-busy', () => {
     assert.ok(CANCEL.includes('type="button"'), 'Cancel stays a plain button');
-    assert.ok(CANCEL.includes('onClick={() => setDraft(null)}'), 'Cancel still closes the form');
+    assert.ok(CANCEL.includes('onClick={closeForm}'), 'Cancel still closes the form');
     assert.ok(CANCEL.includes('disabled={saving}'), 'Cancel still disables while saving');
     assert.equal(CANCEL.includes('aria-busy'), false, 'no aria-busy on Cancel');
   });
@@ -196,8 +196,8 @@ describe('Lesson Content: the flows stay intact and no data path is added', () =
 
   it('keeps load, openForm, edit and remove', () => {
     assert.ok(page.includes('const load = useCallback(async () => {'), 'load stays');
-    assert.ok(page.includes('const openForm = (next: Draft) => {'), 'openForm stays');
-    assert.ok(page.includes('const edit = (c: ContentItem) =>'), 'edit stays');
+    assert.ok(page.includes('const openForm = (next: Draft, trigger: HTMLButtonElement) => {'), 'openForm stays');
+    assert.ok(page.includes('const edit = (c: ContentItem, trigger: HTMLButtonElement) =>'), 'edit stays');
     assert.ok(page.includes('const remove = async (c: ContentItem, button?: HTMLElement) => {'), 'remove stays');
     assert.ok(
       page.includes('if (!confirm(`Delete “${c.title}”?`)) return;'),
