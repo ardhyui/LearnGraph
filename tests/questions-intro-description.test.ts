@@ -80,7 +80,7 @@ describe('Quiz Questions: the instructions describe the question form', () => {
   it('keeps the AI draft panel untouched', () => {
     assert.ok(page.includes('<AiQuestionDrafts'), 'the AI draft panel stays');
     assert.ok(page.includes('onSaved={() => {'), 'the panel keeps its save callback');
-    assert.ok(page.includes('onEdit={(d) => {'), 'the panel keeps its edit callback');
+    assert.ok(page.includes('onEdit={(d, trigger) => {'), 'the panel keeps its edit callback');
   });
 
   it('keeps the fields, labels and option controls untouched', () => {
