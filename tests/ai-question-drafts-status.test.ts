@@ -188,7 +188,7 @@ describe('ai question drafts: the per-draft actions stay independent', () => {
     assert.ok(decide.includes("decision === 'approved'"), 'onSaved stays keyed to approvals');
 
     const edit = editBlock();
-    assert.ok(edit.includes('onEdit(d);'), 'the edit callback stays');
+    assert.ok(edit.includes('onEdit(d, trigger);'), 'the edit callback stays');
   });
 
   it('keeps the key input, kind select, heading and panel identity intact', () => {

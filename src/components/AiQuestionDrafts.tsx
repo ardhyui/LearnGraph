@@ -20,7 +20,7 @@ export function AiQuestionDrafts({
   /** A draft was approved and saved: reload the bank. */
   onSaved: () => void;
   /** Open a draft in the question form; the page records it as "edited" when saved. */
-  onEdit: (draft: QuestionInput) => void;
+  onEdit: (draft: QuestionInput, trigger: HTMLButtonElement) => void;
 }) {
   const [apiKey, setApiKey] = useState('');
   const [kind, setKind] = useState<QuestionDraftKind>('quick-check');
@@ -76,9 +76,9 @@ export function AiQuestionDrafts({
     }
   };
 
-  const edit = (d: QuestionInput) => {
+  const edit = (d: QuestionInput, trigger: HTMLButtonElement) => {
     setDrafts((prev) => prev?.filter((x) => x !== d) ?? null);
-    onEdit(d);
+    onEdit(d, trigger);
   };
 
   return (
@@ -153,7 +153,7 @@ export function AiQuestionDrafts({
                 <button type="button" onClick={() => void decide(d, 'approved')} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-primary" disabled={deciding !== null} aria-busy={deciding === d}>
                   <Check className="h-3.5 w-3.5" aria-hidden="true" /> Approve
                 </button>
-                <button type="button" onClick={() => edit(d)} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
+                <button type="button" onClick={(e) => edit(d, e.currentTarget)} className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit first
                 </button>
                 <button type="button" onClick={() => void decide(d, 'discarded')} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-red-500/10 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-primary" disabled={deciding !== null} aria-busy={deciding === d}>

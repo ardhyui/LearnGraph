@@ -1,122 +1,91 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-15 (menutup form tambah/edit `/admin/content`
-mengembalikan fokus ke tombol pemicunya selesai lewat PR #428; berikutnya: hal
-yang sama untuk form tambah/edit `/admin/questions`, termasuk pemicu **Add
-question**, **Edit** per baris, dan **Edit first** panel Draft questions with
-Claude)
+Terakhir diperbarui: 2026-12-15 (menutup form tambah/edit `/admin/questions`
+mengembalikan fokus ke tombol pemicunya selesai lewat PR #434; berikutnya:
+fokus keyboard saat form **Your account** `DeleteAccount.tsx` dibuka dan saat
+**Keep my account** menutupnya kembali)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **menutup form tambah/edit `/admin/questions`
-mengembalikan fokus ke tombol pemicunya**. `src/routes/admin/questions.tsx`
-sudah punya `formHeadingRef` dan `openForm()` yang memindahkan fokus ke judul
-form saat dibuka, tetapi tombol **Cancel** masih menjalankan handler inline yang
-memanggil `setDraft(null)` langsung dan pemicu **Add question** / **Edit** per
-baris / **Edit first** panel AI belum diingat, sehingga kartu form (tempat fokus
-berada) dilepas dari DOM dan fokus jatuh ke `<body>` (WCAG 2.4.3). Ada tiga
-jalur pembuka: tombol **Add question** di toolbar (disembunyikan saat draf
-terbuka lewat `!draft &&`), tombol pensil **Edit** per baris (tetap terpasang),
-dan tombol **Edit first** di `src/components/AiQuestionDrafts.tsx` (kartu draf
-yang diklik dihapus dari daftar sesudah `edit(d)`). Karena pemicu Add/AI bisa
-berupa node yang sudah terlepas saat form ditutup, sediakan fallback ke tombol
-**Add question** yang baru terpasang.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard saat panel "Your account"
+`src/components/DeleteAccount.tsx` dibuka dan ditutup kembali**. Saat ini tombol
+pemicu **Delete my account…** (~67) mengganti dirinya dengan form konfirmasi
+(`{!open ? (...) : (<form ...>)}`) tanpa memindahkan fokus, sehingga setelah
+klik/Tab+Enter fokus jatuh ke `<body>`; tombol **Keep my account** (~116)
+menutup form dengan `setOpen(false)` tanpa mengembalikan fokus ke pemicu yang
+baru terpasang, jadi fokus jatuh ke `<body>` lagi (WCAG 2.4.3). Kedua input
+(password ~89, konfirmasi DELETE ~102) sudah ber-ring fokus, begitupun ketiga
+tombol; jangan mengubah kelas. `DeleteAccount` hanya dirender di `/profile`
+untuk akun non-lokal (`if (!user || user.id === LOCAL_OWNER_ID) return null;`
+tepat setelah `ids`, jadi semua hook baru wajib dideklarasikan **sebelum**
+guard itu).
 
 Berkas dan titik ubah:
 
-- `src/routes/admin/questions.tsx` — `formHeadingRef` (~76),
-  `const openForm = (next: Draft)` (~107), `const edit = (q: QuizQuestion)`
-  (~114), tombol **Add question** (~268), prop `onEdit` pada
-  `<AiQuestionDrafts>` (~295), `<h3 id={ids.form} ref={formHeadingRef} ...>`
-  (~309), tombol **Cancel** (~394), dan tombol **Edit** per baris (~429).
-- `src/components/AiQuestionDrafts.tsx` — prop type `onEdit`
-  `(draft: QuestionInput) => void` (~23), `const edit = (d: QuestionInput)`
-  (~79), dan tombol **Edit first** (`onClick={() => edit(d)}`, ~156).
+- `src/components/DeleteAccount.tsx` — import React (~5), state `open` (~16),
+  `const ids = ...` (~21), tombol pemicu **Delete my account…** (~67), input
+  `password` (~89), form konfirmasi (~80), tombol **Keep my account** (~116).
 
 Langkah:
 
-1. Di `questions.tsx`, tambahkan
-   `const formTriggerRef = useRef<HTMLButtonElement | null>(null);` dan
-   `const addButtonRef = useRef<HTMLButtonElement | null>(null);` tepat sesudah
-   `formHeadingRef`.
-2. Ubah `openForm` menjadi
-   `const openForm = (next: Draft, trigger: HTMLButtonElement) => {` yang
-   menyimpan `formTriggerRef.current = trigger;` **sebelum**
-   `requestAnimationFrame(() => formHeadingRef.current?.focus());`; badan lama
-   (`setDraft(next)`, `setError(null)`, `setNotice(null)`, lalu fokus) tetap.
-3. Ubah `edit` menjadi
-   `const edit = (q: QuizQuestion, trigger: HTMLButtonElement) => openForm({
-   ...isi lama... }, trigger);`.
-4. Tambahkan
-   `const closeForm = () => { const trigger = formTriggerRef.current; ... };`
-   di dekat `openForm` yang mempertahankan seluruh perilaku Cancel lama
-   (bila `aiOriginal`, panggil `reviewQuestionDraft(...decision: 'discarded')`
-   lalu `.then(loadAi, () => {})`; `setAiOriginal(null); setDraft(null);`),
-   lalu di `requestAnimationFrame` fokus ke `trigger` hanya bila
-   `trigger?.isConnected`, selain itu ke `addButtonRef.current?.focus()`.
-   Ganti seluruh `onClick` tombol **Cancel** menjadi `onClick={closeForm}`.
-5. Tombol **Add question** memakai `ref={addButtonRef}` dan
-   `onClick={(e) => openForm({ ...EMPTY_DRAFT, options: [...EMPTY_DRAFT.options]
-   }, e.currentTarget)}`; tombol **Edit** per baris memakai
-   `onClick={(e) => edit(q, e.currentTarget)}`.
-6. Di `AiQuestionDrafts.tsx`, ubah prop `onEdit` menjadi
-   `(draft: QuestionInput, trigger: HTMLButtonElement) => void`, `const edit`
-   menerima `(d: QuestionInput, trigger: HTMLButtonElement)` dan memanggil
-   `onEdit(d, trigger);`, tombol **Edit first** memakai
-   `onClick={(e) => edit(d, e.currentTarget)}`. Di `questions.tsx`, prop
-   `onEdit={(d, trigger) => { ... }}` meneruskan `trigger` sebagai argumen
-   kedua `openForm({ ...isi lama... }, trigger)`; `setAiOriginal(d)` tetap.
+1. Tambahkan `useRef` ke import dari `react` (tetap `useId, useRef, useState,
+   type FormEvent`).
+2. Tepat sesudah `const ids = ...` (sebelum guard `if (!user ...)`) tambahkan
+   `const triggerRef = useRef<HTMLButtonElement | null>(null);` dan
+   `const passwordRef = useRef<HTMLInputElement | null>(null);`.
+3. Tombol pemicu **Delete my account…** memakai `ref={triggerRef}` (sesudah
+   `type="button"`) dan `onClick={() => { setOpen(true);
+   requestAnimationFrame(() => passwordRef.current?.focus()); }}` (badan blok
+   dua baris; tidak ada reset field saat membuka).
+4. Input **Your password** memakai `ref={passwordRef}` tepat sesudah
+   `id={ids.password}` (sebelum `aria-describedby`), tanpa mengubah atribut
+   lain.
+5. Di `onClick` tombol **Keep my account**, pertahankan urutan reset lama
+   (`setOpen(false); setPassword(''); setConfirmText(''); setError(null);`)
+   lalu tambahkan baris terakhir
+   `requestAnimationFrame(() => triggerRef.current?.focus());` di dalam blok
+   yang sama, sebelum `}}`.
 
 Aturan:
 
 1. Jangan menambah `id`/`aria-labelledby`/`role`/`aria-live`/`aria-expanded`/
-   state/handler/`useId` lain atau mengubah label, ikon, `aria-label`
-   Edit/Delete, `disabled` (`saving`/`deleting !== null`/Remove option/select
-   konsep), `type`, `aria-busy`, kelas tombol, `focus-visible`, form, atau copy.
-2. Jangan ubah `setDraft(null)` di jalur sukses `submit`, di `onChange` select
-   konsep, atau `if (draft?.id === q.id) setDraft(null)` di `remove` (bukan
-   penutupan manual dan harus tetap tanpa perpindahan fokus). Jangan ubah
-   `setAiOriginal`/`reviewQuestionDraft` di jalur sukses `submit`, banner galat
-   `role="alert"`, baris status, `field`, `ids`, `<h3>` judul form,
-   `rememberRowFocus`/`restoreRowFocus`, atau perilaku hapus draf AI pada
-   **Cancel**. Kontrak Michi `src/components/michi/` tidak disentuh.
-3. Tanpa query/RPC/migrasi/dependensi baru. Perubahan `AiQuestionDrafts` hanya
-   meneruskan elemen pemicu ke `onEdit`; `onSaved`/`draft`/`decide`/teks/kelas
-   tidak berubah.
+   state/handler/`useId` lain atau mengubah label, ikon `Trash2`, `Loader2`,
+   `disabled={busy}`, `aria-busy={busy}`, `type`, kelas apa pun, `focus-visible`,
+   `aria-describedby`, copy, atau `data-testid="delete-account"`.
+2. Jangan ubah `submit` (guard, validasi `Type DELETE to confirm.`/`Enter your
+   password.`, `authClient.deleteUser`, `window.location.assign('/sign-in?deleted=1')`,
+   `setError`, `setBusy`), banner galat `role="alert"` (`delete-account-error`),
+   baris status `sr-only` `Deleting your account…`, guard akun lokal
+   `LOCAL_OWNER_ID`, atau tautan `/privacy`. Kontrak Michi
+   `src/components/michi/` tidak disentuh.
+3. Tanpa query/RPC/migrasi/dependensi baru; UI bahasa Inggris (D2).
 
-Setelah (perkiraan hitungan yang dikunci): di `questions.tsx` `formTriggerRef`
-3 (deklarasi + simpan di `openForm` + baca di `closeForm`), `addButtonRef` 2
-(deklarasi + `ref`), `openForm` 4, `edit` 2, `closeForm` 2,
-`onClick={closeForm}` 1, `onClick={() => setDraft(null)}` 0,
-`requestAnimationFrame` 2, `formHeadingRef` 3, `tabIndex={-1}` 1, `<button` 7,
-`type="button"` 6, `type="submit"` 1, `aria-busy` 2, `disabled=` 5, `role=` 5,
-`focus-visible` 10, `setDraft(null)` 4; di `AiQuestionDrafts.tsx` `onEdit` 3,
-`edit` 2, `<button` 4, `type="button"` 4, `focus-visible` 8.
+Setelah (perkiraan hitungan yang dikunci): di `DeleteAccount.tsx` `useRef` 3
+(import + dua deklarasi), `triggerRef` 3 (deklarasi + `ref` + fokus di
+penutup), `passwordRef` 3 (deklarasi + `ref` + fokus di pembuka),
+`requestAnimationFrame` 2 (pembuka + penutup), `setOpen(true)` 1,
+`setOpen(false)` 1, `onClick={() => setOpen(true)}` 0, `<button` 3,
+`type="button"` 2, `type="submit"` 1, `aria-busy` 1, `disabled=` 2,
+`role="alert"` 1, `role="status"` 1, `aria-live` 1, `focus-visible` 13,
+`data-testid="delete-account"` 1.
 
 Rancangan:
 
-1. Ubah `src/routes/admin/questions.tsx` dan `src/components/AiQuestionDrafts.tsx`.
-2. **Test** — buat `tests/admin-questions-form-close-focus.test.ts` (penjaga
-   statis: `formTriggerRef`/`addButtonRef` dideklarasikan sesudah
-   `formHeadingRef`, `openForm` menerima `trigger: HTMLButtonElement` dan
-   menyimpannya sebelum meminta fokus ke judul, `edit` menerima pemicu sebagai
-   argumen terakhir dan meneruskannya, `closeForm` mempertahankan perilaku
-   discard AI lalu memanggil `setDraft(null)` dan fokus dengan fallback
-   `addButtonRef`, pemicu **Add question**/baris **Edit**/**Edit first** di
-   `AiQuestionDrafts` memakai `e.currentTarget`, **Cancel** memakai
-   `onClick={closeForm}`, jalur sukses `submit`/select konsep/`remove` tetap
-   `setDraft(null)` tanpa fokus, hitungan kedua berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan literal
-   handler/prop di `tests/admin-questions-button-focus.test.ts`,
-   `tests/question-save-status.test.ts`, `tests/question-delete-status.test.ts`,
-   `tests/questions-intro-description.test.ts`,
-   `tests/ai-question-drafts-decide-focus.test.ts`,
-   `tests/ai-question-drafts-decide-status.test.ts`,
-   `tests/ai-question-drafts-error-description.test.ts`,
-   `tests/ai-question-drafts-key-hint-description.test.ts`, dan
-   `tests/ai-question-drafts-status.test.ts` tanpa melonggarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka halaman admin CRUD);
-   penjaga baris smoke 2758 tetap.
+1. Ubah `src/components/DeleteAccount.tsx`.
+2. **Test** — buat `tests/delete-account-form-focus.test.ts` (penjaga statis:
+   `useRef` diimpor, kedua ref dideklarasikan sesudah `ids` dan sebelum guard
+   akun lokal, pemicu punya `ref={triggerRef}` serta `onClick` yang memanggil
+   `setOpen(true)` lalu `requestAnimationFrame` fokus ke `passwordRef`,
+   input password punya `ref={passwordRef}` sesudah `id`, handler **Keep my
+   account** mempertahankan keempat reset lama lalu memfokuskan `triggerRef`
+   lewat `requestAnimationFrame`, `submit`/guard akun lokal/error/status/
+   tautan privasi utuh, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Biarkan
+   `tests/delete-account-keep-focus.test.ts` dan test DeleteAccount lain tetap
+   hijau; sesuaikan hanya bila literal handler membuatnya gagal tanpa
+   melonggarkan penjaga.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab; alur hapus akun
+   lewat tombol dan form tetap berjalan sama); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -474,6 +443,46 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-15: PR #434 — **Menutup form tambah/edit `/admin/questions`
+  mengembalikan fokus ke tombol pemicunya** — `src/routes/admin/questions.tsx`
+  kini mendeklarasikan `formTriggerRef` dan `addButtonRef` tepat sesudah
+  `formHeadingRef`, `openForm(next, trigger)` menyimpan pemicu sebelum
+  memindahkan fokus ke judul form lewat `requestAnimationFrame`, `edit(q,
+  trigger)` meneruskan pemicu ke `openForm`, dan `closeForm()` mempertahankan
+  perilaku Cancel lama (discard draf AI lewat `reviewQuestionDraft(...discarded)`
+  lalu `.then(loadAi, () => {})`, `setAiOriginal(null)`, `setDraft(null)`) lalu
+  memfokuskan `trigger` bila masih `isConnected`, atau fallback ke
+  `addButtonRef.current?.focus()`. Tombol **Add question** memakai
+  `ref={addButtonRef}` dan `onClick={(e) => openForm({ ...EMPTY_DRAFT, options:
+  [...EMPTY_DRAFT.options] }, e.currentTarget)}`, **Edit** per baris memakai
+  `onClick={(e) => edit(q, e.currentTarget)}`, prop `onEdit` di
+  `src/components/AiQuestionDrafts.tsx` menerima `(draft, trigger)` dan **Edit
+  first** memakai `onClick={(e) => edit(d, e.currentTarget)}`, serta **Cancel**
+  memakai `onClick={closeForm}`; jalur sukses `submit`, `onChange` pemilih
+  konsep, dan penutupan draf di `remove` tetap `setDraft(null)` tanpa
+  perpindahan fokus. Hitungan berkas sesudah: `questions.tsx` `formTriggerRef`
+  3, `addButtonRef` 3 (deklarasi + `ref` + fallback), `openForm` 4, `edit` 2,
+  `closeForm` 2, `onClick={closeForm}` 1, `onClick={() => setDraft(null)}` 0,
+  `requestAnimationFrame` 2, `formHeadingRef` 3, `tabIndex={-1}` 1, `<button`
+  7, `type="button"` 6, `type="submit"` 1, `aria-busy` 2, `disabled=` 5,
+  `role=` 5, `focus-visible` 10, `setDraft(null)` 4; `AiQuestionDrafts.tsx`
+  `onEdit` 3, `edit` 2, `<button` 4, `type="button"` 4, `focus-visible` 8.
+  Test baru `tests/admin-questions-form-close-focus.test.ts` (penjaga statis);
+  literal handler/prop disesuaikan di
+  `tests/admin-questions-button-focus.test.ts`,
+  `tests/question-save-status.test.ts`, `tests/question-delete-status.test.ts`,
+  `tests/questions-intro-description.test.ts`,
+  `tests/ai-question-drafts-decide-focus.test.ts`,
+  `tests/ai-question-drafts-decide-status.test.ts`,
+  `tests/ai-question-drafts-error-description.test.ts`,
+  `tests/ai-question-drafts-key-hint-description.test.ts`, dan
+  `tests/ai-question-drafts-status.test.ts`. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge
+  (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f-questions`, `CI_PORT=12841
+  CI_PREVIEW_PORT=12843`: install 133s, typecheck 39s, lint 0 warning, tests
+  519s, build 32s, bundle budget, CSP, smoke Playwright + PGlite 647s).
 
 - 2026-12-15: PR #428 — **Menutup form tambah/edit `/admin/content`
   mengembalikan fokus ke tombol pemicunya** — `src/routes/admin/content.tsx`
