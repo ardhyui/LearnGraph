@@ -1,89 +1,93 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (fokus keyboard saat draf "Draft questions
-with Claude" muncul dan setelah **Approve**/**Discard** selesai lewat PR #449;
-berikutnya: fokus keyboard setelah mencabut API key di panel **Connect an AI
-assistant** `ApiAccess.tsx`)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard setelah mencabut API key di
+panel **Connect an AI assistant** `ApiAccess.tsx` selesai lewat PR #451;
+berikutnya: fokus keyboard setelah **Try again** kartu **My learning**
+`LearningOverview.tsx` berhasil memuat ulang)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard setelah mencabut API key
-di panel "Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai
-di `/profile`). Audit 2026-12-16 (setelah PR #449): tombol per-key **Revoke**
-menjalankan `revoke(k)` → `window.confirm` → `revokeMyApiKey`, lalu `await
-load()` mengganti state `keys`; baris kunci yang sedang fokus ikut dilepas dari
-DOM sehingga fokus jatuh ke `<body>` (WCAG 2.4.3), dan selama request semua
-tombol Revoke ber-`disabled={revoking !== null}` sehingga fokus juga bisa
-terlepas sebelum jawaban datang. Setelah sukses, fokus harus pindah ke tombol
-**Revoke** kunci lain yang tersisa pada posisi terdekat (`min(index, buttons -
-1)`), atau ke tombol submit **Create a read-only key** bila daftar kunci kosong.
-Jalur `create`/`copy`, blok `secret`, dan `error` tidak boleh diubah; kontrak
-Michi (`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard setelah tombol Try
+again kartu "My learning" berhasil memuat ulang** `src/components/LearningOverview.tsx`
+(dipakai di `/profile`). Audit 2026-12-16 (setelah PR #451): kartu **My
+learning** merender error `role="alert"` berisi tombol **Try again**
+(`onClick={() => void retry()}`). Saat `retry()` berhasil, `load()` mengisi
+`data` dan menghapus `error`, sehingga paragraf error beserta tombol **Try
+again** yang sedang fokus dilepas dari DOM dan fokus jatuh ke `<body>` (WCAG
+2.4.3) padahal kartu tetap punya judul `h2#my-learning-heading` (**My
+learning**). Setelah retry sukses, fokus harus pindah ke judul kartu lewat
+ref; saat retry gagal (error tetap ada), fokus tidak boleh hilang ke `<body>`
+dan pesan galat tetap diumumkan. Jalur `load()` biasa (muat awal / ganti
+learner / simpan subjek lewat `FocusEditor`), `closeEditor`, `saved`, isi
+kartu, progress bar, daftar **Mastery by subject**, tautan, dan
+`DownloadMyData` tidak boleh diubah; kontrak Michi (`src/components/michi/`)
+tetap jangan disentuh.
 
 Berkas dan titik ubah:
 
-- `src/components/ApiAccess.tsx` — impor React (~4, tambahkan `useRef`),
-  state/`ids` (~18-25), handler `revoke` (~55-69), tombol submit
-  **Create a read-only key** (~126-138), daftar kunci `<ul>` (~156-177).
+- `src/components/LearningOverview.tsx` — impor React (~14, `useRef` sudah
+  ada), ref `changeRef` (~45), `load` (~52-83), `retry` (~85-93), judul
+  `<h2 id="my-learning-heading">` (~115-118), blok error + tombol **Try
+  again** (~150-166).
 
 Langkah:
 
-1. Tambahkan `useRef` ke impor React dan deklarasikan tepat sesudah
-   `const ids = { heading: useId(), name: useId(), secret: useId() };`:
-   `const keysListRef = useRef<HTMLUListElement>(null);` lalu
-   `const createButtonRef = useRef<HTMLButtonElement>(null);`.
-2. Di `revoke(key)`, setelah guard konfirmasi (`if (!window.confirm(...)) return;`)
-   dan sebelum `setError(null);`, simpan posisi baris yang dicabut:
-   `const index = keys?.findIndex((k) => k.id === key.id) ?? -1;`.
-3. Di blok sukses `try`, tepat sesudah `await load();`, tambahkan
-   `requestAnimationFrame(() => { ... })` yang mengambil
-   `const buttons = keysListRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])');`;
-   bila `buttons && buttons.length > 0` fokus ke
-   `buttons[Math.min(Math.max(index, 0), buttons.length - 1)].focus();`, selain
-   itu fallback `createButtonRef.current?.focus();`. Jangan menambah fokus di
-   `catch`/`finally` atau jalur `create`.
-4. Pasang `ref={keysListRef}` sebagai atribut pertama `<ul>` kunci
-   (`<ul ref={keysListRef} className="mt-4 space-y-2 text-sm" aria-label="Your API keys">`)
-   dan `ref={createButtonRef}` sebagai atribut pertama tombol submit
-   (`<button\n          ref={createButtonRef}\n          type="submit"`).
+1. Deklarasikan tepat sesudah `const changeRef = useRef<HTMLButtonElement>(null);`:
+   `const headingRef = useRef<HTMLHeadingElement>(null);` dan
+   `const errorRef = useRef<HTMLParagraphElement>(null);`.
+2. Jadikan `load()` mengembalikan `Promise<boolean>`: `false` pada guard awal
+   (`!db || !isReady`), pada `seq !== requestSeq.current` setelah `Promise.all`
+   dan di `catch`; `true` setelah `setData(...)` di blok sukses. Pemanggil
+   `useEffect(() => { load(); }, [load])` tidak berubah perilaku (boleh
+   memakai `void load();`).
+3. Di `retry()`, simpan hasil `const ok = await load();` di dalam `try`,
+   pertahankan `setRetrying(false)` di `finally`, lalu tepat sesudah blok
+   `try`/`finally`: bila `ok` jadwalkan
+   `requestAnimationFrame(() => headingRef.current?.focus());`, selain itu
+   `requestAnimationFrame(() => errorRef.current?.focus());`. Tanpa
+   `requestAnimationFrame` di `load`/`closeEditor`/`saved`.
+4. Judul menjadi `<h2 id="my-learning-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">`
+   (teks **My learning** tetap). Paragraf error menjadi
+   `<p ref={errorRef} role="alert" tabIndex={-1} className="mt-4 text-sm text-red-600 dark:text-red-400 focus:outline-none">`;
+   tombol **Try again** di dalamnya tidak berubah (`type="button"`,
+   `onClick={() => void retry()}`, `disabled={retrying}`, `aria-busy={retrying}`,
+   kelas `font-medium underline focus-visible:outline-2 focus-visible:outline-primary`,
+   label).
 
 Aturan:
 
 1. Jangan menambah tombol, `role`, `aria-live`, `aria-label`, `aria-labelledby`,
-   `aria-describedby`, `aria-busy`, `tabIndex`, state, `useId`, `id`, atau
-   dependensi baru (tidak ada `tabIndex={-1}` — target fokus adalah tombol yang
-   sudah ada); jangan mengubah label/copy Inggris, ikon (`KeyRound`/`Loader2`/
-   `Check`/`Copy`), handler (`create`/`revoke`/`copy`), kelas/`focus-visible`,
-   `disabled`/`aria-busy`, kedua status `sr-only`, banner galat `role="alert"`
-   (`api-access-error`), blok `secret` (`data-testid="new-api-key"`), tautan
-   privasi, atau `data-testid="api-access"`.
-2. Jangan ubah `createMyApiKey`/`revokeMyApiKey`/`listMyApiKeys`, skema/RPC/
-   query/migrasi, atau `DeleteAccount.tsx`; UI pelajar bahasa Inggris (D2).
+   `aria-describedby`, `aria-busy`, `aria-pressed`, state, `useId`, `id`, atau
+   dependensi baru; jangan mengubah copy, ikon (`Pencil`/`Loader2`), handler
+   `load`/`retry`/`closedEditor` (`closeEditor`/`saved`), kelas lain, progress
+   bar, `dl`/`ul` mastery, `DownloadMyData`, atau `FocusEditor`.
+2. Jangan ubah `onSubjectsSaved`/`FocusEditor`/`db.*`/server function/RPC/
+   skema/query/migrasi; UI pelajar bahasa Inggris (D2).
 
-Setelah (perkiraan hitungan yang dikunci): `useRef` 3 (impor + dua deklarasi),
-`keysListRef` 2 (deklarasi + atribut `ref`), `createButtonRef` 3 (deklarasi +
-atribut `ref` + fallback fokus), `requestAnimationFrame` 1, `.focus(` 1,
-`querySelectorAll` 1, `tabIndex` 0, `aria-pressed` 0, `aria-busy` 2,
-`aria-live` 2, `role="status"` 2, `role="alert"` 1, `<button` 3,
-`type="button"` 2, `type="submit"` 1, `focus-visible` 10.
+Setelah (hitungan yang dikunci): `useRef` 6 (impor + `changeRef` +
+`headingRef` + `errorRef` + `requestSeq` + `currentIdRef`), `headingRef` 3
+(deklarasi + `ref` + fokus), `errorRef` 3 (deklarasi + `ref` + fokus),
+`requestAnimationFrame` 3 (dua cabang `retry` + satu di `closeEditor`),
+`.focus(` 3, `tabIndex={-1}` 2 (judul + paragraf error), `focus:outline-none`
+4 (2 lama + judul + paragraf error), `focus-visible` 7 tetap, `role="alert"`
+1, `<h2` 1, `aria-live` 2, `<button` 2, `type="button"` 2.
 
 Rancangan:
 
-1. Ubah `ApiAccess.tsx`.
-2. **Test** — buat `tests/api-access-revoke-focus.test.ts` (penjaga statis:
-   `useRef` diimpor, kedua ref dideklarasikan sesudah `ids`, `index` disimpan
-   sebelum `setError(null)` di `revoke`, blok `requestAnimationFrame` sesudah
-   `await load()` di dalam `try` memakai `button:not([disabled])` dan fallback
-   `createButtonRef`, `await load()`/`revokeMyApiKey`/`setRevoking`/finally utuh,
-   `<ul>` dan tombol submit memuat `ref` sebagai atribut pertama, `create`/`copy`
-   dan `catch` tanpa fokus baru, tombol/ikon/label/status/galat/secret utuh,
-   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi). Periksa test lama `tests/api-access-*.test.ts` dan
-   `tests/privacy-explainer-link-focus.test.ts` — `tests/api-access-button-focus.test.ts`
-   dan `tests/privacy-explainer-link-focus.test.ts` saat ini melarang `.focus(`
-   dan hitungan `ApiAccess` tanpa panggilan fokus; sesuaikan hanya literal/
-   hitungan yang benar-benar gagal menjadi tepat satu `.focus(` sambil tetap
-   melarang `tabIndex`/`aria-pressed` dan tidak melonggarkan penjaga lain.
+1. Ubah `LearningOverview.tsx`.
+2. **Test** — buat `tests/learning-overview-retry-focus.test.ts` (penjaga
+   statis: `headingRef`/`errorRef` dideklarasikan sesudah `changeRef`, `load`
+   mengembalikan `true` hanya di blok sukses dan `false` pada guard/seq
+   usang/`catch`, `retry` menyimpan `const ok = await load()`, mempertahankan
+   `setRetrying(false)` di `finally` dan menjadwalkan fokus `headingRef` bila
+   `ok` atau `errorRef` bila gagal, tidak ada `requestAnimationFrame` di
+   `load`/`saved` (sedangkan `closeEditor` tetap memegang `requestAnimationFrame`
+   lamanya), judul dan paragraf error memuat `ref`/`tabIndex={-1}`/kelas persis,
+   tombol **Try again** utuh, `useEffect` dan konteks lain utuh, hitungan
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   Periksa `tests/learning-overview-retry-status.test.ts` (dan test lain yang
+   menyentuh `LearningOverview.tsx`) — sesuaikan hanya literal/hitungan yang
+   benar-benar gagal tanpa melonggarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris smoke
    2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
@@ -435,14 +439,43 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/admin/psychometrics` lewat PR #416, dan fokus kembali ke judul setelah
    menutup banner galat empat halaman admin CRUD lewat PR #417, serta fokus ke
    judul form saat form tambah/edit dibuka `/admin/concepts` dan
-   `/admin/learners` lewat PR #418; kandidat berikutnya (fokus setelah mencabut
-   API key di panel **Connect an AI assistant** `ApiAccess.tsx`) ada di Tugas
-   berikutnya.
+   `/admin/learners` lewat PR #418, fokus setelah mencabut API key di panel
+   **Connect an AI assistant** `ApiAccess.tsx` lewat PR #451; kandidat
+   berikutnya (fokus setelah **Try again** kartu **My learning**
+   `LearningOverview.tsx` berhasil memuat ulang) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #451 — **Mencabut API key di panel "Connect an AI
+  assistant" memindahkan fokus keyboard** — `src/components/ApiAccess.tsx`
+  kini mengimpor `useRef`, mendeklarasikan `keysListRef` dan
+  `createButtonRef` tepat sesudah `ids`, menyimpan `index` baris yang dicabut
+  sesudah konfirmasi dan sebelum `setError(null)` di `revoke()`, dan setelah
+  `await load()` sukses menjadwalkan `requestAnimationFrame` yang memilih
+  tombol `button:not([disabled])` dalam daftar lewat
+  `keysListRef.current?.querySelectorAll(...)` untuk memfokuskan tombol
+  **Revoke** terdekat (`min(max(index, 0), buttons.length - 1)`), atau
+  `createButtonRef.current` (**Create a read-only key**) bila daftar kosong.
+  `<ul>` kunci memakai `ref={keysListRef}` sebagai atribut pertama dan tombol
+  submit memakai `ref={createButtonRef}` sebelum `type="submit"`. Jalur
+  `create`/`copy`/`catch`/`finally` tanpa fokus baru, label/copy Inggris, ikon,
+  handler, `disabled`/`aria-busy`, kedua status `sr-only`, banner galat
+  `role="alert"`, blok `secret`, tautan privasi, dan `data-testid` tetap.
+  Hitungan berkas: `useRef` 3, `keysListRef` 3 (deklarasi + query + `ref`),
+  `createButtonRef` 3, `requestAnimationFrame` 1, `.focus(` 2 (dua cabang),
+  `querySelectorAll` 1, `tabIndex` 0, `aria-pressed` 0, `aria-busy` 2,
+  `aria-live` 2, `role="status"` 2, `role="alert"` 1, `<button` 3,
+  `type="button"` 2, `type="submit"` 1, `focus-visible` 10. Test baru
+  `tests/api-access-revoke-focus.test.ts` (penjaga statis); 
+  `tests/api-access-button-focus.test.ts` dan
+  `tests/privacy-explainer-link-focus.test.ts` hanya menyesuaikan atribut
+  pertama tombol Create (kini `ref` lalu `type`) dan hitungan `.focus(` 0 → 2
+  tanpa melonggarkan penjaga `tabIndex`/`aria-pressed`/lainnya. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-16: PR #449 — **Fokus keyboard saat draf "Draft questions with Claude"
   muncul dan diputuskan** — `src/components/AiQuestionDrafts.tsx` kini
