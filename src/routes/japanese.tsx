@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sidebar } from '@/components/Sidebar';
 import { MichiSkillEvidence } from '@/components/michi/SkillEvidence';
 import {
@@ -38,6 +38,8 @@ function JapanesePage() {
   const [gradingQuiz, setGradingQuiz] = useState(false);
   const [startingQuiz, setStartingQuiz] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const quizHeadingRef = useRef<HTMLHeadingElement>(null);
+  const quizResultRef = useRef<HTMLParagraphElement>(null);
   async function refresh() {
     setData(await japaneseDashboard());
   }
@@ -69,6 +71,7 @@ function JapanesePage() {
         setResult(null);
         setAnswers({});
         setQuiz(await startJapaneseQuiz({ data: { concept: id } }));
+        requestAnimationFrame(() => quizHeadingRef.current?.focus());
       } finally {
         setStartingQuiz(false);
       }
@@ -196,7 +199,7 @@ function JapanesePage() {
                 className="rounded-2xl border border-border bg-card p-5"
                 aria-labelledby="quiz-title"
               >
-                <h2 id="quiz-title" className="text-xl font-semibold">
+                <h2 id="quiz-title" ref={quizHeadingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
                   Kuis: {data.modules.find((m) => m.id === topic)?.name}
                 </h2>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -205,7 +208,7 @@ function JapanesePage() {
                 </p>
                 {result ? (
                   <div>
-                    <p role="status" className="my-4 text-xl font-semibold">
+                    <p ref={quizResultRef} role="status" tabIndex={-1} className="my-4 text-xl font-semibold focus:outline-none">
                       Hasil: {result.correct}/{result.total} · sinyal penguasaan {result.mastery}%
                     </p>
                     <p className="mb-4">
@@ -241,6 +244,7 @@ function JapanesePage() {
                         setGradingQuiz(true);
                         try {
                           setResult(await submitJapaneseQuiz({ data: { id: quiz.id, answers } }));
+                          requestAnimationFrame(() => quizResultRef.current?.focus());
                           await refresh();
                         } finally {
                           setGradingQuiz(false);
