@@ -131,7 +131,7 @@ describe('LearningOverview: existing content and flows stay intact', () => {
       'the notice keeps its role, politeness and dynamic class',
     );
     assert.ok(component.includes('Loading your progress…'), 'the loading line stays');
-    assert.ok(component.includes('<p role="alert"'), 'the error alert stays');
+    assert.ok(component.includes('<p ref={errorRef} role="alert"'), 'the error alert stays');
   });
 
   it('keeps the subject editor and FocusEditor', () => {
@@ -141,7 +141,7 @@ describe('LearningOverview: existing content and flows stay intact', () => {
   });
 
   it('keeps the load flow unchanged', () => {
-    assert.ok(LOAD.includes('if (!db || !isReady) return;'), 'the guard stays');
+    assert.ok(LOAD.includes('if (!db || !isReady) return false;'), 'the guard stays');
     assert.ok(LOAD.includes('const seq = ++requestSeq.current;'), 'the request sequence stays');
     assert.ok(LOAD.includes('await Promise.all(['), 'the parallel load stays');
     assert.ok(LOAD.includes('setData({'), 'the card data is still stored');

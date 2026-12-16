@@ -97,7 +97,7 @@ describe('LearningOverview: the Try again button shows keyboard focus', () => {
 
 describe('LearningOverview: the surrounding structure stays locked', () => {
   it('keeps the error alert, the loading line and the two status lines', () => {
-    assert.ok(component.includes('<p role="alert"'), 'the error alert stays');
+    assert.ok(component.includes('<p ref={errorRef} role="alert"'), 'the error alert stays');
     assert.ok(component.includes("setError('Could not load your progress.');"), 'the error copy stays');
     assert.ok(component.includes('Loading your progress…'), 'the loading line stays');
     assert.equal(count(component, /role="status"/g), 3, 'the three status lines stay');
