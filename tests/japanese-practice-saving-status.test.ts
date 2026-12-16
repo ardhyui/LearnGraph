@@ -144,7 +144,7 @@ describe('/japanese: the submit flow stays intact', () => {
     assert.ok(page.includes("setError('');"), 'run still clears the error');
     assert.ok(page.includes('} finally {\n      setBusy(false);'), 'run still clears busy');
     assert.ok(page.includes('async function refresh() {'), 'refresh stays');
-    assert.ok(page.includes('function begin(id: string) {'), 'begin stays');
+    assert.ok(page.includes('function begin(id: string, trigger: HTMLButtonElement) {'), 'begin stays');
     assert.ok(page.includes('}, 30000);'), 'the 30 second interval stays');
   });
 

@@ -123,12 +123,12 @@ describe('/japanese: every button opening names an explicit type first', () => {
 
   it('keeps the eight plain buttons on type="button"', () => {
     assert.match(tagForLabel('Coba lagi'), /^<button type="button" /);
-    assert.match(tagOf('begin(next.id)'), /^<button type="button" /);
+    assert.match(tagOf('begin(next.id, e.currentTarget)'), /^<button type="button" /);
     assert.match(tagOf('setRefreshing(true)'), /^<button type="button" /);
     assert.match(tagForLabel('Selesai membahas'), /^<button type="button" /);
     assert.match(tagForLabel('Tutup tanpa menilai'), /^<button type="button" /);
     assert.match(tagOf('key={l}'), /^<button key=\{l\} type="button" /);
-    assert.match(tagOf('begin(m.id)'), /^<button type="button" /);
+    assert.match(tagOf('begin(m.id, e.currentTarget)'), /^<button type="button" /);
     assert.match(tagOf('setPractice(m.id)'), /^<button type="button" /);
   });
 
@@ -147,13 +147,13 @@ describe('/japanese: every button opening names an explicit type first', () => {
 describe('/japanese: handlers, state and labels are untouched', () => {
   it('keeps the retry, quiz and refresh wiring', () => {
     assert.ok(tagForLabel('Coba lagi').includes('onClick={() => void run(refresh)}'));
-    assert.ok(tagOf('begin(next.id)').includes('aria-busy={startingQuiz}'));
-    assert.ok(tagOf('begin(next.id)').includes('disabled={busy}'));
+    assert.ok(tagOf('begin(next.id, e.currentTarget)').includes('aria-busy={startingQuiz}'));
+    assert.ok(tagOf('begin(next.id, e.currentTarget)').includes('disabled={busy}'));
     assert.ok(tagOf('setRefreshing(true)').includes('aria-busy={refreshing}'));
     assert.ok(tagOf('setRefreshing(true)').includes('await refresh();'));
-    assert.ok(tagForLabel('Selesai membahas').includes('setQuiz(null);'));
-    assert.ok(tagForLabel('Selesai membahas').includes('setResult(null);'));
-    assert.ok(tagForLabel('Tutup tanpa menilai').includes('onClick={() => setQuiz(null)}'));
+    assert.ok(tagForLabel('Selesai membahas').includes('onClick={closeQuiz}'));
+    assert.ok(page.includes('function closeQuiz() {'), 'Selesai membahas keeps its close helper');
+    assert.ok(tagForLabel('Tutup tanpa menilai').includes('onClick={closeQuiz}'));
     assert.equal(tagForLabel('Tutup tanpa menilai').includes('aria-busy'), false);
   });
 
@@ -162,8 +162,8 @@ describe('/japanese: handlers, state and labels are untouched', () => {
     assert.ok(level.includes('className={level === l ? button : outline}'));
     assert.ok(level.includes('aria-pressed={level === l}'));
     assert.ok(level.includes('onClick={() => setLevel(l)}'));
-    assert.ok(tagOf('begin(m.id)').includes('className={outline}'));
-    assert.ok(tagOf('begin(m.id)').includes('aria-busy={startingQuiz && topic === m.id}'));
+    assert.ok(tagOf('begin(m.id, e.currentTarget)').includes('className={outline}'));
+    assert.ok(tagOf('begin(m.id, e.currentTarget)').includes('aria-busy={startingQuiz && topic === m.id}'));
     assert.ok(tagOf('setPractice(m.id)').includes('setNote('));
   });
 

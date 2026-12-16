@@ -143,7 +143,7 @@ describe('/japanese: the quiz submit flow stays intact', () => {
     assert.ok(page.includes("setError('');"), 'run still clears the error');
     assert.ok(page.includes('} finally {\n      setBusy(false);'), 'run still clears busy');
     assert.ok(page.includes('async function refresh() {'), 'refresh stays');
-    assert.ok(page.includes('function begin(id: string) {'), 'begin stays');
+    assert.ok(page.includes('function begin(id: string, trigger: HTMLButtonElement) {'), 'begin stays');
     assert.ok(page.includes('}, 30000);'), 'the 30 second interval stays');
   });
 
@@ -151,7 +151,7 @@ describe('/japanese: the quiz submit flow stays intact', () => {
     const close = buttonOf('Tutup tanpa menilai');
     assert.ok(close.includes('type="button"'), 'the dismiss button stays a plain button');
     assert.ok(close.includes('className={outline}'), 'the dismiss classes stay');
-    assert.ok(close.includes('onClick={() => setQuiz(null)}'), 'the dismiss handler stays');
+    assert.ok(close.includes('onClick={closeQuiz}'), 'the dismiss handler stays');
     assert.equal(close.includes('aria-busy'), false, 'the dismiss button has no aria-busy');
   });
 
