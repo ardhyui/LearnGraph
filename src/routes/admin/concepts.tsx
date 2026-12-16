@@ -104,6 +104,7 @@ function ConceptsPage() {
       setShowForm(false);
       setEditingConcept(null);
       resetForm();
+      requestAnimationFrame(() => formTriggerRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
