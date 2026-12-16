@@ -66,7 +66,7 @@ describe('/japanese: the module quiz button announces it is starting', () => {
   it('adds aria-busy={startingQuiz && topic === m.id} right after disabled={busy}', () => {
     assert.ok(QUIZ.includes('className={outline}'), 'the button classes stay');
     assert.ok(QUIZ.includes('disabled={busy}'), 'disabled stays driven by the shared busy flag');
-    assert.ok(QUIZ.includes('onClick={() => begin(m.id)}'), 'the handler stays');
+    assert.ok(QUIZ.includes('onClick={(e) => begin(m.id, e.currentTarget)}'), 'the handler stays');
     assert.ok(
       QUIZ.includes('aria-busy={startingQuiz && topic === m.id}'),
       'only the card whose quiz is starting is busy',
@@ -101,7 +101,7 @@ describe('/japanese: one existing starting status line still speaks', () => {
 
 describe('/japanese: the quiz start flow stays intact', () => {
   it('keeps begin and its try/finally', () => {
-    assert.ok(page.includes('function begin(id: string) {'), 'begin stays');
+    assert.ok(page.includes('function begin(id: string, trigger: HTMLButtonElement) {'), 'begin stays');
     assert.ok(page.includes('setTopic(id);'), 'the topic is still set');
     assert.ok(page.includes('setResult(null);'), 'the result is still cleared');
     assert.ok(page.includes('setAnswers({});'), 'the answers are still cleared');
