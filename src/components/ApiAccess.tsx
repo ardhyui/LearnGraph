@@ -3,7 +3,7 @@
  * that let an external assistant fetch the tutor brief. A key is shown once,
  * can only read, and can be revoked at any time.
  */
-import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Check, Copy, KeyRound, Loader2 } from 'lucide-react';
 import { createMyApiKey, listMyApiKeys, revokeMyApiKey } from '@/server/api-keys.functions';
@@ -19,6 +19,8 @@ export function ApiAccess() {
   const [revoking, setRevoking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ids = { heading: useId(), name: useId(), secret: useId() };
+  const keysListRef = useRef<HTMLUListElement>(null);
+  const createButtonRef = useRef<HTMLButtonElement>(null);
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
 
   const load = useCallback(async () => {
@@ -55,11 +57,20 @@ export function ApiAccess() {
   const revoke = async (key: KeyInfo) => {
     if (revoking) return;
     if (!window.confirm(`Revoke “${key.name}”? Anything using it stops working.`)) return;
+    const index = keys?.findIndex((k) => k.id === key.id) ?? -1;
     setError(null);
     setRevoking(key.id);
     try {
       await revokeMyApiKey({ data: { id: key.id } });
       await load();
+      requestAnimationFrame(() => {
+        const buttons = keysListRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])');
+        if (buttons && buttons.length > 0) {
+          buttons[Math.min(Math.max(index, 0), buttons.length - 1)].focus();
+        } else {
+          createButtonRef.current?.focus();
+        }
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not revoke the key.');
     } finally {
@@ -107,6 +118,7 @@ export function ApiAccess() {
           />
         </div>
         <button
+          ref={createButtonRef}
           type="submit"
           disabled={busy}
           aria-busy={busy}
@@ -156,7 +168,7 @@ export function ApiAccess() {
       )}
 
       {keys && keys.length > 0 && (
-        <ul className="mt-4 space-y-2 text-sm" aria-label="Your API keys">
+        <ul ref={keysListRef} className="mt-4 space-y-2 text-sm" aria-label="Your API keys">
           {keys.map((k) => (
             <li key={k.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 px-3 py-2">
               <span>

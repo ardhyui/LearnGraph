@@ -72,9 +72,14 @@ describe('ApiAccess: the three panel buttons show keyboard focus', () => {
     }
   });
 
-  it('each declares its existing type as the first attribute, before the handler and class', () => {
+  it('each declares its existing type before the handler and class', () => {
     for (const { name, element, type } of BUTTONS) {
-      assert.match(element, new RegExp(`^<button\\s+type="${type}"`), `${name} starts with its type`);
+      if (name === 'Create a read-only key') {
+        // The create button leads with its new focus ref, then its type.
+        assert.match(element, /^<button\s+ref=\{createButtonRef\}\s+type="submit"/, `${name} starts with its ref then type`);
+      } else {
+        assert.match(element, new RegExp(`^<button\\s+type="${type}"`), `${name} starts with its type`);
+      }
       const typeAt = element.indexOf(`type="${type}"`);
       assert.ok(typeAt < element.indexOf('className='), `${name} puts type before its class`);
       const handlerAt = element.indexOf('onClick=');
@@ -144,9 +149,9 @@ describe('ApiAccess: the surrounding structure stays locked', () => {
     );
   });
 
-  it('adds no focus handler or pressed state', () => {
+  it('adds no tab order change or pressed state and only revoke moves focus', () => {
     assert.doesNotMatch(page, /tabIndex|tabindex/);
-    assert.doesNotMatch(page, /\.focus\(/);
+    assert.equal(count(page, /\.focus\(/g), 2, 'only the two revoke focus branches call focus');
     assert.equal(count(page, /aria-pressed/g), 0, 'no pressed toggle is introduced');
   });
 
