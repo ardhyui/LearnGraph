@@ -45,7 +45,7 @@ const actions = page.slice(sessionStart, sessionEnd);
 assert.ok(actions.includes('Mulai kuis yang disarankan'), 'the wrapper holds the start button');
 
 /** The `begin` helper, from its declaration to the next top-level statement. */
-const beginStart = page.indexOf('function begin(id: string) {');
+const beginStart = page.indexOf('function begin(id: string, trigger: HTMLButtonElement) {');
 assert.ok(beginStart > 0, 'begin is rendered');
 const beginEnd = page.indexOf('const next =', beginStart);
 assert.ok(beginEnd > beginStart, 'begin ends before the next statement');
@@ -71,7 +71,7 @@ describe('/japanese: the suggested quiz button announces it is starting', () => 
   it('adds aria-busy={startingQuiz} right after disabled={busy}', () => {
     assert.ok(START.includes('className={button}'), 'the button classes stay');
     assert.ok(START.includes('disabled={busy}'), 'disabled stays driven by the shared busy flag');
-    assert.ok(START.includes('onClick={() => begin(next.id)}'), 'the handler stays');
+    assert.ok(START.includes('onClick={(e) => begin(next.id, e.currentTarget)}'), 'the handler stays');
     assert.ok(START.includes('aria-busy={startingQuiz}'), 'aria-busy is driven by startingQuiz');
     assert.ok(
       START.indexOf('disabled={busy}') < START.indexOf('aria-busy={startingQuiz}'),
@@ -164,7 +164,7 @@ describe('/japanese: the start flow stays intact', () => {
     assert.ok(page.includes('async function run(action: () => Promise<void>) {'), 'run stays');
     assert.ok(page.includes("setError('');"), 'run still clears the error');
     assert.ok(page.includes('async function refresh() {'), 'refresh stays');
-    assert.ok(page.includes('function begin(id: string) {'), 'begin stays');
+    assert.ok(page.includes('function begin(id: string, trigger: HTMLButtonElement) {'), 'begin stays');
     assert.ok(page.includes('}, 30000);'), 'the 30 second interval stays');
   });
 });
