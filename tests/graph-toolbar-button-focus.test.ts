@@ -82,10 +82,10 @@ describe('/graph: the button keeps its behaviour', () => {
 });
 
 describe('/graph: the page structure and counts stay locked', () => {
-  it('adds no focus handler, pressed state or new control', () => {
+  it('adds no focus handler, pressed state or new control beyond returning focus to the node', () => {
     assert.equal(count(REFRESH, /aria-pressed/g), 0, 'the Refresh button gains no pressed state');
     assert.doesNotMatch(page, /tabIndex|tabindex/);
-    assert.doesNotMatch(page, /\.focus\(/);
+    assert.equal(count(page, /\.focus\(/g), 1, 'only the detail panel trigger focus return was added');
   });
 
   it('matches the file-wide counts', () => {

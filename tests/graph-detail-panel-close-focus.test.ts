@@ -121,8 +121,8 @@ describe('GraphDetailPanel: the panel logic stays', () => {
       'the panel identity stays',
     );
     assert.ok(
-      panel.includes('<h3 id={headingId} className="text-lg font-bold text-foreground">'),
-      'the heading keeps its id and classes',
+      panel.includes('<h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-bold text-foreground focus:outline-none">'),
+      'the heading keeps its id and classes and accepts programmatic focus',
     );
     assert.ok(panel.includes('{children}'), 'the panel still renders its children');
   });

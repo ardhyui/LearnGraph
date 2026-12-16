@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/lib/page-titles';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   ReactFlow,
@@ -262,6 +262,7 @@ function DomainsPage() {
   const [showSubscales, setShowSubscales] = useState(false);
   const [learnerScores, setLearnerScores] = useState<Record<string, number> | null>(null);
   const [selectedLearner, setSelectedLearner] = useState('');
+  const detailTriggerRef = useRef<HTMLElement | null>(null);
 
   const fetchLearnerScores = useCallback(async (userId: string) => {
     try {
@@ -433,9 +434,11 @@ function DomainsPage() {
   const closeDetails = useCallback(() => {
     setSelectedDomain(null);
     setNodes((prevNodes) => prevNodes.map((n) => ({ ...n, data: { ...n.data, isSelected: false } })));
+    requestAnimationFrame(() => detailTriggerRef.current?.focus());
   }, [setNodes]);
 
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
+    detailTriggerRef.current = event.currentTarget as HTMLElement;
     if (node.type === 'subscale') return;
 
     const domainId = node.id;
