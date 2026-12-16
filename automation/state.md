@@ -54,9 +54,12 @@ Langkah:
    pemindahan fokus ke `formTriggerRef` di `handleSubmit`, penjaga
    `learners` tetap mengizinkan seperti PR #453; hitungan
    `requestAnimationFrame` concepts 4 → 5, `formTriggerRef` concepts 4 → 5,
-   dan `formTriggerRef.current?.focus()` concepts 1 → 2) dan
+   dan `formTriggerRef.current?.focus()` concepts 1 → 2),
    `tests/admin-form-heading-focus.test.ts` (hitungan `requestAnimationFrame`
-   untuk concepts 4 → 5; learners tetap 5). Periksa juga
+   untuk concepts 4 → 5; learners tetap 5), dan
+   `tests/admin-error-banner-dismiss-focus.test.ts` (hitungan
+   `focusFrames` `requestAnimationFrame` untuk concepts 4 → 5; tiga halaman
+   lain tetap — tercatat dari kegagalan CI siklus PR #453). Periksa juga
    `tests/concept-save-status.test.ts` — bila hitungannya tidak mengunci baris
    baru, biarkan tidak diubah. Jangan melonggarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
@@ -445,9 +448,13 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
   `focus:outline-none` 1, `focus-visible` 16, `<button` 8, `type="button"` 7,
   `type="submit"` 1, `aria-busy` 2, `role=` 19, `aria-live` 3, `useRef` 4.
   Test baru `tests/admin-learner-save-focus.test.ts`;
-  `tests/admin-form-close-focus.test.ts` dan
-  `tests/admin-form-heading-focus.test.ts` hanya menyesuaikan penjaga/hitungan
-  khusus learners. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu
+  `tests/admin-form-close-focus.test.ts`,
+  `tests/admin-form-heading-focus.test.ts`, dan
+  `tests/admin-error-banner-dismiss-focus.test.ts` hanya menyesuaikan
+  penjaga/hitungan khusus learners (percobaan CI pertama gagal hanya di
+  hitungan `requestAnimationFrame` `focusFrames` learners 4 → 5 pada berkas
+  terakhir; diperbaiki lalu gerbang diulang). Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu
   entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum
   merge.
 
