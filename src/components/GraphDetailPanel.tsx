@@ -4,7 +4,7 @@
  * lower part of the screen, so the graph keeps its full width (Roadmap,
  * cross-milestone mobile). Escape or the close button closes it.
  */
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -35,9 +35,11 @@ export function GraphDetailPanel({
 }) {
   const wide = useWide();
   const headingId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    requestAnimationFrame(() => headingRef.current?.focus());
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -68,7 +70,7 @@ export function GraphDetailPanel({
         <motion.section key="graph-detail-panel" aria-labelledby={headingId} data-testid="graph-detail-panel" data-layout={wide ? 'side' : 'sheet'} {...motionProps}>
           {!wide && <div className="mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden="true" />}
           <div className="mb-4 flex items-start justify-between gap-3">
-            <h3 id={headingId} className="text-lg font-bold text-foreground">
+            <h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-bold text-foreground focus:outline-none">
               {title}
             </h3>
             <button

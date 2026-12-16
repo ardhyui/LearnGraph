@@ -229,6 +229,7 @@ function GraphPage() {
 
   // Only the latest build may update the graph.
   const buildSeq = useRef(0);
+  const detailTriggerRef = useRef<HTMLElement | null>(null);
 
   // Build graph when data changes
   const buildGraph = useCallback(async () => {
@@ -407,9 +408,11 @@ function GraphPage() {
   const closeDetails = useCallback(() => {
     setSelectedConcept(null);
     setNodes((prevNodes) => prevNodes.map((n) => ({ ...n, data: { ...n.data, isSelected: false } })));
+    requestAnimationFrame(() => detailTriggerRef.current?.focus());
   }, [setNodes]);
 
   const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
+    detailTriggerRef.current = event.currentTarget as HTMLElement;
     const prerequisites = edges
       .filter(e => e.target === node.id)
       .map(e => {

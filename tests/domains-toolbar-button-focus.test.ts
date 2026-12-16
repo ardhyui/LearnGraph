@@ -158,9 +158,9 @@ describe('/domains: both toggles show keyboard focus and declare their type', ()
 });
 
 describe('/domains: the page structure and counts stay locked', () => {
-  it('adds no focus handler or new control', () => {
+  it('adds no focus handler or new control beyond returning focus to the node', () => {
     assert.doesNotMatch(page, /tabIndex|tabindex/);
-    assert.doesNotMatch(page, /\.focus\(/);
+    assert.equal(count(page, /\.focus\(/g), 1, 'only the detail panel trigger focus return was added');
   });
 
   it('matches the file-wide counts', () => {
