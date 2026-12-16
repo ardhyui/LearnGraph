@@ -47,7 +47,7 @@ describe('/japanese quiz: starting a quiz moves focus to its heading', () => {
   });
 
   it('focuses the quiz heading after the quiz is loaded', () => {
-    const beginAt = page.indexOf('function begin(id: string) {');
+    const beginAt = page.indexOf('function begin(id: string, trigger: HTMLButtonElement) {');
     assert.ok(beginAt > 0, 'begin stays');
     const setQuizAt = page.indexOf(
       'setQuiz(await startJapaneseQuiz({ data: { concept: id } }));',
@@ -111,7 +111,7 @@ describe('/japanese quiz: Indonesian copy, flow and ARIA stay intact', () => {
   });
 
   it('keeps the quiz flow, handlers and busy wiring', () => {
-    assert.ok(page.includes('function begin(id: string) {'), 'begin stays');
+    assert.ok(page.includes('function begin(id: string, trigger: HTMLButtonElement) {'), 'begin stays');
     assert.ok(page.includes('setTopic(id);'), 'topic still resets on start');
     assert.ok(page.includes('setResult(null);'), 'result still clears on start');
     assert.ok(page.includes('setAnswers({});'), 'answers still clear on start');
@@ -119,10 +119,10 @@ describe('/japanese quiz: Indonesian copy, flow and ARIA stay intact', () => {
     assert.ok(page.includes('setStartingQuiz(false);'), 'starting still clears');
     assert.ok(page.includes('setGradingQuiz(true);'), 'grading stays guarded');
     assert.ok(page.includes('setGradingQuiz(false);'), 'grading still clears');
-    assert.ok(page.includes('onClick={() => setQuiz(null)}'), 'Tutup tanpa menilai stays');
+    assert.equal(count(page, /onClick=\{closeQuiz\}/g), 2, 'both close buttons use closeQuiz');
     assert.ok(
-      page.includes('setQuiz(null);\n                        setResult(null);'),
-      'Selesai membahas stays',
+      page.includes('function closeQuiz() {\n    setQuiz(null);\n    setResult(null);\n    requestAnimationFrame(() => quizTriggerRef.current?.focus());\n  }'),
+      'closeQuiz resets quiz and result then focuses the trigger',
     );
     assert.ok(page.includes('disabled={busy || Object.keys(answers).length !== quiz.questions.length}'), 'submit guard stays');
     assert.ok(page.includes('aria-busy={gradingQuiz}'), 'submit busy marker stays');
@@ -136,10 +136,10 @@ describe('/japanese quiz: Indonesian copy, flow and ARIA stay intact', () => {
   });
 
   it('matches the locked counts', () => {
-    assert.equal(count(page, /useRef/g), 3, 'import plus two declarations');
+    assert.equal(count(page, /useRef/g), 4, 'import plus three declarations');
     assert.equal(count(page, /quizHeadingRef/g), 3, 'declaration, focus move and ref attribute');
     assert.equal(count(page, /quizResultRef/g), 3, 'declaration, focus move and ref attribute');
-    assert.equal(count(page, /requestAnimationFrame/g), 2, 'quiz start and result focus moves');
+    assert.equal(count(page, /requestAnimationFrame/g), 3, 'quiz start, result and close focus moves');
     assert.equal(count(page, /<h2/g), 4, 'four headings unchanged');
     assert.equal(count(page, /role="status"/g), 7, 'seven status regions unchanged');
     assert.equal(count(page, /role="alert"/g), 1, 'one alert unchanged');

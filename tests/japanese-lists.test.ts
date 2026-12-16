@@ -143,7 +143,7 @@ describe('japanese lists: page order and surrounding sections stay put', () => {
     );
   });
 
-  it('adds no marker class, extra live region or focus beyond quiz start/result', () => {
+  it('adds no marker class, extra live region or focus beyond quiz start/result/close', () => {
     assert.equal(/list-(disc|decimal|none)|role="list"/.test(page), false);
     assert.equal(
       count(page, /aria-live=/g),
@@ -151,7 +151,7 @@ describe('japanese lists: page order and surrounding sections stay put', () => {
       'the practice saving, quiz grading, quiz start and refresh statuses',
     );
     assert.equal(count(page, /tabIndex=\{-1\}/g), 2, 'only the quiz heading and result are focus targets');
-    assert.equal(count(page, /\.focus\(\)/g), 2, 'only the quiz start and result focus moves');
+    assert.equal(count(page, /\.focus\(\)/g), 3, 'only the quiz start, result and close focus moves');
     assert.equal(count(page, /role="/g), 9, 'alert, seven status and the level group only');
     assert.equal(count(page, /aria-label=/g), 3, 'the two list labels and the level group only');
   });
