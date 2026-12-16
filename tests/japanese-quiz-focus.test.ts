@@ -89,8 +89,8 @@ describe('/japanese quiz: grading a quiz moves focus to the result', () => {
 
   it('locks the result paragraph element exactly', () => {
     assert.ok(page.includes(QUIZ_RESULT_OPEN), 'the result keeps role status and gains focus handling');
-    assert.equal(count(page, /tabIndex=\{-1\}/g), 2, 'only the quiz heading and result are focusable');
-    assert.equal(count(page, /focus:outline-none/g), 4, 'two existing fields plus heading and result');
+    assert.equal(count(page, /tabIndex=\{-1\}/g), 3, 'the quiz heading/result and practice heading are focusable');
+    assert.equal(count(page, /focus:outline-none/g), 5, 'two existing fields plus quiz/practice headings');
   });
 });
 
@@ -136,10 +136,10 @@ describe('/japanese quiz: Indonesian copy, flow and ARIA stay intact', () => {
   });
 
   it('matches the locked counts', () => {
-    assert.equal(count(page, /useRef/g), 4, 'import plus three declarations');
+    assert.equal(count(page, /useRef/g), 6, 'import plus five declarations');
     assert.equal(count(page, /quizHeadingRef/g), 3, 'declaration, focus move and ref attribute');
     assert.equal(count(page, /quizResultRef/g), 3, 'declaration, focus move and ref attribute');
-    assert.equal(count(page, /requestAnimationFrame/g), 3, 'quiz start, result and close focus moves');
+    assert.equal(count(page, /requestAnimationFrame/g), 5, 'quiz start, result, close and practice open/save focus moves');
     assert.equal(count(page, /<h2/g), 4, 'four headings unchanged');
     assert.equal(count(page, /role="status"/g), 7, 'seven status regions unchanged');
     assert.equal(count(page, /role="alert"/g), 1, 'one alert unchanged');

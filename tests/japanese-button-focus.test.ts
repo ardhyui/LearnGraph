@@ -129,7 +129,7 @@ describe('/japanese: every button opening names an explicit type first', () => {
     assert.match(tagForLabel('Tutup tanpa menilai'), /^<button type="button" /);
     assert.match(tagOf('key={l}'), /^<button key=\{l\} type="button" /);
     assert.match(tagOf('begin(m.id, e.currentTarget)'), /^<button type="button" /);
-    assert.match(tagOf('setPractice(m.id)'), /^<button type="button" /);
+    assert.match(tagOf('openPractice(m.id, e.currentTarget)'), /^<button type="button" /);
   });
 
   it('keeps the two form buttons on type="submit" and never plain', () => {
@@ -164,7 +164,20 @@ describe('/japanese: handlers, state and labels are untouched', () => {
     assert.ok(level.includes('onClick={() => setLevel(l)}'));
     assert.ok(tagOf('begin(m.id, e.currentTarget)').includes('className={outline}'));
     assert.ok(tagOf('begin(m.id, e.currentTarget)').includes('aria-busy={startingQuiz && topic === m.id}'));
-    assert.ok(tagOf('setPractice(m.id)').includes('setNote('));
+    assert.equal(
+      tagOf('openPractice(m.id, e.currentTarget)').includes('setPractice'),
+      false,
+      'the trigger opens through openPractice',
+    );
+    assert.ok(
+      page.includes(
+        'function openPractice(id: string, trigger: HTMLButtonElement) {\n' +
+          '    practiceTriggerRef.current = trigger;\n' +
+          '    setPractice(id);\n' +
+          "    setNote('');",
+      ),
+      'openPractice sets the module and clears the note',
+    );
   });
 
   it('keeps the aria and status counts', () => {
