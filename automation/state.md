@@ -1,101 +1,77 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (fokus keyboard saat panel praktik `/japanese`
-dibuka dan ditutup selesai lewat PR #447; berikutnya: fokus keyboard saat
-membuka dan menutup panel detail grafik `/graph` dan `/domains`)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard saat membuka dan menutup panel
+detail grafik `/graph` dan `/domains` selesai lewat PR #448; berikutnya: fokus
+keyboard pada panel **Draft questions with Claude** `AiQuestionDrafts.tsx`
+saat draf muncul dan setelah **Approve**/**Discard**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard saat membuka dan
-menutup panel detail grafik `/graph` dan `/domains`**
-`src/components/GraphDetailPanel.tsx`, `src/routes/graph.tsx`, dan
-`src/routes/domains.tsx`. Audit 2026-12-16 (setelah PR #447): panel detail
-dibuka lewat klik/Enter node React Flow (`onNodeClick` memanggil
-`setSelectedConcept`/`setSelectedDomain`) tetapi judul `<h3>` panel tidak
-menerima fokus sehingga pembaca layar tidak tahu panel muncul; saat panel
-ditutup lewat tombol **Close details** atau Escape (`closeDetails` memanggil
-`setSelectedConcept(null)`/`setSelectedDomain(null)`), tombol yang sedang fokus ikut dilepas dari DOM dan
-fokus jatuh ke `<body>` (WCAG 2.4.3) padahal node pemicu tetap terpasang.
-Node React Flow punya `tabIndex={0}` dan atribut `data-id={id}` (diverifikasi
-di `@xyflow/react` v12), dan `onNodeClick` menerima `event.currentTarget`
-sebagai elemen node. Kontrak Michi (`src/components/michi/`) tetap jangan
-disentuh.
+Poles aksesibilitas terlihat admin: **fokus keyboard pada panel "Draft questions
+with Claude"** `src/components/AiQuestionDrafts.tsx` (dipakai di
+`src/routes/admin/questions.tsx`). Audit 2026-12-16 (setelah PR #448): setelah
+tombol **Draft 4 questions** berhasil (`setDrafts(result.valid)`), daftar draf
+muncul di bawah tanpa memindahkan fokus sehingga pengguna keyboard/pembaca
+layar tetap di tombol pemicu; dan setelah **Approve** atau **Discard**
+(`decide` berhasil memfilter item lewat `setDrafts((prev) => prev?.filter(...))`),
+tombol yang sedang fokus ikut dilepas dari DOM sehingga fokus jatuh ke `<body>`
+(WCAG 2.4.3). Jalur **Edit first** sudah memindahkan fokus lewat `edit` →
+`onEdit` → `openForm` di halaman induk — jangan diubah. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
 Berkas dan titik ubah:
 
-- `src/components/GraphDetailPanel.tsx` — `useId`/`headingId` (~31), `useEffect`
-  Escape (~34-42), judul `<h3 id={headingId} ...>` (~79-81), tombol
-  **Close details** (~82-90).
-- `src/routes/graph.tsx` — `useRef` sudah diimpor (~3); `closeDetails`
-  (~407-410), `onNodeClick` (~412-451), pemakaian `<GraphDetailPanel>` (~719).
-- `src/routes/domains.tsx` — impor React (~3, belum ada `useRef`);
-  `closeDetails` (~433-436), `onNodeClick` (~438-469), pemakaian
-  `<GraphDetailPanel>` (~713).
+- `src/components/AiQuestionDrafts.tsx` — impor React (~6, tambahkan `useRef`),
+  state/`ids` (~25-32), `draft()` (~47-63, sukses di ~55-57), `decide()` (~65-77,
+  sukses di ~69-71), wadah draf `{drafts && (<div className="mt-3 space-y-2"
+  aria-live="polite">` (~141-166).
 
 Langkah:
 
-1. Di `GraphDetailPanel.tsx`, tepat sesudah `const headingId = useId();`
-   tambahkan `const headingRef = useRef<HTMLHeadingElement>(null);` dan impor
-   `useRef` dari `'react'`. Di `useEffect` yang sudah membuka saat `open`:
-   setelah guard `if (!open) return;`, tambahkan
-   `requestAnimationFrame(() => headingRef.current?.focus());` sebelum
-   mendaftarkan listener Escape (listener dan cleanup tetap).
-2. Ubah judul panel menjadi
-   `<h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-bold text-foreground focus:outline-none">`
-   dengan `{title}` dan tombol **Close details** tetap.
-3. Di `graph.tsx` dan `domains.tsx`, deklarasikan
-   `const detailTriggerRef = useRef<HTMLElement | null>(null);` (di
-   `domains.tsx` tambahkan `useRef` ke impor React). Di awal badan `onNodeClick`
-   (sebelum cabang `if (node.type === 'subscale') return;` di `domains.tsx`)
-   simpan `detailTriggerRef.current = event.currentTarget as HTMLElement;`.
-4. Di `closeDetails` masing-masing berkas, setelah
-   `setSelectedConcept(null)`/`setSelectedDomain(null)` dan pemetaan `isSelected:
-   false`, tambahkan
-   `requestAnimationFrame(() => detailTriggerRef.current?.focus());` (di dalam
-   `useCallback`, tanpa mengubah dependensi lain selain bila perlu).
+1. Tambahkan `useRef` ke impor React dan deklarasikan
+   `const draftsRegionRef = useRef<HTMLDivElement>(null);` tepat sesudah
+   `const ids = { key: useId(), kind: useId() };`.
+2. Di `draft()`, sesudah `setRejected(result.rejected);` di dalam blok sukses
+   `try`, tambahkan `requestAnimationFrame(() => draftsRegionRef.current?.focus());`.
+3. Di `decide()`, sesudah `if (decision === 'approved') onSaved();` di dalam blok
+   sukses `try` (sesudah `setDrafts(...)`), tambahkan
+   `requestAnimationFrame(() => draftsRegionRef.current?.focus());`.
+4. Ubah wadah draf menjadi
+   `<div ref={draftsRegionRef} tabIndex={-1} className="mt-3 space-y-2 focus:outline-none" aria-live="polite">`
+   (teks `No drafts left to review.`, pesan `rejected`, dan ketiga tombol per
+   draf tetap).
 
 Aturan:
 
-1. Jangan menambah tombol, `role`, `aria-live`, `aria-label`,
-   `aria-labelledby`, `aria-describedby`, state, `useId`, `id`, atau
-   dependensi baru; jangan mengubah label/copy Inggris, ikon `X`, handler
-   tombol tutup (`onClick={onClose}`), listener Escape, `motionProps`/
-   `AnimatePresence`/`data-testid="graph-detail-panel"`/`data-layout`, isi panel,
-   atau logika node/edge React Flow.
-2. Jangan mengubah `onNodeClick` selain menyimpan `event.currentTarget`; logika
-   `prerequisites`/`dependents`/`setNodes`/`setSelected...` tetap; tanpa
-   query/RPC/migrasi/dependensi baru; UI pelajar bahasa Inggris (D2).
-3. Bila daftar node/kosong membuat `detailTriggerRef.current` tidak terpasang,
-   `.focus()` opsional (`current?.focus()`) tetap aman; jangan memfokuskan
-   elemen lain sebagai pengganti.
+1. Jangan menambah tombol, `role`, `aria-label`, `aria-labelledby`,
+   `aria-describedby`, `aria-busy`, state, `useId`, `id`, atau dependensi baru;
+   jangan mengubah label/copy Inggris, ikon (`Loader2`/`Check`/`Pencil`/`Sparkles`/
+   `X`), handler (`draft()`/`decide(d, 'approved')`/`decide(d, 'discarded')`/
+   `edit(d, e.currentTarget)`), urutan atribut/kelas tombol, `disabled`/
+   `aria-busy`, `aria-live="polite"` wadah, dua baris status `sr-only`, banner
+   galat `role="alert"` (`ai-drafts-error`), atau `data-testid="ai-question-drafts"`.
+2. Jangan ubah `edit()` atau jalur fokus form di `admin/questions.tsx`; tanpa
+   query/RPC/migrasi/dependensi baru; UI admin bahasa Inggris (D2).
 
-Setelah (perkiraan hitungan yang dikunci): `GraphDetailPanel.tsx` `useRef` 3
-(impor + deklarasi + atribut `ref`), `headingRef` 3, `requestAnimationFrame` 1,
-`tabIndex={-1}` 1, `focus:outline-none` 1; `graph.tsx` `detailTriggerRef` 3
-(deklarasi + simpan di `onNodeClick` + fokus di `closeDetails`),
-`requestAnimationFrame` 1 (baru); `domains.tsx` `useRef` 2 (impor + deklarasi),
-`detailTriggerRef` 3, `requestAnimationFrame` 1 (baru).
+Setelah (perkiraan hitungan yang dikunci): `useRef` 2 (impor + deklarasi),
+`draftsRegionRef` 4 (deklarasi + atribut `ref` + dua panggilan fokus),
+`requestAnimationFrame` 2, `tabIndex={-1}` 1, `focus:outline-none` 2 (input API
+key lama + wadah draf), `aria-live` 3, `role="status"` 2, `role="alert"` 1,
+`<button` 4, `type="button"` 4, `focus-visible` 8.
 
 Rancangan:
 
-1. Ubah `GraphDetailPanel.tsx`, `graph.tsx`, dan `domains.tsx`.
-2. **Test** — buat `tests/graph-detail-panel-focus.test.ts` (penjaga statis:
-   `headingRef` dideklarasikan sesudah `headingId`, impor `useRef`, efek
-   memfokuskan `headingRef` saat `open` sebelum listener Escape, judul memuat
-   `ref={headingRef}`/`tabIndex={-1}` dan kelas persis termasuk
-   `focus:outline-none`, `detailTriggerRef` dideklarasikan dan disimpan dari
-   `event.currentTarget` di awal `onNodeClick` kedua rute, `closeDetails`
-   memfokuskan `detailTriggerRef` lewat `requestAnimationFrame` sesudah reset
-   state, tombol **Close details**/Escape/`motionProps`/`data-testid` utuh,
-   logika panel & `onNodeClick` tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Periksa test lama
-   `tests/graph-detail-panel-close-focus.test.ts`, `graph-detail-lists.test.ts`,
-   `graph-detail-lesson-link.test.ts`, `graph-toolbar-button-focus.test.ts`,
-   `domains-toolbar-button-focus.test.ts`, dan test `/graph`/`/domains` lain —
-   sesuaikan hanya literal/hitungan yang benar-benar gagal tanpa melonggarkan
-   penjaga label/ikon/kelas/urutan/ARIA.
-3. **Smoke** — tidak ada cek baru (smoke sudah menguji panel detail mobile
-   dibuka/ditutup; pastikan tetap hijau); penjaga baris smoke 2758 tetap.
+1. Ubah `AiQuestionDrafts.tsx`.
+2. **Test** — buat `tests/ai-question-drafts-focus.test.ts` (penjaga statis:
+   impor `useRef`, `draftsRegionRef` dideklarasikan sesudah `ids`, fokus wadah
+   sesudah `setRejected(...)` di `draft()` dan sesudah `onSaved()` di `decide()`,
+   wadah memuat `ref`/`tabIndex={-1}`/kelas persis/`aria-live="polite"`, `edit()`
+   tanpa fokus baru, tombol/handler/ikon/label/status/galat utuh, hitungan berkas,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Periksa test
+   lama `tests/ai-question-drafts-*.test.ts` — sesuaikan hanya literal/hitungan
+   yang benar-benar gagal tanpa melonggarkan penjaga label/ikon/kelas/urutan/ARIA.
+3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel draf AI); penjaga
+   baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -453,6 +429,32 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #448 — **Fokus keyboard saat membuka dan menutup panel detail
+  grafik `/graph` dan `/domains`** — `src/components/GraphDetailPanel.tsx` kini
+  mengimpor `useRef`, mendeklarasikan `headingRef` tepat sesudah `headingId`,
+  memfokuskan `headingRef` lewat `requestAnimationFrame` di dalam efek `open`
+  sebelum listener Escape, dan menjadikan judul `<h3 id={headingId}
+  ref={headingRef} tabIndex={-1} className="text-lg font-bold text-foreground
+  focus:outline-none">`; `src/routes/graph.tsx` dan `src/routes/domains.tsx`
+  mendeklarasikan `detailTriggerRef = useRef<HTMLElement | null>(null)`
+  (`useRef` ditambahkan ke impor React `domains.tsx`), menyimpan
+  `event.currentTarget` di awal `onNodeClick` (sebelum cabang `subscale` di
+  `/domains`), dan memfokuskan `detailTriggerRef` lewat `requestAnimationFrame`
+  di `closeDetails` sesudah reset state/pemetaan `isSelected: false`. Tombol
+  **Close details**/Escape/`motionProps`/`data-testid`/isi panel serta logika
+  node/edge React Flow tetap utuh; kontrak Michi tidak disentuh. Hitungan
+  berkas sesudah: `GraphDetailPanel.tsx` `useRef` 2, `headingRef` 3,
+  `requestAnimationFrame` 1, `tabIndex={-1}` 1, `focus:outline-none` 1;
+  `graph.tsx` `detailTriggerRef` 3, `requestAnimationFrame` 1; `domains.tsx`
+  `useRef` 2, `detailTriggerRef` 3, `requestAnimationFrame` 1. Test baru
+  `tests/graph-detail-panel-focus.test.ts`;
+  `tests/graph-detail-panel-close-focus.test.ts` hanya menyesuaikan literal
+  judul, dan `tests/graph-toolbar-button-focus.test.ts`/
+  `tests/domains-toolbar-button-focus.test.ts` mengganti larangan `.focus(`
+  menjadi hitungan tepat satu panggilan. Tanpa cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-16: PR #447 — **Fokus keyboard saat panel praktik `/japanese`
   dibuka dan ditutup** — `src/routes/japanese.tsx` (UI bahasa Indonesia, D2)
