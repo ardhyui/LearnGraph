@@ -1,77 +1,75 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
 Terakhir diperbarui: 2026-12-16 (fokus keyboard setelah menyimpan form
-learner `/admin/learners` selesai lewat PR #453; berikutnya: fokus keyboard
-setelah menyimpan form concept di `/admin/concepts`)
+concept `/admin/concepts` selesai lewat PR #455; berikutnya: fokus keyboard
+setelah menyimpan form knowledge state di `/admin/states`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat admin: **fokus keyboard setelah menyimpan form
-concept di `/admin/concepts`** `src/routes/admin/concepts.tsx`. Audit
-2026-12-16 (setelah PR #453): form **Add Concept**/**Edit Concept** ditutup saat
-`handleSubmit` sukses dengan `setShowForm(false); setEditingConcept(null);
-resetForm();` tanpa mengembalikan fokus. Tombol submit yang sedang fokus
-dilepas dari DOM bersama form sehingga fokus jatuh ke `<body>` (WCAG 2.4.3),
-padahal pemicu form (`formTriggerRef`, tombol **Add Concept** header/empty
-state atau **Edit** kartu) masih terpasang dan sudah dipakai `closeForm()`.
-Setelah simpan sukses, fokus harus kembali ke `formTriggerRef` lewat
-`requestAnimationFrame`; jalur galat tidak boleh memindahkan fokus dan
-`setError`/`setSaving(false)` di `finally` tetap. Hanya halaman
-`/admin/concepts` yang diubah pada siklus ini — `/admin/states`,
-`admin/prerequisites`, `admin/content`, dan `admin/questions` belum
+knowledge state di `/admin/states`** `src/routes/admin/states.tsx`. Audit
+2026-12-16 (setelah PR #455): form **Add Knowledge State** ditutup saat
+`handleSubmit` sukses dengan `setShowForm(false); setFormData({ userId: '',
+conceptId: '', mastery: 50, bloomLevel: 'understand' }); fetchStates();` tanpa
+mengembalikan fokus. Tombol submit yang sedang fokus dilepas dari DOM bersama
+form sehingga fokus jatuh ke `<body>` (WCAG 2.4.3), padahal pemicu form
+(`formTriggerRef`, tombol **Add Knowledge State** header/empty state) masih
+terpasang dan sudah dipakai `closeForm()`. Setelah simpan sukses, fokus harus
+kembali ke `formTriggerRef` lewat `requestAnimationFrame`; jalur galat tidak
+boleh memindahkan fokus dan `setError`/`setSaving(false)` di `finally` tetap.
+Hanya halaman `/admin/states` yang diubah pada siklus ini —
+`/admin/prerequisites`, `/admin/content`, dan `/admin/questions` belum
 disentuh; kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Berkas dan titik ubah:
 
-- `src/routes/admin/concepts.tsx` — `formTriggerRef` (~64),
-  `handleSubmit` (~77-112, blok sukses `setShowForm(false);
-  setEditingConcept(null); resetForm();` ~104-106, lalu `} catch` dan
-  `} finally { setSaving(false); }`), `resetForm` (~146-158), `closeForm`
-  (~186-189).
+- `src/routes/admin/states.tsx` — `formTriggerRef` (~75), `handleSubmit`
+  (~129-157, blok sukses `setShowForm(false); setFormData({ userId: '',
+  conceptId: '', mastery: 50, bloomLevel: 'understand' });
+  fetchStates();` ~147-149, lalu `} catch` dan `} finally {
+  setSaving(false); }`), `closeForm` (~88-91).
 
 Langkah:
 
-1. Di `handleSubmit`, tepat setelah baris `resetForm();` di blok sukses yang
+1. Di `handleSubmit`, tepat setelah baris `fetchStates();` di blok sukses yang
    sudah ada dan sebelum `} catch (err) {`, tambahkan tepat satu baris
    `requestAnimationFrame(() => formTriggerRef.current?.focus());`. Jangan
    memindahkannya ke `finally` (jalur galat tidak boleh memindahkan fokus),
    jangan memanggil `closeForm()`, jangan menambah ref/state/handler/guard
-   baru, dan jangan menyentuh `setSaving(true)`/`if (saving) return;`,
-   `updateConcept`/`createConcept`, `catch`, `finally`, `handleDelete`,
-   `openEditForm`, `openNewForm`, `closeForm`, `resetForm`, validasi,
-   slider, filter domain, kelas, copy, atau atribut ARIA mana pun.
-2. **Test** — buat `tests/admin-concept-save-focus.test.ts` (penjaga statis:
+   baru, dan jangan menyentuh `if (saving) return;`, guard `if (!db)`,
+   `setKnowledgeState`, `catch`, `finally`, `handleDelete`, `openNewForm`,
+   `closeForm`, `fetchStates`, `dismissBanner`, slider, filter, tabel, kelas,
+   copy, atau atribut ARIA mana pun.
+2. **Test** — buat `tests/admin-state-save-focus.test.ts` (penjaga statis:
    blok sukses `handleSubmit` memanggil `requestAnimationFrame` fokus
-   `formTriggerRef` sesudah `resetForm()` dan sebelum `catch`, `catch` dan
+   `formTriggerRef` sesudah `fetchStates()` dan sebelum `catch`, `catch` dan
    `finally` tidak memanggil fokus, `setSaving(false)` tetap di `finally`,
-   kedua opener dan `closeForm` tetap seperti sebelumnya, `setShowForm(false)`
-   + `setEditingConcept(null)` + `resetForm()` tetap, tombol
-   **Add Concept**/**Edit**/**Tutup form**/**Cancel**/**Save** tidak berubah,
-   field/slider/filter form tetap, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan hanya
-   penjaga yang benar-benar gagal: `tests/admin-form-close-focus.test.ts`
-   (blok success path untuk `concepts` kini harus mengizinkan tepat satu
+   `openNewForm` dan `closeForm` tetap seperti sebelumnya, `setShowForm(false)`
+   + `setFormData(...)` + `fetchStates()` tetap, tombol **Add Knowledge
+   State** header/empty state, **Tutup form**, **Cancel**, **Save**, dan
+   **Delete** per baris tidak berubah, field/slider/filter/tabel tetap, serta
+   tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan hanya
+   penjaga yang benar-benar gagal: `tests/admin-form-close-heading-focus.test.ts`
+   (blok success path untuk `states` kini harus mengizinkan tepat satu
    pemindahan fokus ke `formTriggerRef` di `handleSubmit`, penjaga
-   `learners` tetap mengizinkan seperti PR #453; hitungan
-   `requestAnimationFrame` concepts 4 → 5, `formTriggerRef` concepts 4 → 5,
-   dan `formTriggerRef.current?.focus()` concepts 1 → 2),
-   `tests/admin-form-heading-focus.test.ts` (hitungan `requestAnimationFrame`
-   untuk concepts 4 → 5; learners tetap 5), dan
-   `tests/admin-error-banner-dismiss-focus.test.ts` (hitungan
-   `focusFrames` `requestAnimationFrame` untuk concepts 4 → 5; tiga halaman
-   lain tetap — tercatat dari kegagalan CI siklus PR #453). Periksa juga
-   `tests/concept-save-status.test.ts` — bila hitungannya tidak mengunci baris
-   baru, biarkan tidak diubah. Jangan melonggarkan penjaga lain.
+   `prerequisites` tetap melarang; hitungan `requestAnimationFrame` states
+   3 → 4, `formTriggerRef` states 3 → 4, dan
+   `formTriggerRef.current?.focus()` states 1 → 2), dan
+   `tests/admin-error-banner-dismiss-focus.test.ts` (hitungan `focusFrames`
+   `requestAnimationFrame` untuk states 3 → 4; tiga halaman lain tetap).
+   Periksa juga `tests/knowledge-state-save-status.test.ts` dan
+   `tests/admin-states-button-focus.test.ts` — bila hitungannya tidak mengunci
+   baris baru, biarkan tidak diubah. Jangan melonggarkan penjaga lain.
 3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
    smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan yang dikunci untuk `src/routes/admin/concepts.tsx`):
-`requestAnimationFrame` 5, `formTriggerRef` 5,
-`formTriggerRef.current?.focus()` 2, `formHeadingRef` 4, `tabIndex={-1}` 2,
-`focus:outline-none` 1, `focus-visible` 25, `<button` 8, `type="button"` 7,
-`type="submit"` 1, `aria-busy` 2, `role=` 3, `aria-live` 2, `useRef` 4
+Setelah (hitungan yang dikunci untuk `src/routes/admin/states.tsx`):
+`requestAnimationFrame` 4, `formTriggerRef` 4,
+`formTriggerRef.current?.focus()` 2, `formHeadingRef` 3, `tabIndex={-1}` 2,
+`focus:outline-none` 1, `focus-visible` 17, `<button` 7, `type="button"` 6,
+`type="submit"` 1, `aria-busy` 2, `role=` 20, `aria-live` 2, `useRef` 4
 (impor + `bannerHeadingRef` + `formHeadingRef` + `formTriggerRef`; jangan
 menambah deklarasi ref baru), `aria-pressed` 0.
 
@@ -433,6 +431,19 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #455 — **Menyimpan form concept `/admin/concepts`
+  mengembalikan fokus keyboard ke tombol pemicunya** — `handleSubmit` kini
+  menjadwalkan `requestAnimationFrame(() => formTriggerRef.current?.focus())`
+  tepat sesudah `resetForm();` di blok sukses dan sebelum `catch`, sehingga
+  tombol **Add Concept** header/empty state atau **Edit** baris yang membuka
+  form kembali menerima fokus setelah form ditutup (WCAG 2.4.3). Jalur galat
+  tidak memindahkan fokus; `setSaving(false)` tetap di `finally`; tanpa
+  migrasi skema/dependensi/server function/RPC baru. Test baru
+  `tests/admin-concept-save-focus.test.ts`; penyesuaian penjaga hanya di
+  `tests/admin-form-close-focus.test.ts`, `tests/admin-form-heading-focus.test.ts`,
+  dan `tests/admin-error-banner-dismiss-focus.test.ts`; `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-16: PR #453 — **Fokus keyboard setelah menyimpan form learner
   `/admin/learners`** — blok sukses `handleSubmit`

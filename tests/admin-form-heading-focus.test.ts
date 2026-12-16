@@ -47,7 +47,7 @@ const PAGES = [
     roles: 3,
     disabled: 4,
     focusVisible: 25,
-    requestFrames: 4,
+    requestFrames: 5,
   },
   {
     name: 'learners',
