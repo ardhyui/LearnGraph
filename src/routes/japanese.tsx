@@ -41,6 +41,8 @@ function JapanesePage() {
   const quizHeadingRef = useRef<HTMLHeadingElement>(null);
   const quizResultRef = useRef<HTMLParagraphElement>(null);
   const quizTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const practiceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const practiceTriggerRef = useRef<HTMLButtonElement | null>(null);
   async function refresh() {
     setData(await japaneseDashboard());
   }
@@ -83,6 +85,12 @@ function JapanesePage() {
     setQuiz(null);
     setResult(null);
     requestAnimationFrame(() => quizTriggerRef.current?.focus());
+  }
+  function openPractice(id: string, trigger: HTMLButtonElement) {
+    practiceTriggerRef.current = trigger;
+    setPractice(id);
+    setNote('');
+    requestAnimationFrame(() => practiceHeadingRef.current?.focus());
   }
   const next = data?.modules.find((m) => m.id === data.next);
   return (
@@ -367,10 +375,7 @@ function JapanesePage() {
                           <button
                             type="button"
                             className={outline}
-                            onClick={() => {
-                              setPractice(m.id);
-                              setNote('');
-                            }}
+                            onClick={(e) => openPractice(m.id, e.currentTarget)}
                           >
                             Catat praktik
                           </button>
@@ -382,7 +387,7 @@ function JapanesePage() {
             </section>
             {practice ? (
               <section className="rounded-2xl border border-border p-5">
-                <h2 className="text-xl font-semibold">
+                <h2 ref={practiceHeadingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
                   Catat praktik: {data.modules.find((m) => m.id === practice)?.name}
                 </h2>
                 <p className="my-2 text-sm text-muted-foreground">
@@ -398,6 +403,7 @@ function JapanesePage() {
                         await recordJapanesePractice({ data: { concept: practice, minutes, note } });
                         setNotice('Praktik tersimpan.');
                         setPractice('');
+                        requestAnimationFrame(() => practiceTriggerRef.current?.focus());
                         await refresh();
                       } finally {
                         setSavingPractice(false);

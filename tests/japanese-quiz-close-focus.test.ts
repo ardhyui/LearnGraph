@@ -193,12 +193,12 @@ describe('/japanese quiz: surrounding flow, ARIA and Michi stay locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /useRef/g), 4, 'import plus three declarations');
+    assert.equal(count(page, /useRef/g), 6, 'import plus five declarations');
     assert.equal(count(page, /quizTriggerRef/g), 3, 'declaration, store and focus');
     assert.equal(count(page, /closeQuiz/g), 3, 'declaration plus two close buttons');
-    assert.equal(count(page, /requestAnimationFrame/g), 3, 'heading focus, result focus and close focus');
-    assert.equal(count(page, /tabIndex=\{-1\}/g), 2, 'only the heading and result are programmatically focusable');
-    assert.equal(count(page, /focus:outline-none/g), 4, 'two existing fields plus heading and result');
+    assert.equal(count(page, /requestAnimationFrame/g), 5, 'heading, result, close and practice open/save focus');
+    assert.equal(count(page, /tabIndex=\{-1\}/g), 3, 'the heading, result and practice heading are programmatically focusable');
+    assert.equal(count(page, /focus:outline-none/g), 5, 'two existing fields plus quiz/practice headings');
     assert.equal(count(page, /onClick={closeQuiz}/g), 2, 'both close buttons use closeQuiz');
     assert.equal(count(page, /onClick=\{\(\) => setQuiz\(null\)\}/g), 0, 'no inline quiz close handler stays');
     assert.equal(count(page, /begin\(/g), 3, 'declaration plus two trigger handlers');

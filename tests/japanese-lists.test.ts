@@ -150,8 +150,8 @@ describe('japanese lists: page order and surrounding sections stay put', () => {
       4,
       'the practice saving, quiz grading, quiz start and refresh statuses',
     );
-    assert.equal(count(page, /tabIndex=\{-1\}/g), 2, 'only the quiz heading and result are focus targets');
-    assert.equal(count(page, /\.focus\(\)/g), 3, 'only the quiz start, result and close focus moves');
+    assert.equal(count(page, /tabIndex=\{-1\}/g), 3, 'the quiz heading/result and practice heading are focus targets');
+    assert.equal(count(page, /\.focus\(\)/g), 5, 'the quiz start, result, close and practice open/save focus moves');
     assert.equal(count(page, /role="/g), 9, 'alert, seven status and the level group only');
     assert.equal(count(page, /aria-label=/g), 3, 'the two list labels and the level group only');
   });
