@@ -40,6 +40,8 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
   const [notice, setNotice] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const changeRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const requestSeq = useRef(0);
   const currentIdRef = useRef(learner.userId);
   currentIdRef.current = learner.userId;
@@ -50,7 +52,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
   const name = learner.name || learner.userId;
 
   const load = useCallback(async () => {
-    if (!db || !isReady) return;
+    if (!db || !isReady) return false;
     const seq = ++requestSeq.current;
     setError(null);
     try {
@@ -59,7 +61,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
         db.getLearnerKnowledgeStates(learnerId),
         db.getReviewQueue(learnerId, { limit: 1 }),
       ]);
-      if (seq !== requestSeq.current) return;
+      if (seq !== requestSeq.current) return false;
       // Same rule as the Today panel: progress follows the chosen subjects,
       // reviews cover everything learned.
       const subjects = focusKey ? focusKey.split('\n') : [];
@@ -71,25 +73,33 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
         // Every chosen subject with concepts, using the same loaded states.
         mastery: subjectMastery(concepts, states, subjects, learnerId),
       });
+      return true;
     } catch (err) {
-      if (seq !== requestSeq.current) return;
+      if (seq !== requestSeq.current) return false;
       console.error('Failed to load learning overview:', err);
       setError('Could not load your progress.');
+      return false;
     }
   }, [db, isReady, learnerId, focusKey]);
 
   const retry = async () => {
     if (retrying) return;
     setRetrying(true);
+    let ok = false;
     try {
-      await load();
+      ok = await load();
     } finally {
       setRetrying(false);
+    }
+    if (ok) {
+      requestAnimationFrame(() => headingRef.current?.focus());
+    } else {
+      requestAnimationFrame(() => errorRef.current?.focus());
     }
   };
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   // Messages and an open editor belong to one learner only.
@@ -123,7 +133,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
       className="glass-card mb-8 p-4 sm:p-6"
       data-testid="my-learning"
     >
-      <h2 id="my-learning-heading" className="text-lg font-semibold text-foreground">
+      <h2 id="my-learning-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">
         My learning
       </h2>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
@@ -164,7 +174,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
       </p>
 
       {error ? (
-        <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+        <p ref={errorRef} role="alert" tabIndex={-1} className="mt-4 text-sm text-red-600 dark:text-red-400 focus:outline-none">
           {error}{' '}
           <button
             type="button"

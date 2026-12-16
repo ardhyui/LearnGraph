@@ -1,97 +1,73 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (fokus keyboard setelah mencabut API key di
-panel **Connect an AI assistant** `ApiAccess.tsx` selesai lewat PR #451;
-berikutnya: fokus keyboard setelah **Try again** kartu **My learning**
-`LearningOverview.tsx` berhasil memuat ulang)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard setelah **Try again** kartu
+**My learning** `LearningOverview.tsx` berhasil memuat ulang selesai lewat PR
+#452; berikutnya: fokus keyboard setelah menyimpan form learner di
+`/admin/learners`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard setelah tombol Try
-again kartu "My learning" berhasil memuat ulang** `src/components/LearningOverview.tsx`
-(dipakai di `/profile`). Audit 2026-12-16 (setelah PR #451): kartu **My
-learning** merender error `role="alert"` berisi tombol **Try again**
-(`onClick={() => void retry()}`). Saat `retry()` berhasil, `load()` mengisi
-`data` dan menghapus `error`, sehingga paragraf error beserta tombol **Try
-again** yang sedang fokus dilepas dari DOM dan fokus jatuh ke `<body>` (WCAG
-2.4.3) padahal kartu tetap punya judul `h2#my-learning-heading` (**My
-learning**). Setelah retry sukses, fokus harus pindah ke judul kartu lewat
-ref; saat retry gagal (error tetap ada), fokus tidak boleh hilang ke `<body>`
-dan pesan galat tetap diumumkan. Jalur `load()` biasa (muat awal / ganti
-learner / simpan subjek lewat `FocusEditor`), `closeEditor`, `saved`, isi
-kartu, progress bar, daftar **Mastery by subject**, tautan, dan
-`DownloadMyData` tidak boleh diubah; kontrak Michi (`src/components/michi/`)
+Poles aksesibilitas terlihat admin: **fokus keyboard setelah menyimpan form
+learner di `/admin/learners`** `src/routes/admin/learners.tsx`. Audit
+2026-12-16 (setelah PR #452): form **Add Learner**/**Edit Learner** ditutup
+saat `handleSubmit` sukses dengan `setShowForm(false);` tanpa mengembalikan
+fokus. Tombol submit yang sedang fokus dilepas dari DOM bersama form sehingga
+fokus jatuh ke `<body>` (WCAG 2.4.3), padahal pemicu form (`formTriggerRef`,
+tombol **Add Learner** atau **Edit** baris) masih terpasang dan sudah dipakai
+`closeForm()`. Setelah simpan sukses, fokus harus kembali ke
+`formTriggerRef` lewat `requestAnimationFrame`; jalur galat tidak boleh
+memindahkan fokus dan `setError`/pesan galat tetap. Hanya halaman
+`/admin/learners` yang diubah pada siklus ini — `/admin/concepts`,
+`admin/states`, `admin/prerequisites`, `admin/content`, dan
+`admin/questions` belum disentuh; kontrak Michi (`src/components/michi/`)
 tetap jangan disentuh.
 
 Berkas dan titik ubah:
 
-- `src/components/LearningOverview.tsx` — impor React (~14, `useRef` sudah
-  ada), ref `changeRef` (~45), `load` (~52-83), `retry` (~85-93), judul
-  `<h2 id="my-learning-heading">` (~115-118), blok error + tombol **Try
-  again** (~150-166).
+- `src/routes/admin/learners.tsx` — `formTriggerRef` (~49),
+  `handleSubmit` (~78-103, blok sukses `setShowForm(false); setEditingLearner(null);
+  setFormData({ userId: '', name: '', email: '' });` ~96-98), `closeForm`
+  (~144-147).
 
 Langkah:
 
-1. Deklarasikan tepat sesudah `const changeRef = useRef<HTMLButtonElement>(null);`:
-   `const headingRef = useRef<HTMLHeadingElement>(null);` dan
-   `const errorRef = useRef<HTMLParagraphElement>(null);`.
-2. Jadikan `load()` mengembalikan `Promise<boolean>`: `false` pada guard awal
-   (`!db || !isReady`), pada `seq !== requestSeq.current` setelah `Promise.all`
-   dan di `catch`; `true` setelah `setData(...)` di blok sukses. Pemanggil
-   `useEffect(() => { load(); }, [load])` tidak berubah perilaku (boleh
-   memakai `void load();`).
-3. Di `retry()`, simpan hasil `const ok = await load();` di dalam `try`,
-   pertahankan `setRetrying(false)` di `finally`, lalu tepat sesudah blok
-   `try`/`finally`: bila `ok` jadwalkan
-   `requestAnimationFrame(() => headingRef.current?.focus());`, selain itu
-   `requestAnimationFrame(() => errorRef.current?.focus());`. Tanpa
-   `requestAnimationFrame` di `load`/`closeEditor`/`saved`.
-4. Judul menjadi `<h2 id="my-learning-heading" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-foreground focus:outline-none">`
-   (teks **My learning** tetap). Paragraf error menjadi
-   `<p ref={errorRef} role="alert" tabIndex={-1} className="mt-4 text-sm text-red-600 dark:text-red-400 focus:outline-none">`;
-   tombol **Try again** di dalamnya tidak berubah (`type="button"`,
-   `onClick={() => void retry()}`, `disabled={retrying}`, `aria-busy={retrying}`,
-   kelas `font-medium underline focus-visible:outline-2 focus-visible:outline-primary`,
-   label).
-
-Aturan:
-
-1. Jangan menambah tombol, `role`, `aria-live`, `aria-label`, `aria-labelledby`,
-   `aria-describedby`, `aria-busy`, `aria-pressed`, state, `useId`, `id`, atau
-   dependensi baru; jangan mengubah copy, ikon (`Pencil`/`Loader2`), handler
-   `load`/`retry`/`closedEditor` (`closeEditor`/`saved`), kelas lain, progress
-   bar, `dl`/`ul` mastery, `DownloadMyData`, atau `FocusEditor`.
-2. Jangan ubah `onSubjectsSaved`/`FocusEditor`/`db.*`/server function/RPC/
-   skema/query/migrasi; UI pelajar bahasa Inggris (D2).
-
-Setelah (hitungan yang dikunci): `useRef` 6 (impor + `changeRef` +
-`headingRef` + `errorRef` + `requestSeq` + `currentIdRef`), `headingRef` 3
-(deklarasi + `ref` + fokus), `errorRef` 3 (deklarasi + `ref` + fokus),
-`requestAnimationFrame` 3 (dua cabang `retry` + satu di `closeEditor`),
-`.focus(` 3, `tabIndex={-1}` 2 (judul + paragraf error), `focus:outline-none`
-4 (2 lama + judul + paragraf error), `focus-visible` 7 tetap, `role="alert"`
-1, `<h2` 1, `aria-live` 2, `<button` 2, `type="button"` 2.
-
-Rancangan:
-
-1. Ubah `LearningOverview.tsx`.
-2. **Test** — buat `tests/learning-overview-retry-focus.test.ts` (penjaga
-   statis: `headingRef`/`errorRef` dideklarasikan sesudah `changeRef`, `load`
-   mengembalikan `true` hanya di blok sukses dan `false` pada guard/seq
-   usang/`catch`, `retry` menyimpan `const ok = await load()`, mempertahankan
-   `setRetrying(false)` di `finally` dan menjadwalkan fokus `headingRef` bila
-   `ok` atau `errorRef` bila gagal, tidak ada `requestAnimationFrame` di
-   `load`/`saved` (sedangkan `closeEditor` tetap memegang `requestAnimationFrame`
-   lamanya), judul dan paragraf error memuat `ref`/`tabIndex={-1}`/kelas persis,
-   tombol **Try again** utuh, `useEffect` dan konteks lain utuh, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   Periksa `tests/learning-overview-retry-status.test.ts` (dan test lain yang
-   menyentuh `LearningOverview.tsx`) — sesuaikan hanya literal/hitungan yang
-   benar-benar gagal tanpa melonggarkan penjaga lain.
-3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris smoke
-   2758 tetap.
+1. Di `handleSubmit`, setelah ketiga baris reset blok sukses yang sudah ada
+   (`setShowForm(false);`, `setEditingLearner(null);`, `setFormData({ userId: '',
+   name: '', email: '' });`), tambahkan tepat satu baris
+   `requestAnimationFrame(() => formTriggerRef.current?.focus());` sebagai
+   baris terakhir blok sukses. Jangan memanggil `closeForm()` (handler itu
+   tidak mereset data form), jangan menambah ref/state/handler/guard baru, dan
+   jangan menyentuh `catch`, `handleImport`, `handleDelete`, `openEditForm`,
+   `openNewForm`, `closeForm`, validasi, `createLearner`/`updateLearner`,
+   `refresh`, kelas, copy, atau atribut ARIA mana pun.
+2. **Test** — buat `tests/admin-learner-save-focus.test.ts` (penjaga statis:
+   blok sukses `handleSubmit` memanggil `requestAnimationFrame` fokus
+   `formTriggerRef` sesudah ketiga reset dan sebelum `catch`, `catch` tidak
+   memanggil fokus, kedua opener dan `closeForm` tetap seperti sebelumnya,
+   `setShowForm(false)` + `setEditingLearner(null)` + reset form tetap, tombol
+   **Add Learner**/**Edit**/**Tutup form**/**Cancel**/**Save** tidak berubah,
+   ketiga field form tetap, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Sesuaikan hanya
+   penjaga yang benar-benar gagal: `tests/admin-form-close-focus.test.ts`
+   (blok "success path still hides the form without moving focus" untuk
+   `learners` kini harus mengizinkan tepat satu pemindahan fokus ke
+   `formTriggerRef` di `handleSubmit`, tetapi penjaga `concepts` tetap
+   melarang; hitungan `requestAnimationFrame` 4 → 5 dan `formTriggerRef` 4 → 5
+   khusus learners) dan `tests/admin-form-heading-focus.test.ts` (hitungan
+   `requestAnimationFrame` untuk learners 4 → 5; concepts tetap 4). Jangan
+   melonggarkan penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
+   smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
+
+Setelah (hitungan yang dikunci untuk `src/routes/admin/learners.tsx`):
+`requestAnimationFrame` 5, `formTriggerRef` 5,
+`formTriggerRef.current?.focus()` 2, `formHeadingRef` 4, `tabIndex={-1}` 2,
+`focus:outline-none` 1, `focus-visible` 16, `<button` 8, `type="button"` 7,
+`type="submit"` 1, `aria-busy` 2, `role=` 19, `aria-live` 3, `useRef` 4
+(impor + `bannerHeadingRef` + `formHeadingRef` + `formTriggerRef`; jangan
+menambah deklarasi ref baru).
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -440,15 +416,52 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    menutup banner galat empat halaman admin CRUD lewat PR #417, serta fokus ke
    judul form saat form tambah/edit dibuka `/admin/concepts` dan
    `/admin/learners` lewat PR #418, fokus setelah mencabut API key di panel
-   **Connect an AI assistant** `ApiAccess.tsx` lewat PR #451; kandidat
-   berikutnya (fokus setelah **Try again** kartu **My learning**
-   `LearningOverview.tsx` berhasil memuat ulang) ada di Tugas berikutnya.
+   **Connect an AI assistant** `ApiAccess.tsx` lewat PR #451, dan fokus keyboard
+   setelah **Try again** kartu **My learning** `LearningOverview.tsx` berhasil
+   memuat ulang lewat PR #452; kandidat berikutnya (fokus setelah menyimpan
+   form learner di `/admin/learners` mengembalikan fokus ke tombol pemicu) ada
+   di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-16: PR #452 — **Tombol Try again kartu "My learning" memindahkan
+  fokus keyboard setelah memuat ulang** — `src/components/LearningOverview.tsx`
+  kini mendeklarasikan `headingRef` dan `errorRef` tepat sesudah
+  `changeRef`; `load()` mengembalikan `true` hanya setelah `setData(...)`
+  di blok sukses dan `false` pada guard `!db || !isReady`, kedua guard
+  `seq !== requestSeq.current` dan `catch`; `retry()` menyimpan hasil
+  `await load()` (`let ok = false; ... ok = await load();`),
+  mempertahankan `setRetrying(false)` di `finally`, lalu setelah blok
+  `try`/`finally` menjadwalkan `requestAnimationFrame` fokus
+  `headingRef` bila sukses atau `errorRef` bila gagal; `useEffect` memanggil
+  `void load();`; judul menjadi `<h2 id="my-learning-heading" ref={headingRef}
+  tabIndex={-1} className="text-lg font-semibold text-foreground
+  focus:outline-none">` dan paragraf galat menjadi `<p ref={errorRef}
+  role="alert" tabIndex={-1} className="mt-4 text-sm text-red-600
+  dark:text-red-400 focus:outline-none">`. Tombol **Try again** (`type="button"`,
+  handler, `disabled={retrying}`, `aria-busy={retrying}`, kelas, label),
+  notice, baris loading, progress bar, `dl`/daftar mastery, tautan langkah
+  berikutnya, `FocusEditor`, `DownloadMyData`, `closeEditor`, `saved`, dan
+  `onSubjectsSaved` tidak berubah; UI bahasa Inggris (D2). Hitungan berkas
+  sesudah: `useRef` 6, `headingRef` 3, `errorRef` 3,
+  `requestAnimationFrame` 3, `.focus(` 3, `tabIndex={-1}` 2,
+  `focus:outline-none` 4, `focus-visible` 7, `role="alert"` 1, `<h2` 1,
+  `aria-live` 2, `<button` 2, `type="button"` 2. Test baru
+  `tests/learning-overview-retry-success-focus.test.ts` (penjaga statis
+  kedua ref, boolean `load`, fokus judul/galat, markup persis, tombol
+  **Try again** utuh, hitungan, tanpa jalur data baru; nama berkas memakai
+  akhiran `-success-focus` karena `tests/learning-overview-retry-focus.test.ts`
+  sudah ada untuk fokus tombol **Try again**); `tests/learning-overview-retry-status.test.ts`
+  hanya menyesuaikan literal guard `return false` dan paragraf error
+  ber-`ref={errorRef}`; `tests/learning-overview-retry-focus.test.ts` hanya
+  menyesuaikan literal paragraf error ber-`ref={errorRef}`. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge (percobaan pertama
+  gagal hanya di satu cek smoke race `recommendations: each recommendation card
+  opens its lesson`; percobaan kedua utuh hijau).
 - 2026-12-16: PR #451 — **Mencabut API key di panel "Connect an AI
   assistant" memindahkan fokus keyboard** — `src/components/ApiAccess.tsx`
   kini mengimpor `useRef`, mendeklarasikan `keysListRef` dan
