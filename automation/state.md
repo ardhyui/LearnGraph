@@ -1,105 +1,101 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (fokus keyboard saat kuis `/japanese`
-ditutup mengembalikan fokus ke tombol pemicu selesai lewat PR #446;
-berikutnya: fokus keyboard saat panel praktik `/japanese` dibuka dan ditutup)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard saat panel praktik `/japanese`
+dibuka dan ditutup selesai lewat PR #447; berikutnya: fokus keyboard saat
+membuka dan menutup panel detail grafik `/graph` dan `/domains`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard saat panel praktik
-`/japanese` dibuka dan ditutup** `src/routes/japanese.tsx` (UI bahasa
-Indonesia, D2). Audit 2026-12-16 (setelah PR #446): tombol **Catat praktik**
-(~371) membuka panel praktik lewat `setPractice(m.id)`/`setNote('')` tanpa
-memindahkan fokus ke panel, dan setelah **Simpan praktik** sukses
-(`setPractice('')` ~400) tombol submit yang sedang fokus dilepas dari DOM
-sehingga fokus jatuh ke `<body>` (WCAG 2.4.3). Tombol pemicu **Catat praktik**
-tetap terpasang selama panel praktik terbuka, jadi elemennya harus diingat
-untuk mengembalikan fokus. Kontrak Michi (`src/components/michi/`) tetap jangan
+Poles aksesibilitas terlihat pelajar: **fokus keyboard saat membuka dan
+menutup panel detail grafik `/graph` dan `/domains`**
+`src/components/GraphDetailPanel.tsx`, `src/routes/graph.tsx`, dan
+`src/routes/domains.tsx`. Audit 2026-12-16 (setelah PR #447): panel detail
+dibuka lewat klik/Enter node React Flow (`onNodeClick` memanggil
+`setSelectedConcept`/`setSelectedDomain`) tetapi judul `<h3>` panel tidak
+menerima fokus sehingga pembaca layar tidak tahu panel muncul; saat panel
+ditutup lewat tombol **Close details** atau Escape (`closeDetails` memanggil
+`setSelectedConcept(null)`/`setSelectedDomain(null)`), tombol yang sedang fokus ikut dilepas dari DOM dan
+fokus jatuh ke `<body>` (WCAG 2.4.3) padahal node pemicu tetap terpasang.
+Node React Flow punya `tabIndex={0}` dan atribut `data-id={id}` (diverifikasi
+di `@xyflow/react` v12), dan `onNodeClick` menerima `event.currentTarget`
+sebagai elemen node. Kontrak Michi (`src/components/michi/`) tetap jangan
 disentuh.
 
 Berkas dan titik ubah:
 
-- `src/routes/japanese.tsx` — `useRef` sudah diimpor (~3); tiga ref fokus kuis
-  (`quizHeadingRef`, `quizResultRef`, `quizTriggerRef`) ada sesudah state
-  `refreshing` (~40-43); tombol pemicu **Catat praktik** (~363-377), section
-  panel praktik dengan `<h2>` (~383-387), dan blok sukses simpan praktik
-  (~398-402).
+- `src/components/GraphDetailPanel.tsx` — `useId`/`headingId` (~31), `useEffect`
+  Escape (~34-42), judul `<h3 id={headingId} ...>` (~79-81), tombol
+  **Close details** (~82-90).
+- `src/routes/graph.tsx` — `useRef` sudah diimpor (~3); `closeDetails`
+  (~407-410), `onNodeClick` (~412-451), pemakaian `<GraphDetailPanel>` (~719).
+- `src/routes/domains.tsx` — impor React (~3, belum ada `useRef`);
+  `closeDetails` (~433-436), `onNodeClick` (~438-469), pemakaian
+  `<GraphDetailPanel>` (~713).
 
 Langkah:
 
-1. Tepat sesudah `const quizTriggerRef = useRef<HTMLButtonElement | null>(null);`
-   tambahkan:
-   ```ts
-   const practiceHeadingRef = useRef<HTMLHeadingElement>(null);
-   const practiceTriggerRef = useRef<HTMLButtonElement | null>(null);
-   ```
-2. Tambahkan helper sesudah `function closeQuiz() { ... }`:
-   ```ts
-   function openPractice(id: string, trigger: HTMLButtonElement) {
-     practiceTriggerRef.current = trigger;
-     setPractice(id);
-     setNote('');
-     requestAnimationFrame(() => practiceHeadingRef.current?.focus());
-   }
-   ```
-3. Ganti handler tombol **Catat praktik** menjadi
-   `onClick={(e) => openPractice(m.id, e.currentTarget)}` — label, `type`,
-   `className={outline}`, dan posisinya tidak berubah.
-4. Judul panel praktik menjadi
-   `<h2 ref={practiceHeadingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">`
-   (teks `Catat praktik: {data.modules.find((m) => m.id === practice)?.name}`
-   tetap).
-5. Di blok sukses `onSubmit` setelah `setPractice('');` dan sebelum
-   `await refresh();`, tambahkan
-   `requestAnimationFrame(() => practiceTriggerRef.current?.focus());`.
+1. Di `GraphDetailPanel.tsx`, tepat sesudah `const headingId = useId();`
+   tambahkan `const headingRef = useRef<HTMLHeadingElement>(null);` dan impor
+   `useRef` dari `'react'`. Di `useEffect` yang sudah membuka saat `open`:
+   setelah guard `if (!open) return;`, tambahkan
+   `requestAnimationFrame(() => headingRef.current?.focus());` sebelum
+   mendaftarkan listener Escape (listener dan cleanup tetap).
+2. Ubah judul panel menjadi
+   `<h3 id={headingId} ref={headingRef} tabIndex={-1} className="text-lg font-bold text-foreground focus:outline-none">`
+   dengan `{title}` dan tombol **Close details** tetap.
+3. Di `graph.tsx` dan `domains.tsx`, deklarasikan
+   `const detailTriggerRef = useRef<HTMLElement | null>(null);` (di
+   `domains.tsx` tambahkan `useRef` ke impor React). Di awal badan `onNodeClick`
+   (sebelum cabang `if (node.type === 'subscale') return;` di `domains.tsx`)
+   simpan `detailTriggerRef.current = event.currentTarget as HTMLElement;`.
+4. Di `closeDetails` masing-masing berkas, setelah
+   `setSelectedConcept(null)`/`setSelectedDomain(null)` dan pemetaan `isSelected:
+   false`, tambahkan
+   `requestAnimationFrame(() => detailTriggerRef.current?.focus());` (di dalam
+   `useCallback`, tanpa mengubah dependensi lain selain bila perlu).
 
 Aturan:
 
-1. Jangan menambah `type`, `role`, `aria-live`, `aria-label`,
-   `aria-labelledby`, `aria-describedby`, state, `useId`, `id`, atau tombol
-   **Batal** baru; jangan mengubah label/copy Indonesia, ikon, `disabled`
-   (`busy`), `aria-busy` (`savingPractice`/`startingQuiz`/`gradingQuiz`/
-   `refreshing`), kelas/konstanta `button`/`outline`, `aria-pressed`, fokus
-   kuis PR #443/#446 (`quizHeadingRef`/`quizResultRef`/`quizTriggerRef`/
-   `closeQuiz`), atau `MichiSkillEvidence`.
-2. Urutan lama sukses simpan praktik tetap:
-   `setNotice('Praktik tersimpan.');` → `setPractice('');` →
-   `requestAnimationFrame(... focus)` → `await refresh();`.
-3. Jangan mengubah alur `run`, `refresh`, `recordJapanesePractice`,
-   `startJapaneseQuiz`, `submitJapaneseQuiz`, validasi `required`/`minLength`/
-   `maxLength`, jalur galat, atau interval 30 detik; tanpa query/RPC/migrasi/
-   dependensi baru; UI `/japanese` bahasa Indonesia (D2).
+1. Jangan menambah tombol, `role`, `aria-live`, `aria-label`,
+   `aria-labelledby`, `aria-describedby`, state, `useId`, `id`, atau
+   dependensi baru; jangan mengubah label/copy Inggris, ikon `X`, handler
+   tombol tutup (`onClick={onClose}`), listener Escape, `motionProps`/
+   `AnimatePresence`/`data-testid="graph-detail-panel"`/`data-layout`, isi panel,
+   atau logika node/edge React Flow.
+2. Jangan mengubah `onNodeClick` selain menyimpan `event.currentTarget`; logika
+   `prerequisites`/`dependents`/`setNodes`/`setSelected...` tetap; tanpa
+   query/RPC/migrasi/dependensi baru; UI pelajar bahasa Inggris (D2).
+3. Bila daftar node/kosong membuat `detailTriggerRef.current` tidak terpasang,
+   `.focus()` opsional (`current?.focus()`) tetap aman; jangan memfokuskan
+   elemen lain sebagai pengganti.
 
-Setelah (perkiraan hitungan yang dikunci): di `src/routes/japanese.tsx`
-`useRef` 6 (impor + lima deklarasi), `practiceHeadingRef` 3 (deklarasi +
-fokus di `openPractice` + `ref` di `<h2>`), `practiceTriggerRef` 3 (deklarasi
-+ simpan di `openPractice` + fokus di sukses simpan), `openPractice` 2
-(deklarasi + satu `onClick` template), `requestAnimationFrame` 5,
-`tabIndex={-1}` 3, `focus:outline-none` 5, `<h2` 4, `role="status"` 7,
-`role="alert"` 1, `aria-live` 4.
+Setelah (perkiraan hitungan yang dikunci): `GraphDetailPanel.tsx` `useRef` 3
+(impor + deklarasi + atribut `ref`), `headingRef` 3, `requestAnimationFrame` 1,
+`tabIndex={-1}` 1, `focus:outline-none` 1; `graph.tsx` `detailTriggerRef` 3
+(deklarasi + simpan di `onNodeClick` + fokus di `closeDetails`),
+`requestAnimationFrame` 1 (baru); `domains.tsx` `useRef` 2 (impor + deklarasi),
+`detailTriggerRef` 3, `requestAnimationFrame` 1 (baru).
 
 Rancangan:
 
-1. Ubah `src/routes/japanese.tsx`.
-2. **Test** — buat `tests/japanese-practice-focus.test.ts` (penjaga statis:
-   kedua ref praktik dideklarasikan sesudah `quizTriggerRef`, `openPractice`
-   menyimpan trigger sebelum `setPractice(id)`/`setNote('')` lalu
-   `requestAnimationFrame` fokus `practiceHeadingRef`, tombol **Catat praktik**
-   memanggil `openPractice(m.id, e.currentTarget)` dengan label/kelas/`type`
-   utuh, judul panel praktik memuat `ref`/`tabIndex={-1}` serta kelas persis
-   termasuk `focus:outline-none`, blok sukses simpan praktik memfokuskan
-   `practiceTriggerRef` sesudah `setPractice('')` sebelum `await refresh()`,
-   fokus kuis PR #443/#446 dan seluruh alur/ARIA/copy/Michi utuh, hitungan
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   Periksa test `/japanese` lama yang memuat literal handler **Catat praktik**
-   (`japanese-button-focus`, `japanese-lists`, `japanese-module-quiz-status`,
-   `japanese-page-lang`, `japanese-practice-field-focus`,
-   `japanese-practice-saving-status`, `japanese-quiz-focus`,
-   `japanese-quiz-grading-status`, `japanese-quiz-start-status`,
-   `japanese-refresh-status`) — sesuaikan hanya literal yang benar-benar gagal
-   tanpa melonggarkan penjaga label/ikon/kelas/urutan/ARIA.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka `/japanese`); penjaga
-   baris smoke 2758 tetap.
+1. Ubah `GraphDetailPanel.tsx`, `graph.tsx`, dan `domains.tsx`.
+2. **Test** — buat `tests/graph-detail-panel-focus.test.ts` (penjaga statis:
+   `headingRef` dideklarasikan sesudah `headingId`, impor `useRef`, efek
+   memfokuskan `headingRef` saat `open` sebelum listener Escape, judul memuat
+   `ref={headingRef}`/`tabIndex={-1}` dan kelas persis termasuk
+   `focus:outline-none`, `detailTriggerRef` dideklarasikan dan disimpan dari
+   `event.currentTarget` di awal `onNodeClick` kedua rute, `closeDetails`
+   memfokuskan `detailTriggerRef` lewat `requestAnimationFrame` sesudah reset
+   state, tombol **Close details**/Escape/`motionProps`/`data-testid` utuh,
+   logika panel & `onNodeClick` tetap, hitungan berkas, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Periksa test lama
+   `tests/graph-detail-panel-close-focus.test.ts`, `graph-detail-lists.test.ts`,
+   `graph-detail-lesson-link.test.ts`, `graph-toolbar-button-focus.test.ts`,
+   `domains-toolbar-button-focus.test.ts`, dan test `/graph`/`/domains` lain —
+   sesuaikan hanya literal/hitungan yang benar-benar gagal tanpa melonggarkan
+   penjaga label/ikon/kelas/urutan/ARIA.
+3. **Smoke** — tidak ada cek baru (smoke sudah menguji panel detail mobile
+   dibuka/ditutup; pastikan tetap hijau); penjaga baris smoke 2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -457,6 +453,23 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #447 — **Fokus keyboard saat panel praktik `/japanese`
+  dibuka dan ditutup** — `src/routes/japanese.tsx` (UI bahasa Indonesia, D2)
+  kini mendeklarasikan `practiceHeadingRef` dan `practiceTriggerRef` sesudah
+  `quizTriggerRef`, menambahkan helper `openPractice(id, trigger)` yang
+  menyimpan trigger lalu memfokuskan judul panel lewat `requestAnimationFrame`,
+  mengubah tombol **Catat praktik** menjadi
+  `onClick={(e) => openPractice(m.id, e.currentTarget)}`, memberi judul panel
+  `ref={practiceHeadingRef} tabIndex={-1}` dengan `focus:outline-none`, dan
+  mengembalikan fokus ke `practiceTriggerRef` sesudah `setPractice('')` sebelum
+  `await refresh()` pada sukses simpan. Fokus kuis PR #443/#446, seluruh
+  alur/ARIA/copy Indonesia/Michi tetap utuh. Test baru
+  `tests/japanese-practice-focus.test.ts`; empat test `/japanese` lama hanya
+  menyesuaikan literal handler/hitungan. Tanpa cek smoke baru; penjaga baris
+  smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge (`TMPDIR=$HOME/.cache/learngraph-ci-tmp-cfe24f-1216`,
+  `CI_PORT=19801 CI_PREVIEW_PORT=19803`).
 
 - 2026-12-16: PR #446 — **Fokus keyboard saat kuis `/japanese` ditutup
   mengembalikan fokus ke tombol pemicunya** — `src/routes/japanese.tsx` (UI
