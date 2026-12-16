@@ -40,6 +40,9 @@ const PAGES = [
     roles: 3,
     ariaLive: 2,
     focusVisible: 25,
+    requestFrames: 4,
+    triggerRefs: 4,
+    saveReturnsFocus: false,
   },
   {
     name: 'learners',
@@ -51,6 +54,9 @@ const PAGES = [
     roles: 19,
     ariaLive: 3,
     focusVisible: 16,
+    requestFrames: 5,
+    triggerRefs: 5,
+    saveReturnsFocus: true,
   },
 ] as const;
 
@@ -99,7 +105,7 @@ describe('admin concepts/learners form: closing it returns focus to the trigger'
         1,
         'one trigger ref',
       );
-      assert.equal(count(page, /formTriggerRef/g), 4, 'declaration, two openers and focus');
+      assert.equal(count(page, /formTriggerRef/g), spec.triggerRefs, 'declaration, two openers, closer and save focus');
     });
 
     it(`${spec.name}: both openers remember the trigger before revealing the form`, () => {
@@ -127,7 +133,7 @@ describe('admin concepts/learners form: closing it returns focus to the trigger'
         close.indexOf('setShowForm(false);') < close.indexOf('formTriggerRef.current?.focus()'),
         'the form is hidden before focus returns',
       );
-      assert.equal(count(page, /formTriggerRef\.current\?\.focus\(\)/g), 1, 'one trigger focus call');
+      assert.equal(count(page, /formTriggerRef\.current\?\.focus\(\)/g), spec.saveReturnsFocus ? 2 : 1, 'closer focus and optional save focus');
     });
 
     it(`${spec.name}: both Add buttons pass their own element to the opener`, () => {
@@ -157,15 +163,23 @@ describe('admin concepts/learners form: closing it returns focus to the trigger'
       assert.equal(count(page, /Cancel\s*<\/button>/g), 1, 'Cancel stays');
     });
 
-    it(`${spec.name}: the success path still hides the form without moving focus`, () => {
+    it(`${spec.name}: the success path hides the form and ${spec.saveReturnsFocus ? 'returns focus to the trigger' : 'leaves focus alone'}`, () => {
       const submit = functionOf(page, 'async function handleSubmit(e: React.FormEvent) {');
       assert.ok(submit.includes('setShowForm(false);'), 'the form still closes on success');
-      assert.equal(submit.includes('formTriggerRef'), false, 'the success path adds no focus move');
       assert.equal(submit.includes('closeForm'), false, 'the success path does not use the closer');
+      if (spec.saveReturnsFocus) {
+        assert.equal(count(submit, /formTriggerRef/g), 1, 'one focus return on save');
+        assert.ok(
+          submit.includes('      requestAnimationFrame(() => formTriggerRef.current?.focus());'),
+          'the saved form restores focus via requestAnimationFrame',
+        );
+      } else {
+        assert.equal(submit.includes('formTriggerRef'), false, 'the success path adds no focus move');
+      }
     });
 
     it(`${spec.name}: the surrounding structure and counts stay`, () => {
-      assert.equal(count(page, /requestAnimationFrame/g), 4, 'banner dismiss, two openers and closer');
+      assert.equal(count(page, /requestAnimationFrame/g), spec.requestFrames, 'banner dismiss, two openers, closer and optional save focus');
       assert.equal(count(page, /formHeadingRef/g), 4, 'declaration, two opener focuses and heading ref');
       assert.equal(count(page, /tabIndex={-1}/g), 2, 'the page heading and the form heading are focusable');
       assert.equal(count(page, /focus:outline-none/g), 1, 'only the form heading suppresses its outline');

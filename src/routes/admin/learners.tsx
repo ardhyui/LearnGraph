@@ -96,6 +96,7 @@ function LearnersPage() {
       setShowForm(false);
       setEditingLearner(null);
       setFormData({ userId: '', name: '', email: '' });
+      requestAnimationFrame(() => formTriggerRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     }

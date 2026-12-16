@@ -51,7 +51,7 @@ const PAGES = [
     ariaLive: 3,
     motionDivs: 7,
     headingRefs: 2,
-    focusFrames: 4,
+    focusFrames: 5,
     tabIndexes: 2,
   },
   {

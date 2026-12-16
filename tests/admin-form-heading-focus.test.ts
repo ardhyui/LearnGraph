@@ -47,6 +47,7 @@ const PAGES = [
     roles: 3,
     disabled: 4,
     focusVisible: 25,
+    requestFrames: 4,
   },
   {
     name: 'learners',
@@ -64,6 +65,7 @@ const PAGES = [
     roles: 19,
     disabled: 3,
     focusVisible: 16,
+    requestFrames: 5,
   },
 ] as const;
 
@@ -113,7 +115,7 @@ describe('admin CRUD form: opening it moves focus to the form heading', () => {
       const create = functionOf(page, 'function openNewForm(trigger: HTMLButtonElement) {');
       assert.ok(edit.endsWith(FOCUS_TAIL), 'the edit opener ends with the focus frame');
       assert.ok(create.endsWith(FOCUS_TAIL), 'the new opener ends with the focus frame');
-      assert.equal(count(page, /requestAnimationFrame/g), 4, 'the banner, both openers and the closer');
+      assert.equal(count(page, /requestAnimationFrame/g), spec.requestFrames, 'the banner, both openers, the closer and the learners save focus');
       assert.equal(count(page, /formHeadingRef\.current\?\.focus\(\)/g), 2, 'two focus calls');
       assert.ok(
         page.indexOf('setShowForm(true);') < page.indexOf('formHeadingRef.current?.focus()'),
