@@ -133,12 +133,12 @@ describe('Privacy explainer links: both panels show keyboard focus', () => {
     );
   });
 
-  it('adds no tab order change or pressed state and only DeleteAccount moves focus', () => {
+  it('adds no tab order change or pressed state and only DeleteAccount and revoke move focus', () => {
     for (const { name, page } of panels) {
       assert.doesNotMatch(page, /tabIndex|tabindex/, `${name} adds no tab order change`);
       assert.equal(count(page, /aria-pressed/g), 0, `${name} adds no pressed toggle`);
     }
-    assert.equal(count(api, /\.focus\(/g), 0, 'ApiAccess adds no focus call');
+    assert.equal(count(api, /\.focus\(/g), 2, 'ApiAccess moves focus after a revoke, falling back to Create');
     assert.equal(count(account, /\.focus\(/g), 2, 'DeleteAccount moves focus when the form opens and closes');
   });
 
