@@ -40,9 +40,9 @@ const PAGES = [
     roles: 3,
     ariaLive: 2,
     focusVisible: 25,
-    requestFrames: 4,
-    triggerRefs: 4,
-    saveReturnsFocus: false,
+    requestFrames: 5,
+    triggerRefs: 5,
+    saveReturnsFocus: true,
   },
   {
     name: 'learners',
