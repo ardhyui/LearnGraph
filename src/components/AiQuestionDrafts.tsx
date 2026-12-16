@@ -3,7 +3,7 @@
  * Drafts are never saved by themselves: each one is approved (saved to the
  * bank), opened for editing, or discarded, and the decision is recorded.
  */
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Check, Loader2, Pencil, Sparkles, X } from 'lucide-react';
 import { draftQuizQuestions, reviewQuestionDraft } from '@/server/ai.functions';
 import { QUESTION_DRAFT_KINDS, type QuestionDraftKind } from '@/lib/ai/drafts';
@@ -30,6 +30,7 @@ export function AiQuestionDrafts({
   const [deciding, setDeciding] = useState<QuestionInput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ids = { key: useId(), kind: useId() };
+  const draftsRegionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -55,6 +56,7 @@ export function AiQuestionDrafts({
       const result = await draftQuizQuestions({ data: { conceptId, kind, count: 4, apiKey: apiKey.trim() } });
       setDrafts(result.valid);
       setRejected(result.rejected);
+      requestAnimationFrame(() => draftsRegionRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not draft questions.');
     } finally {
@@ -69,6 +71,7 @@ export function AiQuestionDrafts({
       await reviewQuestionDraft({ data: { draft: d, decision } });
       setDrafts((prev) => prev?.filter((x) => x !== d) ?? null);
       if (decision === 'approved') onSaved();
+      requestAnimationFrame(() => draftsRegionRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the decision.');
     } finally {
@@ -139,7 +142,7 @@ export function AiQuestionDrafts({
         </p>
       )}
       {drafts && (
-        <div className="mt-3 space-y-2" aria-live="polite">
+        <div ref={draftsRegionRef} tabIndex={-1} className="mt-3 space-y-2 focus:outline-none" aria-live="polite">
           {drafts.length === 0 && <p className="text-sm text-muted-foreground">No drafts left to review.</p>}
           {rejected > 0 && <p className="text-xs text-muted-foreground">{rejected} draft(s) were left out because they were not valid.</p>}
           {drafts.map((d, i) => (
