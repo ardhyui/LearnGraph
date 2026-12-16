@@ -92,7 +92,7 @@ describe('japanese page language: copy and handlers stay Indonesian', () => {
 
   it('keeps the data handlers and their server functions', () => {
     once(page, 'async function refresh()', 'the dashboard refresh');
-    once(page, 'function begin(id: string)', 'the quiz starter');
+    once(page, 'function begin(id: string, trigger: HTMLButtonElement)', 'the quiz starter');
     once(page, 'async function run(action: () => Promise<void>)', 'the shared busy runner');
     for (const literal of [
       'japaneseDashboard()',

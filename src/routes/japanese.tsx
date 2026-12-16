@@ -40,6 +40,7 @@ function JapanesePage() {
   const [refreshing, setRefreshing] = useState(false);
   const quizHeadingRef = useRef<HTMLHeadingElement>(null);
   const quizResultRef = useRef<HTMLParagraphElement>(null);
+  const quizTriggerRef = useRef<HTMLButtonElement | null>(null);
   async function refresh() {
     setData(await japaneseDashboard());
   }
@@ -63,7 +64,8 @@ function JapanesePage() {
       setBusy(false);
     }
   }
-  function begin(id: string) {
+  function begin(id: string, trigger: HTMLButtonElement) {
+    quizTriggerRef.current = trigger;
     void run(async () => {
       setStartingQuiz(true);
       try {
@@ -76,6 +78,11 @@ function JapanesePage() {
         setStartingQuiz(false);
       }
     });
+  }
+  function closeQuiz() {
+    setQuiz(null);
+    setResult(null);
+    requestAnimationFrame(() => quizTriggerRef.current?.focus());
   }
   const next = data?.modules.find((m) => m.id === data.next);
   return (
@@ -151,7 +158,7 @@ function JapanesePage() {
                     disabled={busy}
                     aria-busy={startingQuiz}
                     className={button}
-                    onClick={() => begin(next.id)}
+                    onClick={(e) => begin(next.id, e.currentTarget)}
                   >
                     Mulai kuis yang disarankan
                   </button>
@@ -228,10 +235,7 @@ function JapanesePage() {
                     <button
                       type="button"
                       className={button}
-                      onClick={() => {
-                        setQuiz(null);
-                        setResult(null);
-                      }}
+                      onClick={closeQuiz}
                     >
                       Selesai membahas
                     </button>
@@ -287,7 +291,7 @@ function JapanesePage() {
                       >
                         Nilai jawaban
                       </button>
-                      <button type="button" className={outline} onClick={() => setQuiz(null)}>
+                      <button type="button" className={outline} onClick={closeQuiz}>
                         Tutup tanpa menilai
                       </button>
                     </div>
@@ -349,7 +353,7 @@ function JapanesePage() {
                             className={outline}
                             disabled={busy}
                             aria-busy={startingQuiz && topic === m.id}
-                            onClick={() => begin(m.id)}
+                            onClick={(e) => begin(m.id, e.currentTarget)}
                           >
                             Latihan kuis
                           </button>
