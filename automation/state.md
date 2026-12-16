@@ -1,77 +1,91 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-16 (fokus keyboard saat membuka dan menutup panel
-detail grafik `/graph` dan `/domains` selesai lewat PR #448; berikutnya: fokus
-keyboard pada panel **Draft questions with Claude** `AiQuestionDrafts.tsx`
-saat draf muncul dan setelah **Approve**/**Discard**)
+Terakhir diperbarui: 2026-12-16 (fokus keyboard saat draf "Draft questions
+with Claude" muncul dan setelah **Approve**/**Discard** selesai lewat PR #449;
+berikutnya: fokus keyboard setelah mencabut API key di panel **Connect an AI
+assistant** `ApiAccess.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **fokus keyboard pada panel "Draft questions
-with Claude"** `src/components/AiQuestionDrafts.tsx` (dipakai di
-`src/routes/admin/questions.tsx`). Audit 2026-12-16 (setelah PR #448): setelah
-tombol **Draft 4 questions** berhasil (`setDrafts(result.valid)`), daftar draf
-muncul di bawah tanpa memindahkan fokus sehingga pengguna keyboard/pembaca
-layar tetap di tombol pemicu; dan setelah **Approve** atau **Discard**
-(`decide` berhasil memfilter item lewat `setDrafts((prev) => prev?.filter(...))`),
-tombol yang sedang fokus ikut dilepas dari DOM sehingga fokus jatuh ke `<body>`
-(WCAG 2.4.3). Jalur **Edit first** sudah memindahkan fokus lewat `edit` →
-`onEdit` → `openForm` di halaman induk — jangan diubah. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
+Poles aksesibilitas terlihat pelajar: **fokus keyboard setelah mencabut API key
+di panel "Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai
+di `/profile`). Audit 2026-12-16 (setelah PR #449): tombol per-key **Revoke**
+menjalankan `revoke(k)` → `window.confirm` → `revokeMyApiKey`, lalu `await
+load()` mengganti state `keys`; baris kunci yang sedang fokus ikut dilepas dari
+DOM sehingga fokus jatuh ke `<body>` (WCAG 2.4.3), dan selama request semua
+tombol Revoke ber-`disabled={revoking !== null}` sehingga fokus juga bisa
+terlepas sebelum jawaban datang. Setelah sukses, fokus harus pindah ke tombol
+**Revoke** kunci lain yang tersisa pada posisi terdekat (`min(index, buttons -
+1)`), atau ke tombol submit **Create a read-only key** bila daftar kunci kosong.
+Jalur `create`/`copy`, blok `secret`, dan `error` tidak boleh diubah; kontrak
+Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Berkas dan titik ubah:
 
-- `src/components/AiQuestionDrafts.tsx` — impor React (~6, tambahkan `useRef`),
-  state/`ids` (~25-32), `draft()` (~47-63, sukses di ~55-57), `decide()` (~65-77,
-  sukses di ~69-71), wadah draf `{drafts && (<div className="mt-3 space-y-2"
-  aria-live="polite">` (~141-166).
+- `src/components/ApiAccess.tsx` — impor React (~4, tambahkan `useRef`),
+  state/`ids` (~18-25), handler `revoke` (~55-69), tombol submit
+  **Create a read-only key** (~126-138), daftar kunci `<ul>` (~156-177).
 
 Langkah:
 
-1. Tambahkan `useRef` ke impor React dan deklarasikan
-   `const draftsRegionRef = useRef<HTMLDivElement>(null);` tepat sesudah
-   `const ids = { key: useId(), kind: useId() };`.
-2. Di `draft()`, sesudah `setRejected(result.rejected);` di dalam blok sukses
-   `try`, tambahkan `requestAnimationFrame(() => draftsRegionRef.current?.focus());`.
-3. Di `decide()`, sesudah `if (decision === 'approved') onSaved();` di dalam blok
-   sukses `try` (sesudah `setDrafts(...)`), tambahkan
-   `requestAnimationFrame(() => draftsRegionRef.current?.focus());`.
-4. Ubah wadah draf menjadi
-   `<div ref={draftsRegionRef} tabIndex={-1} className="mt-3 space-y-2 focus:outline-none" aria-live="polite">`
-   (teks `No drafts left to review.`, pesan `rejected`, dan ketiga tombol per
-   draf tetap).
+1. Tambahkan `useRef` ke impor React dan deklarasikan tepat sesudah
+   `const ids = { heading: useId(), name: useId(), secret: useId() };`:
+   `const keysListRef = useRef<HTMLUListElement>(null);` lalu
+   `const createButtonRef = useRef<HTMLButtonElement>(null);`.
+2. Di `revoke(key)`, setelah guard konfirmasi (`if (!window.confirm(...)) return;`)
+   dan sebelum `setError(null);`, simpan posisi baris yang dicabut:
+   `const index = keys?.findIndex((k) => k.id === key.id) ?? -1;`.
+3. Di blok sukses `try`, tepat sesudah `await load();`, tambahkan
+   `requestAnimationFrame(() => { ... })` yang mengambil
+   `const buttons = keysListRef.current?.querySelectorAll<HTMLButtonElement>('button:not([disabled])');`;
+   bila `buttons && buttons.length > 0` fokus ke
+   `buttons[Math.min(Math.max(index, 0), buttons.length - 1)].focus();`, selain
+   itu fallback `createButtonRef.current?.focus();`. Jangan menambah fokus di
+   `catch`/`finally` atau jalur `create`.
+4. Pasang `ref={keysListRef}` sebagai atribut pertama `<ul>` kunci
+   (`<ul ref={keysListRef} className="mt-4 space-y-2 text-sm" aria-label="Your API keys">`)
+   dan `ref={createButtonRef}` sebagai atribut pertama tombol submit
+   (`<button\n          ref={createButtonRef}\n          type="submit"`).
 
 Aturan:
 
-1. Jangan menambah tombol, `role`, `aria-label`, `aria-labelledby`,
-   `aria-describedby`, `aria-busy`, state, `useId`, `id`, atau dependensi baru;
-   jangan mengubah label/copy Inggris, ikon (`Loader2`/`Check`/`Pencil`/`Sparkles`/
-   `X`), handler (`draft()`/`decide(d, 'approved')`/`decide(d, 'discarded')`/
-   `edit(d, e.currentTarget)`), urutan atribut/kelas tombol, `disabled`/
-   `aria-busy`, `aria-live="polite"` wadah, dua baris status `sr-only`, banner
-   galat `role="alert"` (`ai-drafts-error`), atau `data-testid="ai-question-drafts"`.
-2. Jangan ubah `edit()` atau jalur fokus form di `admin/questions.tsx`; tanpa
-   query/RPC/migrasi/dependensi baru; UI admin bahasa Inggris (D2).
+1. Jangan menambah tombol, `role`, `aria-live`, `aria-label`, `aria-labelledby`,
+   `aria-describedby`, `aria-busy`, `tabIndex`, state, `useId`, `id`, atau
+   dependensi baru (tidak ada `tabIndex={-1}` — target fokus adalah tombol yang
+   sudah ada); jangan mengubah label/copy Inggris, ikon (`KeyRound`/`Loader2`/
+   `Check`/`Copy`), handler (`create`/`revoke`/`copy`), kelas/`focus-visible`,
+   `disabled`/`aria-busy`, kedua status `sr-only`, banner galat `role="alert"`
+   (`api-access-error`), blok `secret` (`data-testid="new-api-key"`), tautan
+   privasi, atau `data-testid="api-access"`.
+2. Jangan ubah `createMyApiKey`/`revokeMyApiKey`/`listMyApiKeys`, skema/RPC/
+   query/migrasi, atau `DeleteAccount.tsx`; UI pelajar bahasa Inggris (D2).
 
-Setelah (perkiraan hitungan yang dikunci): `useRef` 2 (impor + deklarasi),
-`draftsRegionRef` 4 (deklarasi + atribut `ref` + dua panggilan fokus),
-`requestAnimationFrame` 2, `tabIndex={-1}` 1, `focus:outline-none` 2 (input API
-key lama + wadah draf), `aria-live` 3, `role="status"` 2, `role="alert"` 1,
-`<button` 4, `type="button"` 4, `focus-visible` 8.
+Setelah (perkiraan hitungan yang dikunci): `useRef` 3 (impor + dua deklarasi),
+`keysListRef` 2 (deklarasi + atribut `ref`), `createButtonRef` 3 (deklarasi +
+atribut `ref` + fallback fokus), `requestAnimationFrame` 1, `.focus(` 1,
+`querySelectorAll` 1, `tabIndex` 0, `aria-pressed` 0, `aria-busy` 2,
+`aria-live` 2, `role="status"` 2, `role="alert"` 1, `<button` 3,
+`type="button"` 2, `type="submit"` 1, `focus-visible` 10.
 
 Rancangan:
 
-1. Ubah `AiQuestionDrafts.tsx`.
-2. **Test** — buat `tests/ai-question-drafts-focus.test.ts` (penjaga statis:
-   impor `useRef`, `draftsRegionRef` dideklarasikan sesudah `ids`, fokus wadah
-   sesudah `setRejected(...)` di `draft()` dan sesudah `onSaved()` di `decide()`,
-   wadah memuat `ref`/`tabIndex={-1}`/kelas persis/`aria-live="polite"`, `edit()`
-   tanpa fokus baru, tombol/handler/ikon/label/status/galat utuh, hitungan berkas,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Periksa test
-   lama `tests/ai-question-drafts-*.test.ts` — sesuaikan hanya literal/hitungan
-   yang benar-benar gagal tanpa melonggarkan penjaga label/ikon/kelas/urutan/ARIA.
-3. **Smoke** — tidak ada cek baru (smoke tidak membuka panel draf AI); penjaga
-   baris smoke 2758 tetap.
+1. Ubah `ApiAccess.tsx`.
+2. **Test** — buat `tests/api-access-revoke-focus.test.ts` (penjaga statis:
+   `useRef` diimpor, kedua ref dideklarasikan sesudah `ids`, `index` disimpan
+   sebelum `setError(null)` di `revoke`, blok `requestAnimationFrame` sesudah
+   `await load()` di dalam `try` memakai `button:not([disabled])` dan fallback
+   `createButtonRef`, `await load()`/`revokeMyApiKey`/`setRevoking`/finally utuh,
+   `<ul>` dan tombol submit memuat `ref` sebagai atribut pertama, `create`/`copy`
+   dan `catch` tanpa fokus baru, tombol/ikon/label/status/galat/secret utuh,
+   hitungan berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi). Periksa test lama `tests/api-access-*.test.ts` dan
+   `tests/privacy-explainer-link-focus.test.ts` — `tests/api-access-button-focus.test.ts`
+   dan `tests/privacy-explainer-link-focus.test.ts` saat ini melarang `.focus(`
+   dan hitungan `ApiAccess` tanpa panggilan fokus; sesuaikan hanya literal/
+   hitungan yang benar-benar gagal menjadi tepat satu `.focus(` sambil tetap
+   melarang `tabIndex`/`aria-pressed` dan tidak melonggarkan penjaga lain.
+3. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris smoke
+   2758 tetap.
 4. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -421,14 +435,42 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/admin/psychometrics` lewat PR #416, dan fokus kembali ke judul setelah
    menutup banner galat empat halaman admin CRUD lewat PR #417, serta fokus ke
    judul form saat form tambah/edit dibuka `/admin/concepts` dan
-   `/admin/learners` lewat PR #418; kandidat berikutnya (fokus ke judul form
-   saat form tambah dibuka `/admin/states` dan `/admin/prerequisites`) ada di
-   Tugas berikutnya.
+   `/admin/learners` lewat PR #418; kandidat berikutnya (fokus setelah mencabut
+   API key di panel **Connect an AI assistant** `ApiAccess.tsx`) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-16: PR #449 — **Fokus keyboard saat draf "Draft questions with Claude"
+  muncul dan diputuskan** — `src/components/AiQuestionDrafts.tsx` kini
+  mengimpor `useRef`, mendeklarasikan `draftsRegionRef` tepat sesudah `ids`,
+  meminta fokus ke wadah draf lewat `requestAnimationFrame` sesudah
+  `setRejected(result.rejected);` di blok sukses `draft()` dan sesudah
+  `if (decision === 'approved') onSaved();` di blok sukses `decide()`, serta
+  menjadikan wadah draf `<div ref={draftsRegionRef} tabIndex={-1}
+  className="mt-3 space-y-2 focus:outline-none" aria-live="polite">`. Jalur
+  **Edit first** (`edit` → `onEdit` → `openForm`), handler, label/copy Inggris,
+  ikon, `disabled`/`aria-busy`, dua status `sr-only`, banner galat
+  `role="alert"` (`ai-drafts-error`), hint/key input/select Kind, dan
+  `data-testid="ai-question-drafts"` tidak berubah; kontrak Michi tidak
+  disentuh. Hitungan berkas sesudah: `useRef` 2, `draftsRegionRef` 4,
+  `requestAnimationFrame` 2, `tabIndex={-1}` 1, `focus:outline-none` 2,
+  `aria-live` 3, `role="status"` 2, `role="alert"` 1, `<button` 4,
+  `type="button"` 4, `focus-visible` 8. Test baru
+  `tests/ai-question-drafts-focus.test.ts` (penjaga statis); test lama
+  `tests/ai-question-drafts-decide-focus.test.ts` hanya mengganti larangan
+  `tabIndex`/`.focus(` menjadi hitungan tepat satu wadah fokus dan dua
+  pemindahan fokus, serta literal wadah draf di
+  `tests/ai-question-drafts-status.test.ts`,
+  `tests/ai-question-drafts-decide-status.test.ts`, dan
+  `tests/ai-question-drafts-error-description.test.ts` disesuaikan tanpa
+  melonggarkan penjaga lain. Satu entri log bertanggal di `docs/ROADMAP.md`;
+  tanpa cek smoke baru (penjaga baris 2758 tetap). `npm run ci` utuh hijau
+  sebelum merge (install, typecheck, lint 0/0, tests, build, bundle budget, CSP
+  build produksi, smoke Playwright + PGlite).
 
 - 2026-12-16: PR #448 — **Fokus keyboard saat membuka dan menutup panel detail
   grafik `/graph` dan `/domains`** — `src/components/GraphDetailPanel.tsx` kini

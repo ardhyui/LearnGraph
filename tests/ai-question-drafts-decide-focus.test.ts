@@ -121,7 +121,7 @@ describe('AiQuestionDrafts: the panel structure stays locked', () => {
     assert.ok(page.includes('{busy ? \'Drafting questions…\' : \'\'}'), 'the drafting status stays');
     assert.ok(page.includes('{deciding ? \'Saving your decision…\' : \'\'}'), 'the deciding status stays');
     assert.ok(
-      page.includes('<div className="mt-3 space-y-2" aria-live="polite">'),
+      page.includes('<div ref={draftsRegionRef} tabIndex={-1} className="mt-3 space-y-2 focus:outline-none" aria-live="polite">'),
       'the drafts container stays live',
     );
     assert.ok(
@@ -130,9 +130,9 @@ describe('AiQuestionDrafts: the panel structure stays locked', () => {
     );
   });
 
-  it('adds no focus handler, pressed state or new control', () => {
-    assert.doesNotMatch(page, /tabIndex|tabindex/);
-    assert.doesNotMatch(page, /\.focus\(/);
+  it('keeps only the drafts-region focus handoff and no pressed state or new control', () => {
+    assert.equal(count(page, /tabIndex=\{-1\}/g), 1, 'only the drafts container is focusable');
+    assert.equal(count(page, /\.focus\(/g), 2, 'only drafting and deciding move focus to the drafts region');
     assert.equal(count(page, /aria-pressed/g), 0, 'no pressed toggle is introduced');
   });
 

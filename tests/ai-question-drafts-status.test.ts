@@ -127,7 +127,7 @@ describe('ai question drafts: one dedicated status line speaks while drafting', 
 
   it('keeps the drafts live container and the error alert untouched', () => {
     assert.ok(
-      page.includes('<div className="mt-3 space-y-2" aria-live="polite">'),
+      page.includes('<div ref={draftsRegionRef} tabIndex={-1} className="mt-3 space-y-2 focus:outline-none" aria-live="polite">'),
       'the drafts container stays live',
     );
     assert.ok(page.includes('No drafts left to review.'), 'the empty state stays');

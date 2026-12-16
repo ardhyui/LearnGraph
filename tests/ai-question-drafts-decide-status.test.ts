@@ -197,7 +197,7 @@ describe('ai question drafts: one dedicated status line speaks while deciding', 
     assert.ok(page.includes('disabled={busy}'), 'the draft button stays disabled while busy');
     assert.ok(page.includes('aria-busy={busy}'), 'the draft button stays busy while drafting');
     assert.ok(
-      page.includes('<div className="mt-3 space-y-2" aria-live="polite">'),
+      page.includes('<div ref={draftsRegionRef} tabIndex={-1} className="mt-3 space-y-2 focus:outline-none" aria-live="polite">'),
       'the drafts container stays live',
     );
     assert.ok(page.includes('No drafts left to review.'), 'the empty state stays');
