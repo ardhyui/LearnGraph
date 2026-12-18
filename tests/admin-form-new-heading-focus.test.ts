@@ -16,11 +16,12 @@
  * This file locks, per page: the ref declaration next to the banner ref, the
  * helper body ending with the focus call, the two triggers calling the helper
  * with their labels/icons/guards intact, the exact `<h2>` attributes and text,
- * the untouched close/Cancel controls (on `/admin/states` the submit handler
- * gained its own success focus return, locked by
- * `tests/admin-state-save-focus.test.ts`), the banner alert, the file-wide
- * counts, and that no data path was added. The banner-dismiss focus stays
- * locked by `tests/admin-error-banner-dismiss-focus.test.ts`.
+ * the untouched close/Cancel controls (on `/admin/states` and
+ * `/admin/prerequisites` the submit handler gained its own success focus
+ * return, locked by `tests/admin-state-save-focus.test.ts` and
+ * `tests/admin-prerequisite-save-focus.test.ts`), the banner alert, the
+ * file-wide counts, and that no data path was added. The banner-dismiss focus
+ * stays locked by `tests/admin-error-banner-dismiss-focus.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,7 +68,7 @@ const PAGES = [
     roles: 18,
     disabled: 5,
     focusVisible: 14,
-    focusFrames: 3,
+    focusFrames: 4,
   },
 ] as const;
 
@@ -130,7 +131,7 @@ describe('admin add form: opening it moves focus to the form heading', () => {
       assert.equal(
         count(page, /requestAnimationFrame/g),
         spec.focusFrames,
-        'the banner dismiss, the opener, the closer and (on states) the save focus',
+        'the banner dismiss, the opener, the closer and the save focus',
       );
       assert.equal(count(page, /formHeadingRef\.current\?\.focus\(\)/g), 1, 'one heading focus call');
       assert.ok(
