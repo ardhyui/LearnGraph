@@ -13,9 +13,11 @@
  * saving the trigger before moving focus to the heading, `edit` receiving the
  * trigger as its last argument and forwarding it, `closeForm` closing the
  * draft then focusing the remembered trigger, **Add item** and **Edit** passing
- * `e.currentTarget`, **Cancel** wired to `closeForm`, the untouched
- * `setDraft(null)` paths on save success, the concept select and row deletion,
- * the file-wide counts, and that no data path was added.
+ * `e.currentTarget`, **Cancel** wired to `closeForm`, the save success path
+ * closing the draft then returning focus to the trigger (locked in detail in
+ * `tests/admin-content-save-focus.test.ts`), the untouched `setDraft(null)`
+ * paths on the concept select and row deletion, the file-wide counts, and
+ * that no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,7 +72,7 @@ describe('admin content form: closing it returns focus to the trigger', () => {
       1,
       'one trigger ref',
     );
-    assert.equal(count(page, /formTriggerRef/g), 3, 'declaration, openForm store and closeForm focus');
+    assert.equal(count(page, /formTriggerRef/g), 4, 'declaration, openForm store, closeForm focus and save focus');
   });
 
   it('openForm remembers the trigger before moving focus to the heading', () => {
@@ -123,7 +125,7 @@ describe('admin content form: closing it returns focus to the trigger', () => {
     );
     assert.equal(count(page, /const closeForm = \(\) => \{/g), 1, 'one closer');
     assert.equal(count(page, /closeForm/g), 2, 'declaration and Cancel');
-    assert.equal(count(page, /formTriggerRef\.current\?\.focus\(\)/g), 1, 'one trigger focus call');
+    assert.equal(count(page, /formTriggerRef\.current\?\.focus\(\)/g), 2, 'closer and save focus calls');
   });
 
   it('Add item and the per-row Edit button pass their own element', () => {
@@ -158,9 +160,13 @@ describe('admin content form: closing it returns focus to the trigger', () => {
     assert.equal(count(page, /onClick=\{\(\) => setDraft\(null\)\}/g), 0, 'no bare setter closes the form');
   });
 
-  it('keeps setDraft(null) without focus on the success, select and delete paths', () => {
+  it('keeps setDraft(null) with exactly one focus return on success, none on select and delete', () => {
     assert.ok(SUBMIT.includes('setDraft(null);'), 'the form still closes on success');
-    assert.equal(SUBMIT.includes('formTriggerRef'), false, 'the success path adds no focus move');
+    assert.equal(count(SUBMIT, /formTriggerRef/g), 1, 'the success path adds exactly one focus move');
+    assert.ok(
+      SUBMIT.indexOf('setDraft(null);') < SUBMIT.indexOf('formTriggerRef.current?.focus()'),
+      'the draft closes before focus returns on save',
+    );
     assert.equal(SUBMIT.includes('closeForm'), false, 'the success path does not use the closer');
 
     const selectStart = page.indexOf('<select\n              id={ids.concept}');
@@ -177,7 +183,7 @@ describe('admin content form: closing it returns focus to the trigger', () => {
   });
 
   it('keeps the surrounding structure and counts', () => {
-    assert.equal(count(page, /requestAnimationFrame/g), 2, 'openForm and closeForm only');
+    assert.equal(count(page, /requestAnimationFrame/g), 3, 'openForm, closeForm and save focus');
     assert.equal(count(page, /formHeadingRef/g), 3, 'declaration, focus call and heading ref');
     assert.equal(count(page, /tabIndex=\{-1\}/g), 1, 'only the form heading is focusable');
     assert.equal(count(page, /<button/g), 5, 'Add item, Save item, Cancel, Edit and Delete');
