@@ -147,6 +147,7 @@ function StatesPage() {
       setShowForm(false);
       setFormData({ userId: '', conceptId: '', mastery: 50, bloomLevel: 'understand' });
       fetchStates();
+      requestAnimationFrame(() => formTriggerRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
