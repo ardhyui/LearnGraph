@@ -13,8 +13,11 @@
  * `openNewForm(trigger)` saving the trigger before it reveals the form,
  * `closeForm()` hiding the form and then focusing the remembered trigger, both
  * Add buttons passing `e.currentTarget`, the X and Cancel buttons wired to
- * `closeForm`, the untouched success path of `handleSubmit`, the file-wide
- * counts, and that no data path was added.
+ * `closeForm`, the success path of `handleSubmit` (on `/admin/states` a
+ * successful save now also returns focus to the remembered trigger, after the
+ * resets and before the catch; on `/admin/prerequisites` the success path
+ * still hides the form without moving focus), the file-wide counts, and that
+ * no data path was added.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,6 +38,10 @@ const PAGES = [
     buttons: 7,
     roles: 20,
     ariaLive: 2,
+    triggerRefs: 4,
+    triggerFocusCalls: 2,
+    focusFrames: 4,
+    saveReturnsFocus: true,
   },
   {
     name: 'prerequisites',
@@ -42,6 +49,10 @@ const PAGES = [
     buttons: 7,
     roles: 18,
     ariaLive: 2,
+    triggerRefs: 3,
+    triggerFocusCalls: 1,
+    focusFrames: 3,
+    saveReturnsFocus: false,
   },
 ] as const;
 
@@ -84,7 +95,11 @@ describe('admin add form: closing it returns focus to the trigger', () => {
         count(page, /const formTriggerRef = useRef<HTMLButtonElement \| null>\(null\);/), 1,
         'one trigger ref',
       );
-      assert.equal(count(page, /formTriggerRef/g), 3, 'declaration, remember and focus');
+      assert.equal(
+        count(page, /formTriggerRef/g),
+        spec.triggerRefs,
+        'declaration, remember and focus calls',
+      );
     });
 
     it(`${spec.name}: the opener remembers the trigger before revealing the form`, () => {
@@ -111,7 +126,11 @@ describe('admin add form: closing it returns focus to the trigger', () => {
         close.indexOf('setShowForm(false);') < close.indexOf('formTriggerRef.current?.focus()'),
         'the form is hidden before focus returns',
       );
-      assert.equal(count(page, /formTriggerRef\.current\?\.focus\(\)/g), 1, 'one trigger focus call');
+      assert.equal(
+        count(page, /formTriggerRef\.current\?\.focus\(\)/g),
+        spec.triggerFocusCalls,
+        'the closer (and, on states, the save) focuses the trigger',
+      );
     });
 
     it(`${spec.name}: both Add buttons pass their own element to the opener`, () => {
@@ -129,14 +148,33 @@ describe('admin add form: closing it returns focus to the trigger', () => {
       assert.equal(count(page, /Cancel\s*<\/button>/g), 1, 'Cancel stays');
     });
 
-    it(`${spec.name}: the success path still hides the form without moving focus`, () => {
+    it(`${spec.name}: the success path hides the form and ${spec.saveReturnsFocus ? 'returns focus to the trigger' : 'moves no focus'}`, () => {
       const submit = functionOf(page, 'async function handleSubmit(e: React.FormEvent) {');
       assert.ok(submit.includes('setShowForm(false);'), 'the form still closes on success');
-      assert.equal(submit.includes('formTriggerRef'), false, 'the success path adds no focus move');
+      if (spec.saveReturnsFocus) {
+        assert.equal(count(submit, /formTriggerRef/g), 1, 'exactly one focus return on save');
+        assert.ok(
+          submit.includes(
+            '      fetchStates();\n      requestAnimationFrame(() => formTriggerRef.current?.focus());',
+          ),
+          'focus is scheduled after the list refresh is requested',
+        );
+        assert.ok(
+          submit.indexOf('requestAnimationFrame(() => formTriggerRef.current?.focus());') <
+            submit.indexOf('} catch (err)'),
+          'focus is scheduled in the success block before the catch',
+        );
+      } else {
+        assert.equal(submit.includes('formTriggerRef'), false, 'the success path adds no focus move');
+      }
     });
 
     it(`${spec.name}: the surrounding structure and counts stay`, () => {
-      assert.equal(count(page, /requestAnimationFrame/g), 3, 'banner dismiss, opener and closer');
+      assert.equal(
+        count(page, /requestAnimationFrame/g),
+        spec.focusFrames,
+        'the banner dismiss, the opener, the closer and (on states) the save focus',
+      );
       assert.equal(count(page, /formHeadingRef/g), 3, 'declaration, opener focus and heading ref');
       assert.equal(count(page, /tabIndex={-1}/g), 2, 'the page heading and the form heading are focusable');
       assert.equal(count(page, /focus:outline-none/g), 1, 'only the form heading suppresses its outline');
