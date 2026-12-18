@@ -150,6 +150,7 @@ function ContentPage() {
       });
       setNotice(draft.id ? 'Item updated.' : 'Item added.');
       setDraft(null);
+      requestAnimationFrame(() => formTriggerRef.current?.focus());
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the item.');
