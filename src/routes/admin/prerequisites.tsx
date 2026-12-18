@@ -87,6 +87,7 @@ function PrerequisitesPage() {
 
       setShowForm(false);
       setFormData({ from: '', to: '', strength: 'required', reason: '' });
+      requestAnimationFrame(() => formTriggerRef.current?.focus());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
