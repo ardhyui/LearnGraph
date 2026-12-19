@@ -1,71 +1,55 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-19 (fokus keyboard setelah menyimpan form
-pertanyaan `/admin/questions` selesai lewat PR #459; berikutnya: fokus
-keyboard setelah menilai jawaban panel **Ask an AI tutor**)
+Terakhir diperbarui: 2026-12-19 (fokus keyboard setelah menilai jawaban panel
+**Ask an AI tutor** selesai lewat PR #460; berikutnya: `aria-invalid` pada
+keenam input form tiga halaman auth)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **fokus keyboard setelah menilai
-jawaban panel "Ask an AI tutor"** `src/components/TutorContext.tsx`. Audit
-2026-12-19 (setelah PR #459): tombol penilaian **Answer {i + 1}** (~267) dan
-**About the same** (~273) di grup `role="group" aria-label="Which answer
-helped more?"` hilang dari DOM saat `rate` sukses — `setRated(...)` mengganti
-seluruh grup tombol dengan paragraf `role="status"` ucapan terima kasih
-(~257) — sehingga tombol yang sedang difokus dilepas dan fokus jatuh ke
-`<body>` (WCAG 2.4.3). Paragraf status itu belum bisa menerima fokus (tanpa
-ref/`tabIndex`). Setelah menilai sukses, fokus harus pindah ke paragraf
-status lewat `requestAnimationFrame`; jalur galat `rate` (`catch` →
-`setChatError`) tidak boleh memindahkan fokus. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
-
-Berkas dan titik ubah:
-
-- `src/components/TutorContext.tsx` — `textRef` (~39), `rate` (~81-92,
-  `setRated(...)` ~84-88, lalu `} catch (err)`), paragraf status `rated`
-  (~257).
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input form tiga
+halaman auth** `src/routes/sign-in.tsx`, `src/routes/forgot-password.tsx`,
+`src/routes/reset-password.tsx`. Audit 2026-12-19 (setelah PR #460): keenam
+input sudah mengaitkan pesan galat bersama lewat `aria-describedby`
+kondisional (PR #345) — input **Name** `id="name"` (~123), **Email**
+`id="email"` (~139), dan **Password** `id="password"` (~154) di sign-in
+(masing-masing `aria-describedby={error ? 'sign-in-error' : undefined}`),
+input **Email** `id="reset-email"` (~69) di forgot-password
+(`aria-describedby={error ? 'forgot-password-help forgot-password-error' :
+'forgot-password-help'}`), serta input **New password** `id="new-password"`
+(~77) dan **New password again** `id="confirm-password"` (~91) di
+reset-password (masing-masing `aria-describedby={error ?
+'reset-password-error' : undefined}`) — tetapi tidak ada `aria-invalid`, jadi
+pembaca layar yang kembali ke field hanya mendengar pesan galat tanpa
+penanda bahwa field sedang galat (WCAG 3.3.1); Onboarding sudah memakai pola
+ini pada input nama.
 
 Langkah:
 
-1. Deklarasikan `const ratedRef = useRef<HTMLParagraphElement>(null);`
-   tepat sesudah baris `textRef` (~39).
-2. Di `rate`, tepat sesudah pemanggilan `setRated(...)` ditutup dan sebelum
-   `} catch (err)`, tambahkan tepat satu baris
-   `requestAnimationFrame(() => ratedRef.current?.focus());`. Jangan
-   menambah guard/state/handler baru, jangan memindahkan fokus di jalur
-   `catch`, dan jangan menyentuh `ask`/`prepare`/`copy`, `chatError`,
-   template pesan `setRated`, kedua tombol penilaian
-   (`onClick={() => void rate(a.kind)}`/`rate('same')`), `role="group"`,
-   tiga status/`aria-live` lain, kedua `role="alert"`, `data-testid`, atau
-   atribut ARIA mana pun.
-3. Paragraf status penilaian `<p role="status" className="text-xs
-   text-emerald-700 dark:text-emerald-400">{rated}</p>` (~257) menjadi
-   `<p ref={ratedRef} role="status" tabIndex={-1} className="text-xs
-   text-emerald-700 dark:text-emerald-400 focus:outline-none">{rated}</p>`
-   (`ref` sebagai atribut pertama, `tabIndex` sesudah `role`, kelas fokus di
-   akhir kelas literal).
-4. **Test** — buat `tests/tutor-context-rate-focus.test.ts` (penjaga statis:
-   deklarasi ref sesudah `textRef`, jalur sukses `rate` menjadwalkan fokus
-   sesudah `setRated` dan sebelum `catch` serta tanpa fokus di `catch`,
-   paragraf status membawa `ref`/`tabIndex={-1}`/`focus:outline-none` di
-   akhir kelas literal, kedua tombol penilaian + `role="group"` + template
-   pesan + struktur panel tetap, hitungan berkas, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Periksa juga
-   `tests/tutor-context-button-focus.test.ts`,
-   `tests/tutor-context-ask-status.test.ts`, dan
-   `tests/tutor-context-prepare-status.test.ts` — bila tidak mengunci
-   literal paragraf status penilaian/hitungan `requestAnimationFrame`/
-   `useRef`, biarkan tidak diubah. Jangan melonggarkan penjaga lain.
-5. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab); penjaga baris
-   smoke 2758 tetap.
-6. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
+   sesudah `aria-describedby` pada keenam input (tanpa mengubah urutan
+   atribut lain, id, `type`, `autoComplete`, kelas, label, atau handler).
+2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
+   pemindahan fokus; paragraf galat `role="alert"` dan id-nya tetap.
+3. **Test** — buat `tests/auth-input-invalid.test.ts` (penjaga statis:
+   keenam input memuat `aria-describedby` lamanya diikuti baris
+   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"`
+   + id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 3/1/2 untuk
+   sign-in/forgot/reset serta `aria-errormessage` 0, tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/auth-form-error-association.test.ts` hanya menyesuaikan penjaga
+   "adds no aria-invalid" menjadi mengunci jumlah `aria-invalid` baru per
+   berkas (penjaga no-`aria-errormessage` dan asosiasi lama tetap);
+   `tests/sign-in-pending-status.test.ts` dan
+   `tests/password-reset-pending-status.test.ts` tidak mengunci `aria-invalid`
+   sehingga tidak diubah.
+4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat validasi); penjaga
+   baris smoke 2758 tetap.
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan yang dikunci untuk `src/components/TutorContext.tsx`):
-`requestAnimationFrame` 2, `useRef` 3, `ratedRef` 3, `textRef` 4,
-`tabIndex={-1}` 1, `focus:outline-none` 4, `role="status"` 4, `aria-live` 4,
-`<button` 5, `focus-visible` 16, `aria-busy` 2, `type="button"` 4,
-`type="submit"` 1, `role="alert"` 2.
+Setelah (hitungan per berkas): sign-in `aria-invalid=` 3, forgot-password 1,
+reset-password 2; `aria-errormessage` 0 di ketiganya. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -421,15 +405,40 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    `/admin/concepts` lewat PR #455, form knowledge state `/admin/states`
    lewat PR #456, form prerequisite `/admin/prerequisites` lewat PR #457,
    dan form lesson content `/admin/content` lewat PR #458, dan form
-   pertanyaan `/admin/questions` lewat PR #459 — antrean
-   fokus-setelah-simpan form admin CRUD tertutup; kandidat berikutnya (fokus
-   setelah menilai jawaban panel **Ask an AI tutor** `TutorContext.tsx`,
-   grup tombol penilaian diganti paragraf status) ada di Tugas berikutnya.
+   pertanyaan `/admin/questions` lewat PR #459, lalu fokus setelah menilai
+   jawaban panel **Ask an AI tutor** `TutorContext.tsx` lewat PR #460 —
+   antrean fokus-setelah-simpan form admin CRUD tertutup; kandidat
+   berikutnya (`aria-invalid` keenam input tiga halaman auth, galatnya
+   sudah dikaitkan lewat `aria-describedby` PR #345) ada di Tugas
+   berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-19: PR #460 — **Menilai jawaban panel "Ask an AI tutor"
+  memindahkan fokus keyboard ke ucapan terima kasih** —
+  `src/components/TutorContext.tsx` kini mendeklarasikan `ratedRef =
+  useRef<HTMLParagraphElement>(null)` tepat sesudah `textRef`,
+  menjadwalkan `requestAnimationFrame(() => ratedRef.current?.focus());` di
+  `rate` tepat sesudah `setRated(...)` ditutup dan sebelum `} catch (err)`,
+  serta merender paragraf status penilaian sebagai `<p ref={ratedRef}
+  role="status" tabIndex={-1} className="text-xs text-emerald-700
+  dark:text-emerald-400 focus:outline-none">` — jadi saat grup tombol
+  penilaian (**Answer {i + 1}**/**About the same**) diganti paragraf ucapan
+  terima kasih, fokus pindah ke paragraf itu (WCAG 2.4.3), bukan jatuh ke
+  `<body>`; jalur galat `catch` (`setChatError`) tidak memindahkan fokus.
+  Handler, template pesan `setRated`, kedua tombol penilaian,
+  `ask`/`prepare`/`copy`, dan struktur panel tidak berubah; tanpa migrasi
+  skema/dependensi/server function/RPC/state baru. Test baru
+  `tests/tutor-context-rate-focus.test.ts` (penjaga statis); penyesuaian
+  penjaga hanya di `tests/tutor-context-button-focus.test.ts` (penjaga
+  `tabIndex` dipersempit dari seluruh berkas ke kelima tombol — kini tepat
+  satu `tabIndex={-1}` di berkas, milik paragraf status — tanpa
+  melonggarkan penjaga lain); `tests/tutor-context-ask-status.test.ts` dan
+  `tests/tutor-context-prepare-status.test.ts` tidak mengunci bagian yang
+  berubah sehingga tidak diubah. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-19: PR #459 — **Menyimpan form pertanyaan `/admin/questions`
   mengembalikan fokus keyboard ke tombol pemicunya** — blok sukses `submit`

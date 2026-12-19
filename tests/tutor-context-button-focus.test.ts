@@ -11,7 +11,9 @@
  * the first attribute, and the untouched handlers, `disabled`/`aria-busy`
  * wiring, icons, labels, form, three inputs, brief block, rating group, live
  * regions and alerts — plus the file-wide counts and that no server function,
- * RPC schema or migration was added.
+ * RPC schema or migration was added. The rating thank-you paragraph's
+ * `tabIndex={-1}` (moved focus after rating) is locked separately in
+ * tests/tutor-context-rate-focus.test.ts.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -168,8 +170,11 @@ describe('TutorContext: the surrounding structure stays locked', () => {
     assert.ok(tutor.includes('data-testid="tutor-answer"'), 'the answers keep their test id');
   });
 
-  it('adds no focus handler or pressed state', () => {
-    assert.doesNotMatch(tutor, /tabIndex|tabindex/);
+  it('adds no focus handler or pressed state to the buttons', () => {
+    for (const { name, element } of BUTTONS) {
+      assert.doesNotMatch(element, /tabIndex|tabindex/, `${name} gains no tabindex`);
+    }
+    assert.equal(count(tutor, /tabIndex={-1}/g), 1, 'only the thank-you paragraph takes programmatic focus');
     assert.equal(count(tutor, /aria-pressed/g), 0, 'no pressed toggle is introduced');
   });
 
