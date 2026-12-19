@@ -37,6 +37,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const ratedRef = useRef<HTMLParagraphElement>(null);
   const ids = { heading: useId(), query: useId(), text: useId(), hint: useId(), key: useId(), chat: useId() };
   const [apiKey, setApiKey] = useState('');
   const [rememberKey, setRememberKey] = useState(false);
@@ -86,6 +87,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
           ? 'Thanks — noted that both helped about the same.'
           : `Thanks — you preferred the answer that ${preferred === 'context' ? 'knew' : 'did not know'} your progress.`,
       );
+      requestAnimationFrame(() => ratedRef.current?.focus());
     } catch (err) {
       setChatError(err instanceof Error ? err.message : 'Could not save your rating.');
     }
@@ -254,7 +256,12 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
             ))}
             {chat.answers.length > 1 &&
               (rated ? (
-                <p role="status" className="text-xs text-emerald-700 dark:text-emerald-400">
+                <p
+                  ref={ratedRef}
+                  role="status"
+                  tabIndex={-1}
+                  className="text-xs text-emerald-700 dark:text-emerald-400 focus:outline-none"
+                >
                   {rated}
                 </p>
               ) : (
