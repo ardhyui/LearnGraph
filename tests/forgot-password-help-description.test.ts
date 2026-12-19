@@ -10,11 +10,12 @@
  *
  * This file locks the static `forgot-password-help` id as the first attribute
  * of the hint paragraph, the conditional `aria-describedby` on the email
- * input (help always, error appended while present), the untouched input
- * wiring and attribute order, the form surroundings (label, error alert,
- * submit button, busy status, back link, feature/sent branches), the
- * file-wide counts, and that no data path was added. A static id is enough
- * because the page renders one form.
+ * input (help always, error appended while present), the input wiring and
+ * attribute order (the `aria-invalid` marker layered on the same input is
+ * locked here and in `tests/auth-input-invalid.test.ts`), the form
+ * surroundings (label, error alert, submit button, busy status, back link,
+ * feature/sent branches), the file-wide counts, and that no data path was
+ * added. A static id is enough because the page renders one form.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,7 +78,7 @@ describe('/forgot-password: the email input is described by the hint', () => {
     const expression = tag.slice(expressionStart, expressionEnd + 1);
     assert.ok(expression.includes(`'${HINT_ID} ${ERROR_ID}'`), 'the help id precedes the error id inside the error branch');
     assert.ok(expression.includes(`: '${HINT_ID}'`), 'the help id is announced on its own when no error is present');
-    assert.equal(tag.includes('undefined'), false, 'the hint is always announced, error or not');
+    assert.equal(expression.includes('undefined'), false, 'the hint is always announced, error or not');
   });
 
   it('keeps the input wiring and attribute order untouched', () => {
@@ -101,7 +102,7 @@ describe('/forgot-password: the email input is described by the hint', () => {
     assert.equal(count(tag, / id=/g), 1, 'no extra id on the input');
     assert.equal(count(tag, /aria-label=/g), 0, 'no aria-label is added');
     assert.equal(count(tag, /aria-labelledby=/g), 0, 'no aria-labelledby is added');
-    assert.equal(count(tag, /aria-invalid/g), 0, 'no aria-invalid is added');
+    assert.equal(count(tag, /aria-invalid=\{error \? true : undefined\}/g), 1, 'the input is marked invalid while the error is shown');
     assert.equal(count(tag, /aria-errormessage/g), 0, 'no aria-errormessage is added');
   });
 

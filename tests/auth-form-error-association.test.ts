@@ -8,7 +8,9 @@
  * to a field after a failed submit only heard the label, not the message
  * (WCAG 3.3.1). This file locks one stable `id` per error paragraph and a
  * conditional `aria-describedby` on every relevant input, without adding
- * `aria-invalid`/`aria-errormessage`, live regions, handlers or data paths.
+ * `aria-errormessage`, live regions, handlers or data paths. The
+ * `aria-invalid` markers layered on the same associations are locked in
+ * `tests/auth-input-invalid.test.ts`.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -101,13 +103,13 @@ describe('auth forms: inputs describe the error only while it is present', () =>
     assert.equal(count(reset, /aria-describedby=/g), 2, 'one association per field');
   });
 
-  it('adds no aria-invalid or aria-errormessage', () => {
-    for (const [name, page] of [
-      ['sign-in', signIn],
-      ['forgot-password', forgot],
-      ['reset-password', reset],
+  it('locks the aria-invalid markers and adds no aria-errormessage', () => {
+    for (const [name, page, expected] of [
+      ['sign-in', signIn, 3],
+      ['forgot-password', forgot, 1],
+      ['reset-password', reset, 2],
     ] as const) {
-      assert.equal(count(page, /aria-invalid/g), 0, `${name} gains no aria-invalid`);
+      assert.equal(count(page, /aria-invalid=\{error \? true : undefined\}/g), expected, `${name} marks each input invalid`);
       assert.equal(count(page, /aria-errormessage/g), 0, `${name} gains no aria-errormessage`);
     }
   });
