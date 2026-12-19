@@ -166,6 +166,7 @@ function QuestionsPage() {
       }
       setNotice(draft.id ? 'Question updated.' : 'Question added.');
       setDraft(null);
+      requestAnimationFrame(() => formTriggerRef.current?.focus());
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the question.');
