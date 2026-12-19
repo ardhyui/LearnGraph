@@ -121,6 +121,7 @@ function SignInPage() {
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
                 aria-describedby={error ? 'sign-in-error' : undefined}
+                aria-invalid={error ? true : undefined}
               />
             </div>
           )}
@@ -137,6 +138,7 @@ function SignInPage() {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               aria-describedby={error ? 'sign-in-error' : undefined}
+              aria-invalid={error ? true : undefined}
             />
           </div>
           <div>
@@ -152,6 +154,7 @@ function SignInPage() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
               aria-describedby={error ? 'sign-in-error' : undefined}
+              aria-invalid={error ? true : undefined}
             />
           </div>
 

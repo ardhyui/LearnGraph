@@ -67,6 +67,7 @@ function ForgotPasswordPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 aria-describedby={error ? 'forgot-password-help forgot-password-error' : 'forgot-password-help'}
+                aria-invalid={error ? true : undefined}
               />
             </div>
             {error && (
