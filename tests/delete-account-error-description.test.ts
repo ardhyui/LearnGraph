@@ -14,7 +14,8 @@
  *
  * This file locks the error id as the paragraph's first attribute, the exact
  * conditional `aria-describedby` expression on both inputs right after their
- * own `id`, the untouched hint paragraph, labels, autocomplete, values and
+ * own `id` followed by the `aria-invalid` line marking them while the error
+ * shows, the untouched hint paragraph, labels, autocomplete, values and
  * handlers, the buttons and their busy wiring, the file-wide counts, and that
  * no server function, RPC schema or migration was added.
  */
@@ -38,10 +39,11 @@ const DESCRIBED_BY = 'aria-describedby={error ? `${ids.hint} delete-account-erro
 
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const INVALID_LINE = 'aria-invalid={error ? true : undefined}';
 const PASSWORD_TAG =
-  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              ${INVALID_LINE}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
 const CONFIRM_TAG =
-  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              ${INVALID_LINE}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
 
 /** The error paragraph, from its opening `<p>` to its closing `</p>`. */
 const errorStart = account.indexOf(ERROR_OPEN);
@@ -88,7 +90,7 @@ describe('DeleteAccount: the error line describes both confirmation inputs while
       2,
       'both inputs share the same conditional expression',
     );
-    assert.equal(count(account, /undefined/g), 0, 'the expression never emits an undefined id');
+    assert.equal(count(account, /undefined/g), 2, 'only the two aria-invalid lines mention undefined');
   });
 
   it('keeps both labels, autocomplete, values and handlers untouched', () => {
@@ -115,14 +117,16 @@ describe('DeleteAccount: buttons, busy status and shell stay locked', () => {
     assert.ok(account.includes('Delete my account…'), 'the closed-state trigger stays');
   });
 
-  it('keeps the busy line and adds no ARIA error API', () => {
+  it('keeps the busy line and marks both fields invalid without aria-errormessage', () => {
     assert.ok(
       account.includes('<p role="status" aria-live="polite" className="sr-only">'),
       'the busy line stays a sr-only polite status',
     );
     assert.equal(count(account, /aria-live=/g), 1, 'one live region stays');
     assert.equal(count(account, /role="alert"/g), 1, 'one alert line stays');
-    assert.equal(count(account, /aria-invalid|aria-errormessage/g), 0, 'no new ARIA error API');
+    // The alert is referenced from the inputs by id; the invalid line marks the fields.
+    assert.equal(count(account, /aria-invalid=\{error \? true : undefined\}/g), 2, 'both inputs are marked invalid while the error shows');
+    assert.equal(count(account, /aria-errormessage/g), 0, 'no aria-errormessage is introduced');
     assert.equal(count(account, /aria-labelledby=/g), 1, 'only the existing section label stays');
     assert.equal(count(account, /aria-pressed/g), 0, 'no pressed toggle is introduced');
   });
