@@ -1,46 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-19 (`aria-invalid` pada keenam input form tiga
-halaman auth selesai lewat PR #461; berikutnya: `aria-invalid` pada kedua
-input form konfirmasi panel **Your account**)
+Terakhir diperbarui: 2026-12-22 (`aria-invalid` pada kedua input form
+konfirmasi panel **Your account** selesai lewat PR #465; berikutnya:
+`aria-invalid` pada kedua input panel **Ask an AI tutor**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada kedua input form
-konfirmasi panel "Your account"** `src/components/DeleteAccount.tsx` (dipakai
-di `/profile`). Audit 2026-12-19 (setelah PR #461): kedua input sudah
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada kedua input panel
+"Ask an AI tutor"** `src/components/TutorContext.tsx` (dipakai
+`/learn/$conceptId`). Audit 2026-12-22 (setelah PR #465): kedua input sudah
 mengaitkan hint dan pesan galat lewat `aria-describedby` kondisional (PR
-#394/#395) — input **Your password** `id={ids.password}` (~82, dengan
-`ref={passwordRef}`) dan **Type DELETE to confirm** `id={ids.confirm}` (~97),
-masing-masing `aria-describedby={error ? `${ids.hint} delete-account-error` :
-ids.hint}` — tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali
-ke field hanya mendengar hint dan pesan galat tanpa penanda bahwa field
-sedang galat (WCAG 3.3.1); tiga halaman auth (PR #461) dan input nama
-Onboarding sudah memakai pola ini.
+#379/#385 untuk input **Your question**, PR #403/#410 untuk input **Anthropic
+API key**) — input **Your question** `id={ids.query}` (~140, dengan
+`aria-describedby={error ? `${ids.hint} tutor-prepare-error` : ids.hint}`)
+dan input **Anthropic API key** `id={ids.key}` (~210, dengan
+`aria-describedby={chatError ? 'tutor-api-key-hint tutor-chat-error' :
+'tutor-api-key-hint'}`) — tetapi tidak ada `aria-invalid`, jadi pembaca
+layar yang kembali ke field hanya mendengar hint dan pesan galat tanpa
+penanda bahwa field sedang galat (WCAG 3.3.1); halaman auth (PR #461) dan
+panel "Your account" (PR #465) sudah memakai pola ini.
 
 Langkah:
 
 1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada kedua input (tanpa mengubah urutan atribut
-   lain, id, `ref`, `type`, `autoComplete`, `value`/`onChange`, kelas, label,
-   atau handler).
+   sesudah `aria-describedby` pada input **Your question** (tanpa mengubah
+   urutan atribut lain, id, `value`/`maxLength`/`onChange`, `placeholder`,
+   kelas, label, atau handler), dan
+   `aria-invalid={chatError ? true : undefined}` sebagai baris tepat sesudah
+   `aria-describedby` pada input **Anthropic API key** (tanpa mengubah urutan
+   atribut lain, id, `type`, `autoComplete`, `value`/`onChange`,
+   `placeholder`, kelas, label, atau handler).
 2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id` tetap, begitu pula
-   `disabled={busy}`/`aria-busy={busy}` tombol, hint `ids.hint`, dan
-   `aria-labelledby={ids.heading}`.
-3. **Test** — buat `tests/delete-account-input-invalid.test.ts` (penjaga
+   pemindahan fokus; kedua paragraf galat `role="alert"` + id tetap, begitu
+   pula hint `ids.hint`/`tutor-api-key-hint`, form, tombol, textarea, dan
+   panel jawaban.
+3. **Test** — buat `tests/tutor-context-input-invalid.test.ts` (penjaga
    statis: kedua input memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"` +
-   id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 2 serta
-   `aria-errormessage` 0, serta tanpa
+   `aria-invalid={... ? true : undefined}`, kedua paragraf galat
+   `role="alert"` + id tetap, label `htmlFor` tetap, hitungan
+   `aria-invalid=` 2 serta `aria-errormessage` 0, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/delete-account-error-description.test.ts`,
-   `tests/delete-account-hint-description.test.ts`,
-   `tests/delete-account-pending-status.test.ts`, dan
-   `tests/delete-account-keep-focus.test.ts` bila mengunci literal tag input,
-   hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat hapus akun);
-   penjaga baris smoke 2758 tetap.
+   `tests/tutor-context-error-description.test.ts`,
+   `tests/tutor-context-hint-description.test.ts`, dan
+   `tests/tutor-context-key-hint-description.test.ts` bila mengunci literal
+   tag input, hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain
+   (khususnya penjaga "no invalid state" menjadi hitungan `aria-invalid=` 2
+   dan `aria-errormessage` 0 per input yang relevan).
+4. **Smoke** — tidak ada cek baru; penjaga baris smoke tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
@@ -412,6 +418,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-22: PR #465 — **`aria-invalid` pada kedua input form konfirmasi
+  panel "Your account"** — input **Your password** dan **Type DELETE to
+  confirm** `src/components/DeleteAccount.tsx` kini memasang
+  `aria-invalid={error ? true : undefined}` sebagai baris tepat sesudah
+  `aria-describedby` kondisionalnya (PR #394/#395), jadi penanda galat hanya
+  aktif saat pesan galat tampil dan pembaca layar yang kembali ke field
+  mendengar status fieldnya (WCAG 3.3.1) — bukan hanya pesannya. Tanpa
+  `aria-errormessage`/live region/state/handler/pemindahan fokus baru;
+  paragraf galat `role="alert"` + id, label `htmlFor`, `type`,
+  `autoComplete`, kelas, tombol submit `disabled`/`aria-busy`, status
+  `sr-only`, dan copy tetap. Hitungan per berkas: `aria-invalid=` 2,
+  `aria-errormessage` 0. Test baru
+  `tests/delete-account-input-invalid.test.ts` (penjaga statis);
+  `tests/delete-account-error-description.test.ts`,
+  `tests/delete-account-hint-description.test.ts`, dan
+  `tests/delete-account-form-focus.test.ts` hanya menyesuaikan literal tag
+  input dan penjaga jumlah. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-19: PR #461 — **`aria-invalid` pada keenam input form tiga
   halaman auth** — input **Name** (`id="name"`), **Email**
