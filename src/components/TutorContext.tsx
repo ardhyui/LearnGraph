@@ -139,6 +139,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
           <input
             id={ids.query}
             aria-describedby={error ? `${ids.hint} tutor-prepare-error` : ids.hint}
+            aria-invalid={error ? true : undefined}
             value={query}
             maxLength={1000}
             onChange={(e) => setQuery(e.target.value)}
@@ -209,6 +210,7 @@ export function TutorContext({ learnerId, conceptId }: { learnerId: string; conc
             <input
               id={ids.key}
               aria-describedby={chatError ? 'tutor-api-key-hint tutor-chat-error' : 'tutor-api-key-hint'}
+              aria-invalid={chatError ? true : undefined}
               type="password"
               autoComplete="off"
               value={apiKey}

@@ -1,59 +1,53 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-22 (PR #464 merged: `aria-invalid` pada input
-**Key name** panel **Connect an AI assistant**; berikutnya: `aria-invalid`
-pada kedua input panel **Ask an AI tutor**)
+Terakhir diperbarui: 2026-12-22 (sesi ini: `aria-invalid` pada kedua input
+panel **Ask an AI tutor**; berikutnya: `aria-invalid` pada input **Anthropic
+API key** panel **Draft questions with Claude**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada kedua input panel
-"Ask an AI tutor"** `src/components/TutorContext.tsx` (dipakai di
-`/learn/$conceptId`). Audit 2026-12-22 (setelah PR #464): panel punya dua
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Anthropic API key**
+panel "Draft questions with Claude"** `src/components/AiQuestionDrafts.tsx` (dipakai di
+`/admin/questions`). Audit 2026-12-22 (setelah PR TutorContext): panel punya satu
 input yang sudah mengaitkan petunjuk dan pesan galat lewat `aria-describedby`
-kondisional — **Your question** `id={ids.query}` (~130) dengan
-`aria-describedby={error ? `${ids.hint} tutor-prepare-error` : ids.hint}`
-(PR #379) dan **Anthropic API key** `id={ids.key}` (~208) dengan
-`aria-describedby={chatError ? 'tutor-api-key-hint tutor-chat-error' :
-'tutor-api-key-hint'}` (PR #385) — tetapi tidak ada `aria-invalid`, jadi
-pembaca layar yang kembali ke field setelah **Prepare the context** atau
-**Ask Claude** gagal hanya mendengar petunjuk dan pesan galat tanpa penanda
-bahwa field itu sedang galat (WCAG 3.3.1); tiga halaman auth (PR #461),
-input nama Onboarding, kedua input panel **Your account** (PR #462), dan input
-**Key name** panel **Connect an AI assistant** (PR #464) sudah memakai pola
-ini.
+kondisional — **Anthropic API key** `id={ids.key}` (~100) dengan
+`aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}`
+(PR #393/#410) — tetapi tidak ada `aria-invalid`, jadi pembaca layar yang
+kembali ke field setelah **Draft 4 questions** gagal hanya mendengar petunjuk dan
+pesan galat tanpa penanda bahwa field itu sedang galat (WCAG 3.3.1); tiga
+halaman auth (PR #461), input nama Onboarding, kedua input panel **Your account**
+(PR #462), input **Key name** panel **Connect an AI assistant** (PR #464), dan
+kedua input panel **Ask an AI tutor** (PR TutorContext) sudah memakai pola ini.
 
 Langkah:
 
 1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada input **Your question**, dan
-   `aria-invalid={chatError ? true : undefined}` sebagai baris tepat sesudah
-   `aria-describedby` pada input **Anthropic API key** (tanpa mengubah urutan
-   atribut lain, `id`, `value`/`onChange`, `maxLength`, `type`,
-   `autoComplete`, `placeholder`, kelas, label, atau handler).
+   sesudah `aria-describedby` pada input **Anthropic API key** (tanpa mengubah
+   urutan atribut lain, `id`, `value`/`onChange`, `type`, `autoComplete`,
+   `placeholder`, kelas, label, atau handler).
 2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="tutor-prepare-error"`
-   dan `id="tutor-chat-error"` tetap, begitu pula hint `id={ids.hint}` dan
-   `id="tutor-api-key-hint"`, kedua tombol `disabled`/`aria-busy`, status
-   `sr-only`, dan kontrak Michi `src/components/michi/`.
-3. **Test** — buat `tests/tutor-context-input-invalid.test.ts` (penjaga
-   statis: kedua input memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}`/`aria-invalid={chatError ? true :
-   undefined}` tepat sesudahnya, paragraf galat `role="alert"` + id tetap,
-   label `htmlFor` tetap, hitungan `aria-invalid=` 2 serta
-   `aria-errormessage` 0, serta tanpa
+   pemindahan fokus; paragraf galat `role="alert"` + `id="ai-drafts-error"`
+   tetap, begitu pula hint `id="ai-drafts-key-hint"`, tombol
+   `disabled`/`aria-busy`, status `sr-only`, dan kontrak Michi
+   `src/components/michi/`.
+3. **Test** — buat `tests/ai-question-drafts-input-invalid.test.ts` (penjaga
+   statis: input memuat `aria-describedby` lamanya diikuti baris
+   `aria-invalid={error ? true : undefined}` tepat sesudahnya, paragraf galat
+   `role="alert"` + id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1
+   serta `aria-errormessage` 0, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/tutor-context-error-description.test.ts` dan
-   `tests/tutor-context-key-hint-description.test.ts` bila mengunci literal
-   tag input, hanya menyesuaikan penjaga "no aria-invalid" menjadi mengunci
-   dua/satu baris `aria-invalid` serta penjaga `undefined` agar memeriksa
-   ekspresi `aria-describedby` saja (karena `aria-invalid` kini memuat
-   `undefined`) tanpa melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat panel tutor);
+   `tests/ai-question-drafts-error-description.test.ts` dan
+   `tests/ai-question-drafts-key-hint-description.test.ts` bila mengunci literal
+   tag input, hanya menyesuaikan penjaga "no aria-invalid" menjadi mengunci satu
+   baris `aria-invalid` serta penjaga `undefined` agar memeriksa ekspresi
+   `aria-describedby` saja (karena `aria-invalid` kini memuat `undefined`)
+   tanpa melonggarkan penjaga lain.
+4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat panel draf);
    penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `aria-invalid=` 2, `aria-errormessage` 0. Kontrak
+Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0. Kontrak
 Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori

@@ -77,9 +77,9 @@ describe('TutorContext: the API key input is described by the chat hint', () => 
     );
   });
 
-  it('adds no label, invalid state, role or extra wiring to the input', () => {
+  it('marks the input invalid and adds no label, role or extra wiring', () => {
+    assert.ok(keyInput.includes('aria-invalid={chatError ? true : undefined}'), 'the key input is marked invalid');
     assert.equal(keyInput.includes('aria-labelledby'), false, 'the label already names the input');
-    assert.equal(keyInput.includes('aria-invalid'), false, 'no invalid state is introduced');
     assert.equal(keyInput.includes('role='), false, 'no role is added');
   });
 });
