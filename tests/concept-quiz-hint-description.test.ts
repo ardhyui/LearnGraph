@@ -32,7 +32,7 @@ const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).len
 const HINT_ID = 'concept-quiz-hint';
 const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="text-xs text-muted-foreground">`;
 const FORM_OPEN =
-  "<form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}>";
+  "<form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'} aria-invalid={error ? true : undefined}>";
 
 /** The whole answer form, from `<form>` to its closing `</form>`. */
 const formStart = quiz.indexOf('<form');
@@ -69,7 +69,7 @@ describe('ConceptQuiz: the form is described by the hint', () => {
 
   it('does not replace the name or add invalid/role state on the form', () => {
     assert.equal(formTag.includes('aria-labelledby'), false, 'the form keeps its section-based name');
-    assert.equal(formTag.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(count(formTag, /aria-invalid=\{error \? true : undefined\}/g), 1, 'the form is marked invalid while the error shows');
     assert.equal(formTag.includes('role='), false, 'no role is added to the form');
   });
 });
