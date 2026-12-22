@@ -108,7 +108,7 @@ export function ConceptQuiz({ learnerId, conceptId, conceptName, onFinished, onC
           </button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}>
+        <form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'} aria-invalid={error ? true : undefined}>
           <h4 id={ids.heading} ref={headingRef} tabIndex={-1} className="font-semibold text-foreground focus:outline-none">
             Quick quiz: {conceptName}
           </h4>
