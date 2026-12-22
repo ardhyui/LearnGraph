@@ -76,7 +76,7 @@ describe('ApiAccess: the Key name input is described by the panel explanation', 
 
   it('adds no label, invalid state, role or extra wiring to the input', () => {
     assert.equal(nameInput.includes('aria-labelledby'), false, 'the label already names the input');
-    assert.equal(nameInput.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(countLiteral(nameInput, 'aria-invalid={error ? true : undefined}'), 1, 'one invalid state is introduced');
     assert.equal(nameInput.includes('role='), false, 'no role is added');
   });
 });

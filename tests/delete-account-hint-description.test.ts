@@ -14,7 +14,8 @@
  *
  * This file locks the paragraph now carrying `id={ids.hint}` as its first
  * attribute, both inputs carrying `aria-describedby={ids.hint}` right after
- * their own `id`, the untouched copy, privacy link, labels, autocomplete,
+ * their own `id` followed by the `aria-invalid` line marking them while the
+ * error shows, the untouched copy, privacy link, labels, autocomplete,
  * values and handlers, the buttons and their busy/error wiring, the file-wide
  * counts, and that no server function, RPC schema or migration was added.
  */
@@ -42,10 +43,11 @@ const hint = account.slice(hintStart, hintEnd);
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 const DESCRIBED_BY = 'aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}';
+const INVALID_LINE = 'aria-invalid={error ? true : undefined}';
 const PASSWORD_TAG =
-  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              aria-invalid={error ? true : undefined}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              ${INVALID_LINE}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
 const CONFIRM_TAG =
-  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              aria-invalid={error ? true : undefined}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              ${INVALID_LINE}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
 
 /** The opening `<section>` tag of the panel. */
 const sectionTag = (() => {
@@ -134,9 +136,9 @@ describe('DeleteAccount: buttons, error and status wiring stay locked', () => {
     );
     assert.equal(count(account, /aria-live=/g), 1, 'the busy line stays the only live region');
     assert.equal(count(account, /role="alert"/g), 1, 'one alert line stays');
-    // The alert is referenced from the inputs by id; no ARIA error API is added.
-    assert.equal(count(account, /aria-invalid=/g), 2, 'both inputs are marked invalid');
-    assert.equal(count(account, /aria-errormessage/g), 0, 'no aria-errormessage is added');
+    // The alert is referenced from the inputs by id; the invalid line marks the fields.
+    assert.equal(count(account, /aria-invalid=\{error \? true : undefined\}/g), 2, 'both inputs are marked invalid while the error shows');
+    assert.equal(count(account, /aria-errormessage/g), 0, 'no aria-errormessage is introduced');
   });
 
   it('keeps the section shell and the unused-id fix free of new hooks', () => {
