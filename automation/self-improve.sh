@@ -11,7 +11,14 @@ export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/usr/local/bin:/usr/
 
 PRIMARY_MODEL="${LEARNGRAPH_MODEL:-zai-coding-plan/glm-5.3}"              # model utama (coding plan GLM)
 FALLBACK_MODEL="${LEARNGRAPH_FALLBACK_MODEL:-opencode-go/deepseek-v4.1-flash}"  # otomatis dipakai saat kuota GLM habis
-current_model="$PRIMARY_MODEL"
+FALLBACK_MODEL_2="${LEARNGRAPH_FALLBACK_MODEL_2:-opencode-go/beam-contributor}"  # jaring pengaman GRATIS (terakhir sebelum tidur)
+# Rantai model yang dicoba berurutan (model kosong dilewati).
+MODELS=()
+[ -n "$PRIMARY_MODEL" ] && MODELS+=("$PRIMARY_MODEL")
+[ -n "$FALLBACK_MODEL" ] && MODELS+=("$FALLBACK_MODEL")
+[ -n "$FALLBACK_MODEL_2" ] && MODELS+=("$FALLBACK_MODEL_2")
+current_idx=0
+current_model="${MODELS[0]}"
 AGENT="${LEARNGRAPH_AGENT:-}"            # kosong = agent default
 STATE="automation/state.md"
 LOG_DIR="automation/log"
@@ -26,7 +33,7 @@ RATE_LIMIT_RE='"type":"provider\.quota"|"status":429|429 Too Many Requests|Insuf
 OPENCODE_BIN="${LEARNGRAPH_OPENCODE_BIN:-opencode}"
 STALL_SECS="${LEARNGRAPH_STALL_SECS:-1500}"   # 25 menit tanpa output = macet
 POLL_SECS="${LEARNGRAPH_POLL_SECS:-60}"
-# LEARNGRAPH_DRY_RUN=1 (sukses) | limit (kuota utama) | limit2 (kuota saat fallback) | limitreset (kuota utama + waktu reset dekat) | error (gagal)
+# LEARNGRAPH_DRY_RUN=1 (sukses) | limit (kuota utama) | limit2 (kuota fallback pertama) | limit3 (kuota fallback terakhir) | limitreset (kuota utama + waktu reset dekat) | error (gagal)
 DRY_RUN="${LEARNGRAPH_DRY_RUN:-0}"
 
 mkdir -p "$LOG_DIR"
@@ -83,7 +90,7 @@ cleanup_worktrees() {
   find "$LOG_DIR" -name 'run-*.log' -mtime +30 -delete 2>/dev/null || true
 }
 
-log "mulai loop self-improve di $REPO_DIR (utama=${PRIMARY_MODEL:-default}, fallback=${FALLBACK_MODEL:-none}, dry-run=$DRY_RUN)"
+log "mulai loop self-improve di $REPO_DIR (rantai model: ${MODELS[*]}, dry-run=$DRY_RUN)"
 
 fails=0
 run_no=0
@@ -99,16 +106,20 @@ while true; do
   fi
 
   # Kembali ke model utama begitu perkiraan waktu reset kuotanya lewat,
-  # walaupun fallback masih punya kuota (tanpa ini loop menetap di fallback).
-  if [ "$current_model" = "$FALLBACK_MODEL" ] && [ -n "$PRIMARY_MODEL" ] &&
-     [ "$primary_retry_at" -gt 0 ] && [ "$(date +%s)" -ge "$primary_retry_at" ]; then
-    current_model="$PRIMARY_MODEL"
+  # walaupun model saat ini bukan model utama (tanpa ini loop menetap di
+  # fallback sampai fallback ikut kehabisan kuota).
+  if [ "$current_idx" -ne 0 ] && [ "$primary_retry_at" -gt 0 ] && [ "$(date +%s)" -ge "$primary_retry_at" ]; then
+    current_model="${MODELS[0]}"
+    current_idx=0
     primary_retry_at=0
-    log "perkiraan kuota ${PRIMARY_MODEL} sudah pulih — kembali ke model utama"
+    log "perkiraan kuota ${MODELS[0]} sudah pulih — kembali ke model utama"
   fi
 
-  # Simulasi kuota saat model sudah berada di fallback.
-  [ "$DRY_RUN" = "limit2" ] && current_model="$FALLBACK_MODEL"
+  # Simulasi kuota: pilih tier awal yang diuji (hanya putaran pertama).
+  if [ "$run_no" -eq 1 ]; then
+    [ "$DRY_RUN" = "limit2" ] && [ "${#MODELS[@]}" -ge 2 ] && { current_idx=1; current_model="${MODELS[1]}"; }
+    [ "$DRY_RUN" = "limit3" ] && [ "${#MODELS[@]}" -ge 3 ] && { current_idx=$(( ${#MODELS[@]} - 1 )); current_model="${MODELS[$current_idx]}"; }
+  fi
   # Mode uji transisi: tanpa grace agar putaran berikutnya langsung melihat waktunya lewat.
   [ "$DRY_RUN" = "limitreset" ] && RESET_GRACE=0
 
@@ -122,11 +133,18 @@ while true; do
     log "DRY-RUN($DRY_RUN): ${args[*]}"
     case "$DRY_RUN" in
       limit|limit2) printf '%s\n' 'Error: 429 too many requests (simulasi)' >"$logfile" ;;
+      limit3)
+        if [ "$run_no" -eq 1 ]; then
+          printf '%s\n' 'Error: 429 too many requests (simulasi)' >"$logfile"
+        else
+          printf '%s\n' '{"type":"step_finish"}' >"$logfile"
+        fi
+        ;;
       limitreset)
         # Putaran 1: kuota utama dengan waktu reset 3 detik lagi; putaran 2: sukses.
         if [ "$run_no" -eq 1 ]; then
-          printf 'Error: 429 quota reached. Your limit will reset at %s (simulasi)\n' \
-            "$(date -d '+3 seconds' '+%Y-%m-%d %H:%M:%S')" >"$logfile"
+          printf 'Error: 429 too many requests. Your limit will reset at %s (simulasi)\n' \
+            "$(date -d '+60 seconds' '+%Y-%m-%d %H:%M:%S')" >"$logfile"
         else
           printf '%s\n' '{"type":"step_finish"}' >"$logfile"
         fi
@@ -177,37 +195,43 @@ while true; do
   [ "$rc" -eq 0 ] && grep -q '"type":"step_finish"' "$logfile" && success=1
 
   # Limit hanya relevan bila sesi tidak macet dan tidak sukses.
+  stalled_kill=0
   if [ "$stalled_kill" -eq 0 ] && [ "$success" -eq 0 ] && grep -qiE "$RATE_LIMIT_RE" "$logfile"; then
     fails=0  # kuota/billing habis bukan kegagalan tugas
-    if [ -n "$FALLBACK_MODEL" ] && [ "$current_model" != "$FALLBACK_MODEL" ]; then
+    if [ "$current_idx" -lt $(( ${#MODELS[@]} - 1 )) ]; then
+      old_model="$current_model"
+      current_idx=$((current_idx + 1))
+      current_model="${MODELS[$current_idx]}"
       local_reset=$(parse_primary_reset "$logfile" || true)
-      current_model="$FALLBACK_MODEL"
       if [ -n "$local_reset" ]; then
-        primary_retry_at=$((local_reset + RESET_GRACE))
-        log "kuota ${PRIMARY_MODEL} habis — beralih ke ${current_model}; ${PRIMARY_MODEL} dicoba lagi setelah $(date -d "@$primary_retry_at" '+%Y-%m-%d %H:%M:%S')"
+        new_retry=$((local_reset + RESET_GRACE))
+        if [ "$primary_retry_at" -eq 0 ] || [ "$new_retry" -lt "$primary_retry_at" ]; then
+          primary_retry_at=$new_retry
+        fi
+        log "kuota ${old_model} habis — beralih ke ${current_model}; ${MODELS[0]} dicoba lagi setelah $(date -d "@$primary_retry_at" '+%Y-%m-%d %H:%M:%S')"
       else
         # Waktu reset tak terbaca: coba model utama lagi setelah satu jeda kuota.
-        primary_retry_at=$(($(date +%s) + RATE_SLEEP))
-        log "kuota ${PRIMARY_MODEL} habis — beralih ke ${current_model}; waktu reset tak terbaca, ${PRIMARY_MODEL} dicoba lagi setelah $(date -d "@$primary_retry_at" '+%Y-%m-%d %H:%M:%S')"
+        if [ "$primary_retry_at" -eq 0 ]; then
+          primary_retry_at=$(($(date +%s) + RATE_SLEEP))
+        fi
+        log "kuota ${old_model} habis — beralih ke ${current_model}; waktu reset tak terbaca, ${MODELS[0]} dicoba lagi setelah $(date -d "@$primary_retry_at" '+%Y-%m-%d %H:%M:%S')"
       fi
       if [ "$DRY_RUN" = "limitreset" ]; then
         # Tunggu singkat agar putaran berikutnya melihat waktunya sudah lewat.
-        sleep 3
+        sleep 65
         continue
       fi
       [ "$DRY_RUN" != "0" ] && exit 0
       continue
     fi
-    if [ -n "$PRIMARY_MODEL" ] && [ "$current_model" = "$FALLBACK_MODEL" ]; then
-      current_model="$PRIMARY_MODEL"
-      primary_retry_at=0
-      log "kuota fallback ${FALLBACK_MODEL} habis — tidur ${RATE_SLEEP}s, lalu coba ${PRIMARY_MODEL} lagi"
-      [ "$DRY_RUN" != "0" ] && exit 0
-      sleep "$RATE_SLEEP"
+    # Semua model habis kuota: tidur, lalu coba model utama lagi.
+    current_idx=0
+    current_model="${MODELS[0]}"
+    primary_retry_at=0
+    log "semua model habis kuota — tidur ${RATE_SLEEP}s, lalu coba ${current_model} lagi"
+    if [ "$DRY_RUN" != "0" ]; then
       continue
     fi
-    log "kuota ${current_model} habis — tidur ${RATE_SLEEP}s, lalu lanjut otomatis"
-    [ "$DRY_RUN" != "0" ] && exit 0
     sleep "$RATE_SLEEP"
     continue
   fi
