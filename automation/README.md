@@ -47,7 +47,8 @@ systemctl --user disable --now learngraph-self-improve  # berhenti
 | Variabel | Default | Arti |
 | --- | --- | --- |
 | `LEARNGRAPH_MODEL` | `zai-coding-plan/glm-5.3` | Model utama tiap sesi |
-| `LEARNGRAPH_FALLBACK_MODEL` | `opencode-go/deepseek-v4.1-flash` | Otomatis dipakai saat kuota model utama habis (kosongkan untuk menonaktifkan) |
+| `LEARNGRAPH_FALLBACK_MODEL` | `opencode-go/deepseek-v4.1-flash` | Dipakai otomatis saat kuota model utama habis (kosongkan untuk menonaktifkan) |
+| `LEARNGRAPH_FALLBACK_MODEL_2` | `opencode-go/beam-contributor` | Jaring pengaman **gratis** (terakhir sebelum tidur) — dipakai bila kuota model pertama dan kedua habis |
 | `LEARNGRAPH_AGENT` | (default opencode) | Agent yang dipakai tiap sesi |
 | `LEARNGRAPH_SLEEP_LIMIT` | `900` | Detik menunggu reset kuota (15 menit) |
 | `LEARNGRAPH_SLEEP_TASK` | `300` | Jeda antar tugas sukses (CI LearnGraph ±25 menit/session) |
@@ -84,11 +85,11 @@ systemctl --user disable --now learngraph-self-improve  # berhenti
      **kembali ke GLM sendiri begitu waktu reset yang dilaporkan provider lewat**
      (mis. "reset at 16:34:58" + grace 60 detik) — walaupun DeepSeek masih punya
      kuota. Bila waktunya tak terbaca, model utama dicoba lagi setelah satu jeda
-     kuota (15 menit). Bug lama (warisan skrip Michi): kembali ke model utama hanya
-     terjadi bila fallback ikut kehabisan kuota, jadi loop bisa menetap di fallback
-     selamanya; kini transisinya dicatat di log.
-  2. **Kuota fallback juga habis → tidur 15 menit**, lalu kembali mencoba GLM.
-  3. Tanpa fallback (`LEARNGRAPH_FALLBACK_MODEL=""`) → tidur 15 menit lalu ulangi model yang sama.
+     kuota (15 menit).
+  2. **Kuota DeepSeek juga habis → otomatis pindah ke Beam Contributor** (gratis,
+     `$0`) tanpa jeda — jaring pengaman terakhir agar loop tetap hidup.
+  3. **Semua model habis kuota → tidur 15 menit**, lalu kembali mencoba model utama.
+  4. Tanpa fallback (`LEARNGRAPH_FALLBACK_MODEL=""`) → tidur 15 menit lalu ulangi model yang sama.
   `opencode run` bisa exit 0 meski model error, jadi sukses juga diverifikasi dari event
   `step_finish` di output JSON. Bila pola error provider berubah, sesuaikan `RATE_LIMIT_RE`.
 - Keamanan: `--auto` menyetujui izin tool secara otomatis. Loop ini hanya seaman
