@@ -57,7 +57,7 @@ describe('ApiAccess: the error line is described by the Key name input', () => {
       'the error branch keeps the hint first and appends the error id',
     );
     assert.ok(nameInput.includes(`: '${HINT_ID}'}`), 'the default branch keeps only the hint');
-    assert.equal(nameInput.includes('undefined'), false, 'no undefined branch is rendered');
+    assert.equal(countLiteral(nameInput, DESCRIBED_BY), 1, 'the describedby expression keeps its two real branches');
     assert.equal(count(account, /aria-errormessage/g), 0, 'no aria-errormessage is introduced');
   });
 
