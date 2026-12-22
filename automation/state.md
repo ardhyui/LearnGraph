@@ -417,7 +417,7 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-22: PR (sesi ini) — **`aria-invalid` pada input Anthropic API key
+- 2026-12-22: PR #468 — **`aria-invalid` pada input Anthropic API key
   panel "Draft questions with Claude"** — input **Anthropic API key**
   `src/components/AiQuestionDrafts.tsx` kini memasang
   `aria-invalid={error ? true : undefined}` tepat sesudah `aria-describedby`
