@@ -1,8 +1,8 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-22 (sesi ini: `aria-invalid` pada kedua input
-panel **Ask an AI tutor**; berikutnya: `aria-invalid` pada input **Anthropic
-API key** panel **Draft questions with Claude**)
+Terakhir diperbarui: 2026-12-22 (PR #466 merged: `aria-invalid` pada kedua
+input panel **Ask an AI tutor**; berikutnya: `aria-invalid` pada input
+**Anthropic API key** panel **Draft questions with Claude**)
 
 ## Tugas berikutnya
 
@@ -415,6 +415,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-22: PR #466 — **`aria-invalid` pada kedua input panel "Ask an AI
+  tutor"** — `src/components/TutorContext.tsx` (dipakai `/learn/$conceptId`)
+  kini memasang `aria-invalid={error ? true : undefined}` (input **Your
+  question**) dan `aria-invalid={chatError ? true : undefined}` (input
+  **Anthropic API key**) sebagai baris tepat sesudah `aria-describedby`
+  kondisionalnya (PR #379/#385), jadi penanda galat hanya aktif saat pesan
+  galat tampil (WCAG 3.3.1). Tanpa `aria-errormessage`/live region/state/
+  handler/pemindahan fokus baru; paragraf galat `role="alert"` +
+  `id="tutor-prepare-error"`/`id="tutor-chat-error"`, hint `id={ids.hint}` dan
+  `id="tutor-api-key-hint"`, label `htmlFor`, `type`, `autoComplete`,
+  `placeholder`, `maxLength`, kelas, `value`/`onChange`, kedua tombol
+  `disabled`/`aria-busy`, status `sr-only`, dan kontrak Michi tetap. Hitungan
+  per berkas: `aria-invalid=` 2, `aria-errormessage` 0. Test baru
+  `tests/tutor-context-input-invalid.test.ts` (penjaga statis); penyesuaian
+  penjaga di `tests/tutor-context-error-description.test.ts`,
+  `tests/tutor-context-key-hint-description.test.ts`, dan
+  `tests/tutor-context-hint-description.test.ts` (penjaga "no aria-invalid"
+  menjadi mengunci baris `aria-invalid` baru; penjaga `undefined` kini
+  memeriksa ekspresi `aria-describedby` saja) tanpa melonggarkan penjaga
+  lain. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
 
 - 2026-12-22: PR #464 — **`aria-invalid` pada input Key name panel "Connect
   an AI assistant"** — `src/components/ApiAccess.tsx` (dipakai `/profile`)
