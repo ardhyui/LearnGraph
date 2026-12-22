@@ -1,48 +1,49 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-22 (PR #466 merged: `aria-invalid` pada kedua
-input panel **Ask an AI tutor**; berikutnya: `aria-invalid` pada input
-**Anthropic API key** panel **Draft questions with Claude**)
+Terakhir diperbarui: 2026-12-22 (PR AiQuestionDrafts merged: `aria-invalid` pada
+input **Anthropic API key** panel **Draft questions with Claude**; berikutnya:
+`aria-invalid` pada form kuis **ConceptQuiz**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Anthropic API key**
-panel "Draft questions with Claude"** `src/components/AiQuestionDrafts.tsx` (dipakai di
-`/admin/questions`). Audit 2026-12-22 (setelah PR TutorContext): panel punya satu
-input yang sudah mengaitkan petunjuk dan pesan galat lewat `aria-describedby`
-kondisional — **Anthropic API key** `id={ids.key}` (~100) dengan
-`aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}`
-(PR #393/#410) — tetapi tidak ada `aria-invalid`, jadi pembaca layar yang
-kembali ke field setelah **Draft 4 questions** gagal hanya mendengar petunjuk dan
-pesan galat tanpa penanda bahwa field itu sedang galat (WCAG 3.3.1); tiga
-halaman auth (PR #461), input nama Onboarding, kedua input panel **Your account**
-(PR #462), input **Key name** panel **Connect an AI assistant** (PR #464), dan
-kedua input panel **Ask an AI tutor** (PR TutorContext) sudah memakai pola ini.
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada form kuis
+`ConceptQuiz`** `src/components/ConceptQuiz.tsx` (dipakai di
+`/learn/$conceptId`). Audit 2026-12-22 (setelah input API key panel **Draft
+questions with Claude**): form kuis sudah mengaitkan petunjuk dan pesan galat
+lewat `aria-describedby` kondisional — `<form onSubmit={submit} noValidate
+aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' :
+'concept-quiz-hint'}>` (PR #378/#401) — tetapi tidak ada `aria-invalid`, jadi
+pembaca layar yang kembali ke form setelah **Check my answers** gagal hanya
+mendengar petunjuk dan pesan galat tanpa penanda bahwa form sedang galat
+(WCAG 3.3.1); tiga halaman auth (PR #461), input nama Onboarding, kedua
+input panel **Your account** (PR #462), input **Key name** panel **Connect an
+AI assistant** (PR #464), kedua input panel **Ask an AI tutor** (PR #466),
+dan input **Anthropic API key** panel **Draft questions with Claude** (PR
+sesi ini) sudah memakai pola ini.
 
 Langkah:
 
 1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada input **Anthropic API key** (tanpa mengubah
-   urutan atribut lain, `id`, `value`/`onChange`, `type`, `autoComplete`,
-   `placeholder`, kelas, label, atau handler).
+   sesudah `aria-describedby` pada `<form>` (tanpa mengubah urutan atribut
+   lain, `onSubmit`, `noValidate`, petunjuk, atau handler).
 2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="ai-drafts-error"`
-   tetap, begitu pula hint `id="ai-drafts-key-hint"`, tombol
-   `disabled`/`aria-busy`, status `sr-only`, dan kontrak Michi
-   `src/components/michi/`.
-3. **Test** — buat `tests/ai-question-drafts-input-invalid.test.ts` (penjaga
-   statis: input memuat `aria-describedby` lamanya diikuti baris
+   pemindahan fokus; paragraf galat `role="alert"` + `id="concept-quiz-error"`
+   tetap, begitu pula petunjuk `id="concept-quiz-hint"`, judul `<h4>`,
+   fieldset/legend/opsi, tombol **Check my answers**/**Not now**/**Done**,
+   `result`/`resultRef`, dan handler `submit`/`onCancel`/`onFinished`.
+3. **Test** — buat `tests/concept-quiz-input-invalid.test.ts` (penjaga
+   statis: form memuat `aria-describedby` lamanya diikuti baris
    `aria-invalid={error ? true : undefined}` tepat sesudahnya, paragraf galat
-   `role="alert"` + id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1
-   serta `aria-errormessage` 0, serta tanpa
+   `role="alert"` + id tetap, hitungan `aria-invalid=` 1 serta
+   `aria-errormessage` 0, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/ai-question-drafts-error-description.test.ts` dan
-   `tests/ai-question-drafts-key-hint-description.test.ts` bila mengunci literal
-   tag input, hanya menyesuaikan penjaga "no aria-invalid" menjadi mengunci satu
+   `tests/concept-quiz-error-description.test.ts` dan
+   `tests/concept-quiz-hint-description.test.ts` bila mengunci literal tag
+   form, hanya menyesuaikan penjaga "no aria-invalid" menjadi mengunci satu
    baris `aria-invalid` serta penjaga `undefined` agar memeriksa ekspresi
    `aria-describedby` saja (karena `aria-invalid` kini memuat `undefined`)
    tanpa melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat panel draf);
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka kuis konsep);
    penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -415,6 +416,26 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-22: PR #468 — **`aria-invalid` pada input Anthropic API key
+  panel "Draft questions with Claude"** — input **Anthropic API key**
+  `src/components/AiQuestionDrafts.tsx` kini memasang
+  `aria-invalid={error ? true : undefined}` tepat sesudah `aria-describedby`
+  kondisionalnya (WCAG 3.3.1). Tanpa `aria-errormessage`/live region/state/
+  handler/pemindahan fokus baru; paragraf galat `role="alert"` + id, hint
+  `id="ai-drafts-key-hint"`, label `htmlFor`, `type`, `autoComplete`,
+  `value`/`onChange`, `placeholder`, kelas, tombol **Draft 4 questions**
+  `disabled`/`aria-busy`, tombol per-draf, wadah draf `aria-live="polite"`,
+  kedua status `role="status"`, select **Kind**, dan section
+  `aria-label` tetap. Hitungan per berkas: `aria-invalid=` 1,
+  `aria-errormessage` 0. Test baru
+  `tests/ai-question-drafts-input-invalid.test.ts` (penjaga statis);
+  `tests/ai-question-drafts-error-description.test.ts` dan
+  `tests/ai-question-drafts-key-hint-description.test.ts` hanya menyesuaikan
+  penjaga "no aria-invalid" dan `undefined`. Tanpa cek smoke baru; penjaga
+  baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
+  `npm run ci` utuh hijau sebelum merge.
+
 
 - 2026-12-22: PR #466 — **`aria-invalid` pada kedua input panel "Ask an AI
   tutor"** — `src/components/TutorContext.tsx` (dipakai `/learn/$conceptId`)

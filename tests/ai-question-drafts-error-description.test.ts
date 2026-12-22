@@ -54,9 +54,10 @@ describe('AiQuestionDrafts: the API key input is described by the error too', ()
       keyInput.indexOf(KEY_DESCRIPTION) < keyInput.indexOf('type="password"'),
       'the reference stays before the input type',
     );
-    assert.equal(keyInput.includes('undefined'), false, 'no undefined branch leaks into the attribute');
-    assert.equal(keyInput.includes('aria-errormessage'), false, 'no second error wiring is introduced');
-    assert.equal(keyInput.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(KEY_DESCRIPTION.includes('undefined'), false, 'the describedby expression never renders "undefined"');
+    assert.equal(keyInput.includes('aria-errormessage'), false, 'no aria-errormessage is added');
+    assert.equal(count(keyInput, /aria-invalid=/g), 1, 'one invalid marker is added');
+    assert.ok(keyInput.includes('aria-invalid={error ? true : undefined}'), 'the invalid marker matches the locked line');
     assert.equal(keyInput.includes('aria-labelledby'), false, 'the label still names the input');
   });
 
