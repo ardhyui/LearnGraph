@@ -1,24 +1,27 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #475 merged: audit `aria-label` pada
-tombol ikon-only di `src/components/` di luar kontrak Michi; berikutnya:
-audit `aria-label` pada tombol ikon-only yang tersisa di `src/routes/`)
+Terakhir diperbarui: 2026-12-23 (PR #476 merged: audit `aria-label` pada
+tombol ikon-only yang tersisa di `src/routes/` di luar kontrak Michi; berikutnya:
+audit `aria-hidden` pada ikon dekoratif di `src/routes/` yang belum tersembunyi)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **audit dan tambah `aria-label` pada
-tombol ikon-only yang tersisa di `src/routes/` (di luar kontrak Michi)**.
-Audit 2026-12-23 (setelah penjaga komponen): seluruh tombol ikon-only di
-`src/components/` sudah terkunci; kini giliran rute. Jalankan skrip audit
-(grep `<button` tanpa teks terlihat dan tanpa `aria-label`/`aria-labelledby`)
-pada `src/routes/**/*.tsx` (kecuali kontrak Michi); bila ada temuan, tambahkan
-`aria-label` singkat yang sesuai (tanpa mengubah handler, kelas, `type`, ikon,
-atau perilaku). Tambahkan penjaga statis
-`tests/route-icon-button-aria-label.test.ts` yang mengunci daftar tombol
-ikon-only di `src/routes/` beserta labelnya, hitungan `aria-label=` per berkas,
-serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Smoke tidak
-ada cek baru; penjaga baris smoke 2758 tetap. Dokumentasi: satu entri log
-bertanggal di `docs/ROADMAP.md`; tidak menandai milestone.
+Poles aksesibilitas terlihat pelajar: **audit dan tambah `aria-hidden="true"` pada
+ikon lucide dekoratif di `src/routes/**/*.tsx` (di luar kontrak Michi) yang
+belum tersembunyi**, kecuali ikon yang sudah berada di dalam kontainer dengan
+`aria-hidden="true"`. Audit 2026-12-23 (setelah audit `aria-label` tombol
+ikon-only routes): skrip pencari ikon lucide tanpa `aria-hidden` pada level
+baris menemukan satu kandidat — `BarChart3` di `src/routes/progress.tsx`
+(~135) — tetapi ikon itu sudah berada di dalam `<div aria-hidden="true">`,
+sehingga tidak perlu diubah. Bila ditemukan ikon lain yang benar-benar
+terlihat dan dekoratif, tambahkan `aria-hidden="true"` sebagai atribut terakhir
+tanpa mengubah handler, kelas, `type`, atau perilaku. Tambahkan penjaga statis
+`tests/route-decorative-icon-aria-hidden.test.ts` yang mengunci daftar ikon
+lucide dekoratif di `src/routes/` yang memang memerlukan `aria-hidden` beserta
+hitungan `aria-hidden` per berkas, serta tanpa
+`createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Smoke tidak ada cek baru;
+penjaga baris smoke 2758 tetap. Dokumentasi: satu entri log bertanggal di
+`docs/ROADMAP.md`; tidak menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -385,6 +388,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-23: PR #476 — **Audit `aria-label` pada tombol ikon-only yang
+  tersisa di `src/routes/`** (poles aksesibilitas terlihat pelajar, lanjutan
+  audit komponen PR #475 dan per-halaman `admin/concepts`/`learners`/
+  `prerequisites`/`states`, tugas dari `automation/state.md`; tanpa migrasi
+  skema/dependensi/server function/RPC/state/handler baru). Audit 2026-12-23
+  (skrip pencari `<button>`/`<motion.button>` tanpa teks terlihat dan tanpa
+  `aria-label`/`aria-labelledby` pada `src/routes/**/*.tsx` di luar kontrak
+  Michi) menemukan tujuh berkas dengan tombol ikon-only — `admin/content`,
+  `admin/psychometrics`, `admin/questions`, serta `admin/concepts`,
+  `admin/learners`, `admin/prerequisites`, `admin/states` yang sudah terkunci
+  per-halaman — dan seluruhnya sudah membawa `aria-label`/`aria-labelledby`
+  (di antaranya **Edit**/`Delete` per baris `admin/content`
+  (`aria-label={`Edit ${c.title}`}`/`{`Delete ${c.title}`}`), **Dismiss error/
+  success message** `admin/psychometrics`, serta **Remove option**/**Edit
+  question**/**Delete question** `admin/questions`), sehingga tidak ada
+  perubahan perilaku/kode produk. Penjaga statis baru
+  `tests/route-icon-button-aria-label.test.ts` mengunci inventaris ketiga
+  berkas yang belum terkunci beserta labelnya, hitungan `aria-label=` per
+  berkas (`content` 3, `psychometrics` 3, `questions` 6), dan tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-23: PR #475 — **Audit `aria-label` pada tombol ikon-only di
   `src/components/`** — audit 2026-12-23 (setelah PR #474): seluruh
