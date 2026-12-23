@@ -1,48 +1,50 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-22 (PR ConceptQuiz merged: `aria-invalid` pada
-form kuis **ConceptQuiz**; berikutnya: `aria-invalid` pada `<fieldset>`
-panel **FocusEditor** `src/components/FocusEditor.tsx`)
+Terakhir diperbarui: 2026-12-23 (PR #471 merged: `aria-invalid` pada
+`<fieldset>` panel **FocusEditor**; berikutnya: `aria-invalid` pada
+`role="group"` panel **Your data** `src/components/DownloadMyData.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada `<fieldset>`
-panel **FocusEditor**** `src/components/FocusEditor.tsx` (dipakai di kartu
-**My learning** `LearningOverview.tsx` dan kartu **Today** `StudyToday.tsx`).
-Audit 2026-12-22 (setelah form kuis **ConceptQuiz**): fieldset jawaban
-subjek sudah mengaitkan petunjuk dan pesan galat lewat `aria-describedby`
-kondisional — `<fieldset aria-describedby={error ? `${ids.hint}
-focus-editor-error` : ids.hint} className="mt-1">` (PR #402) — tetapi tidak
-ada `aria-invalid`, jadi pembaca layar yang kembali ke fieldset setelah
-**Save subjects** gagal hanya mendengar petunjuk dan pesan galat tanpa
-penanda bahwa fieldset sedang galat (WCAG 3.3.1); tiga halaman auth (PR
-#461), input nama Onboarding, kedua input panel **Your account** (PR #462),
-input **Key name** panel **Connect an AI assistant** (PR #464), kedua input
-panel **Ask an AI tutor** (PR #466), input **Anthropic API key** panel
-**Draft questions with Claude** (PR #468), dan form kuis **ConceptQuiz** (PR
-sesi ini) sudah memakai pola ini.
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada `role="group"`
+panel **Your data**** `src/components/DownloadMyData.tsx` (dipakai di kartu
+**My learning** `LearningOverview.tsx`). Audit 2026-12-23 (setelah fieldset
+panel **FocusEditor**): grup tombol unduh sudah mengaitkan petunjuk dan pesan
+galat lewat `aria-describedby` kondisional — `<div role="group"
+aria-labelledby="your-data-heading" aria-describedby={error ?
+'your-data-hint your-data-error' : 'your-data-hint'} className="mt-3 flex
+flex-col gap-2 sm:flex-row">` (PR #411) — tetapi tidak ada `aria-invalid`,
+jadi pembaca layar yang kembali ke grup setelah unduhan gagal hanya
+mendengar petunjuk dan pesan galat tanpa penanda bahwa grup sedang galat
+(WCAG 3.3.1); tiga halaman auth (PR #461), input nama Onboarding, kedua
+input panel **Your account** (PR #462), input **Key name** panel **Connect
+an AI assistant** (PR #464), kedua input panel **Ask an AI tutor** (PR
+#466), input **Anthropic API key** panel **Draft questions with Claude** (PR
+#468), form kuis **ConceptQuiz** (PR #470), dan fieldset panel **FocusEditor**
+(PR #471) sudah memakai pola ini.
 
 Langkah:
 
-1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada `<fieldset>` (tanpa mengubah urutan
-   atribut lain, `className`, petunjuk, atau handler).
+1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai atribut tepat
+   sesudah `aria-describedby` pada `<div role="group">` (tanpa mengubah
+   urutan atribut lain, `aria-labelledby`, `className`, petunjuk, atau
+   handler).
 2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="focus-editor-error"`
-   tetap, begitu pula petunjuk `id={ids.hint}`, legend `sr-only`, tombol
-   **Save subjects**, `SubjectChoices`, dan handler `submit`.
-3. **Test** — buat `tests/focus-editor-input-invalid.test.ts` (penjaga
-   statis: fieldset memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}` tepat sesudahnya, paragraf galat
-   `role="alert"` + id tetap, hitungan `aria-invalid=` 1 serta
+   pemindahan fokus; paragraf galat `role="alert"` + `id="your-data-error"`
+   tetap, begitu pula petunjuk `id="your-data-hint"`, heading, kedua tombol
+   unduh, dan handler `download`.
+3. **Test** — buat `tests/download-my-data-input-invalid.test.ts` (penjaga
+   statis: group memuat `aria-describedby` lamanya diikuti
+   `aria-invalid={error ? true : undefined}` tepat sesudahnya, paragraf
+   galat `role="alert"` + id tetap, hitungan `aria-invalid=` 1 serta
    `aria-errormessage` 0, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/focus-editor-error-description.test.ts` bila mengunci literal tag
-   fieldset, hanya menyesuaikan penjaga "no invalid state is introduced"
+   `tests/download-my-data-error-description.test.ts` bila mengunci literal
+   tag group, hanya menyesuaikan penjaga "no invalid state is introduced"
    menjadi mengunci satu baris `aria-invalid` serta penjaga `undefined` agar
    memeriksa ekspresi `aria-describedby` saja (karena `aria-invalid` kini
    memuat `undefined`) tanpa melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka editor subjek);
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka editor unduhan);
    penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -416,6 +418,22 @@ jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
+- 2026-12-23: PR #471 — **`aria-invalid` pada `<fieldset>` panel
+  **FocusEditor**** — fieldset subjek `src/components/FocusEditor.tsx`
+  (dipakai kartu **My learning** `LearningOverview.tsx` dan kartu **Today**
+  `StudyToday.tsx`) kini memasang `aria-invalid={error ? true : undefined}`
+  sebagai atribut tepat sesudah `aria-describedby` kondisionalnya (PR #402),
+  jadi penanda galat hanya aktif saat pesan galat tampil (WCAG 3.3.1). Tanpa
+  `aria-errormessage`/live region/state/handler/pemindahan fokus baru;
+  paragraf galat `role="alert"` + id, petunjuk, legend `sr-only`, tombol
+  **Save subjects**, `SubjectChoices`, dan handler `submit` tetap. Hitungan
+  per berkas: `aria-invalid=` 1, `aria-errormessage` 0. Test baru
+  `tests/focus-editor-input-invalid.test.ts`; penyesuaian penjaga hanya di
+  `tests/focus-editor-error-description.test.ts` (penjaga "no invalid state
+  is introduced" menjadi mengunci satu baris `aria-invalid`, dan penjaga
+  `undefined` kini memeriksa ekspresi `aria-describedby` saja). Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 - 2026-12-22: PR #470 — **`aria-invalid` pada form kuis `ConceptQuiz`** —
   form jawaban `src/components/ConceptQuiz.tsx` (dipakai `/learn/$conceptId`)
   kini memasang `aria-invalid={error ? true : undefined}` sebagai atribut
