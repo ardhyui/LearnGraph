@@ -1,6 +1,6 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #PLACEHOLDER merged: `aria-invalid` pada
+Terakhir diperbarui: 2026-12-23 (PR #472 merged: `aria-invalid` pada
 `role="group"` panel **Your data** `src/components/DownloadMyData.tsx`;
 berikutnya: `aria-invalid` pada tombol **Download workspace (JSON)**
 `src/components/DownloadWorkspace.tsx`)
@@ -9,7 +9,7 @@ berikutnya: `aria-invalid` pada tombol **Download workspace (JSON)**
 
 Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada tombol
 Download workspace (JSON)** `src/components/DownloadWorkspace.tsx` (dipakai di
-Admin → Learners). Audit 2026-12-23 (setelah PR #PLACEHOLDER): tombol
+Admin → Learners). Audit 2026-12-23 (setelah PR #472): tombol
 sudah mengaitkan pesan galat lewat `aria-describedby` kondisional —
 `aria-describedby={error ? 'download-workspace-error' : undefined}` (PR #412)
 — tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali ke tombol
@@ -20,7 +20,7 @@ panel **Connect an AI assistant** (PR #464), kedua input panel **Ask an AI
 tutor** (PR #466), input **Anthropic API key** panel **Draft questions with
 Claude** (PR #468), form kuis **ConceptQuiz** (PR #470), fieldset panel
 **FocusEditor** (PR #471), dan `role="group"` panel **Your data** (PR
-#PLACEHOLDER) sudah memakai pola ini.
+#472) sudah memakai pola ini.
 
 Langkah:
 
