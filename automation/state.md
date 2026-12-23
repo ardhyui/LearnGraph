@@ -1,42 +1,38 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #473 merged: `aria-invalid` pada
-tombol **Download workspace (JSON)** `src/components/DownloadWorkspace.tsx`;
-berikutnya: `aria-label` pada tombol placeholder pre-mount
-`src/components/ui/theme-toggle.tsx`)
+Terakhir diperbarui: 2026-12-23 (PR #474 merged: `aria-label` pada tombol
+placeholder pre-mount `ThemeToggle`; berikutnya: audit `aria-label` pada tombol
+ikon-only yang tersisa di `src/components/` di luar kontrak Michi)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-label` pada tombol placeholder
-pre-mount `ThemeToggle`** `src/components/ui/theme-toggle.tsx`. Audit
-2026-12-23 (setelah PR #473): tombol nyata (setelah mount) sudah membawa
-`aria-label="Toggle theme"` (PR #209), tetapi tombol placeholder yang
-dirender sebelum mount (`if (!mounted)`) hanya berisi ikon `Sun` dengan
-`aria-hidden="true"` dan tidak punya nama aksesibel, sehingga pembaca
-layar mendengar tombol tanpa nama (WCAG 4.1.2); ikon dekoratif sudah
-tersembunyi. Semua seri `aria-invalid` pada input/button/form/fieldset/
-`role="group"` dengan `aria-describedby` kondisional sudah tertutup (PR
-#461–#473).
+Poles aksesibilitas terlihat pelajar: **audit dan tambah `aria-label` pada
+tombol ikon-only yang tersisa di `src/components/` (di luar kontrak Michi)**.
+Audit 2026-12-23 (setelah PR #474): seluruh tombol ikon-only yang diketahui
+sudah membawa `aria-label` (panel detail grafik, sidebar Open/Close menu,
+ThemeToggle placeholder/nyata), tetapi belum ada penjaga statis yang
+mengunci inventaris ini, dan perubahan mendatang bisa menambah tombol
+ikon-only tanpa nama. Tugas ini memastikan setiap `<button>` yang hanya
+berisi ikon dekoratif (tanpa teks terlihat) di `src/components/**/*.tsx`
+(mengecualikan `src/components/michi/`) membawa `aria-label`/`aria-labelledby`,
+serta menambah penjaga statis yang mengunci daftar tombol ikon-only beserta
+labelnya.
 
 Langkah:
 
-1. Tambahkan `aria-label="Toggle theme"` pada tombol placeholder pre-mount
-   (`if (!mounted)`) sebagai atribut tepat sesudah `type="button"` dan
-   sebelum `className={cn(...)` (tanpa mengubah mount guard, kelas, ikon,
-   `aria-hidden`, atau tombol nyata).
-2. Jangan menambah state, handler, `aria-pressed`, live region, atau
-   perubahan perilaku tema; tombol nyata dan kelasnya tetap.
-3. **Test** — `tests/theme-toggle-button.test.ts`: sesuaikan penjaga hitungan
-   `aria-label="Toggle theme"` dari 1 menjadi 2 (satu pada placeholder,
-   satu pada tombol nyata), dan pastikan tombol placeholder kini membawa
-   `aria-label` tepat sesudah `type="button"`; penjaga lain (type pertama,
-   fokus, kelas, ikon tersembunyi, mount guard, handler) tetap.
+1. Jalankan skrip audit (grep `<button` tanpa teks terlihat dan tanpa
+   `aria-label`/`aria-labelledby`) pada `src/components/**/*.tsx` (kecuali
+   `src/components/michi/`); bila ada temuan, tambahkan `aria-label` singkat
+   yang sesuai (tanpa mengubah handler, kelas, `type`, ikon, atau perilaku).
+2. Jangan menambah state, handler, live region, atau perubahan perilaku; hanya
+   nama aksesibel pada tombol yang memang ikon-only.
+3. **Test** — buat `tests/component-icon-button-aria-label.test.ts` (penjaga
+   statis: daftar tombol ikon-only di `src/components/` di luar kontrak Michi
+   beserta `aria-label`/`aria-labelledby`-nya, hitungan `aria-label=` per
+   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
 4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
-
-Setelah (hitungan berkas): `aria-label="Toggle theme"` 2. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -403,6 +399,20 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-23: PR #474 — **`aria-label` pada tombol placeholder pre-mount
+  `ThemeToggle`** — `src/components/ui/theme-toggle.tsx` (dipakai di seluruh
+  aplikasi) kini memasang `aria-label="Toggle theme"` tepat sesudah
+  `type="button"` dan sebelum `className={cn(...)}` pada tombol placeholder
+  sebelum mount, sehingga pembaca layar tidak mendengar tombol tanpa nama
+  (WCAG 4.1.2); ikon `Sun` tetap `aria-hidden="true"`, mount guard, kelas,
+  handler, dan tombol nyata tidak berubah. Hitungan berkas sesudah:
+  `aria-label="Toggle theme"` 2. Test `tests/theme-toggle-button.test.ts`
+  menyesuaikan hitungan 1 → 2 dan penjaga placeholder (type lalu aria-label);
+  penjaga lain tetap. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge.
+
 
 - 2026-12-23: PR #473 — **`aria-invalid` pada tombol "Download workspace
   (JSON)"** — `src/components/DownloadWorkspace.tsx` (dipakai di Admin →
