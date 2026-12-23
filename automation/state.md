@@ -1,6 +1,6 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #TBD merged: audit `aria-label` pada
+Terakhir diperbarui: 2026-12-23 (PR #475 merged: audit `aria-label` pada
 tombol ikon-only di `src/components/` di luar kontrak Michi; berikutnya:
 audit `aria-label` pada tombol ikon-only yang tersisa di `src/routes/`)
 
@@ -385,6 +385,22 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-23: PR #475 — **Audit `aria-label` pada tombol ikon-only di
+  `src/components/`** — audit 2026-12-23 (setelah PR #474): seluruh
+  `<button>` di `src/components/**/*.tsx` (di luar kontrak Michi) yang hanya
+  berisi ikon dekoratif tanpa teks terlihat sudah membawa `aria-label`/
+  `aria-labelledby` (tombol **Close details** `GraphDetailPanel.tsx`,
+  **Open menu**/**Close menu** `Sidebar.tsx`, **Refresh study plan**
+  `StudyToday.tsx`, serta kedua state `ThemeToggle`). Tidak ada tombol
+  ikon-only tanpa nama yang ditemukan, jadi tidak ada perubahan perilaku/kode
+  produk; penjaga statis baru
+  `tests/component-icon-button-aria-label.test.ts` mengunci inventaris (keempat
+  berkas + labelnya), hitungan `aria-label=` per berkas
+  (`GraphDetailPanel` 1, `Sidebar` 5, `StudyToday` 10, `ThemeToggle` 2), dan
+  tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-23: PR #474 — **`aria-label` pada tombol placeholder pre-mount
   `ThemeToggle`** — `src/components/ui/theme-toggle.tsx` (dipakai di seluruh
