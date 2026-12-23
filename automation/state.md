@@ -1,51 +1,49 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #471 merged: `aria-invalid` pada
-`<fieldset>` panel **FocusEditor**; berikutnya: `aria-invalid` pada
-`role="group"` panel **Your data** `src/components/DownloadMyData.tsx`)
+Terakhir diperbarui: 2026-12-23 (PR #472 merged: `aria-invalid` pada
+`role="group"` panel **Your data** `src/components/DownloadMyData.tsx`;
+berikutnya: `aria-invalid` pada tombol **Download workspace (JSON)**
+`src/components/DownloadWorkspace.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada `role="group"`
-panel **Your data**** `src/components/DownloadMyData.tsx` (dipakai di kartu
-**My learning** `LearningOverview.tsx`). Audit 2026-12-23 (setelah fieldset
-panel **FocusEditor**): grup tombol unduh sudah mengaitkan petunjuk dan pesan
-galat lewat `aria-describedby` kondisional — `<div role="group"
-aria-labelledby="your-data-heading" aria-describedby={error ?
-'your-data-hint your-data-error' : 'your-data-hint'} className="mt-3 flex
-flex-col gap-2 sm:flex-row">` (PR #411) — tetapi tidak ada `aria-invalid`,
-jadi pembaca layar yang kembali ke grup setelah unduhan gagal hanya
-mendengar petunjuk dan pesan galat tanpa penanda bahwa grup sedang galat
-(WCAG 3.3.1); tiga halaman auth (PR #461), input nama Onboarding, kedua
-input panel **Your account** (PR #462), input **Key name** panel **Connect
-an AI assistant** (PR #464), kedua input panel **Ask an AI tutor** (PR
-#466), input **Anthropic API key** panel **Draft questions with Claude** (PR
-#468), form kuis **ConceptQuiz** (PR #470), dan fieldset panel **FocusEditor**
-(PR #471) sudah memakai pola ini.
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada tombol
+Download workspace (JSON)** `src/components/DownloadWorkspace.tsx` (dipakai di
+Admin → Learners). Audit 2026-12-23 (setelah PR #472): tombol
+sudah mengaitkan pesan galat lewat `aria-describedby` kondisional —
+`aria-describedby={error ? 'download-workspace-error' : undefined}` (PR #412)
+— tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali ke tombol
+setelah unduhan gagal hanya mendengar pesan galat tanpa penanda bahwa
+tombol sedang galat (WCAG 3.3.1); tiga halaman auth (PR #461), input nama
+Onboarding, kedua input panel **Your account** (PR #462), input **Key name**
+panel **Connect an AI assistant** (PR #464), kedua input panel **Ask an AI
+tutor** (PR #466), input **Anthropic API key** panel **Draft questions with
+Claude** (PR #468), form kuis **ConceptQuiz** (PR #470), fieldset panel
+**FocusEditor** (PR #471), dan `role="group"` panel **Your data** (PR
+#472) sudah memakai pola ini.
 
 Langkah:
 
 1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai atribut tepat
-   sesudah `aria-describedby` pada `<div role="group">` (tanpa mengubah
-   urutan atribut lain, `aria-labelledby`, `className`, petunjuk, atau
-   handler).
+   sesudah `aria-describedby` pada `<button>` (tanpa mengubah urutan atribut
+   lain, `type`, `onClick`, `disabled`, `aria-busy`, `data-testid`,
+   `className`, atau label).
 2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="your-data-error"`
-   tetap, begitu pula petunjuk `id="your-data-hint"`, heading, kedua tombol
-   unduh, dan handler `download`.
-3. **Test** — buat `tests/download-my-data-input-invalid.test.ts` (penjaga
-   statis: group memuat `aria-describedby` lamanya diikuti
-   `aria-invalid={error ? true : undefined}` tepat sesudahnya, paragraf
-   galat `role="alert"` + id tetap, hitungan `aria-invalid=` 1 serta
+   pemindahan fokus; paragraf galat `role="alert"` + `id="download-workspace-error"`
+   tetap, begitu pula status `sr-only`, tombol, dan handler `download`.
+3. **Test** — buat `tests/download-workspace-input-invalid.test.ts` (penjaga
+   statis: tombol memuat `aria-describedby` lamanya diikuti
+   `aria-invalid={error ? true : undefined}` tepat sesudahnya, paragraf galat
+   `role="alert"` + id tetap, hitungan `aria-invalid=` 1 serta
    `aria-errormessage` 0, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/download-my-data-error-description.test.ts` bila mengunci literal
-   tag group, hanya menyesuaikan penjaga "no invalid state is introduced"
+   `tests/workspace-download-error-description.test.ts` bila mengunci literal
+   tag tombol, hanya menyesuaikan penjaga "no invalid state is introduced"
    menjadi mengunci satu baris `aria-invalid` serta penjaga `undefined` agar
    memeriksa ekspresi `aria-describedby` saja (karena `aria-invalid` kini
    memuat `undefined`) tanpa melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka editor unduhan);
-   penjaga baris smoke 2758 tetap.
+4. **Smoke** — tidak ada cek baru (smoke tidak menekan Tab dan tidak memicu
+   galat unduhan); penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
