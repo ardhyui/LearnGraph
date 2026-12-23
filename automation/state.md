@@ -1,38 +1,24 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #474 merged: `aria-label` pada tombol
-placeholder pre-mount `ThemeToggle`; berikutnya: audit `aria-label` pada tombol
-ikon-only yang tersisa di `src/components/` di luar kontrak Michi)
+Terakhir diperbarui: 2026-12-23 (PR #475 merged: audit `aria-label` pada
+tombol ikon-only di `src/components/` di luar kontrak Michi; berikutnya:
+audit `aria-label` pada tombol ikon-only yang tersisa di `src/routes/`)
 
 ## Tugas berikutnya
 
 Poles aksesibilitas terlihat pelajar: **audit dan tambah `aria-label` pada
-tombol ikon-only yang tersisa di `src/components/` (di luar kontrak Michi)**.
-Audit 2026-12-23 (setelah PR #474): seluruh tombol ikon-only yang diketahui
-sudah membawa `aria-label` (panel detail grafik, sidebar Open/Close menu,
-ThemeToggle placeholder/nyata), tetapi belum ada penjaga statis yang
-mengunci inventaris ini, dan perubahan mendatang bisa menambah tombol
-ikon-only tanpa nama. Tugas ini memastikan setiap `<button>` yang hanya
-berisi ikon dekoratif (tanpa teks terlihat) di `src/components/**/*.tsx`
-(mengecualikan `src/components/michi/`) membawa `aria-label`/`aria-labelledby`,
-serta menambah penjaga statis yang mengunci daftar tombol ikon-only beserta
-labelnya.
-
-Langkah:
-
-1. Jalankan skrip audit (grep `<button` tanpa teks terlihat dan tanpa
-   `aria-label`/`aria-labelledby`) pada `src/components/**/*.tsx` (kecuali
-   `src/components/michi/`); bila ada temuan, tambahkan `aria-label` singkat
-   yang sesuai (tanpa mengubah handler, kelas, `type`, ikon, atau perilaku).
-2. Jangan menambah state, handler, live region, atau perubahan perilaku; hanya
-   nama aksesibel pada tombol yang memang ikon-only.
-3. **Test** — buat `tests/component-icon-button-aria-label.test.ts` (penjaga
-   statis: daftar tombol ikon-only di `src/components/` di luar kontrak Michi
-   beserta `aria-label`/`aria-labelledby`-nya, hitungan `aria-label=` per
-   berkas, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
-5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
-   menandai milestone.
+tombol ikon-only yang tersisa di `src/routes/` (di luar kontrak Michi)**.
+Audit 2026-12-23 (setelah penjaga komponen): seluruh tombol ikon-only di
+`src/components/` sudah terkunci; kini giliran rute. Jalankan skrip audit
+(grep `<button` tanpa teks terlihat dan tanpa `aria-label`/`aria-labelledby`)
+pada `src/routes/**/*.tsx` (kecuali kontrak Michi); bila ada temuan, tambahkan
+`aria-label` singkat yang sesuai (tanpa mengubah handler, kelas, `type`, ikon,
+atau perilaku). Tambahkan penjaga statis
+`tests/route-icon-button-aria-label.test.ts` yang mengunci daftar tombol
+ikon-only di `src/routes/` beserta labelnya, hitungan `aria-label=` per berkas,
+serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Smoke tidak
+ada cek baru; penjaga baris smoke 2758 tetap. Dokumentasi: satu entri log
+bertanggal di `docs/ROADMAP.md`; tidak menandai milestone.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -399,6 +385,22 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-23: PR #475 — **Audit `aria-label` pada tombol ikon-only di
+  `src/components/`** — audit 2026-12-23 (setelah PR #474): seluruh
+  `<button>` di `src/components/**/*.tsx` (di luar kontrak Michi) yang hanya
+  berisi ikon dekoratif tanpa teks terlihat sudah membawa `aria-label`/
+  `aria-labelledby` (tombol **Close details** `GraphDetailPanel.tsx`,
+  **Open menu**/**Close menu** `Sidebar.tsx`, **Refresh study plan**
+  `StudyToday.tsx`, serta kedua state `ThemeToggle`). Tidak ada tombol
+  ikon-only tanpa nama yang ditemukan, jadi tidak ada perubahan perilaku/kode
+  produk; penjaga statis baru
+  `tests/component-icon-button-aria-label.test.ts` mengunci inventaris (keempat
+  berkas + labelnya), hitungan `aria-label=` per berkas
+  (`GraphDetailPanel` 1, `Sidebar` 5, `StudyToday` 10, `ThemeToggle` 2), dan
+  tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-23: PR #474 — **`aria-label` pada tombol placeholder pre-mount
   `ThemeToggle`** — `src/components/ui/theme-toggle.tsx` (dipakai di seluruh
