@@ -42,8 +42,11 @@ const REAL = toggle.slice(realStart, realEnd);
 const FOCUS_LINE = "'focus-visible:outline-2 focus-visible:outline-primary',";
 
 describe('ThemeToggle: both buttons are plain, focusable buttons', () => {
-  it('starts the placeholder with type="button"', () => {
-    assert.ok(PLACEHOLDER.startsWith('<button\n        type="button"'), 'type="button" is the first attribute');
+  it('starts the placeholder with type="button" then its accessible name', () => {
+    assert.ok(
+      PLACEHOLDER.startsWith('<button\n        type="button"\n        aria-label="Toggle theme"'),
+      'type="button" is the first attribute, followed by aria-label',
+    );
   });
 
   it('starts the real button with type="button" before its handler', () => {
@@ -83,7 +86,7 @@ describe('ThemeToggle: the toggle keeps its behaviour', () => {
       REAL.indexOf('className=') < REAL.indexOf('aria-label="Toggle theme"'),
       'aria-label stays after className',
     );
-    assert.equal(count(toggle, /aria-label="Toggle theme"/g), 1, 'the label stays once');
+    assert.equal(count(toggle, /aria-label="Toggle theme"/g), 2, 'the label is on both buttons');
   });
 
   it('keeps the mount guard and the exact theme classes', () => {
@@ -129,7 +132,7 @@ describe('ThemeToggle: the file counts stay locked', () => {
   it('matches the file-wide counts', () => {
     assert.equal(count(toggle, /type="button"/g), 2, 'both buttons are plain buttons');
     assert.equal(count(toggle, /<button/g), 2, 'there are two buttons');
-    assert.equal(count(toggle, /aria-label=/g), 1, 'the real button keeps one label');
+    assert.equal(count(toggle, /aria-label=/g), 2, 'both buttons carry the label');
     assert.equal(count(toggle, /aria-hidden/g), 3, 'the three decorative icons are hidden');
     assert.equal(count(toggle, /focus-visible/g), 4, 'two focus classes per button');
     assert.equal(count(toggle, /className=\{cn\(/g), 4, 'two button and two icon class blocks stay');
