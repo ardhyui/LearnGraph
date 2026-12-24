@@ -24,8 +24,6 @@ const SCHEMAS_FILE = join(ROOT, 'src', 'lib', 'graph', 'rpc-schemas.ts');
 
 const source = (file: string) => readFileSync(file, 'utf8');
 
-const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
-
 /** Collect the names imported from `lucide-react` in a file. */
 const lucideNames = (text: string): Set<string> => {
   const names = new Set<string>();
