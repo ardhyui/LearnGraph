@@ -1,31 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-23 (PR #476 merged: audit `aria-label` pada
-tombol ikon-only yang tersisa di `src/routes/` di luar kontrak Michi; berikutnya:
-audit `aria-hidden` pada ikon dekoratif di `src/routes/` yang belum tersembunyi)
+Terakhir diperbarui: 2026-12-24 (PR #477 merged: audit `aria-hidden` pada ikon dekoratif di `src/routes/`; berikutnya: `aria-invalid` input **Key name** panel "Connect an AI assistant" `src/components/ApiAccess.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **audit dan tambah `aria-hidden="true"` pada
-ikon lucide dekoratif di `src/routes/**/*.tsx` (di luar kontrak Michi) yang
-belum tersembunyi**, kecuali ikon yang sudah berada di dalam kontainer dengan
-`aria-hidden="true"`. Audit 2026-12-23 (setelah audit `aria-label` tombol
-ikon-only routes): skrip pencari ikon lucide tanpa `aria-hidden` pada level
-baris menemukan satu kandidat — `BarChart3` di `src/routes/progress.tsx`
-(~135) — tetapi ikon itu sudah berada di dalam `<div aria-hidden="true">`,
-sehingga tidak perlu diubah. Bila ditemukan ikon lain yang benar-benar
-terlihat dan dekoratif, tambahkan `aria-hidden="true"` sebagai atribut terakhir
-tanpa mengubah handler, kelas, `type`, atau perilaku. Tambahkan penjaga statis
-`tests/route-decorative-icon-aria-hidden.test.ts` yang mengunci daftar ikon
-lucide dekoratif di `src/routes/` yang memang memerlukan `aria-hidden` beserta
-hitungan `aria-hidden` per berkas, serta tanpa
-`createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Smoke tidak ada cek baru;
-penjaga baris smoke 2758 tetap. Dokumentasi: satu entri log bertanggal di
-`docs/ROADMAP.md`; tidak menandai milestone.
+## Tugas berikutnya
+
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Key name** panel
+"Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai di `/profile`).
+Audit 2026-12-24 (setelah audit `aria-hidden` ikon dekoratif routes): input
+**Key name** `id={ids.name}` (~108) sudah mengaitkan hint dan pesan galat lewat
+`aria-describedby={error ? 'api-access-hint api-access-error' : 'api-access-hint'}`
+(PR #406) — tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali ke
+field hanya mendengar hint dan pesan galat tanpa penanda bahwa field sedang galat
+(WCAG 3.3.1); `DeleteAccount` dan tiga halaman auth sudah memakai pola ini.
+
+Langkah:
+
+1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
+   sesudah `aria-describedby` pada input (tanpa mengubah urutan atribut lain,
+   `id`, `value`/`maxLength`/`onChange`/`placeholder`, kelas, label, atau
+   handler).
+2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
+   pemindahan fokus; paragraf galat `role="alert"` + id tetap, begitu pula
+   `aria-busy`/`disabled` tombol **Create a read-only key**, hint
+   `api-access-hint`, dan `aria-labelledby` bila ada.
+3. **Test** — buat `tests/api-access-input-invalid.test.ts` (penjaga statis:
+   input memuat `aria-describedby` lamanya diikuti baris
+   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"` + id
+   tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1 serta
+   `aria-errormessage` 0, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/api-access-error-description.test.ts` dan
+   `tests/api-access-key-name-description.test.ts` bila mengunci literal tag
+   input, hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain
+   (penjaga `undefined` pada input kini wajar muncul di `aria-invalid`).
+4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat API key); penjaga
+   baris smoke 2758 tetap.
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+   menandai milestone.
+
+Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0. Kontrak
+Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
 warning); commit bahasa Indonesia `feat:`.
+
 
 ## Catatan lingkungan
 
@@ -388,6 +409,22 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-24: PR #477 — **Audit `aria-hidden` pada ikon dekoratif di `src/routes/`**
+  (poles aksesibilitas terlihat pelajar; tanpa migrasi skema/dependensi/server
+  function/RPC/state/handler baru). Skrip pencari ikon lucide tanpa `aria-hidden`
+  pada level tag menemukan satu kandidat — `BarChart3` di
+  `src/routes/progress.tsx` (~135) — tetapi ikon itu sudah berada di dalam
+  `<div aria-hidden="true">`, sehingga tidak perlu menambah atribut. Seluruh 354
+  ikon lucide lain di `src/routes/` (25 berkas) sudah membawa
+  `aria-hidden="true"` pada tag-nya. Penjaga baru
+  `tests/route-decorative-icon-aria-hidden.test.ts` mengunci inventaris itu:
+  tepat satu ikon tanpa `aria-hidden` tag-level (BarChart3 di progress.tsx,
+  tetap di dalam kontainer aria-hidden), hitungan per berkas (progress 8 tag / 7
+  aria-hidden; 24 berkas lain semuanya hidden), serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-23: PR #476 — **Audit `aria-label` pada tombol ikon-only yang
   tersisa di `src/routes/`** (poles aksesibilitas terlihat pelajar, lanjutan
