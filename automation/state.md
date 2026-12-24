@@ -1,6 +1,6 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-24 (audit `aria-hidden` ikon dekoratif `src/routes/` selesai lewat PR # (this); berikutnya: `aria-invalid` input **Key name** panel "Connect an AI assistant" `src/components/ApiAccess.tsx`)
+Terakhir diperbarui: 2026-12-24 (PR #477 merged: audit `aria-hidden` pada ikon dekoratif di `src/routes/`; berikutnya: `aria-invalid` input **Key name** panel "Connect an AI assistant" `src/components/ApiAccess.tsx`)
 
 ## Tugas berikutnya
 
@@ -409,6 +409,22 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-24: PR #477 — **Audit `aria-hidden` pada ikon dekoratif di `src/routes/`**
+  (poles aksesibilitas terlihat pelajar; tanpa migrasi skema/dependensi/server
+  function/RPC/state/handler baru). Skrip pencari ikon lucide tanpa `aria-hidden`
+  pada level tag menemukan satu kandidat — `BarChart3` di
+  `src/routes/progress.tsx` (~135) — tetapi ikon itu sudah berada di dalam
+  `<div aria-hidden="true">`, sehingga tidak perlu menambah atribut. Seluruh 354
+  ikon lucide lain di `src/routes/` (25 berkas) sudah membawa
+  `aria-hidden="true"` pada tag-nya. Penjaga baru
+  `tests/route-decorative-icon-aria-hidden.test.ts` mengunci inventaris itu:
+  tepat satu ikon tanpa `aria-hidden` tag-level (BarChart3 di progress.tsx,
+  tetap di dalam kontainer aria-hidden), hitungan per berkas (progress 8 tag / 7
+  aria-hidden; 24 berkas lain semuanya hidden), serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
 
 - 2026-12-23: PR #476 — **Audit `aria-label` pada tombol ikon-only yang
   tersisa di `src/routes/`** (poles aksesibilitas terlihat pelajar, lanjutan
