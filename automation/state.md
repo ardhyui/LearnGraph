@@ -1,47 +1,35 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-24 (PR #477 merged: audit `aria-hidden` pada ikon dekoratif di `src/routes/`; berikutnya: `aria-invalid` input **Key name** panel "Connect an AI assistant" `src/components/ApiAccess.tsx`)
+Terakhir diperbarui: 2026-12-24 (PR #478 merged: audit `aria-hidden` pada ikon
+dekoratif di `src/components/` (18 berkas, 71 ikon); berikutnya: `aria-hidden`
+pada `<svg>` dekoratif `src/components/ui/ethereal-shadow.tsx`)
 
 ## Tugas berikutnya
 
-## Tugas berikutnya
-
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Key name** panel
-"Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai di `/profile`).
-Audit 2026-12-24 (setelah audit `aria-hidden` ikon dekoratif routes): input
-**Key name** `id={ids.name}` (~108) sudah mengaitkan hint dan pesan galat lewat
-`aria-describedby={error ? 'api-access-hint api-access-error' : 'api-access-hint'}`
-(PR #406) — tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali ke
-field hanya mendengar hint dan pesan galat tanpa penanda bahwa field sedang galat
-(WCAG 3.3.1); `DeleteAccount` dan tiga halaman auth sudah memakai pola ini.
+Poles aksesibilitas terlihat pelajar: **`aria-hidden="true"` pada `<svg>`
+dekoratif `EtherealShadow`** `src/components/ui/ethereal-shadow.tsx` (dipakai di
+beberapa halaman admin sebagai latar). Audit 2026-12-24 (setelah PR #478):
+komponen merender `<svg style={{ position: 'absolute' }}>` (~113) tanpa
+`aria-hidden`, jadi pembaca layar bisa menyinggung filter dekoratif (feTurbulence/
+feColorMatrix) saat latar tampil. Tidak ada ikon lucide yang tersisa tanpa
+`aria-hidden` di `src/components/` (PR #478), jadi ini satu-satunya elemen
+dekoratif yang belum ditandai.
 
 Langkah:
 
-1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada input (tanpa mengubah urutan atribut lain,
-   `id`, `value`/`maxLength`/`onChange`/`placeholder`, kelas, label, atau
-   handler).
-2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + id tetap, begitu pula
-   `aria-busy`/`disabled` tombol **Create a read-only key**, hint
-   `api-access-hint`, dan `aria-labelledby` bila ada.
-3. **Test** — buat `tests/api-access-input-invalid.test.ts` (penjaga statis:
-   input memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"` + id
-   tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1 serta
-   `aria-errormessage` 0, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/api-access-error-description.test.ts` dan
-   `tests/api-access-key-name-description.test.ts` bila mengunci literal tag
-   input, hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain
-   (penjaga `undefined` pada input kini wajar muncul di `aria-invalid`).
-4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat API key); penjaga
-   baris smoke 2758 tetap.
+1. Tambahkan `aria-hidden="true"` pada tag `<svg>` (baris ~113), tanpa mengubah
+   `style`, `id` filter, `defs`, animasi, `children`, atau perilaku komponen.
+2. Jangan menambah `role`, `tabIndex`, state, handler, atau perubahan lain.
+3. **Test** — buat `tests/ethereal-shadow-svg-aria-hidden.test.ts` (penjaga
+   statis: tag `<svg` memuat `aria-hidden="true"`, `feTurbulence`/`feColorMatrix`
+   tetap, `useId` tetap, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi).
+4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0. Kontrak
-Michi (`src/components/michi/`) tetap jangan disentuh.
+Setelah (hitungan berkas): `<svg` 1 dengan `aria-hidden="true"` 1. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -409,6 +397,15 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+- 2026-12-24: PR #478 — **Audit `aria-hidden` pada ikon dekoratif di
+  `src/components/`** — penjaga statis baru
+  `tests/component-decorative-icon-aria-hidden.test.ts` mengunci inventaris 18
+  berkas / 71 ikon lucide (semuanya sudah `aria-hidden="true"`), tanpa perubahan
+  kode produk. Sekalian memperbaiki lint: menghapus `const count` tak terpakai
+  pada `tests/route-decorative-icon-aria-hidden.test.ts`. `npm run ci` utuh hijau
+  sebelum merge. Berikutnya: `aria-hidden` pada `<svg>` dekoratif
+  `EtherealShadow`.
+
 
 - 2026-12-24: PR #477 — **Audit `aria-hidden` pada ikon dekoratif di `src/routes/`**
   (poles aksesibilitas terlihat pelajar; tanpa migrasi skema/dependensi/server
