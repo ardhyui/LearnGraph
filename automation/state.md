@@ -1,45 +1,51 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-25 (empat bar progres visual `/profile` kini
-bernama aksesibel lewat `role="progressbar"` + `aria-valuemin/max/now` +
-`aria-label`/`aria-valuetext`; berikutnya: `role="progressbar"` pada bar
-mastery `admin/states.tsx`)
+Terakhir diperbarui: 2026-12-25 (bar mastery `/admin/states` kini bernama
+aksesibel lewat `role="progressbar"` + `aria-valuemin/max/now` +
+`aria-label`/`aria-valuetext`; berikutnya: `aria-invalid` pada input **Key
+name** panel **Connect an AI assistant**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **`role="progressbar"` + nilai ARIA pada
-bar mastery** `src/routes/admin/states.tsx` (~558; track
-`w-24 h-2 bg-muted rounded-full overflow-hidden`, isi div lebar
-`{state.mastery}%`, teks `{state.mastery}%` di sebelahnya). Audit 2026-12-25
-(setelah progressbar `/profile`): bar mastery pada tabel knowledge states
-hanya div visual; pembaca layar mengabaikannya (WCAG 4.1.2/1.3.1), sedangkan
-`/profile` dan `StudyToday` sudah memakai pola `role="progressbar"` +
-`aria-valuemin/max/now` (+ `aria-valuetext`). UI bahasa Inggris (D2).
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Key name**
+panel "Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai di
+`/profile`). Audit 2026-12-25 (setelah PR #461 dan perbaikan DeleteAccount):
+input **Key name** `id={ids.name}` sudah mengaitkan hint dan pesan galat lewat
+`aria-describedby` kondisional
+`aria-describedby={error ? 'api-access-hint api-access-error' : 'api-access-hint'}`
+— tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali ke field
+hanya mendengar hint dan pesan galat tanpa penanda bahwa field sedang galat
+(WCAG 3.3.1); tiga halaman auth (PR #461), input nama Onboarding, dan kedua
+input konfirmasi panel **Your account** sudah memakai pola ini.
 
 Langkah:
 
-1. Pada **track** (div `w-24 h-2 bg-muted rounded-full overflow-hidden`):
-   tambahkan `role="progressbar"`, `aria-valuemin={0}`,
-   `aria-valuemax={100}`, `aria-valuenow={state.mastery}`, `aria-label="Mastery"`,
-   dan `aria-valuetext={`${state.mastery} out of 100`}`. Jangan mengubah div
-   isi, `style={{ width: ... }}`, `className`, teks persentase di sebelahnya,
-   atau logika tabel.
-2. Jangan menambah state, handler, live region, atau pemindahan fokus.
-3. **Test** — buat `tests/admin-states-mastery-progressbar.test.ts` (penjaga
-   statis: track memuat `role="progressbar"` + `aria-valuenow` + `aria-label`,
-   div isi tetap tanpa role, hitungan `role="progressbar"` 1, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/admin-states-button-focus.test.ts` dan
-   `tests/knowledge-state-save-status.test.ts` tidak mengunci bar sehingga
-   tidak perlu diubah.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/states`);
+1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
+   sesudah `aria-describedby` pada input (tanpa mengubah urutan atribut lain,
+   `id={ids.name}`, `value`, `maxLength`, `onChange`, `placeholder`, kelas,
+   label, atau handler).
+2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
+   pemindahan fokus; paragraf galat `role="alert"` + `id="api-access-error"`
+   tetap, begitu pula hint `id="api-access-hint"`, tombol submit
+   `disabled={busy}`/`aria-busy={busy}`, baris status `sr-only`, dan tautan
+   `/privacy`.
+3. **Test** — buat `tests/api-access-input-invalid.test.ts` (penjaga statis:
+   input memuat `aria-describedby` lamanya diikuti baris
+   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"` +
+   id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1 serta
+   `aria-errormessage` 0, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/api-access-key-name-description.test.ts` dan
+   `tests/api-access-error-description.test.ts`, bila mengunci literal tag
+   input, hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain
+   (termasuk penjaga `undefined`/`aria-invalid`/`aria-errormessage`).
+4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat buat kunci);
    penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `role="progressbar"` 1 (pada berkas ini),
-`aria-valuenow` 1, `aria-valuetext` 1. Kontrak Michi
-(`src/components/michi/`) tetap jangan disentuh.
+Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0. Kontrak
+Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -406,6 +412,8 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+- 2026-12-25: PR #484 — **`role="progressbar"` + nilai ARIA pada bar mastery `/admin/states`** — track `w-24 h-2 bg-muted rounded-full overflow-hidden` pada tabel knowledge states kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={state.mastery}`, `aria-label="Mastery"`, dan `aria-valuetext={`${state.mastery} out of 100`}`; div isi (`className`, `style={{ width: ... }}`), teks `{state.mastery}%`, dan logika tabel tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1. Test baru `tests/admin-states-mastery-progressbar.test.ts` (penjaga statis: track memuat `role="progressbar"` + `aria-valuenow` + `aria-label`, div isi tetap tanpa role, hitungan `role="progressbar"` 1, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); `tests/admin-states-button-focus.test.ts` dan `tests/knowledge-state-save-status.test.ts` tidak mengunci bar sehingga tidak diubah. Tidak ada cek smoke baru (smoke tidak membuka `/admin/states`); penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: `aria-invalid` pada input **Key name** panel **Connect an AI assistant** (lihat Tugas berikutnya).
+
 - 2026-12-25: PR #483 — **`role="progressbar"` + nilai ARIA pada empat bar progres visual `/profile`** — empat track bar progres di `src/routes/profile.tsx` (asesmen aktif ~1097, ringkasan topik batch ~1292, batch ~1434, skor read-only ~1918) kini memasang `role="progressbar"` + `aria-valuemin={0}` + `aria-valuemax={100}` + `aria-valuenow` (persentase yang sama dengan lebarnya) + `aria-label` deskriptif ("Assessment progress", "Topics completed", "Batch progress", "Domain score") + `aria-valuetext` manusiawi. `motion.div` isi, animasi, `className`, teks di sekitar, dan logika tidak berubah; slider mode sunting (~1900) dan teks skor tetap. Hitungan berkas: `role="progressbar"` 4, `aria-valuenow` 4, `aria-valuetext` 4. Test baru `tests/profile-progressbar-semantics.test.ts`; `tests/profile-slider-focus.test.ts` menyesuaikan hitungan `aria-label` 7 → 11 dan literal bar read-only (kelas tetap sama). `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada bar mastery `src/routes/admin/states.tsx` (lihat Tugas berikutnya).
 
 - 2026-12-25: PR (edu-psychology svg) — **`role="img"` + `aria-label` pada tiga svg grafik `/edu-psychology`** — tag `<svg>` diagram ZPD (~28), kurva forgetting (~136), dan contoh graf konsep (~816) di `src/routes/edu-psychology.tsx` kini memuat `role="img"` dan `aria-label` deskriptif mengikuti pola `gaps.tsx`, tanpa mengubah `viewBox`, `className`, `defs`, marker, atau isi grafik; tidak ada `aria-hidden`/state/handler baru. Hitungan berkas: `<svg` 3 dengan `role="img"` 3 dan `aria-label=` 3. Test baru `tests/edu-psychology-chart-svg-accessible.test.ts` (penjaga statis, termasuk tag pembuka persis); `tests/edu-psychology-a11y.test.ts`, `tests/edu-psychology-icon-aria-hidden.test.ts`, `tests/edu-psychology-button-focus.test.ts`, dan `tests/edu-psychology-gaps-link-focus.test.ts` hanya menyesuaikan penjaga `role=`/`aria-label=` 0 → 3 tanpa melonggarkan penjaga lain. `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada empat bar progres visual `/profile` (lihat Tugas berikutnya).
