@@ -110,7 +110,7 @@ export function EtherealShadow({
         }}
       >
         {animationEnabled && (
-          <svg style={{ position: 'absolute' }}>
+          <svg style={{ position: 'absolute' }} aria-hidden="true">
             <defs>
               <filter id={id}>
                 <feTurbulence
