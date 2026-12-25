@@ -184,8 +184,8 @@ describe('/admin/psychometrics: the page around the accordion stays locked', () 
     assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /aria-controls/g), 1, 'the category header controls its panel');
-    assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
-    assert.equal(count(page, /role=/g), 3, 'the status, error-alert and success-status roles stay');
+    assert.equal(count(page, /aria-label=/g), 4, 'the two banner-close buttons, the score slider and the score progressbar are named');
+    assert.equal(count(page, /role=/g), 4, 'the status, error-alert, success-status and progressbar roles stay');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-live/g), 1, 'no live region is added');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');

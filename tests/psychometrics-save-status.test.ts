@@ -239,7 +239,7 @@ describe('Psychometrics: the flows stay intact and no data path is added', () =>
   });
 
   it('keeps the slider name and adds no aria-labelledby or aria-atomic beyond the banner closes', () => {
-    assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
+    assert.equal(count(page, /aria-label=/g), 4, 'the two banner-close buttons, the score slider and the score progressbar are named');
     assert.equal(count(page, /aria-label="Dismiss/g), 2, 'both names come from the banner-close-aria cycle');
     assert.equal(count(page, /aria-labelledby=/g), 0);
     assert.equal(count(page, /aria-atomic=/g), 0);

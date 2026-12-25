@@ -195,7 +195,7 @@ describe('admin psychometrics scores: file-wide counts and no new data path', ()
     assert.equal(count(page, /<input/g), 1, 'no input is added');
     assert.equal(count(page, /htmlFor=/g), 1, 'the learner select label is unchanged');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
-    assert.equal(count(page, /aria-label=/g), 3, 'two banner closes plus the slider name');
+    assert.equal(count(page, /aria-label=/g), 4, 'two banner closes plus the slider and progressbar names');
     assert.equal(count(page, /focus-visible/g), 13, 'the focus styles of the five buttons and the slider');
   });
 
