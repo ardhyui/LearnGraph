@@ -555,7 +555,7 @@ function StatesPage() {
                         </th>
                         <td role="cell" data-label="Mastery" className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
+                            <div className="w-24 h-2 bg-muted rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.mastery} aria-label="Mastery" aria-valuetext={`${state.mastery} out of 100`}>
                               <div
                                 className={cn('h-full transition-all', getMasteryColor(state.mastery))}
                                 style={{ width: `${state.mastery}%` }}
