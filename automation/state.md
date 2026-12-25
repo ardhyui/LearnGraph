@@ -1,51 +1,45 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-25 (tiga svg grafik `/edu-psychology` kini
-bernama aksesibel lewat `role="img"` + `aria-label`, pola `gaps.tsx`; berikutnya:
-`role="progressbar"` pada empat bar progres visual `/profile`)
+Terakhir diperbarui: 2026-12-25 (empat bar progres visual `/profile` kini
+bernama aksesibel lewat `role="progressbar"` + `aria-valuemin/max/now` +
+`aria-label`/`aria-valuetext`; berikutnya: `role="progressbar"` pada bar
+mastery `admin/states.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`role="progressbar"` + nilai ARIA pada
-empat bar progres visual** `src/routes/profile.tsx` (alur asesmen psikometrik;
-UI bahasa Inggris). Audit 2026-12-25 (setelah svg edu-psychology): empat track
-bar progres hanya div visual — bar progres kuis aktif (~1097, label teks
-"Progress" + "X / Y answered" di atasnya), bar ringkasan topik batch (~1292,
-teks "X / Y topics done"), bar progres batch (~1434, tanpa teks di sebelahnya),
-dan bar skor read-only mode lihat (~1918) — sedangkan `LearningOverview.tsx`
-(~200) dan `StudyToday.tsx` (~637) sudah memakai pola `role="progressbar"` +
-`aria-valuemin/max/now` (+ `aria-valuetext` PR #286). Pembaca layar saat ini
-mengabaikan bar-bar itu (div tanpa semantik; WCAG 4.1.2/1.3.1).
+Poles aksesibilitas terlihat admin: **`role="progressbar"` + nilai ARIA pada
+bar mastery** `src/routes/admin/states.tsx` (~558; track
+`w-24 h-2 bg-muted rounded-full overflow-hidden`, isi div lebar
+`{state.mastery}%`, teks `{state.mastery}%` di sebelahnya). Audit 2026-12-25
+(setelah progressbar `/profile`): bar mastery pada tabel knowledge states
+hanya div visual; pembaca layar mengabaikannya (WCAG 4.1.2/1.3.1), sedangkan
+`/profile` dan `StudyToday` sudah memakai pola `role="progressbar"` +
+`aria-valuemin/max/now` (+ `aria-valuetext`). UI bahasa Inggris (D2).
 
 Langkah:
 
-1. Pada keempat **track** (div `bg-secondary rounded-full`, bukan
-   `motion.div` isinya): tambahkan `role="progressbar"`,
-   `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow` (persentase
-   yang sama dengan lebar), plus `aria-label` deskriptif ("Assessment
-   progress", "Topics completed", "Batch progress", "Domain score") dan
-   `aria-valuetext` manusiawi (mis. "3 of 12 questions answered" /
-   "2 of 5 topics done" / "40 out of 100"). Jangan mengubah `motion.div`,
-   animasi `initial`/`animate`, `className`, teks di sekitar, atau logika.
-2. Jangan menambah state, handler, live region, atau pemindahan fokus; slider
-   mode sunting (~1900) dan teks skor tetap.
-3. **Test** — buat `tests/profile-progressbar-semantics.test.ts` (penjaga
-   statis: keempat track memuat `role="progressbar"` + `aria-valuenow` +
-   `aria-label`, `motion.div` isi tetap tanpa role, hitungan `role="progressbar"`
-   4, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
-   `tests/profile-slider-focus.test.ts` menyesuaikan literal penjaga bar
-   read-only (~122) bila tracknya berubah atribut (kelas tetap sama),
-   `tests/profile-assessment-button-focus.test.ts` dan
-   `tests/profile-batch-save-status.test.ts` tidak mengunci bar sehingga tidak
-   perlu diubah.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka asesmen); penjaga
-   baris smoke 2758 tetap.
+1. Pada **track** (div `w-24 h-2 bg-muted rounded-full overflow-hidden`):
+   tambahkan `role="progressbar"`, `aria-valuemin={0}`,
+   `aria-valuemax={100}`, `aria-valuenow={state.mastery}`, `aria-label="Mastery"`,
+   dan `aria-valuetext={`${state.mastery} out of 100`}`. Jangan mengubah div
+   isi, `style={{ width: ... }}`, `className`, teks persentase di sebelahnya,
+   atau logika tabel.
+2. Jangan menambah state, handler, live region, atau pemindahan fokus.
+3. **Test** — buat `tests/admin-states-mastery-progressbar.test.ts` (penjaga
+   statis: track memuat `role="progressbar"` + `aria-valuenow` + `aria-label`,
+   div isi tetap tanpa role, hitungan `role="progressbar"` 1, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi);
+   `tests/admin-states-button-focus.test.ts` dan
+   `tests/knowledge-state-save-status.test.ts` tidak mengunci bar sehingga
+   tidak perlu diubah.
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka `/admin/states`);
+   penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `role="progressbar"` 4, `aria-valuenow` 4,
-`aria-valuetext` 4. Kontrak Michi (`src/components/michi/`) tetap jangan
-disentuh.
+Setelah (hitungan berkas): `role="progressbar"` 1 (pada berkas ini),
+`aria-valuenow` 1, `aria-valuetext` 1. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -412,6 +406,8 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+- 2026-12-25: PR #483 — **`role="progressbar"` + nilai ARIA pada empat bar progres visual `/profile`** — empat track bar progres di `src/routes/profile.tsx` (asesmen aktif ~1097, ringkasan topik batch ~1292, batch ~1434, skor read-only ~1918) kini memasang `role="progressbar"` + `aria-valuemin={0}` + `aria-valuemax={100}` + `aria-valuenow` (persentase yang sama dengan lebarnya) + `aria-label` deskriptif ("Assessment progress", "Topics completed", "Batch progress", "Domain score") + `aria-valuetext` manusiawi. `motion.div` isi, animasi, `className`, teks di sekitar, dan logika tidak berubah; slider mode sunting (~1900) dan teks skor tetap. Hitungan berkas: `role="progressbar"` 4, `aria-valuenow` 4, `aria-valuetext` 4. Test baru `tests/profile-progressbar-semantics.test.ts`; `tests/profile-slider-focus.test.ts` menyesuaikan hitungan `aria-label` 7 → 11 dan literal bar read-only (kelas tetap sama). `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada bar mastery `src/routes/admin/states.tsx` (lihat Tugas berikutnya).
+
 - 2026-12-25: PR (edu-psychology svg) — **`role="img"` + `aria-label` pada tiga svg grafik `/edu-psychology`** — tag `<svg>` diagram ZPD (~28), kurva forgetting (~136), dan contoh graf konsep (~816) di `src/routes/edu-psychology.tsx` kini memuat `role="img"` dan `aria-label` deskriptif mengikuti pola `gaps.tsx`, tanpa mengubah `viewBox`, `className`, `defs`, marker, atau isi grafik; tidak ada `aria-hidden`/state/handler baru. Hitungan berkas: `<svg` 3 dengan `role="img"` 3 dan `aria-label=` 3. Test baru `tests/edu-psychology-chart-svg-accessible.test.ts` (penjaga statis, termasuk tag pembuka persis); `tests/edu-psychology-a11y.test.ts`, `tests/edu-psychology-icon-aria-hidden.test.ts`, `tests/edu-psychology-button-focus.test.ts`, dan `tests/edu-psychology-gaps-link-focus.test.ts` hanya menyesuaikan penjaga `role=`/`aria-label=` 0 → 3 tanpa melonggarkan penjaga lain. `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada empat bar progres visual `/profile` (lihat Tugas berikutnya).
 
 - 2026-12-25: PR (ethereal-shadow) — **`aria-hidden="true"` pada `<svg>` dekoratif `EtherealShadow`** — `src/components/ui/ethereal-shadow.tsx` kini memasang `aria-hidden="true"` tepat sesudah `style={{ position: 'absolute' }}` pada satu-satunya `<svg>` filter backdrop, tanpa mengubah `style`, `id` filter, `defs`, animasi, `children`, atau perilaku komponen; tidak ada `role`/`tabIndex`/state/handler baru. Test baru `tests/ethereal-shadow-svg-aria-hidden.test.ts` (penjaga statis). `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="img"` + `aria-label` pada tiga svg grafik `src/routes/edu-psychology.tsx`.
