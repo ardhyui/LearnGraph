@@ -48,7 +48,7 @@ const PAGES = [
     typeSubmit: 1,
     ariaBusy: 2,
     ariaLive: 2,
-    roles: 20,
+    roles: 21,
     disabled: 4,
     focusVisible: 17,
     focusFrames: 4,

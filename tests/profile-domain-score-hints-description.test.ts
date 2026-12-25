@@ -213,7 +213,7 @@ describe('/profile: file-wide counts and no new data path', () => {
     assert.equal(count(page, /id=\{`/g), 8, 'the five templated ids, the two hint rows and the subscale description');
     assert.equal(count(page, / id=/g), 8, 'the eight element ids stay expressions');
     assert.equal(count(page, / id="/g), 0, 'no static element id is introduced');
-    assert.equal(count(page, /aria-label=/g), 7, 'the accessible names stay');
+    assert.equal(count(page, /aria-label=/g), 11, 'the accessible names stay, including the four progressbar names');
     assert.equal(count(page, /<input/g), 3, 'the three inputs stay');
     assert.equal(count(page, /type="range"/g), 3, 'the three range sliders stay');
     assert.equal(count(page, /htmlFor/g), 1, 'the learner label pairing stays');

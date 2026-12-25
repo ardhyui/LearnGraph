@@ -35,7 +35,7 @@ const PAGES = [
     name: 'states',
     file: join(ROOT, 'src', 'routes', 'admin', 'states.tsx'),
     buttons: 7,
-    roles: 20,
+    roles: 21,
     ariaLive: 2,
     triggerRefs: 4,
     triggerFocusCalls: 2,

@@ -199,7 +199,7 @@ describe('/admin/states: file-wide counts and no new data path', () => {
     assert.equal(count(page, / id=/g), 6, 'five selects carry a generated id plus the range hint row');
     assert.equal(count(page, /useId/g), 6, 'one import plus five useId calls');
     assert.equal(count(page, /useId\(\)/g), 5, 'five useId calls live in the ids object');
-    assert.equal(count(page, /aria-label=/g), 4, 'three icon-only buttons plus the slider name stay');
+    assert.equal(count(page, /aria-label=/g), 5, 'three icon-only buttons plus the slider and progressbar names stay');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /<select/g), 5, 'the five selects stay');
