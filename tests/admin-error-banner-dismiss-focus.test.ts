@@ -58,7 +58,7 @@ const PAGES = [
     name: 'states',
     heading: 'Knowledge States',
     reactImport: "import { useState, useMemo, useEffect, useCallback, useId, useRef } from 'react';",
-    roles: 20,
+    roles: 21,
     ariaLive: 2,
     motionDivs: 8,
     headingRefs: 2,

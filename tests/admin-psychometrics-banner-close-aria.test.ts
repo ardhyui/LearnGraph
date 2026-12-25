@@ -117,7 +117,7 @@ describe('/admin/psychometrics: the banner-close buttons carry an accessible nam
   });
 
   it('keeps the two close-button names alongside the score slider name', () => {
-    assert.equal(count(page, /aria-label=/g), 3, 'the two close buttons and the slider are named');
+    assert.equal(count(page, /aria-label=/g), 4, 'the two close buttons, the slider and the score progressbar are named');
     for (const { label } of BUTTONS) {
       assert.equal(page.split(label).length - 1, 1, `${label} appears exactly once`);
     }
@@ -173,7 +173,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /aria-hidden/g), 15, 'every lucide icon of the page is now hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 15, 'fifteen lines carry the attribute');
-    assert.equal(count(page, /aria-label=/g), 3, 'the two close buttons and the score slider carry their names');
+    assert.equal(count(page, /aria-label=/g), 4, 'the two close buttons, the score slider and the score progressbar carry their names');
     assert.equal(count(page, /aria-expanded/g), 1, 'only the accordion header is expandable');
     assert.equal(count(page, /focus-visible/g), 13, 'the focus pairs of the five buttons and the slider stay');
     assert.equal(count(page, /<button/g), 5, 'the five buttons stay');
@@ -181,7 +181,7 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /type="submit"/g), 0, 'no submit button is introduced');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-live/g), 1, 'the single polite status line stays');
-    assert.equal(count(page, /role=/g), 3, 'the status, error-alert and success-status roles stay');
+    assert.equal(count(page, /role=/g), 4, 'the status, error-alert, success-status and progressbar roles stay');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
     assert.equal(count(page, /aria-controls/g), 1, 'the category header controls its panel');
   });

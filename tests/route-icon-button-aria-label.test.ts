@@ -43,7 +43,7 @@ describe('src/routes: icon-only buttons carry an accessible name', () => {
   it('locks the psychometrics dismiss buttons', () => {
     assert.ok(psychometrics.includes('aria-label="Dismiss error message"'), 'error dismiss keeps its label');
     assert.ok(psychometrics.includes('aria-label="Dismiss success message"'), 'success dismiss keeps its label');
-    assert.equal(count(psychometrics, /aria-label=/g), 3, 'psychometrics keeps its aria-label count');
+    assert.equal(count(psychometrics, /aria-label=/g), 4, 'psychometrics keeps its aria-label count');
   });
 
   it('locks the quiz questions icon-only buttons', () => {

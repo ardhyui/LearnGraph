@@ -140,7 +140,7 @@ describe('/admin/states: file-wide counts and no new data path', () => {
     assert.equal(count(page, /mastery-range-hints/g), 2, 'the hint id and the slider reference');
     assert.equal(count(page, /id="/g), 1, 'the single static id sits on the hint row');
     assert.equal(count(page, /\bid=/g), 6, 'the five selects and the hint row');
-    assert.equal(count(page, /aria-label=/g), 4, 'three icon-only buttons plus the slider name');
+    assert.equal(count(page, /aria-label=/g), 5, 'three icon-only buttons plus the slider and progressbar names');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /htmlFor/g), 5, 'the five select labels carry htmlFor');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');

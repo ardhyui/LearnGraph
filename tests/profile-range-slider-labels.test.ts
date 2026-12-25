@@ -213,7 +213,7 @@ describe('/profile sliders: the slider behaviour stays locked', () => {
       assert.equal(tag.includes('tabIndex'), false, 'no tab order change is added');
     }
     assert.equal(count(page, /aria-labelledby=/g), 3, 'the three old labelledby usages stay');
-    assert.equal(count(page, /aria-label=/g), 7, 'four old labels plus the three slider names');
+    assert.equal(count(page, /aria-label=/g), 11, 'four old labels plus the three slider and four progressbar names');
   });
 
   it('keeps the visible text and structure around the sliders', () => {

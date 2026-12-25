@@ -195,7 +195,7 @@ describe('/admin/states: the previous shard stays locked', () => {
 
 describe('/admin/states: the page stays locked', () => {
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-label=/g), 4, 'the three icon-only buttons plus the slider are named');
+    assert.equal(count(page, /aria-label=/g), 5, 'the three icon-only buttons, the slider and the mastery progressbar are named');
     assert.equal(count(page, /aria-hidden/g), 13, 'the thirteen decorative icons are hidden');
     const ariaHiddenLines = page.split('\n').filter((line) => line.includes('aria-hidden')).length;
     assert.equal(ariaHiddenLines, 13, 'thirteen lines carry the attribute');
@@ -205,7 +205,7 @@ describe('/admin/states: the page stays locked', () => {
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button');
     assert.equal(count(page, /aria-busy/g), 2, 'the save and delete markers stay');
     assert.equal(count(page, /aria-live/g), 2, 'the two status lines stay');
-    assert.equal(count(page, /role=/g), 20, 'the table semantics, status roles and error alert stay');
+    assert.equal(count(page, /role=/g), 21, 'the table semantics, status roles, error alert and mastery progressbar stay');
     assert.equal(count(page, /className="sr-only"/g), 3, 'the caption and the two sr-only nodes stay');
     assert.equal(count(page, /disabled=/g), 4, 'the add, save and delete guards stay');
     assert.equal(count(page, /title="Delete"/g), 1, 'Delete keeps its title');
@@ -213,7 +213,7 @@ describe('/admin/states: the page stays locked', () => {
 
   it('adds no live region, role or tabIndex beyond the existing ones', () => {
     assert.equal(count(page, /aria-live/g), 2, 'no new live region');
-    assert.equal(count(page, /role=/g), 20, 'no new role beyond the error alert');
+    assert.equal(count(page, /role=/g), 21, 'no new role beyond the error alert and the mastery progressbar');
     assert.equal(count(page, /tabIndex/g), 2, 'the page and form headings are focusable');
   });
 

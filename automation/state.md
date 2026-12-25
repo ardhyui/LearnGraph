@@ -1,43 +1,58 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-25 (bar mastery panel Knowledge Graph kini
-bernama aksesibel lewat `role="progressbar"` + `aria-valuemin/max/now` +
-`aria-label`/`aria-valuetext`; berikutnya: `role="progressbar"` pada bar
-skor `admin/psychometrics.tsx`)
+Terakhir diperbarui: 2026-12-26 (bar skor `/admin/psychometrics` kini
+`role="progressbar"` + nilai ARIA lewat PR #486, plus perbaikan 21 penjaga
+usang yang ditinggalkan PR #483/#484; berikutnya: umumkan hasil rekomendasi
+saat pemuatan selesai di `/recommendations`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat admin: **`role="progressbar"` pada bar skor
-`/admin/psychometrics`** `src/routes/admin/psychometrics.tsx`. Audit
-2026-12-25 (setelah bar mastery `/admin/states` PR #484 dan empat bar
-`/profile` PR #483): track `w-48 h-2 bg-muted rounded-full mt-2` pada
-kartu "Scores: X / Y domains" hanya berisi div isi bergradien tanpa
-`role="progressbar"`/`aria-valuenow`, sehingga pembaca layar mengabaikannya
-(WCAG 4.1.2/1.3.1); pola `role="progressbar"` + `aria-valuemin/max/now` +
-`aria-label`/`aria-valuetext` sudah dipakai di `/profile` dan
-`/admin/states`.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil rekomendasi saat
+pemuatan selesai di `/recommendations`** `src/routes/recommendations.tsx`
+(dipakai pelajar sebagai halaman "What to learn next"). Region status
+`sr-only` `role="status"` `aria-live="polite"` (~352) hanya berisi
+`{loading ? 'Refreshing your recommendations…' : ''}`, jadi pengguna pembaca
+layar mendengar fase "Refreshing your recommendations…" lalu senyap — tidak
+pernah diumumkan bahwa pemuatan selesai dan berapa rekomendasi yang siap
+dipelajari (WCAG 4.1.3 Status Messages); jumlahnya bahkan terlihat di label
+tab — `Recommendations ({zpd.recommendations.length})` (~458) — tetapi hanya
+terlihat, tidak diumumkan. Halaman `/progress` (~176) dan `/gaps` (~446)
+memiliki pola senyap yang sama; kerjakan `/recommendations` dulu (satu
+halaman per siklus), sisanya jadi kandidat lanjutan.
 
 Langkah:
 
-1. Tambahkan `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`,
-   `aria-valuenow={(psychometricData.scoreCount / psychometricData.totalDomains) * 100}`,
-   `aria-label="Scores"` dan
-   `aria-valuetext={`${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains`}`
-   pada track (tanpa mengubah `className`, div isi, gradient, teks di
-   sekitarnya, atau logika).
-2. Jangan menambah state, handler, live region, atau pemindahan fokus.
-3. **Test** — buat `tests/admin-psychometrics-score-progressbar.test.ts`
-   (penjaga statis: track memuat `role="progressbar"` + `aria-valuenow` +
-   `aria-label`, div isi tetap tanpa role, hitungan `role="progressbar"` 1,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-4. **Smoke** — tidak ada cek baru.
+1. Ganti ekspresi region status itu menjadi mengumumkan ringkasan hasil saat
+   selesai, mis.
+   `{loading ? 'Refreshing your recommendations…' : zpd ? `${zpd.recommendations.length} ${zpd.recommendations.length === 1 ? 'recommendation' : 'recommendations'} ready to learn` : ''}`
+   (copy bahasa Inggris, D2; hitungan dari `zpd.recommendations.length`;
+   tetap kosong saat belum ada `zpd`/terjadi `error` — region jangan
+   mengumumkan sesuatu yang tidak tampil di layar).
+2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
+   `computeZPD`, tombol **Refresh** (`disabled`/`aria-busy`), select learner,
+   `AnimatePresence`, tab, dan kartu tidak berubah.
+3. **Test** — buat `tests/recommendations-result-announcement.test.ts`
+   (penjaga statis: region status memuat ekspresi baru dengan cabang
+   `loading` tetap `'Refreshing your recommendations…'`, hitungan diambil
+   dari `zpd.recommendations.length` dengan bentuk tunggal/jamak, `role="status"`
+   + `aria-live="polite"` + `sr-only` tetap, hitungan `role="status"` berkas
+   tetap 2, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/recommendations-refresh-status.test.ts` mengunci literal lama —
+   `CARD.includes("{loading ? 'Refreshing your recommendations…' : ''}")`
+   (~150) — sesuaikan literalnya tanpa melonggarkan penjaga lain (penjaga
+   hitungan copy `'Refreshing your recommendations…'` 1 tetap).
+4. **Smoke** — tidak ada cek baru (smoke menghitung kartu rekomendasi dan
+   region sr-only tidak terlihat smoke); penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `role="progressbar"` +1 pada berkas. Kontrak
-Michi (`src/components/michi/`) tetap jangan disentuh.
+Setelah (hitungan berkas): `role="status"` tetap 2; cabang `loading` tetap
+satu-satunya teks 'Refreshing your recommendations…'. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR. Commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori
+tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
+warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -400,6 +415,8 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+- 2026-12-26: PR #486 — **`role="progressbar"` + nilai ARIA pada bar skor `/admin/psychometrics`** — track `w-48 h-2 bg-muted rounded-full mt-2` pada kartu "Scores: X / Y domains" kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={(psychometricData.scoreCount / psychometricData.totalDomains) * 100}`, `aria-label="Scores"`, dan `aria-valuetext={`${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains`}`; div isi (kelas, gradien, `style`), teks "Scores:", dan logika tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1. Test baru `tests/admin-psychometrics-score-progressbar.test.ts`; 18 guard lama `admin/psychometrics` menyesuaikan hitungan file-wide `aria-label=` 3 → 4 dan `role=` 3 → 4 tanpa melonggarkan penjaga lain. **Perbaikan suite:** gerbang CI pertama sesi ini gagal di tahap tests karena PR #483/#484 ternyata ter-merge meninggalkan 21 penjaga usang — `/profile` `aria-label=` 7 → 11 dan `role=` 10 → 14, `/admin/states` `aria-label=` 4 → 5 dan `role=`/spec `roles` 20 → 21 (13+8 berkas test) — semuanya hanya angka hitungan ke nilai aktual kode, tanpa perubahan produk tambahan; suite 4052/4052 hijau setelahnya. Pelajaran: sebelum merge, pastikan `npm run ci` UTUH benar-benar dijalankan setelah perubahan terakhir (klaim "hijau" PR #483/#484 tidak sesuai kenyataan). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1225`, port 20901/20903). Berikutnya: umumkan hasil rekomendasi saat pemuatan selesai `/recommendations` (lihat Tugas berikutnya).
+
 - 2026-12-25: PR #485 — **`role="progressbar"` + nilai ARIA pada bar mastery panel Knowledge Graph** — track `bg-secondary rounded-full h-3 overflow-hidden` pada panel detail konsep terpilih kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={selectedConcept.mastery}`, `aria-label="Learner progress"`, dan `aria-valuetext={`${selectedConcept.mastery} out of 100`}`; `motion.div` isi, animasi, `className`, teks `{mastery}%`, dan logika tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1, `aria-label` 3 (dua label daftar + bar). Test baru `tests/graph-mastery-progressbar.test.ts`; `tests/graph-refresh-status.test.ts` menyesuaikan hitungan `aria-label` 2 → 3. Test yang sudah usang akibat progressbar sebelumnya turut disesuaikan: `tests/profile-batch-save-status.test.ts` (7 → 11) dan `tests/admin-states-icon-aria-hidden.test.ts` (aria-label 4 → 5, `role=` 20 → 21). Tidak ada cek smoke baru. `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada bar skor `src/routes/admin/psychometrics.tsx` (lihat Tugas berikutnya).
 
 - 2026-12-25: PR #484 — **`role="progressbar"` + nilai ARIA pada bar mastery `/admin/states`** — track `w-24 h-2 bg-muted rounded-full overflow-hidden` pada tabel knowledge states kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={state.mastery}`, `aria-label="Mastery"`, dan `aria-valuetext={`${state.mastery} out of 100`}`; div isi (`className`, `style={{ width: ... }}`), teks `{state.mastery}%`, dan logika tabel tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1. Test baru `tests/admin-states-mastery-progressbar.test.ts` (penjaga statis: track memuat `role="progressbar"` + `aria-valuenow` + `aria-label`, div isi tetap tanpa role, hitungan `role="progressbar"` 1, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); `tests/admin-states-button-focus.test.ts` dan `tests/knowledge-state-save-status.test.ts` tidak mengunci bar sehingga tidak diubah. Tidak ada cek smoke baru (smoke tidak membuka `/admin/states`); penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: `aria-invalid` pada input **Key name** panel **Connect an AI assistant** (lihat Tugas berikutnya).

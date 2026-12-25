@@ -126,7 +126,7 @@ describe('/admin/states: file-wide counts and no new data path', () => {
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /htmlFor/g), 5, 'the five select labels carry htmlFor');
-    assert.equal(count(page, /aria-label=/g), 4, 'three icon-only buttons plus the slider name');
+    assert.equal(count(page, /aria-label=/g), 5, 'three icon-only buttons plus the slider and progressbar names');
     assert.equal(count(page, /aria-describedby/g), 1, 'one scale-hint reference');
     assert.equal(count(page, /type="button"/g), 6, 'six plain buttons stay');
     assert.equal(count(page, /aria-busy/g), 2, 'the save and delete busy markers stay');
