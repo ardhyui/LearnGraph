@@ -78,7 +78,8 @@ describe('EduPsychology: the /gaps link shows keyboard focus', () => {
     assert.equal(count(page, /<a /g), 1, 'the page keeps one anchor');
     assert.equal(count(page, /aria-busy/g), 0, 'no busy state is added');
     assert.equal(count(page, /aria-live/g), 0, 'no live region is added');
-    assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
+    // Only the three chart svgs carry a label (2026-12-25); nothing else does.
+    assert.equal(count(page, /aria-label=/g), 3, 'the three chart svg labels stay');
     assert.equal(count(page, /tabIndex/g), 0, 'no tab order change is added');
     assert.equal(count(page, /aria-pressed/g), 0, 'no pressed toggle is added');
   });
