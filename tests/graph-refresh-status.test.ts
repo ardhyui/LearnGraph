@@ -140,7 +140,7 @@ describe('/graph: the build flow and learner picker stay intact', () => {
   });
 
   it('adds no extra aria-label, aria-labelledby or aria-atomic', () => {
-    assert.equal(count(page, /aria-label=/g), 2, 'the two list labels stay');
+    assert.equal(count(page, /aria-label=/g), 3, 'the two list labels plus the mastery progress bar stay');
     assert.equal(count(page, /aria-labelledby=/g), 0);
     assert.equal(count(page, /aria-atomic=/g), 0);
   });
