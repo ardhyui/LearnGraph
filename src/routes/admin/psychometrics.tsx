@@ -539,7 +539,7 @@ function PsychometricsPage() {
                     <span className="text-sm text-muted-foreground">
                       Scores: {psychometricData.scoreCount} / {psychometricData.totalDomains} domains
                     </span>
-                    <div className="w-48 h-2 bg-muted rounded-full mt-2">
+                    <div className="w-48 h-2 bg-muted rounded-full mt-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={(psychometricData.scoreCount / psychometricData.totalDomains) * 100} aria-label="Scores" aria-valuetext={`${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains`}>
                       <div
                         className="h-full bg-gradient-to-r from-pink-500 to-purple-500 rounded-full transition-all"
                         style={{ width: `${(psychometricData.scoreCount / psychometricData.totalDomains) * 100}%` }}
