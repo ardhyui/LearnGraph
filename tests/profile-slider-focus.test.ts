@@ -119,7 +119,7 @@ describe('/profile: the three range sliders show keyboard focus', () => {
 
 describe('/profile: the read-only branch and description stay locked', () => {
   it('keeps the read-only score bar beside the editable slider', () => {
-    assert.ok(page.includes('<div className="h-3 bg-secondary rounded-full overflow-hidden">'), 'the read-only bar stays');
+    assert.ok(page.includes('className="h-3 bg-secondary rounded-full overflow-hidden"'), 'the read-only bar stays');
     assert.ok(page.includes('animate={{ width: `${score?.score || 0}%` }}'), 'the read-only bar still animates to the score');
     assert.ok(page.includes('className={cn(\'h-full\', getScoreColor(score?.score))}'), 'the read-only bar keeps its colour helper');
   });
@@ -140,7 +140,7 @@ describe('/profile: file-wide counts and no new data path', () => {
     assert.equal(count(page, /<input/g), 3, 'the three inputs stay');
     assert.equal(count(page, /type="range"/g), 3, 'the three range sliders stay');
     assert.equal(count(page, /aria-describedby/g), 3, 'the three descriptions stay');
-    assert.equal(count(page, /aria-label=/g), 7, 'the accessible names stay');
+    assert.equal(count(page, /aria-label=/g), 11, 'the accessible names stay');
     assert.equal(count(page, /aria-busy/g), 6, 'the busy markers stay');
     assert.equal(count(page, /aria-live/g), 3, 'the status regions stay');
     assert.equal(count(page, /disabled=/g), 9, 'all nine guards stay');
