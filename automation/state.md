@@ -1,34 +1,37 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-25 (PR #478 merged: audit `aria-hidden` pada ikon
-dekoratif di `src/components/` (18 berkas, 71 ikon); berikutnya: `aria-hidden`
-pada `<svg>` dekoratif `src/components/ui/ethereal-shadow.tsx`)
+Terakhir diperbarui: 2026-12-25 (PR #481 merged: `role="img"` + `aria-label`
+pada tiga svg grafik `/edu-psychology`; berikutnya: `aria-live` pada pesan
+status "No concepts match" di `ConceptSearch`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`role="img"` + `aria-label` pada tiga
-svg grafik** `src/routes/edu-psychology.tsx` (halaman publik edukasi; UI bahasa
-Inggris). Audit 2026-12-25 (setelah ethereal-shadow): tiga `<svg>` — diagram
-ZPD (~28), kurva forgetting (~136), dan contoh graf konsep (~816) — tidak
-membawa `role="img"`/`aria-label`, sehingga pembaca layar membaca teks internal
-secara acak atau mengabaikan grafik; `src/routes/gaps.tsx` sudah memakai pola
-`role="img" aria-label="..."` pada svg-nya. Tambahkan atribut pada tag `<svg>`
-masing-masing tanpa mengubah `viewBox`, `className`, `defs`, marker, atau isi.
+Poles aksesibilitas terlihat pelajar: **`aria-live` pada pesan status "No
+concepts match"** `src/components/ConceptSearch.tsx` (dipakai di halaman
+pelajaran `/learn/$conceptId` dan editor subjek; UI bahasa Inggris). Audit
+2026-12-25 (setelah PR #481): paragraf `<p role="status" className="mt-2
+text-sm text-muted-foreground">No concepts match “{cleaned}”.</p>` (cabang
+`else` dari `results.length > 0`) sudah memakai `role="status"` tetapi tidak
+memiliki `aria-live`, sehingga pembaca layar tidak diumumkan saat hasil pencarian
+kosong muncul/diperbarui (WCAG 4.1.3); paragraf ringkasan di atasnya
+(`{summary}`) sudah memakai `aria-live="polite"`.
 
 Langkah:
 
-1. Tambahkan `role="img"` dan `aria-label` deskriptif pada ketiga tag `<svg>`
-   (~28, ~136, ~816), tanpa mengubah atribut/isi lain.
-2. Jangan menambah `aria-hidden`, state, handler, atau perubahan lain.
-3. **Test** — buat `tests/edu-psychology-chart-svg-accessible.test.ts`
-   (penjaga statis: ketiga `<svg` memuat `role="img"` dan `aria-label`, `viewBox`
-   tetap, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+1. Tambahkan `aria-live="polite"` pada paragraf galat/kosong "No concepts
+   match" tersebut, tanpa mengubah `role`, kelas, copy, atau struktur.
+2. Jangan menambah `aria-atomic`, state, handler, atau perubahan lain.
+3. **Test** — buat `tests/concept-search-no-results-live.test.ts` (penjaga
+   statis: paragraf "No concepts match" memuat `role="status"` dan
+   `aria-live="polite"`, ringkasan `{summary}` tetap memakai `aria-live="polite"`,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
 4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `<svg` 3 dengan `role="img"` 3 dan `aria-label` 3.
-Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
+Setelah (hitungan berkas): `aria-live=` +1 pada berkas
+`src/components/ConceptSearch.tsx` (ringkasan tetap). Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -395,6 +398,8 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+- 2026-12-25: PR #481 — **`role="img"` + `aria-label` pada tiga svg grafik `/edu-psychology`** — `src/routes/edu-psychology.tsx` kini memasang `role="img"` dan `aria-label` deskriptif pada tiga `<svg>` (diagram ZPD, kurva forgetting, contoh graf konsep) tepat sesudah `className`, tanpa mengubah `viewBox`, `className`, `defs`, marker, atau isi; tidak ada `aria-hidden`/state/handler baru. Test baru `tests/edu-psychology-chart-svg-accessible.test.ts`; penyesuaian hitungan pada `tests/edu-psychology-a11y.test.ts`, `tests/edu-psychology-icon-aria-hidden.test.ts`, `tests/edu-psychology-button-focus.test.ts`, dan `tests/edu-psychology-gaps-link-focus.test.ts`. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge. Berikutnya: `aria-live` pada pesan status "No concepts match" di `ConceptSearch`.
+
 - 2026-12-25: PR (ethereal-shadow) — **`aria-hidden="true"` pada `<svg>` dekoratif `EtherealShadow`** — `src/components/ui/ethereal-shadow.tsx` kini memasang `aria-hidden="true"` tepat sesudah `style={{ position: 'absolute' }}` pada satu-satunya `<svg>` filter backdrop, tanpa mengubah `style`, `id` filter, `defs`, animasi, `children`, atau perilaku komponen; tidak ada `role`/`tabIndex`/state/handler baru. Test baru `tests/ethereal-shadow-svg-aria-hidden.test.ts` (penjaga statis). `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="img"` + `aria-label` pada tiga svg grafik `src/routes/edu-psychology.tsx`.
 
 - 2026-12-24: PR #478 — **Audit `aria-hidden` pada ikon dekoratif di
