@@ -18,6 +18,9 @@
  * existing `computeZPD`, a single `sr-only` polite `role="status"` line as the
  * last child of that card, the untouched picker, loading line, search box and
  * tab list, and that no server function, RPC schema or migration was added.
+ * The status line itself announces the loaded recommendation count when the
+ * reload finishes (guarded in detail by
+ * `tests/recommendations-result-announcement.test.ts`).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -145,10 +148,13 @@ describe('/recommendations: one polite status line announces the reload', () => 
     assert.equal(count(page, /role="alert"/g), 0, 'no error alert is added');
   });
 
-  it('says recommendations are refreshing and clears when idle', () => {
+  it('says recommendations are refreshing and announces the result when idle', () => {
+    const statusLine = CARD.slice(statusStart - cardStart, statusEnd - cardStart).replace(/\s*\n\s*/g, ' ');
     assert.ok(
-      CARD.includes("{loading ? 'Refreshing your recommendations…' : ''}"),
-      'the status text follows loading before clearing',
+      statusLine.includes(
+        "{loading ? 'Refreshing your recommendations…' : zpd && !error ? `${zpd.recommendations.length} ${zpd.recommendations.length === 1 ? 'recommendation' : 'recommendations'} ready to learn` : ''}",
+      ),
+      'the status text follows loading, then announces the loaded count and clears when idle or on error',
     );
     assert.equal(count(page, /Refreshing your recommendations…/g), 1, 'the refresh copy appears once');
   });
