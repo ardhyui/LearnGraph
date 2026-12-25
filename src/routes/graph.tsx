@@ -770,7 +770,15 @@ function GraphPage() {
                       {selectedConcept.mastery !== undefined && (
                         <div className="space-y-2">
                           <h4 className="text-sm font-semibold text-foreground">Learner Progress</h4>
-                          <div className="bg-secondary rounded-full h-3 overflow-hidden">
+                          <div
+                            role="progressbar"
+                            aria-label="Learner progress"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={selectedConcept.mastery}
+                            aria-valuetext={`${selectedConcept.mastery} out of 100`}
+                            className="bg-secondary rounded-full h-3 overflow-hidden"
+                          >
                             <motion.div
                               initial={{ width: 0 }}
                               animate={{ width: `${selectedConcept.mastery}%` }}

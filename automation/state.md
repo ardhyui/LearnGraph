@@ -1,55 +1,43 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-25 (bar mastery `/admin/states` kini bernama
-aksesibel lewat `role="progressbar"` + `aria-valuemin/max/now` +
-`aria-label`/`aria-valuetext`; berikutnya: `aria-invalid` pada input **Key
-name** panel **Connect an AI assistant**)
+Terakhir diperbarui: 2026-12-25 (bar mastery panel Knowledge Graph kini
+bernama aksesibel lewat `role="progressbar"` + `aria-valuemin/max/now` +
+`aria-label`/`aria-valuetext`; berikutnya: `role="progressbar"` pada bar
+skor `admin/psychometrics.tsx`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Key name**
-panel "Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai di
-`/profile`). Audit 2026-12-25 (setelah PR #461 dan perbaikan DeleteAccount):
-input **Key name** `id={ids.name}` sudah mengaitkan hint dan pesan galat lewat
-`aria-describedby` kondisional
-`aria-describedby={error ? 'api-access-hint api-access-error' : 'api-access-hint'}`
-— tetapi tidak ada `aria-invalid`, jadi pembaca layar yang kembali ke field
-hanya mendengar hint dan pesan galat tanpa penanda bahwa field sedang galat
-(WCAG 3.3.1); tiga halaman auth (PR #461), input nama Onboarding, dan kedua
-input konfirmasi panel **Your account** sudah memakai pola ini.
+Poles aksesibilitas terlihat admin: **`role="progressbar"` pada bar skor
+`/admin/psychometrics`** `src/routes/admin/psychometrics.tsx`. Audit
+2026-12-25 (setelah bar mastery `/admin/states` PR #484 dan empat bar
+`/profile` PR #483): track `w-48 h-2 bg-muted rounded-full mt-2` pada
+kartu "Scores: X / Y domains" hanya berisi div isi bergradien tanpa
+`role="progressbar"`/`aria-valuenow`, sehingga pembaca layar mengabaikannya
+(WCAG 4.1.2/1.3.1); pola `role="progressbar"` + `aria-valuemin/max/now` +
+`aria-label`/`aria-valuetext` sudah dipakai di `/profile` dan
+`/admin/states`.
 
 Langkah:
 
-1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada input (tanpa mengubah urutan atribut lain,
-   `id={ids.name}`, `value`, `maxLength`, `onChange`, `placeholder`, kelas,
-   label, atau handler).
-2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="api-access-error"`
-   tetap, begitu pula hint `id="api-access-hint"`, tombol submit
-   `disabled={busy}`/`aria-busy={busy}`, baris status `sr-only`, dan tautan
-   `/privacy`.
-3. **Test** — buat `tests/api-access-input-invalid.test.ts` (penjaga statis:
-   input memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"` +
-   id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1 serta
-   `aria-errormessage` 0, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/api-access-key-name-description.test.ts` dan
-   `tests/api-access-error-description.test.ts`, bila mengunci literal tag
-   input, hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain
-   (termasuk penjaga `undefined`/`aria-invalid`/`aria-errormessage`).
-4. **Smoke** — tidak ada cek baru (smoke tidak memicu galat buat kunci);
-   penjaga baris smoke 2758 tetap.
+1. Tambahkan `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`,
+   `aria-valuenow={(psychometricData.scoreCount / psychometricData.totalDomains) * 100}`,
+   `aria-label="Scores"` dan
+   `aria-valuetext={`${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains`}`
+   pada track (tanpa mengubah `className`, div isi, gradient, teks di
+   sekitarnya, atau logika).
+2. Jangan menambah state, handler, live region, atau pemindahan fokus.
+3. **Test** — buat `tests/admin-psychometrics-score-progressbar.test.ts`
+   (penjaga statis: track memuat `role="progressbar"` + `aria-valuenow` +
+   `aria-label`, div isi tetap tanpa role, hitungan `role="progressbar"` 1,
+   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+4. **Smoke** — tidak ada cek baru.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0. Kontrak
+Setelah (hitungan berkas): `role="progressbar"` +1 pada berkas. Kontrak
 Michi (`src/components/michi/`) tetap jangan disentuh.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
-tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
-warning); commit bahasa Indonesia `feat:`.
+Gerbang: `npm run ci` utuh hijau sebelum PR. Commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
