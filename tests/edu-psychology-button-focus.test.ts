@@ -206,8 +206,8 @@ describe('EduPsychology: the file counts stay locked', () => {
     assert.equal(count(page, /aria-hidden/g), 10, 'the ten decorative elements stay hidden');
     assert.equal(count(page, /aria-busy/g), 0, 'no busy state is added');
     assert.equal(count(page, /aria-live/g), 0, 'no live region is added');
-    assert.equal(count(page, /role=/g), 0, 'no role is added');
-    assert.equal(count(page, /aria-label=/g), 0, 'no label is added');
+    assert.equal(count(page, /role=/g), 3, 'the three chart svgs now carry role="img"');
+    assert.equal(count(page, /aria-label=/g), 3, 'the three chart svgs now carry an aria-label');
     assert.equal(count(page, /className="sr-only"/g), 0, 'no sr-only helper is added');
     assert.equal(count(page, /className=\{cn\(/g), 0, 'no cn block is added');
   });

@@ -175,7 +175,7 @@ describe('edu-psychology: decorative icons are hidden', () => {
 
   it('adds no live region, role or focus change', () => {
     assert.equal(count(page, /aria-live/g), 0);
-    assert.equal(count(page, /role=/g), 0);
+    assert.equal(count(page, /role=/g), 3);
     assert.equal(count(page, /\.focus\(/g), 0);
     assert.equal(count(page, /tabIndex/g), 0);
   });

@@ -25,7 +25,7 @@ export const Route = createFileRoute('/edu-psychology')({
 function ZPDDiagram() {
   return (
     <div className="relative w-full max-w-lg mx-auto">
-      <svg viewBox="0 0 400 400" className="w-full h-auto">
+      <svg viewBox="0 0 400 400" className="w-full h-auto" role="img" aria-label="Zone of Proximal Development diagram: three nested zones — mastered (inner, too easy), the Zone of Proximal Development (middle, optimal learning), and too hard (outer, frustration).">
         {/* Outer circle - Too Hard Zone */}
         <circle cx="200" cy="200" r="180" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
         <text x="200" y="40" textAnchor="middle" className="fill-red-600 text-sm font-medium">
@@ -133,7 +133,7 @@ function ScaffoldingVisual() {
 function ForgettingCurve() {
   return (
     <div className="relative">
-      <svg viewBox="0 0 500 250" className="w-full h-auto">
+      <svg viewBox="0 0 500 250" className="w-full h-auto" role="img" aria-label="Forgetting curve chart: memory retention drops sharply over days without review and stays high with spaced review.">
         {/* Grid */}
         <defs>
           <pattern id="grid" width="50" height="25" patternUnits="userSpaceOnUse">
@@ -813,7 +813,7 @@ function EduPsychologyPage() {
             </div>
             <div className="flex items-center justify-center">
               {/* Simple graph visualization */}
-              <svg viewBox="0 0 300 250" className="w-full max-w-sm">
+              <svg viewBox="0 0 300 250" className="w-full max-w-sm" role="img" aria-label="Example concept graph: concepts as nodes connected by prerequisite arrows, with a learning path highlighted.">
                 <defs>
                   <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
                     <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
