@@ -101,7 +101,7 @@ describe('/graph: one polite status line announces the rebuild', () => {
 
   it('says the graph is refreshing and clears when idle', () => {
     assert.ok(
-      row.includes("{loading ? 'Refreshing the knowledge graph…' : ''}"),
+      row.includes("{loading ? 'Refreshing the knowledge graph…' : concepts.length ? `${concepts.length} ${concepts.length === 1 ? 'concept' : 'concepts'} in the graph` : ''}"),
       'the status text follows loading before clearing',
     );
     assert.equal(count(page, /Refreshing the knowledge graph…/g), 1, 'the refresh copy appears once');

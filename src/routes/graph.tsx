@@ -561,7 +561,7 @@ function GraphPage() {
                   ))}
                 </select>
               </div>
-              <p role="status" aria-live="polite" className="sr-only">{loading ? 'Refreshing the knowledge graph…' : ''}</p>
+              <p role="status" aria-live="polite" className="sr-only">{loading ? 'Refreshing the knowledge graph…' : concepts.length ? `${concepts.length} ${concepts.length === 1 ? 'concept' : 'concepts'} in the graph` : ''}</p>
             </div>
           </motion.div>
 
