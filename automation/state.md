@@ -1,63 +1,58 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-26 (pengumuman hasil rekomendasi saat pemuatan
-selesai di `/recommendations` selesai lewat PR #487; berikutnya: umumkan
-hasil progres saat pemuatan selesai di `/progress`)
+Terakhir diperbarui: 2026-12-26 (pengumuman hasil progres saat pemuatan
+selesai di `/progress` selesai lewat PR #488; berikutnya: umumkan hasil
+Gap Analysis saat pemuatan selesai di `/gaps`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan hasil progres saat pemuatan
-selesai di `/progress`** `src/routes/progress.tsx` (halaman "Your progress").
-Region status `sr-only` `role="status"` `aria-live="polite"` (~176–178, anak
-terakhir kartu pemilih learner `<div className="glass-card p-5 mb-6">` ~145)
-hanya berisi `{loading ? 'Refreshing your progress…' : ''}`, jadi pengguna
-pembaca layar mendengar fase "Refreshing your progress…" lalu senyap — tidak
-pernah diumumkan bahwa pemuatan selesai dan berapa kejadian belajar delapan
-minggu terakhir yang siap dibaca (WCAG 4.1.3 Status Messages); ringkasan
-"This week" hanya terlihat, tidak diumumkan. `/recommendations` sudah
-selesai (PR #487, lihat Riwayat); `/gaps` (~446, pola senyap sama
-`{loading ? 'Refreshing gaps…' : ''}` dalam satu baris) jadi kandidat
-lanjutan berikutnya.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil Gap Analysis saat
+pemuatan selesai di `/gaps`** `src/routes/gaps.tsx` (halaman "Gap Analysis").
+Region status `sr-only` `role="status"` `aria-live="polite"` (~446, satu baris
+dalam kartu pemilih learner `<motion.div className="glass-card p-5 mb-6">`
+~415) hanya berisi `{loading ? 'Refreshing gaps…' : ''}`, jadi pengguna
+pembaca layar mendengar fase "Refreshing gaps…" lalu senyap — tidak pernah
+diumumkan bahwa pemuatan selesai dan berapa gap yang ditemukan (WCAG 4.1.3
+Status Messages); ringkasan gap hanya terlihat. `/progress` sudah selesai
+(PR #488, lihat Riwayat); `/recommendations` juga sudah selesai (PR #487).
 
 Langkah:
 
 1. Ganti ekspresi region status itu menjadi mengumumkan ringkasan hasil saat
    selesai, mis.
-   `{loading ? 'Refreshing your progress…' : data && !error ? `${data.totalEvents} ${data.totalEvents === 1 ? 'learning event' : 'learning events'} in the last eight weeks` : ''}`
-   (copy bahasa Inggris, D2; hitungan dari `data.totalEvents` dengan bentuk
-   tunggal/jamak; tetap kosong saat belum ada `data`/terjadi `error` — `data`
-   memang di-set `null` sebelum tiap muat (~87) sehingga tidak ada data basi
-   saat galat, tapi tetap kunci `!error` agar polanya sama dengan
-   `/recommendations` PR #487). Ekspresi boleh ditulis multi-baris (gaya
-   Prettier); penjaga test lama menyusul.
+   `{loading ? 'Refreshing gaps…' : gaps ? `${gaps.summary.total} ${gaps.summary.total === 1 ? 'gap' : 'gaps'} to review` : ''}`
+   (copy bahasa Inggris, D2; hitungan dari `gaps.summary.total` dengan bentuk
+   tunggal/jamak; tetap kosong saat belum ada `gaps`; `gaps` tidak di-null-kan
+   ulang sebelum tiap muat, tetapi cabang `loading` mengambil alih saat muat
+   berjalan sehingga data basi tidak diumumkan). Ekspresi boleh ditulis
+   multi-baris (gaya Prettier); penjaga test lama menyusul.
 2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
-   `getLearnerProgress`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih
-   learner, `busy` (`learnersLoading || loading`), `refreshKey`, seksi
-   ringkasan "This week"/"Streaks", dan baris muat `Loading your progress…`
-   (`role="status"` tanpa `aria-live`, ~184) tidak berubah.
-3. **Test** — buat `tests/progress-result-announcement.test.ts` (penjaga
-   statis mengikuti pola `tests/recommendations-result-announcement.test.ts`
-   PR #487: ekspresi lengkap cabang busy/result/kosong, hitungan dari
-   `data.totalEvents` dengan bentuk tunggal/jamak, `role="status"` +
-   `aria-live="polite"` + `sr-only` tetap, hitungan `role="status"` berkas
-   tetap 2 dan `aria-live` 1, tanpa state/handler/fokus/live region baru,
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi; ekstraksi
-   kartu memakai `<div className="glass-card p-5 mb-6">` karena kartu
-   `/progress` bukan `motion.div`).
-   `tests/progress-refresh-status.test.ts` mengunci literal lama —
-   `CARD.includes("{loading ? 'Refreshing your progress…' : ''}")` (~145) —
-   sesuaikan literalnya menjadi ekspresi baru (periksa elemen status dengan
-   whitespace diratakan bila ekspresinya multi-baris, pola PR #487) tanpa
+   `fetchGapData`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih
+   learner, `loading`, `requestSeq`, `loadedFor`, seksi ringkasan gap, dan
+   baris muat `Loading…` tidak berubah.
+3. **Test** — buat `tests/gaps-result-announcement.test.ts` (penjaga statis
+   mengikuti pola `tests/recommendations-result-announcement.test.ts` PR #487
+   dan `tests/progress-result-announcement.test.ts` PR #488: ekspresi lengkap
+   cabang busy/result/kosong, hitungan dari `gaps.summary.total` dengan bentuk
+   tunggal/jamak, `role="status"` + `aria-live="polite"` + `sr-only` tetap,
+   hitungan `role="status"` berkas tetap 2 dan `aria-live` 1, tanpa state/
+   handler/fokus/live region baru, serta tanpa `createServerFn`/`graphCall`/
+   `rpc-schemas`/migrasi; ekstraksi kartu memakai `<motion.div` karena kartu
+   `/gaps` adalah `motion.div`).
+   `tests/gaps-refresh-status.test.ts` mengunci literal lama —
+   `card.includes("{loading ? 'Refreshing gaps…' : ''}")` (~96) — sesuaikan
+   literalnya menjadi ekspresi baru (periksa elemen status dengan whitespace
+   diratakan bila ekspresinya multi-baris, pola PR #487/#488) tanpa
    melonggarkan penjaga lain (penjaga hitungan copy
-   `'Refreshing your progress…'` 1 tetap).
+   `'Refreshing gaps…'` 1 tetap).
 4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke);
    penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Setelah (hitungan berkas): `role="status"` tetap 2; `aria-live` tetap 1;
-cabang `loading` tetap satu-satunya teks 'Refreshing your progress…'. Kontrak
-Michi (`src/components/michi/`) tetap jangan disentuh.
+cabang `loading` tetap satu-satunya teks 'Refreshing gaps…'. Kontrak Michi
+(`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
 di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0 warning);
@@ -435,6 +430,9 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-26: PR #488 — **Mengumumkan hasil progres saat pemuatan selesai di `/progress`** — region status `sr-only` `role="status"` `aria-live="polite"` kartu pemilih learner kini mengumumkan `{loading ? 'Refreshing your progress…' : data && !error ? ... : ''}` dengan hitungan `data.totalEvents` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada `data` atau terjadi `error`; `getLearnerProgress`, tombol **Refresh**, pemilih learner, `busy`, `refreshKey`, seksi "This week"/"Streaks", dan baris muat `Loading your progress…` tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 2; `aria-live` tetap 1; `Refreshing your progress…` tetap 1. Test baru `tests/progress-result-announcement.test.ts`; `tests/progress-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil Gap Analysis saat pemuatan selesai di `/gaps` (lihat Tugas berikutnya).
+
 - 2026-12-26: PR #487 — **Umumkan hasil rekomendasi saat pemuatan selesai di `/recommendations`** — region status `sr-only` `role="status"` `aria-live="polite"` (~352) kartu pemilih learner `src/routes/recommendations.tsx` kini memakai ekspresi tiga cabang `{loading ? 'Refreshing your recommendations…' : zpd && !error ? `${zpd.recommendations.length} ${zpd.recommendations.length === 1 ? 'recommendation' : 'recommendations'} ready to learn` : ''}`, jadi setelah fase "Refreshing your recommendations…" pembaca layar mendengar berapa rekomendasi siap dipelajari (WCAG 4.1.3) — jumlah itu sebelumnya hanya terlihat di label tab `Recommendations ({zpd.recommendations.length})`. Penanda `!error` penting karena `zpd` tidak di-reset di jalur `catch` `computeZPD`, jadi tanpa itu region bisa mengumumkan hitungan basi saat kartu galat tampil. Tanpa state/handler/live region/pemindahan fokus baru; `computeZPD`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, `AnimatePresence`, tab, dan kartu tetap. Hitungan berkas sesudah: `role="status"` 2, `aria-live` 1. Test baru `tests/recommendations-result-announcement.test.ts` (penjaga statis); `tests/recommendations-refresh-status.test.ts` hanya menyesuaikan literal ekspresi lama → baru (elemen status diperiksa dengan whitespace diratakan karena ekspresi multi-baris; penjaga hitungan copy 1 dan penjaga lain tetap). Catatan lingkungan: gerbang utuh pertama terhenti di menit 10 karena timeout eksplisit background shell (SIGTERM saat smoke, bukan kode) — jalankan CI latar belakang TANPA timeout; run kedua gagal hanya di satu cek smoke `returning-learner dashboard has no page errors` (hydration mismatch `<details open>` di dashboard) — race klik summary sebelum hidrasi selesai karena sesi paralel menjalankan suite test Michi (load 7+ di 4 core), bukan kode (perubahan hanya di `/recommendations`); setelah beban reda, run ketiga utuh hijau. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1226`, port 20301/20303). Berikutnya: umumkan hasil progres saat pemuatan selesai di `/progress` (lihat Tugas berikutnya).
 
 - 2026-12-26: PR #486 — **`role="progressbar"` + nilai ARIA pada bar skor `/admin/psychometrics`** — track `w-48 h-2 bg-muted rounded-full mt-2` pada kartu "Scores: X / Y domains" kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={(psychometricData.scoreCount / psychometricData.totalDomains) * 100}`, `aria-label="Scores"`, dan `aria-valuetext={`${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains`}`; div isi (kelas, gradien, `style`), teks "Scores:", dan logika tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1. Test baru `tests/admin-psychometrics-score-progressbar.test.ts`; 18 guard lama `admin/psychometrics` menyesuaikan hitungan file-wide `aria-label=` 3 → 4 dan `role=` 3 → 4 tanpa melonggarkan penjaga lain. **Perbaikan suite:** gerbang CI pertama sesi ini gagal di tahap tests karena PR #483/#484 ternyata ter-merge meninggalkan 21 penjaga usang — `/profile` `aria-label=` 7 → 11 dan `role=` 10 → 14, `/admin/states` `aria-label=` 4 → 5 dan `role=`/spec `roles` 20 → 21 (13+8 berkas test) — semuanya hanya angka hitungan ke nilai aktual kode, tanpa perubahan produk tambahan; suite 4052/4052 hijau setelahnya. Pelajaran: sebelum merge, pastikan `npm run ci` UTUH benar-benar dijalankan setelah perubahan terakhir (klaim "hijau" PR #483/#484 tidak sesuai kenyataan). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1225`, port 20901/20903). Berikutnya: umumkan hasil rekomendasi saat pemuatan selesai `/recommendations` (lihat Tugas berikutnya).
