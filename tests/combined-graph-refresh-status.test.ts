@@ -106,10 +106,16 @@ describe('/combined-graph: one polite status line announces the rebuild', () => 
     assert.equal(count(page, /role="alert"/g), 0, 'no alert role added');
   });
 
-  it('says the combined graph is refreshing and clears when idle', () => {
+  it('says the combined graph is refreshing, then announces the node count when idle', () => {
+    const statusStart = row.indexOf('<p role="status" aria-live="polite"');
+    assert.ok(statusStart > 0, 'the progress line is present');
+    const statusEnd = row.indexOf('</p>', statusStart) + '</p>'.length;
+    const statusFlat = row.slice(statusStart, statusEnd).replace(/\s*\n\s*/g, ' ');
     assert.ok(
-      row.includes("{loading ? 'Refreshing the combined graph…' : ''}"),
-      'the status text follows loading before clearing',
+      statusFlat.includes(
+        "{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}",
+      ),
+      'the status text follows loading, then announces the node count, before clearing',
     );
     assert.equal(count(page, /Refreshing the combined graph…/g), 1, 'the refresh copy appears once');
   });

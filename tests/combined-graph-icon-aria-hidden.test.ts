@@ -154,7 +154,12 @@ describe('CombinedGraph: the surrounding behaviour stays locked', () => {
     assert.ok(page.includes('<label htmlFor="combined-graph-learner"'), 'the selector label stays');
     assert.ok(page.includes('<select\n                  id="combined-graph-learner"'), 'the selector input stays');
     assert.equal(count(page, /aria-live/g), 1, 'the single status announcement stays');
-    assert.ok(page.includes('{loading ? \'Refreshing the combined graph…\' : \'\'}'), 'the status copy stays');
+    assert.ok(
+      page.includes(
+        "{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}",
+      ),
+      'the status copy stays, then announces the node count',
+    );
   });
 
   it('keeps the React Flow diagram components unchanged', () => {

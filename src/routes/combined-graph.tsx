@@ -531,9 +531,7 @@ function CombinedGraphPage() {
                   ))}
                 </select>
               </div>
-              <p role="status" aria-live="polite" className="sr-only">
-                {loading ? 'Refreshing the combined graph…' : ''}
-              </p>
+              <p role="status" aria-live="polite" className="sr-only">{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}</p>
             </div>
 
             {/* View Toggles */}
