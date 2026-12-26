@@ -1,74 +1,75 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-26 (umumkan hasil Domain Graph saat pemuatan
-selesai di `/domains` selesai lewat PR #491; berikutnya: umumkan hasil
-Combined Graph saat pemuatan selesai di `/combined-graph`)
+Terakhir diperbarui: 2026-12-26 (umumkan hasil Combined Graph saat pemuatan
+selesai di `/combined-graph` selesai lewat PR #492; berikutnya: umumkan hasil
+**Run All Tests** saat selesai di `/tests`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan hasil Combined Graph saat
-pemuatan selesai di `/combined-graph`** `src/routes/combined-graph.tsx`
-(halaman "Combined Learner Graph"). Region status `sr-only`
-`role="status"` `aria-live="polite"` (~534, elemen multi-baris — ekspresi
-di baris sendiri — di baris kontrol pertama `<div className="flex
-flex-wrap items-center gap-4">` ~496) hanya berisi `{loading ?
-'Refreshing the combined graph…' : ''}`, jadi pengguna pembaca layar
-mendengar fase "Refreshing the combined graph…" lalu senyap — tidak
-pernah diumumkan bahwa pemuatan selesai maupun berapa node yang
-ditampilkan (WCAG 4.1.3 Status Messages); hitungan node (learner +
-domain + konsep + bridge) hanya terlihat di grafik. `/graph` (PR #490),
-`/domains` (PR #491), `/recommendations` (PR #487), `/progress` (PR
-#488), dan `/gaps` (PR #489) sudah selesai.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil "Run All Tests" saat
+selesai di `/tests`** `src/routes/tests.tsx` (halaman "Functional Tests",
+grup Developer tools di sidebar). Region status `sr-only`
+`role="status"` `aria-live="polite"` (~1329, elemen multi-baris di dalam
+`motion.div` pembungkus tombol **Run All Tests** — anak terakhir sesudah
+tombol, sebelum `</motion.div>` ~1332) hanya berisi `{isRunning ?
+'Running your tests…' : ''}`, jadi pengguna pembaca layar mendengar fase
+"Running your tests…" lalu senyap — tidak pernah diumumkan bahwa run
+selesai maupun hasilnya (WCAG 4.1.3 Status Messages); hasil hanya
+terlihat di tiga kartu ringkasan **Total**/`Passed`/`Failed` (~1347/~1354/
+~1361) yang baru muncul saat `summary.total > 0` (`AnimatePresence`
+~1336). `/recommendations` (PR #487), `/progress` (PR #488), `/gaps`
+(PR #489), `/graph` (PR #490), `/domains` (PR #491), dan
+`/combined-graph` (PR #492) sudah selesai.
 
 Langkah:
 
 1. Ganti ekspresi region status itu menjadi mengumumkan ringkasan hasil saat
    selesai, mis.
-   `{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}`
-   (copy bahasa Inggris, D2; hitungan dari `nodes.length` — state React
-   Flow dari `useNodesState`, berisi node learner/domain/konsep/bridge —
-   dengan bentuk tunggal/jamak; tetap kosong saat `!selectedLearnerData`
-   karena cabang awal `buildGraph` me-reset `nodes` ke `[]`; cabang
-   `loading` mengambil alih saat muat berjalan; `setNodes(newNodes)`/
-   `setEdges(newEdges)`/`setLoading(false)` di akhir `buildGraph` satu
-   batch React sehingga hitungan tidak basi).
-   Ekspresi boleh ditulis satu baris (gaya PR #490/#491) atau multi-baris
-   (gaya Prettier); penjaga test lama menyusul.
+   `{isRunning ? 'Running your tests…' : summary.total ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}` : ''}`
+   (copy bahasa Inggris, D2; hitungan dari `summary.passed`/`summary.total`
+   — state `const [summary, setSummary] = useState({ total: 0, passed: 0,
+   failed: 0 })` ~174 — plus `summary.failed` hanya bila > 0; tetap kosong
+   saat `summary.total === 0` karena state awal dan reset awal `runAllTests`
+   `setSummary({ total: 0, passed: 0, failed: 0 })` ~253; cabang `isRunning`
+   mengambil alih saat run berjalan sehingga hasil basi tidak diumumkan;
+   `setSummary({ total, passed, failed }); setIsRunning(false);` di akhir
+   `runAllTests` ~1209–1210 satu batch React sehingga hasil tidak basi).
+   Ekspresi boleh ditulis satu baris (gaya PR #490/#491/#492) atau
+   multi-baris (gaya Prettier); penjaga test lama menyusul.
 2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
-   `buildGraph`, `fetchLearnerData`, tombol **Refresh**
-   (`disabled`/`aria-busy`), pemilih learner, tiga toggle tampilan (Show
-   Domains/Concepts/Bridges), `loading`, `setNodes`/`setEdges`, panel
-   detail, dan baris muat tidak berubah.
-3. **Test** — buat `tests/combined-graph-result-announcement.test.ts`
+   `runAllTests` (alur 44 cek, guard `isRunning`, `setIsRunning`, reset
+   `setSummary`), tombol **Run All Tests** (`disabled={isRunning}`/
+   `aria-busy={isRunning}`, label `{isRunning ? 'Running Tests...' :
+   'Run All Tests'}`), kartu ringkasan, grup/toggle coverage, dan alur
+   per-baris tidak berubah.
+3. **Test** — buat `tests/tests-run-result-announcement.test.ts`
    (penjaga statis mengikuti pola `tests/graph-result-announcement.test.ts`
-   PR #490 dan `tests/domains-result-announcement.test.ts` PR #491:
+   PR #490 dan `tests/combined-graph-result-announcement.test.ts` PR #492:
    ekspresi lengkap cabang busy/result/kosong, hitungan dari
-   `nodes.length` dengan bentuk tunggal/jamak, `role="status"` +
-   `aria-live="polite"` + `sr-only` tetap, hitungan `role="status"`
-   berkas tetap 1 dan `aria-live` 1, tanpa state/handler/fokus/live
-   region baru — `useState` 7, `useCallback` 2, `useRef` 0, `.focus(` 0 —
-   serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi;
-   ekstraksi baris kontrol memakai `<div className="flex flex-wrap
-   items-center gap-4">`).
-   `tests/combined-graph-refresh-status.test.ts` mengunci literal lama —
-   `row.includes("{loading ? 'Refreshing the combined graph…' : ''}")`
-   (~111) — sesuaikan literalnya menjadi ekspresi baru (elemen status
-   memang multi-baris di berkas ini: periksa elemen status dengan
-   whitespace diratakan, pola PR #487/#488/#489) tanpa melonggarkan
-   penjaga lain (penjaga hitungan copy 'Refreshing the combined graph…'
-   1 tetap).
+   `summary.passed`/`summary.total` (+ `summary.failed` kondisional),
+   `role="status"` + `aria-live="polite"` + `sr-only` tetap, hitungan
+   `role="status"` berkas tetap 1 dan `aria-live` 1, tanpa state/handler/
+   fokus/live region baru — `useState` 4, `useCallback` 0, `useRef` 0,
+   `.focus(` 0 — serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
+   migrasi; ekstraksi pembungkus tombol memakai kelas `"mb-6"` +
+   `lastIndexOf('<motion.div', ...)` seperti `tests/tests-run-status.test.ts`).
+   `tests/tests-run-status.test.ts` mengunci literal lama —
+   `WRAPPER.includes("{isRunning ? 'Running your tests…' : ''}")` (~120) —
+   sesuaikan literalnya menjadi ekspresi baru (elemen status diperiksa
+   dengan whitespace diratakan bila ekspresinya multi-baris, pola PR
+   #487/#488/#489/#492) tanpa melonggarkan penjaga lain (penjaga hitungan
+   copy 'Running your tests…' 1 dan penjaga `sr-only` 2 tetap).
 4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke;
-   smoke sudah memuat `/combined-graph` untuk cek node learner);
-   penjaga baris smoke 2758 tetap.
+   smoke tidak menjalankan Run All Tests); penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Setelah (hitungan berkas): `role="status"` tetap 1; `aria-live` tetap 1;
-cabang `loading` tetap satu-satunya teks 'Refreshing the combined graph…'.
+cabang `isRunning` tetap satu-satunya teks 'Running your tests…'.
 Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
-di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
+Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori
+tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
 warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
@@ -444,6 +445,8 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-26: PR #492 — **Umumkan hasil Combined Graph saat pemuatan selesai di `/combined-graph`** — region status `sr-only` `role="status"` `aria-live="polite"` (~534, kini satu baris mengikuti gaya PR #490/#491) `src/routes/combined-graph.tsx` kini mengumumkan `{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}` dengan hitungan `nodes.length` (node learner/domain/konsep/bridge, tunggal/jamak) saat pemuatan selesai; tetap kosong saat `!selectedLearnerData` karena cabang awal `buildGraph` me-reset `nodes` ke `[]` (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan; `setNodes(newNodes)`/`setEdges(newEdges)`/`setLoading(false)` di akhir `buildGraph` satu batch React). `buildGraph`, `fetchLearnerData`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, tiga toggle tampilan, `loading`, `setNodes`/`setEdges`, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the combined graph…` tetap 1. Test baru `tests/combined-graph-result-announcement.test.ts` (penjaga statis; elemen status diperiksa dengan whitespace diratakan, plus guard `setNodes([]);` untuk cabang kosong); `tests/combined-graph-refresh-status.test.ts` hanya menyesuaikan literal ekspresi lama → baru (elemen status kini diratakan; penjaga hitungan copy 1 dan penjaga lain tetap) dan `tests/combined-graph-icon-aria-hidden.test.ts` (ternyata juga mengunci literal ekspresi lama di penjaga "keeps the learner selector and its status announcement") hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil **Run All Tests** saat selesai di `/tests` (lihat Tugas berikutnya).
 
 - 2026-12-26: PR #491 — **Umumkan hasil Domain Graph saat pemuatan selesai di `/domains`** — region status `sr-only` `role="status"` `aria-live="polite"` (~630, satu baris di baris kontrol `<div className="flex flex-wrap items-center gap-4">` ~612) `src/routes/domains.tsx` kini mengumumkan `{loading ? 'Refreshing the domain graph…' : stats.domains ? `${stats.domains} ${stats.domains === 1 ? 'domain' : 'domains'} in the graph` : ''}` dengan hitungan `stats.domains` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada domain (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan; `loading` mulai `true` sehingga pengumuman hanya muncul setelah build pertama selesai). `buildGraph`, tombol **Refresh** (`disabled`/`aria-busy`), toggle Correlations/Subscales, pemilih learner, `loading`, `setNodes`/`setEdges`, kartu statistik, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the domain graph…` tetap 1. Test baru `tests/domains-result-announcement.test.ts` (penjaga statis; ekspresi tetap satu baris gaya PR #490 sehingga elemen status diperiksa langsung); `tests/domains-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru (penjaga hitungan copy 1 dan penjaga lain tetap). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1226-domains`, port 19901/19903). Berikutnya: umumkan hasil Combined Graph saat pemuatan selesai di `/combined-graph` (lihat Tugas berikutnya).
 
