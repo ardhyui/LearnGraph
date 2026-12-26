@@ -1,60 +1,60 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-26 (pengumuman hasil Gap Analysis saat pemuatan
-selesai di `/gaps` selesai lewat PR #489; berikutnya: umumkan hasil
-Knowledge Graph saat pemuatan selesai di `/graph`)
+Terakhir diperbarui: 2026-12-26 (umumkan hasil Knowledge Graph saat pemuatan
+selesai di `/graph` selesai lewat PR #490; berikutnya: umumkan hasil Domains
+saat pemuatan selesai di `/domains`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan hasil Knowledge Graph saat
-pemuatan selesai di `/graph`** `src/routes/graph.tsx` (halaman "Knowledge
-Graph"). Region status `sr-only` `role="status"` `aria-live="polite"` (~564,
-satu baris di baris kontrol `<div className="flex flex-wrap items-center
-gap-4">` ~540) hanya berisi `{loading ? 'Refreshing the knowledge graph…' :
-''}`, jadi pengguna pembaca layar mendengar fase "Refreshing the knowledge
-graph…" lalu senyap — tidak pernah diumumkan bahwa pemuatan selesai maupun
-berapa konsep yang ditampilkan (WCAG 4.1.3 Status Messages); jumlahnya hanya
-terlihat di kartu statistik **Concepts** (~463). `/gaps` sudah selesai (PR
-#489, lihat Riwayat); `/recommendations` (PR #487) dan `/progress` (PR #488)
-juga sudah selesai.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil Domains saat pemuatan
+selesai di `/domains`** `src/routes/domains.tsx` (halaman "Domain Graph").
+Region status `sr-only` `role="status"` `aria-live="polite"` (~630, satu baris
+di baris kontrol `<div className="flex flex-wrap items-center gap-4">` ~612)
+hanya berisi `{loading ? 'Refreshing the domain graph…' : ''}`, jadi pengguna
+pembaca layar mendengar fase "Refreshing the domain graph…" lalu senyap —
+tidak pernah diumumkan bahwa pemuatan selesai maupun berapa domain yang
+ditampilkan (WCAG 4.1.3 Status Messages); jumlahnya hanya terlihat di kartu
+statistik **Domains** (~484, nilai `stats.domains` = `ALL_DOMAIN_IDS.length`).
+`/graph` sudah selesai (PR #490, lihat Riwayat); `/recommendations` (PR #487),
+`/progress` (PR #488), dan `/gaps` (PR #489) juga sudah selesai.
 
 Langkah:
 
 1. Ganti ekspresi region status itu menjadi mengumumkan ringkasan hasil saat
    selesai, mis.
-   `{loading ? 'Refreshing the knowledge graph…' : concepts.length ? `${concepts.length} ${concepts.length === 1 ? 'concept' : 'concepts'} in the graph` : ''}`
-   (copy bahasa Inggris, D2; hitungan dari `concepts.length` dengan bentuk
-   tunggal/jamak; tetap kosong saat belum ada konsep; cabang `loading`
+   `{loading ? 'Refreshing the domain graph…' : stats.domains ? `${stats.domains} ${stats.domains === 1 ? 'domain' : 'domains'} in the graph` : ''}`
+   (copy bahasa Inggris, D2; hitungan dari `stats.domains` dengan bentuk
+   tunggal/jamak; tetap kosong saat belum ada domain; cabang `loading`
    mengambil alih saat muat berjalan sehingga data basi tidak diumumkan).
    Ekspresi boleh ditulis multi-baris (gaya Prettier); penjaga test lama
    menyusul.
 2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
    `buildGraph`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner,
-   `loading`, `buildSeq`, `nodes`/`edges`, kartu statistik, panel detail, dan
+   `loading`, `setNodes`/`setEdges`, kartu statistik, panel detail, dan
    baris muat tidak berubah.
-3. **Test** — buat `tests/graph-result-announcement.test.ts` (penjaga statis
-   mengikuti pola `tests/recommendations-result-announcement.test.ts` PR #487
-   dan `tests/progress-result-announcement.test.ts` PR #488: ekspresi lengkap
-   cabang busy/result/kosong, hitungan dari `concepts.length` dengan bentuk
+3. **Test** — buat `tests/domains-result-announcement.test.ts` (penjaga statis
+   mengikuti pola `tests/graph-result-announcement.test.ts` PR #490 dan
+   `tests/gaps-result-announcement.test.ts` PR #489: ekspresi lengkap cabang
+   busy/result/kosong, hitungan dari `stats.domains` dengan bentuk
    tunggal/jamak, `role="status"` + `aria-live="polite"` + `sr-only` tetap,
    hitungan `role="status"` berkas tetap 1 dan `aria-live` 1, tanpa state/
-   handler/fokus/live region baru — `useState` 5, `useCallback` 4,
-   `useRef` 6 (4 typed + 2 plain), `.focus(` 1 — serta tanpa
+   handler/fokus/live region baru — `useState` 6, `useCallback` 4,
+   `useRef` 1 (typed), `.focus(` 1 — serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi; ekstraksi baris kontrol
    memakai `<div className="flex flex-wrap items-center gap-4">`).
-   `tests/graph-refresh-status.test.ts` mengunci literal lama —
-   `row.includes("{loading ? 'Refreshing the knowledge graph…' : ''}")` —
+   `tests/domains-refresh-status.test.ts` mengunci literal lama —
+   `row.includes("{loading ? 'Refreshing the domain graph…' : ''}")` —
    sesuaikan literalnya menjadi ekspresi baru (periksa elemen status dengan
-   whitespace diratakan bila ekspresinya multi-baris, pola PR #487/#488)
+   whitespace diratakan bila ekspresinya multi-baris, pola PR #487/#488/#489)
    tanpa melonggarkan penjaga lain (penjaga hitungan copy
-   'Refreshing the knowledge graph…' 1 tetap).
+   'Refreshing the domain graph…' 1 tetap).
 4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke);
    penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Setelah (hitungan berkas): `role="status"` tetap 1; `aria-live` tetap 1;
-cabang `loading` tetap satu-satunya teks 'Refreshing the knowledge graph…'.
+cabang `loading` tetap satu-satunya teks 'Refreshing the domain graph…'.
 Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori tulis-able
@@ -433,6 +433,9 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-26: PR #490 — **Umumkan hasil Knowledge Graph saat pemuatan selesai di `/graph`** — region status `sr-only` `role="status"` `aria-live="polite"` (~564, satu baris di baris kontrol `<div className="flex flex-wrap items-center gap-4">` ~540) kini mengumumkan `{loading ? 'Refreshing the knowledge graph…' : concepts.length ? `${concepts.length} ${concepts.length === 1 ? 'concept' : 'concepts'} in the graph` : ''}` dengan hitungan `concepts.length` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada konsep (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan). `buildGraph`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, `loading`, `buildSeq`, `nodes`/`edges`, kartu statistik, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the knowledge graph…` tetap 1. Test baru `tests/graph-result-announcement.test.ts`; `tests/graph-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru (elemen status diperiksa dengan whitespace diratakan karena ekspresi multi-baris; penjaga hitungan copy 1 dan penjaga lain tetap). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil Domains saat pemuatan selesai di `/domains` (lihat Tugas berikutnya).
+
 
 - 2026-12-26: PR #489 — **Mengumumkan hasil Gap Analysis saat pemuatan selesai di `/gaps`** — region status `sr-only` `role="status"` `aria-live="polite"` kartu pemilih learner kini mengumumkan `{loading ? 'Refreshing gaps…' : gaps ? `${gaps.summary.total} ${gaps.summary.total === 1 ? 'gap' : 'gaps'} to review` : ''}` dengan hitungan `gaps.summary.total` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada `gaps` (cabang `loading` mengambil alih saat muat berjalan); `fetchGapData`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, `loading`, `requestSeq`, `loadedFor`, seksi ringkasan gap, dan baris muat `Checking what needs attention…` tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 3; `aria-live` tetap 2; `Refreshing gaps…` tetap 1. Test baru `tests/gaps-result-announcement.test.ts`; `tests/gaps-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru (elemen status diperiksa dengan whitespace diratakan karena ekspresi multi-baris; penjaga hitungan copy 1 dan penjaga lain tetap). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil Knowledge Graph saat pemuatan selesai di `/graph` (lihat Tugas berikutnya).
 
