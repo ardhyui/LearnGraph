@@ -129,7 +129,7 @@ describe('/profile assessment status: existing contract unchanged', () => {
       3,
       'the three saving announcements stay',
     );
-    assert.ok(page.includes("{saving ? 'Saving your quiz result…' : ''}"), 'the quiz-result saving text stays');
+    assert.ok(page.includes("{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}"), 'the quiz-result saving text stays');
     assert.ok(page.includes("{saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}"), 'the batch saving text stays');
     assert.ok(page.includes("{saving ? 'Saving your profile…' : ''}"), 'the profile saving text stays');
   });

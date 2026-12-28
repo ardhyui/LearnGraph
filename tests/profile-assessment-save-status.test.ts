@@ -138,7 +138,7 @@ describe('/profile: one polite status line announces the save', () => {
 
   it('says the quiz result is saving and clears when idle', () => {
     assert.ok(
-      card.includes("{saving ? 'Saving your quiz result…' : ''}"),
+      card.includes("{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}"),
       'the status text follows saving before clearing',
     );
     assert.equal(count(page, /Saving your quiz result…/g), 1, 'the copy appears once');
