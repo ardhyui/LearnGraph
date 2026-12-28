@@ -43,9 +43,9 @@ const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 const DESCRIBED_BY = 'aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}';
 const PASSWORD_TAG =
-  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              aria-invalid={error ? true : undefined}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
 const CONFIRM_TAG =
-  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              aria-invalid={error ? true : undefined}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
 
 /** The opening `<section>` tag of the panel. */
 const sectionTag = (() => {
@@ -135,7 +135,7 @@ describe('DeleteAccount: buttons, error and status wiring stay locked', () => {
     assert.equal(count(account, /aria-live=/g), 1, 'the busy line stays the only live region');
     assert.equal(count(account, /role="alert"/g), 1, 'one alert line stays');
     // The alert is referenced from the inputs by id; no ARIA error API is added.
-    assert.equal(count(account, /aria-errormessage|aria-invalid/g), 0, 'the error keeps no aria-invalid or aria-errormessage');
+    assert.equal(count(account, /aria-errormessage/g), 0, 'the error keeps no aria-errormessage');
   });
 
   it('keeps the section shell and the unused-id fix free of new hooks', () => {
