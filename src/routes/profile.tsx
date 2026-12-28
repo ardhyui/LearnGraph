@@ -1625,7 +1625,7 @@ function ProfilePage() {
                 )}
 
                 <p role="status" aria-live="polite" className="sr-only">
-                  {saving ? 'Saving your quiz results…' : ''}
+                  {saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}
                 </p>
               </motion.div>
             )}

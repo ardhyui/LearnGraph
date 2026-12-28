@@ -141,7 +141,7 @@ describe('/profile: existing notices and save flows stay intact', () => {
     );
     assert.equal(count(page, /Saving your quiz result…/g), 1, 'the old copy appears once');
     assert.ok(
-      page.includes("{saving ? 'Saving your quiz results…' : ''}"),
+      page.includes("{saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}"),
       'the batch assessment status from PR #181 stays',
     );
     assert.equal(count(page, /Saving your quiz results…/g), 1, 'the batch copy appears once');
