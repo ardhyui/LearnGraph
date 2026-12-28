@@ -1,71 +1,70 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-26 (umumkan hasil Combined Graph saat pemuatan
-selesai di `/combined-graph` selesai lewat PR #492; berikutnya: umumkan hasil
-**Run All Tests** saat selesai di `/tests`)
+Terakhir diperbarui: 2026-12-28 (umumkan hasil **Run All Tests** saat selesai
+di `/tests` selesai lewat PR #494; berikutnya: umumkan hasil **System Status**
+saat refresh selesai di `/status`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan hasil "Run All Tests" saat
-selesai di `/tests`** `src/routes/tests.tsx` (halaman "Functional Tests",
-grup Developer tools di sidebar). Region status `sr-only`
-`role="status"` `aria-live="polite"` (~1329, elemen multi-baris di dalam
-`motion.div` pembungkus tombol **Run All Tests** — anak terakhir sesudah
-tombol, sebelum `</motion.div>` ~1332) hanya berisi `{isRunning ?
-'Running your tests…' : ''}`, jadi pengguna pembaca layar mendengar fase
-"Running your tests…" lalu senyap — tidak pernah diumumkan bahwa run
-selesai maupun hasilnya (WCAG 4.1.3 Status Messages); hasil hanya
-terlihat di tiga kartu ringkasan **Total**/`Passed`/`Failed` (~1347/~1354/
-~1361) yang baru muncul saat `summary.total > 0` (`AnimatePresence`
-~1336). `/recommendations` (PR #487), `/progress` (PR #488), `/gaps`
-(PR #489), `/graph` (PR #490), `/domains` (PR #491), dan
-`/combined-graph` (PR #492) sudah selesai.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil System Status saat
+refresh selesai di `/status`** `src/routes/status.tsx` (halaman "System
+Status", grup Developer tools di sidebar). Region status `sr-only`
+`role="status"` `aria-live="polite"` (~383, anak terakhir header `motion.div`
+pembungkus judul + tombol **Refresh**, sebelum `</motion.div>` ~386) hanya
+berisi `{loading ? 'Refreshing the system status…' : ''}`, jadi pengguna
+pembaca layar mendengar fase "Refreshing the system status…" lalu senyap —
+tidak pernah diumumkan bahwa refresh selesai maupun hasilnya (WCAG 4.1.3
+Status Messages); hasil (status keseluruhan `healthy`/`degraded`/`error` dari
+`statusData.status` ~419) hanya terlihat di banner **Overall Status** yang
+baru muncul saat `statusData` ada. `/recommendations` (PR #487), `/progress`
+(PR #488), `/gaps` (PR #489), `/graph` (PR #490), `/domains` (PR #491),
+`/combined-graph` (PR #492), dan `/tests` (PR #494) sudah selesai.
 
 Langkah:
 
-1. Ganti ekspresi region status itu menjadi mengumumkan ringkasan hasil saat
-   selesai, mis.
-   `{isRunning ? 'Running your tests…' : summary.total ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}` : ''}`
-   (copy bahasa Inggris, D2; hitungan dari `summary.passed`/`summary.total`
-   — state `const [summary, setSummary] = useState({ total: 0, passed: 0,
-   failed: 0 })` ~174 — plus `summary.failed` hanya bila > 0; tetap kosong
-   saat `summary.total === 0` karena state awal dan reset awal `runAllTests`
-   `setSummary({ total: 0, passed: 0, failed: 0 })` ~253; cabang `isRunning`
-   mengambil alih saat run berjalan sehingga hasil basi tidak diumumkan;
-   `setSummary({ total, passed, failed }); setIsRunning(false);` di akhir
-   `runAllTests` ~1209–1210 satu batch React sehingga hasil tidak basi).
-   Ekspresi boleh ditulis satu baris (gaya PR #490/#491/#492) atau
-   multi-baris (gaya Prettier); penjaga test lama menyusul.
+1. Ganti ekspresi region status itu menjadi mengumumkan hasil saat selesai,
+   mis.
+   `{loading ? 'Refreshing the system status…' : statusData && !error ? `System status: ${statusData.status}` : ''}`
+   (copy bahasa Inggris, D2; cabang `loading` mengambil alih saat refresh
+   berjalan sehingga data basi tidak diumumkan; `!error` penting karena
+   `statusData` tidak di-reset di jalur `catch` `buildStatusData`, jadi tanpa
+   itu region bisa mengumumkan status basi saat kartu galat tampil; tetap
+   kosong saat `!statusData` karena state awal `null` dan jalur awal
+   `useEffect` ~331 yang memanggil `buildStatusData()` tanpa mengubah
+   region sebelum selesai). Ekspresi boleh satu baris (gaya PR #490/#491)
+   atau multi-baris (gaya Prettier); penjaga test lama menyusul.
 2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
-   `runAllTests` (alur 44 cek, guard `isRunning`, `setIsRunning`, reset
-   `setSummary`), tombol **Run All Tests** (`disabled={isRunning}`/
-   `aria-busy={isRunning}`, label `{isRunning ? 'Running Tests...' :
-   'Run All Tests'}`), kartu ringkasan, grup/toggle coverage, dan alur
-   per-baris tidak berubah.
-3. **Test** — buat `tests/tests-run-result-announcement.test.ts`
-   (penjaga statis mengikuti pola `tests/graph-result-announcement.test.ts`
-   PR #490 dan `tests/combined-graph-result-announcement.test.ts` PR #492:
-   ekspresi lengkap cabang busy/result/kosong, hitungan dari
-   `summary.passed`/`summary.total` (+ `summary.failed` kondisional),
-   `role="status"` + `aria-live="polite"` + `sr-only` tetap, hitungan
-   `role="status"` berkas tetap 1 dan `aria-live` 1, tanpa state/handler/
-   fokus/live region baru — `useState` 4, `useCallback` 0, `useRef` 0,
-   `.focus(` 0 — serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/
-   migrasi; ekstraksi pembungkus tombol memakai kelas `"mb-6"` +
-   `lastIndexOf('<motion.div', ...)` seperti `tests/tests-run-status.test.ts`).
-   `tests/tests-run-status.test.ts` mengunci literal lama —
-   `WRAPPER.includes("{isRunning ? 'Running your tests…' : ''}")` (~120) —
-   sesuaikan literalnya menjadi ekspresi baru (elemen status diperiksa
-   dengan whitespace diratakan bila ekspresinya multi-baris, pola PR
-   #487/#488/#489/#492) tanpa melonggarkan penjaga lain (penjaga hitungan
-   copy 'Running your tests…' 1 dan penjaga `sr-only` 2 tetap).
-4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke;
-   smoke tidak menjalankan Run All Tests); penjaga baris smoke 2758 tetap.
+   `fetchStatus` (memanggil `refreshStats()` lalu `buildStatusData()`),
+   `buildStatusData` (guard `!db || !isReady || !stats`, `setLoading`,
+   `setError`, `setStatusData`, `setLastRefresh`, `finally` `setLoading`),
+   tombol **Refresh** (`disabled={loading}`/`aria-busy={loading}`, label
+   **Refresh**), loader, blok galat, banner **Overall Status**, kartu data/
+   algoritma/fase, auto-refresh 30 detik, dan copy tidak berubah.
+3. **Test** — buat `tests/status-result-announcement.test.ts` (penjaga
+   statis mengikuti pola `tests/graph-result-announcement.test.ts` PR #490
+   dan `tests/tests-run-result-announcement.test.ts` PR #494: ekspresi
+   lengkap cabang busy/result/kosong, hitungan dari `statusData.status`,
+   guard `!error` untuk cabang galat, `role="status"` + `aria-live="polite"`
+   + `sr-only` tetap, hitungan `role="status"` berkas tetap 1 dan
+   `aria-live` 1, tanpa state/handler/fokus/live region baru — `useState` 4,
+   `useCallback` 2, `useRef` 0, `.focus(` 0 — serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi; ekstraksi header
+   memakai kelas `"mb-8"` + `lastIndexOf('<motion.div', ...)` seperti
+   `tests/status-refresh-status.test.ts`). `tests/status-refresh-status.test.ts`
+   mengunci literal lama —
+   `HEADER.includes("{loading ? 'Refreshing the system status…' : ''}")`
+   (~104) — sesuaikan literalnya menjadi ekspresi baru (elemen status
+   diperiksa dengan whitespace diratakan bila ekspresinya multi-baris, pola
+   PR #487/#488/#489/#492/#494) tanpa melonggarkan penjaga lain (penjaga
+   hitungan copy 'Refreshing the system status…' 1 dan penjaga `sr-only` 2
+   tetap).
+4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke);
+   penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
 Setelah (hitungan berkas): `role="status"` tetap 1; `aria-live` tetap 1;
-cabang `isRunning` tetap satu-satunya teks 'Running your tests…'.
+cabang `loading` tetap satu-satunya teks 'Refreshing the system status…'.
 Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori
@@ -445,6 +444,8 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-28: PR #494 — **Umumkan hasil Run All Tests saat selesai di `/tests`** — region status `sr-only` `role="status"` `aria-live="polite"` di pembungkus tombol **Run All Tests** `src/routes/tests.tsx` kini mengumumkan `{isRunning ? 'Running your tests…' : summary.total ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}` : ''}` dengan hitungan `summary.passed`/`summary.total` (gagal bila ada) saat run selesai; tetap kosong saat `summary.total === 0` karena state awal dan reset awal `runAllTests` `setSummary({ total: 0, passed: 0, failed: 0 })`, cabang `isRunning` mengambil alih saat run berjalan sehingga hasil basi tidak diumumkan, dan `setSummary({ total, passed, failed }); setIsRunning(false);` di akhir `runAllTests` satu batch React. `runAllTests`, tombol **Run All Tests**, kartu ringkasan, grup/toggle coverage, dan alur per-baris tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `useState` 4; `useCallback` 0; `useRef` 0; `.focus(` 0; `Running your tests…` 1. Test baru `tests/tests-run-result-announcement.test.ts` (penjaga statis); `tests/tests-run-status.test.ts` dan `tests/tests-page-button-focus.test.ts` menyesuaikan literal status menjadi ekspresi baru (elemen status diratakan whitespace) tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil System Status saat refresh selesai di `/status` (lihat Tugas berikutnya).
 
 - 2026-12-26: PR #492 — **Umumkan hasil Combined Graph saat pemuatan selesai di `/combined-graph`** — region status `sr-only` `role="status"` `aria-live="polite"` (~534, kini satu baris mengikuti gaya PR #490/#491) `src/routes/combined-graph.tsx` kini mengumumkan `{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}` dengan hitungan `nodes.length` (node learner/domain/konsep/bridge, tunggal/jamak) saat pemuatan selesai; tetap kosong saat `!selectedLearnerData` karena cabang awal `buildGraph` me-reset `nodes` ke `[]` (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan; `setNodes(newNodes)`/`setEdges(newEdges)`/`setLoading(false)` di akhir `buildGraph` satu batch React). `buildGraph`, `fetchLearnerData`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, tiga toggle tampilan, `loading`, `setNodes`/`setEdges`, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the combined graph…` tetap 1. Test baru `tests/combined-graph-result-announcement.test.ts` (penjaga statis; elemen status diperiksa dengan whitespace diratakan, plus guard `setNodes([]);` untuk cabang kosong); `tests/combined-graph-refresh-status.test.ts` hanya menyesuaikan literal ekspresi lama → baru (elemen status kini diratakan; penjaga hitungan copy 1 dan penjaga lain tetap) dan `tests/combined-graph-icon-aria-hidden.test.ts` (ternyata juga mengunci literal ekspresi lama di penjaga "keeps the learner selector and its status announcement") hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil **Run All Tests** saat selesai di `/tests` (lihat Tugas berikutnya).
 

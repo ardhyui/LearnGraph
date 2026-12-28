@@ -117,8 +117,10 @@ describe('/tests: one polite status line announces the run', () => {
 
   it('says tests are running and clears when idle', () => {
     assert.ok(
-      WRAPPER.includes("{isRunning ? 'Running your tests…' : ''}"),
-      'the status text follows isRunning before clearing',
+      WRAPPER.replace(/\s*\n\s*/g, " ").includes(
+        "{isRunning ? 'Running your tests…' : summary.total ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}` : ''}",
+      ),
+      'the status text announces the run result before clearing',
     );
     assert.equal(count(page, /Running your tests…/g), 1, 'the run copy appears once');
   });
