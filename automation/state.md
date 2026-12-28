@@ -1,32 +1,34 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-28 (umumkan hasil simpan jawaban kuis saat
-selesai di `/profile` (batch) selesai lewat PR sesi ini; berikutnya: umumkan
-hasil simpan jawaban kuis tunggal saat selesai di `/profile`)
+Terakhir diperbarui: 2026-12-28 (umumkan hasil simpan jawaban kuis tunggal
+saat selesai di `/profile` selesai lewat PR #499; berikutnya: umumkan hasil
+simpan profil saat selesai di `/profile`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan hasil simpan jawaban kuis
-tunggal saat selesai di `/profile`** `src/routes/profile.tsx` (mode
-assessment, dialog kuis). Region status `sr-only` `role="status"`
-`aria-live="polite"` (~1170) hanya berisi `{saving ? 'Saving your quiz
-result…' : ''}`, jadi pengguna pembaca layar mendengar fase "Saving your
-quiz result…" lalu senyap — tidak pernah diumumkan bahwa penyimpanan selesai
-maupun hasilnya (WCAG 4.1.3 Status Messages); hasilnya hanya terlihat di
-banner sukses `data-testid="profile-success"`.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil simpan profil saat
+selesai di `/profile`** `src/routes/profile.tsx` (kartu **My learning**,
+tombol **Save Profile**). Region status `sr-only` `role="status"`
+`aria-live="polite"` (~1681, satu baris di bawah tombol **Save Profile**)
+hanya berisi `{saving ? 'Saving your profile…' : ''}`, jadi pengguna
+pembaca layar mendengar fase "Saving your profile…" lalu senyap — tidak
+pernah diumumkan bahwa penyimpanan selesai (WCAG 4.1.3 Status Messages);
+hasilnya hanya terlihat di banner sukses `data-testid="profile-success"`
+("Saved. Your suggestions on Recommendations now use this profile.").
 
 Langkah:
 
 1. Ganti ekspresi region status itu menjadi mengumumkan hasil saat selesai,
-   mis. `{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}`
+   mis. `{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}`
    (copy bahasa Inggris, D2; cabang `saving` mengambil alih saat proses
    berjalan sehingga hasil basi tidak diumumkan; tetap kosong saat `!success`).
-   Ekspresi boleh satu baris atau multi-baris (Prettier); penjaga test lama
-   menyusul.
+   Ekspresi boleh satu baris (sudah satu baris) — penjaga test lama menyusul.
 2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
-   `submitAssessment`, `persistScores`, tombol **Save my answers**/**Save quiz
-   result** (`disabled`/`aria-busy`), dialog kuis, dan copy tidak berubah.
-3. **Test** — buat `tests/profile-quiz-result-result-announcement.test.ts`
+   `saveProfile` (= `persistScores(editedScores, ...)`), `persistScores`,
+   tombol **Save Profile** (`disabled`/`aria-busy`), **Surprise Me!**, dan
+   copy tidak berubah; `success` yang sudah ada dipakai sebagai penanda
+   selesai.
+3. **Test** — buat `tests/profile-save-result-announcement.test.ts`
    (penjaga statis mengikuti pola
    `tests/profile-quiz-results-result-announcement.test.ts`: ekspresi lengkap
    cabang busy/result/kosong, `role="status"` + `aria-live="polite"` +
@@ -34,7 +36,11 @@ Langkah:
    tetap 4, tanpa state/handler/fokus/live region baru, serta tanpa
    `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Penjaga status lama
    yang mengunci literal ekspresi menyesuaikan literalnya tanpa melonggarkan
-   penjaga lain.
+   penjaga lain:
+   - `tests/profile-save-status.test.ts` (baris `{saving ? 'Saving your
+     profile…' : ''}` di blok Save Profile),
+   - `tests/profile-motion-button-focus.test.ts` (penjaga yang sama),
+   - `tests/profile-assessment-status-sr-only.test.ts` (penjaga yang sama).
 4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
@@ -419,6 +425,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-28: PR #499 — **Umumkan hasil simpan jawaban kuis tunggal saat
+  selesai di `/profile`** — region status `sr-only` `role="status"`
+  `aria-live="polite"` di dialog kuis tunggal `src/routes/profile.tsx`
+  (~1170, mode assessment) kini mengumumkan
+  `{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}`
+  dengan penanda `success` (string dari `persistScores`/`savedMessage`) saat
+  penyimpanan selesai; cabang `saving` mengambil alih saat proses berjalan
+  sehingga hasil basi tidak diumumkan dan tetap kosong saat `!success`.
+  `submitAssessment`, `persistScores`, tombol **Save my answers**/**Save quiz
+  result** (`disabled`/`aria-busy`), dialog kuis, dan copy tidak berubah;
+  tanpa state/handler/live region/fokus baru, migrasi, atau dependensi.
+  Hitungan berkas: `role="status"` tetap 4; `aria-live` tetap 3;
+  `Saving your quiz result…` 1; `Quiz result saved.` 1. Test baru
+  `tests/profile-quiz-result-result-announcement.test.ts` (penjaga statis);
+  `tests/profile-assessment-save-status.test.ts`,
+  `tests/profile-assessment-status-sr-only.test.ts`,
+  `tests/profile-batch-save-status.test.ts`, dan
+  `tests/profile-save-status.test.ts` menyesuaikan literal status menjadi
+  ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge.
+  Berikutnya: umumkan hasil simpan profil saat selesai di `/profile` (lihat
+  Tugas berikutnya).
 
 - 2026-12-28: PR (sesi ini) — **Umumkan hasil simpan jawaban kuis saat
   selesai di `/profile` (batch)** — region status `sr-only` `role="status"`
