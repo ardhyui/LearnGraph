@@ -1,64 +1,47 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-28 (umumkan hasil **System Status** saat refresh
-selesai di `/status` selesai lewat PR (sesi ini); berikutnya: umumkan hasil
-simpan skor saat selesai di `/admin/psychometrics`)
+Terakhir diperbarui: 2026-12-28 (umumkan hasil simpan skor saat selesai di
+`/admin/psychometrics` selesai lewat PR sesi ini; berikutnya: umumkan hasil
+simpan jawaban kuis saat selesai di `/profile`)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar/admin: **umumkan hasil simpan skor saat
-selesai di `/admin/psychometrics`** `src/routes/admin/psychometrics.tsx`
-(halaman panel skor psikometrik, grup Manage data di sidebar). Region status
-`sr-only` `role="status"` `aria-live="polite"` (~572) hanya berisi
-`{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : ''}`,
-jadi pengguna pembaca layar mendengar fase "Computing profiles…"/"Saving
-scores…" lalu senyap — tidak pernah diumumkan bahwa penyimpanan selesai
-maupun berapa domain yang terskor (WCAG 4.1.3 Status Messages); hitungan
-`psychometricData.scoreCount`/`psychometricData.totalDomains` hanya terlihat
-di kartu "Scores: X / Y domains". `/recommendations` (PR #487), `/progress`
-(PR #488), `/gaps` (PR #489), `/graph` (PR #490), `/domains` (PR #491),
-`/combined-graph` (PR #492), `/tests` (PR #494), dan `/status` (sesi ini)
-sudah selesai.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil simpan jawaban kuis
+saat selesai di `/profile`** `src/routes/profile.tsx` (mode batch, kartu
+sticky bawah). Region status `sr-only` `role="status"` `aria-live="polite"`
+(~1681) hanya berisi `{saving ? 'Saving your quiz results…' : ''}`, jadi
+pengguna pembaca layar mendengar fase "Saving your quiz results…" lalu
+senyap — tidak pernah diumumkan bahwa penyimpanan selesai maupun berapa
+topik yang tersimpan (WCAG 4.1.3 Status Messages); jumlah itu hanya terlihat
+di progres batch. `/recommendations`, `/progress`, `/gaps`, `/graph`,
+`/domains`, `/combined-graph`, `/tests`, `/status`, dan
+`/admin/psychometrics` sudah selesai.
 
 Langkah:
 
 1. Ganti ekspresi region status itu menjadi mengumumkan hasil saat selesai,
-   mis.
-   `{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}`
-   (copy bahasa Inggris, D2; cabang `computing`/`savingScores` mengambil
-   alih saat proses berjalan sehingga data basi tidak diumumkan; `!error`
-   penting karena `psychometricData` tidak di-reset di jalur `catch`
-   `computeProfiles`/`saveScores`, jadi tanpa itu region bisa mengumumkan
-   hitungan basi saat banner galat tampil; tetap kosong saat
-   `!psychometricData` karena state awal `null`). Ekspresi boleh satu baris
-   (gaya PR #490/#491) atau multi-baris (gaya Prettier); penjaga test lama
+   mis. `{saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}`
+   (copy bahasa Inggris, D2; cabang `saving` mengambil alih saat proses
+   berjalan sehingga hasil basi tidak diumumkan; tetap kosong saat `!success`).
+   Ekspresi boleh satu baris atau multi-baris (Prettier); penjaga test lama
    menyusul.
 2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
-   `computeProfiles`, `saveScores`, tombol **Compute Profiles**/**Save
-   Scores** (`disabled`/`aria-busy`), kartu "Scores", banner galat/sukses,
-   dan copy tidak berubah.
-3. **Test** — buat `tests/psychometrics-result-announcement.test.ts` (penjaga
-   statis mengikuti pola `tests/graph-result-announcement.test.ts` PR #490
-   dan `tests/status-result-announcement.test.ts` sesi ini: ekspresi lengkap
-   cabang busy/result/kosong, hitungan dari `psychometricData.scoreCount`/
-   `psychometricData.totalDomains`, guard `!error` untuk cabang galat,
-   `role="status"` + `aria-live="polite"` + `sr-only` tetap, hitungan
-   `role="status"` berkas tetap 1 dan `aria-live` 1, tanpa state/handler/
-   fokus/live region baru — `useState` 10, `useCallback` 1, `useRef` 1,
-   `.focus(` 1 — serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). `tests/psychometrics-
-   save-status.test.ts` (atau penjaga status lama yang mengunci literal
-   ekspresi) menyesuaikan literalnya menjadi ekspresi baru tanpa
-   melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke);
-   penjaga baris smoke 2758 tetap.
+   `submitBatchAssessments`, `persistScores`, tombol **Save answers**
+   (`disabled`/`aria-busy`), progres batch, dan copy tidak berubah.
+3. **Test** — buat `tests/profile-quiz-results-result-announcement.test.ts`
+   (penjaga statis mengikuti pola `tests/status-result-announcement.test.ts`:
+   ekspresi lengkap cabang busy/result/kosong, `role="status"` +
+   `aria-live="polite"` + `sr-only` tetap, hitungan `aria-live` berkas tetap 1,
+   tanpa state/handler/fokus/live region baru, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Penjaga status lama
+   yang mengunci literal ekspresi menyesuaikan literalnya tanpa melonggarkan
+   penjaga lain.
+4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `role="status"` tetap 1; `aria-live` tetap 1;
-cabang `computing`/`savingScores` tetap satu-satunya teks 'Computing
-profiles…'/'Saving scores…'. Kontrak Michi (`src/components/michi/`) tetap
-jangan disentuh.
+Setelah (hitungan berkas): `role="status"` tetap 1; `aria-live` tetap 1.
+Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -437,6 +420,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-28: PR (sesi ini) — **Umumkan hasil simpan skor saat selesai di
+  `/admin/psychometrics`** — region status `sr-only` `role="status"`
+  `aria-live="polite"` kartu **Score Progress**
+  `src/routes/admin/psychometrics.tsx` kini mengumumkan
+  `{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}`
+  dengan hitungan `psychometricData.scoreCount`/`psychometricData.totalDomains`
+  saat penyimpanan selesai; cabang `computing`/`savingScores` mengambil alih
+  saat proses berjalan dan `!error` mencegah pengumuman hitungan basi saat
+  banner galat tampil; tetap kosong saat `!psychometricData`. `computeProfiles`,
+  `saveScores`, tombol **Compute Profiles**/**Save Scores**
+  (`disabled`/`aria-busy`), kartu "Scores", banner galat/sukses, dan copy
+  tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau
+  dependensi. Hitungan berkas: `role="status"` tetap 2; `aria-live` tetap 1;
+  `useState` 10; `useCallback` 1; `useRef` 1; `.focus(` 1; `Computing
+  profiles…` 1; `Saving scores…` 1. Test baru
+  `tests/psychometrics-result-announcement.test.ts` (penjaga statis);
+  `tests/psychometrics-save-status.test.ts` dan
+  `tests/admin-psychometrics-button-focus.test.ts` menyesuaikan literal status
+  menjadi ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada cek smoke
+  baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge.
+  Berikutnya: umumkan hasil simpan jawaban kuis saat selesai di `/profile`
+  (lihat Tugas berikutnya).
 
 - 2026-12-28: PR (sesi ini) — **Umumkan hasil System Status saat refresh
   selesai di `/status`** — region status `sr-only` `role="status"`

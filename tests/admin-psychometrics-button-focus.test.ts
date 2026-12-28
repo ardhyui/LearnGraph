@@ -180,7 +180,7 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
 describe('/admin/psychometrics: the page structure stays', () => {
   it('keeps the status line, score progress and handlers', () => {
     assert.ok(
-      page.includes("{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : ''}"),
+      page.includes("{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}"),
       'the computing/saving status line stays',
     );
     assert.ok(page.includes('Scores: {psychometricData.scoreCount} / {psychometricData.totalDomains} domains'), 'the Score Progress copy stays');

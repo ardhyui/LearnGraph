@@ -569,7 +569,7 @@ function PsychometricsPage() {
                     </button>
                   </div>
                 </div>
-                <p role="status" aria-live="polite" className="sr-only">{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : ''}</p>
+                <p role="status" aria-live="polite" className="sr-only">{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}</p>
               </motion.div>
 
               {/* Domain Scores by Category */}
