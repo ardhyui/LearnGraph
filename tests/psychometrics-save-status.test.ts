@@ -174,8 +174,8 @@ describe('Psychometrics: one polite status line names the running action', () =>
 
   it('names each action and clears when idle', () => {
     assert.ok(
-      card.includes("{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : ''}"),
-      'the status text follows both markers before clearing',
+      card.includes("{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}"),
+      'the status text follows both markers before announcing the finished count',
     );
     assert.equal(count(page, /Computing profiles…/g), 1, 'the computing copy appears once');
     assert.equal(count(page, /Saving scores…/g), 1, 'the saving copy appears once');
