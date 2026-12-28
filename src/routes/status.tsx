@@ -381,7 +381,7 @@ function StatusPage() {
             </button>
           </div>
           <p role="status" aria-live="polite" className="sr-only">
-            {loading ? 'Refreshing the system status…' : ''}
+            {loading ? 'Refreshing the system status…' : statusData && !error ? `System status: ${statusData.status}` : ''}
           </p>
         </motion.div>
 

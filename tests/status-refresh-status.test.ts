@@ -141,8 +141,8 @@ describe('/status: one polite status line announces the reload', () => {
 
   it('says the system status is refreshing and clears when idle', () => {
     assert.ok(
-      HEADER.includes("{loading ? 'Refreshing the system status…' : ''}"),
-      'the status text follows loading before clearing',
+      HEADER.includes("{loading ? 'Refreshing the system status…' : statusData && !error ? `System status: ${statusData.status}` : ''}"),
+      'the status text follows loading before announcing the result',
     );
     assert.equal(count(page, /Refreshing the system status…/g), 1, 'the refresh copy appears once');
   });
