@@ -39,9 +39,9 @@ const DESCRIBED_BY = 'aria-describedby={error ? `${ids.hint} delete-account-erro
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 const PASSWORD_TAG =
-  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.password}\n              ref={passwordRef}\n              ${DESCRIBED_BY}\n              aria-invalid={error ? true : undefined}\n              type="password"\n              autoComplete="current-password"\n              value={password}\n              onChange={(e) => setPassword(e.target.value)}\n              className="${INPUT_CLASS}"`;
 const CONFIRM_TAG =
-  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
+  `<input\n              id={ids.confirm}\n              ${DESCRIBED_BY}\n              aria-invalid={error ? true : undefined}\n              value={confirmText}\n              onChange={(e) => setConfirmText(e.target.value)}\n              autoComplete="off"\n              className="${INPUT_CLASS}"`;
 
 /** The error paragraph, from its opening `<p>` to its closing `</p>`. */
 const errorStart = account.indexOf(ERROR_OPEN);
@@ -82,13 +82,16 @@ describe('DeleteAccount: the error line describes both confirmation inputs while
       assert.equal(count(tag, /aria-describedby=\{error \?/g), 1, `the ${name} input describes itself conditionally`);
       assert.ok(tag.includes(DESCRIBED_BY), `the ${name} input keeps the exact expression`);
       assert.ok(tag.indexOf('id={ids.') < tag.indexOf('aria-describedby='), `the ${name} input puts it after its id`);
+      const expressionStart = tag.indexOf('aria-describedby=');
+      const expressionEnd = tag.indexOf('}', expressionStart);
+      const expression = tag.slice(expressionStart, expressionEnd + 1);
+      assert.equal(expression.includes('undefined'), false, `the ${name} hint is always announced, error or not`);
     }
     assert.equal(
       count(account, /aria-describedby=\{error \? `\$\{ids\.hint\} delete-account-error` : ids\.hint\}/g),
       2,
       'both inputs share the same conditional expression',
     );
-    assert.equal(count(account, /undefined/g), 0, 'the expression never emits an undefined id');
   });
 
   it('keeps both labels, autocomplete, values and handlers untouched', () => {
@@ -122,7 +125,8 @@ describe('DeleteAccount: buttons, busy status and shell stay locked', () => {
     );
     assert.equal(count(account, /aria-live=/g), 1, 'one live region stays');
     assert.equal(count(account, /role="alert"/g), 1, 'one alert line stays');
-    assert.equal(count(account, /aria-invalid|aria-errormessage/g), 0, 'no new ARIA error API');
+    assert.equal(count(account, /aria-invalid=/g), 2, 'both inputs now carry aria-invalid');
+    assert.equal(count(account, /aria-errormessage/g), 0, 'no aria-errormessage is added');
     assert.equal(count(account, /aria-labelledby=/g), 1, 'only the existing section label stays');
     assert.equal(count(account, /aria-pressed/g), 0, 'no pressed toggle is introduced');
   });
