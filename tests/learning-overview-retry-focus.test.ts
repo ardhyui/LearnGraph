@@ -103,7 +103,7 @@ describe('LearningOverview: the surrounding structure stays locked', () => {
     assert.equal(count(component, /role="status"/g), 3, 'the three status lines stay');
     assert.equal(count(component, /aria-live="polite"/g), 2, 'the two polite live regions stay');
     assert.equal(count(component, /role="alert"/g), 1, 'only the error alert stays');
-    assert.ok(component.includes("{retrying ? 'Retrying…' : ''}"), 'the retry status copy stays');
+    assert.ok(component.includes("{retrying ? 'Retrying…' : data && !error ? `${data.progress.mastered} of ${data.progress.total} concepts mastered, ${data.reviewsDue} reviews due` : ''}"), 'the retry status copy stays');
   });
 
   it('keeps the already-focused subject toggle untouched', () => {

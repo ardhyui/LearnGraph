@@ -106,7 +106,7 @@ describe('LearningOverview: one polite status line announces the retry', () => {
   });
 
   it('says it is retrying and clears when idle', () => {
-    assert.ok(component.includes("{retrying ? 'Retrying…' : ''}"), 'the status text follows retrying');
+    assert.ok(component.includes("{retrying ? 'Retrying…' : data && !error ? `${data.progress.mastered} of ${data.progress.total} concepts mastered, ${data.reviewsDue} reviews due` : ''}"), 'the status text follows retrying');
     assert.equal(count(component, /Retrying…/g), 1, 'the retry copy appears once');
   });
 

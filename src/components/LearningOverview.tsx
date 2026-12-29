@@ -270,7 +270,7 @@ export function LearningOverview({ learner, onSubjectsSaved }: LearningOverviewP
       <DownloadMyData learnerId={learnerId} />
 
       <p role="status" aria-live="polite" className="sr-only">
-        {retrying ? 'Retrying…' : ''}
+        {retrying ? 'Retrying…' : data && !error ? `${data.progress.mastered} of ${data.progress.total} concepts mastered, ${data.reviewsDue} reviews due` : ''}
       </p>
     </section>
   );

@@ -137,7 +137,7 @@ describe('LearningOverview: surrounding card and flows stay locked', () => {
     assert.ok(component.includes('useEffect(() => {\n    void load();\n  }, [load]);'), 'the reload effect still calls load');
     assert.ok(component.includes("setError('Could not load your progress.');"), 'the error copy stays');
     assert.ok(component.includes('Loading your progress…'), 'the loading line stays');
-    assert.ok(component.includes("{retrying ? 'Retrying…' : ''}"), 'the retry status copy stays');
+    assert.ok(component.includes("{retrying ? 'Retrying…' : data && !error ? `${data.progress.mastered} of ${data.progress.total} concepts mastered, ${data.reviewsDue} reviews due` : ''}"), 'the retry status copy stays');
     assert.ok(component.includes('<DownloadMyData learnerId={learnerId} />'), 'downloads stay');
     assert.ok(component.includes('<FocusEditor'), 'the subject editor stays');
   });
