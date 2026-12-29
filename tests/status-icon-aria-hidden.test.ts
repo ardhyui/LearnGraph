@@ -152,8 +152,8 @@ describe('/profile and /data-entry: the last decorative status icons are hidden'
 
 describe('/profile and /data-entry: the surrounding behaviour stays locked', () => {
   it('adds no new role, label, tab order or button', () => {
-    assert.equal(count(profile, /role=/g), 10, 'the ten /profile roles stay');
-    assert.equal(count(profile, /aria-label=/g), 7, 'the seven /profile labels stay');
+    assert.equal(count(profile, /role=/g), 14, 'the ten /profile roles plus the four progressbar roles stay');
+    assert.equal(count(profile, /aria-label=/g), 11, 'the seven /profile labels plus the four progressbar names stay');
     assert.equal(count(profile, /tabIndex/g), 3, 'the /profile tab order stays');
     assert.equal(count(profile, /<button/g), 20, 'the twenty /profile buttons stay');
     assert.equal(count(profile, /aria-busy/g), 6, 'no /profile busy state is added');

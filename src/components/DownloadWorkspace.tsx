@@ -71,6 +71,7 @@ export function DownloadWorkspace() {
         disabled={!isReady || busy}
         aria-busy={busy}
         aria-describedby={error ? 'download-workspace-error' : undefined}
+        aria-invalid={error ? true : undefined}
         data-testid="download-workspace"
         className="btn btn-secondary inline-flex min-h-10 items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-primary"
       >

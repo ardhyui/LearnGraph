@@ -39,7 +39,7 @@ const HINT_PARAGRAPH = `<p id="${HINT_ID}" className="text-xs text-muted-foregro
 const ERROR_OPEN =
   '<p id="concept-quiz-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">';
 const DESCRIBED_BY = `aria-describedby={error ? '${HINT_ID} ${ERROR_ID}' : '${HINT_ID}'}`;
-const FORM_OPEN = `<form onSubmit={submit} noValidate ${DESCRIBED_BY}>`;
+const FORM_OPEN = `<form onSubmit={submit} noValidate ${DESCRIBED_BY} aria-invalid={error ? true : undefined}>`;
 
 /** The whole answer form, from `<form>` to its closing `</form>`. */
 const formStart = quiz.indexOf('<form');
@@ -96,7 +96,7 @@ describe('ConceptQuiz: the form is described by the hint and the error', () => {
 
   it('does not replace the name or add invalid/error-message state on the form', () => {
     assert.equal(formTag.includes('aria-labelledby'), false, 'the form keeps its section-based name');
-    assert.equal(formTag.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(count(formTag, /aria-invalid=\{error \? true : undefined\}/g), 1, 'the form is marked invalid while the error shows');
     assert.equal(formTag.includes('aria-errormessage'), false, 'no separate error-message channel is added');
     assert.equal(formTag.includes('role='), false, 'no role is added to the form');
   });

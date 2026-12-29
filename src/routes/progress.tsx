@@ -174,7 +174,11 @@ function ProgressPage() {
               Refresh
             </button>
             <p role="status" aria-live="polite" className="sr-only">
-              {loading ? 'Refreshing your progress…' : ''}
+              {loading
+                ? 'Refreshing your progress…'
+                : data && !error
+                  ? `${data.totalEvents} ${data.totalEvents === 1 ? 'learning event' : 'learning events'} in the last eight weeks`
+                  : ''}
             </p>
           </div>
         )}

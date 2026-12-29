@@ -92,9 +92,12 @@ describe('/gaps: one polite status line announces the refresh', () => {
   });
 
   it('says the gaps are refreshing and clears when idle', () => {
+    const statusStart = card.indexOf('<p role="status" aria-live="polite"');
+    const statusEnd = card.indexOf('</p>', statusStart) + '</p>'.length;
+    const statusFlat = card.slice(statusStart, statusEnd).replace(/\s*\n\s*/g, ' ');
     assert.ok(
-      card.includes("{loading ? 'Refreshing gaps…' : ''}"),
-      'the status text follows loading before clearing',
+      statusFlat.includes("{loading ? 'Refreshing gaps…' : gaps ? `${gaps.summary.total} ${gaps.summary.total === 1 ? 'gap' : 'gaps'} to review` : ''}"),
+      'the status text follows loading before announcing the result',
     );
     assert.equal(count(page, /Refreshing gaps…/g), 1, 'the refresh copy appears once');
   });

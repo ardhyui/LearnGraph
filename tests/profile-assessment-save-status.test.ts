@@ -138,7 +138,7 @@ describe('/profile: one polite status line announces the save', () => {
 
   it('says the quiz result is saving and clears when idle', () => {
     assert.ok(
-      card.includes("{saving ? 'Saving your quiz result…' : ''}"),
+      card.includes("{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}"),
       'the status text follows saving before clearing',
     );
     assert.equal(count(page, /Saving your quiz result…/g), 1, 'the copy appears once');
@@ -193,7 +193,7 @@ describe('/profile: existing notices and flows stay intact', () => {
   });
 
   it('adds no extra aria-label, aria-labelledby or aria-atomic', () => {
-    assert.equal(count(page, /aria-label=/g), 7, 'the four existing labels plus the three slider names stay');
+    assert.equal(count(page, /aria-label=/g), 11, 'the four existing labels, the three slider names and the four progressbar names stay');
     assert.equal(count(page, /aria-labelledby=/g), 3, 'the three existing labelledby usages stay');
     assert.equal(count(page, /aria-atomic=/g), 0);
   });

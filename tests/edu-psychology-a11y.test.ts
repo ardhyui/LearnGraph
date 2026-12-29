@@ -173,9 +173,11 @@ describe('edu-psychology: decorative icons are hidden', () => {
     assert.equal(count(page, /aria-hidden="true"/g), 10);
   });
 
-  it('adds no live region, role or focus change', () => {
+  it('adds no live region, stray role or focus change', () => {
     assert.equal(count(page, /aria-live/g), 0);
-    assert.equal(count(page, /role=/g), 0);
+    // The three chart svgs carry role="img" (2026-12-25); nothing else gains a role.
+    assert.equal(count(page, /role=/g), 3);
+    assert.equal(count(page, /role="img"/g), 3);
     assert.equal(count(page, /\.focus\(/g), 0);
     assert.equal(count(page, /tabIndex/g), 0);
   });

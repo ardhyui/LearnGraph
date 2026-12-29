@@ -169,8 +169,8 @@ describe('/profile icons: decorative icons are hidden from screen readers', () =
     assert.ok(page.includes('role="alert"'), 'the error banner keeps its alert role');
     assert.ok(page.includes('role="status"'), 'the success banner keeps its status role');
     assert.ok(page.includes('data-testid="profile-success"'), 'the success banner keeps its test id');
-    assert.equal(count(page, /role=/g), 10, 'the ten role attributes stay');
-    assert.equal(count(page, /aria-label=/g), 7, 'no label beyond the three slider names is added');
+    assert.equal(count(page, /role=/g), 14, 'the ten role attributes plus the four progressbar roles stay');
+    assert.equal(count(page, /aria-label=/g), 11, 'the seven labels plus the four progressbar names stay');
     assert.equal(count(page, /tabIndex/g), 3, 'no tab order change is added');
   });
 });

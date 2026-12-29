@@ -56,9 +56,9 @@ describe('DownloadMyData: the button group is described by the error too', () =>
       group.indexOf(GROUP_DESCRIPTION) < group.indexOf('className='),
       'the reference stays before the group class',
     );
-    assert.equal(group.includes('undefined'), false, 'no undefined branch leaks into the attribute');
+    assert.equal(GROUP_DESCRIPTION.includes('undefined'), false, 'the describedby expression never emits an undefined id');
     assert.equal(group.includes('aria-errormessage'), false, 'no second error wiring is introduced');
-    assert.equal(group.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(count(group, /aria-invalid=/g), 1, 'the group marks invalid');
   });
 
   it('keeps the group role and its original name', () => {

@@ -1095,7 +1095,7 @@ function ProfilePage() {
                     <span>Progress</span>
                     <span>{Object.keys(assessmentAnswers).length} / {activeAssessment.questions.length} answered</span>
                   </div>
-                  <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div className="h-2 bg-secondary rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={(Object.keys(assessmentAnswers).length / activeAssessment.questions.length) * 100} aria-label="Assessment progress" aria-valuetext={`${Object.keys(assessmentAnswers).length} of ${activeAssessment.questions.length} questions answered`}>
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{
@@ -1167,7 +1167,7 @@ function ProfilePage() {
                   )}
                 </div>
                 <p role="status" aria-live="polite" className="sr-only">
-                  {saving ? 'Saving your quiz result…' : ''}
+                  {saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}
                 </p>
               </motion.div>
             </motion.div>
@@ -1290,7 +1290,7 @@ function ProfilePage() {
               <div className="mt-4 flex items-center gap-4 text-sm">
                 <span className="text-muted-foreground">Progress:</span>
                 <span className="font-medium text-foreground">{offeredDomains.filter((id) => completedAssessments.has(id)).length} / {quizTopicCount} topics done</span>
-                <div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden">
+                <div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={(Math.min(offeredDomains.filter((id) => completedAssessments.has(id)).length, quizTopicCount) / quizTopicCount) * 100} aria-label="Topics completed" aria-valuetext={`${Math.min(offeredDomains.filter((id) => completedAssessments.has(id)).length, quizTopicCount)} of ${quizTopicCount} topics done`}>
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(Math.min(offeredDomains.filter((id) => completedAssessments.has(id)).length, quizTopicCount) / quizTopicCount) * 100}%` }}
@@ -1429,7 +1429,7 @@ function ProfilePage() {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">
+                  <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={(getBatchProgress().answered / getBatchProgress().total) * 100} aria-label="Batch progress" aria-valuetext={`${getBatchProgress().answered} of ${getBatchProgress().total} answered`}>
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${(getBatchProgress().answered / getBatchProgress().total) * 100}%` }}
@@ -1625,7 +1625,7 @@ function ProfilePage() {
                 )}
 
                 <p role="status" aria-live="polite" className="sr-only">
-                  {saving ? 'Saving your quiz results…' : ''}
+                  {saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}
                 </p>
               </motion.div>
             )}
@@ -1678,10 +1678,9 @@ function ProfilePage() {
               <Save className="w-5 h-5" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save Profile'}
             </motion.button>
-            <p role="status" aria-live="polite" className="sr-only">{saving ? 'Saving your profile…' : ''}</p>
+            <p role="status" aria-live="polite" className="sr-only">{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}</p>
           </motion.div>
         )}
-
         {/* Loading State */}
         {loading && (
           <div className="glass-card text-center py-16">
@@ -1915,7 +1914,7 @@ function ProfilePage() {
                                           />
                                         ) : (
                                           // Read-only progress bar for view mode
-                                          <div className="h-3 bg-secondary rounded-full overflow-hidden">
+                                          <div className="h-3 bg-secondary rounded-full overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score?.score || 0} aria-label="Domain score" aria-valuetext={`${score?.score || 0} out of 100`}>
                                             <motion.div
                                               initial={{ width: 0 }}
                                               animate={{ width: `${score?.score || 0}%` }}

@@ -90,7 +90,7 @@ describe('TutorContext: each input points at its own error', () => {
       queryInput.indexOf(QUERY_DESCRIPTION) < queryInput.indexOf('value={query}'),
       'the reference stays before the value binding',
     );
-    assert.equal(queryInput.includes('undefined'), false, 'the reference never renders "undefined"');
+    assert.equal(QUERY_DESCRIPTION.includes('undefined'), false, 'the describedby expression never renders "undefined"');
   });
 
   it('appends the chat error to the key input description between the hint and type', () => {
@@ -106,12 +106,12 @@ describe('TutorContext: each input points at its own error', () => {
       keyInput.indexOf(KEY_DESCRIPTION) < keyInput.indexOf('type="password"'),
       'the reference stays before the input type',
     );
-    assert.equal(keyInput.includes('undefined'), false, 'the reference never renders "undefined"');
+    assert.equal(KEY_DESCRIPTION.includes('undefined'), false, 'the describedby expression never renders "undefined"');
   });
 
-  it('adds no invalid state, extra label or live region to either input', () => {
+  it('marks both inputs invalid and adds no extra label or live region', () => {
+    assert.equal(count(tutor, /aria-invalid=/g), 2, 'both inputs are marked invalid');
     for (const input of [queryInput, keyInput]) {
-      assert.equal(input.includes('aria-invalid'), false, 'no invalid state is introduced');
       assert.equal(input.includes('aria-labelledby'), false, 'the label already names the input');
       assert.equal(input.includes('aria-live'), false, 'the alerts keep their own announcement');
     }

@@ -100,6 +100,7 @@ export function AiQuestionDrafts({
           <input
             id={ids.key}
             aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' : 'ai-drafts-key-hint'}
+            aria-invalid={error ? true : undefined}
             type="password"
             autoComplete="off"
             value={apiKey}

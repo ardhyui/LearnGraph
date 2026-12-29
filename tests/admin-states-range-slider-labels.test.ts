@@ -135,7 +135,7 @@ describe('/admin/states: the slider behaviour stays locked', () => {
   });
 
   it('matches the file-wide counts', () => {
-    assert.equal(count(page, /aria-label=/g), 4, 'three icon-only buttons plus the slider name');
+    assert.equal(count(page, /aria-label=/g), 5, 'three icon-only buttons plus the slider and progressbar names');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /htmlFor/g), 5, 'the five select labels carry htmlFor');

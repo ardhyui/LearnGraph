@@ -126,7 +126,7 @@ describe('/admin/psychometrics: the slider behaviour stays locked', () => {
     assert.equal(count(page, /focus-visible/g), 13, 'the five buttons keep their pairs plus the slider trio');
     assert.equal(count(page, /<input/g), 1, 'the single input stays');
     assert.equal(count(page, /type="range"/g), 1, 'the single slider stays');
-    assert.equal(count(page, /aria-label=/g), 3, 'two banner closes plus the slider name');
+    assert.equal(count(page, /aria-label=/g), 4, 'two banner closes plus the slider and progressbar names');
     assert.equal(count(page, /aria-describedby/g), 1, 'the slider keeps its single description reference');
     assert.equal(count(page, /type="button"/g), 5, 'five plain buttons stay');
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');

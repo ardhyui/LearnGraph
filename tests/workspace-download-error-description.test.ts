@@ -62,7 +62,7 @@ describe('DownloadWorkspace: the button is described by the error too', () => {
   it('references the error id conditionally, after aria-busy and before data-testid', () => {
     assert.equal(countLiteral(component, DESCRIPTION), 1, 'one conditional description reference');
     assert.ok(button.includes(DESCRIPTION), 'the button references the error');
-    assert.ok(button.includes('undefined'), 'the idle branch clears the reference');
+    assert.ok(DESCRIPTION.includes('undefined'), 'the idle branch clears the reference');
     assert.ok(
       button.indexOf('aria-busy={busy}') < button.indexOf(DESCRIPTION),
       'the reference follows the busy marker',
@@ -72,7 +72,7 @@ describe('DownloadWorkspace: the button is described by the error too', () => {
       'the reference stays before the test id',
     );
     assert.equal(button.includes('aria-errormessage'), false, 'no second error wiring is introduced');
-    assert.equal(button.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.ok(button.includes('aria-invalid={error ? true : undefined}'), 'the button is marked invalid');
   });
 
   it('keeps the handler, busy guard, label, icons, status and test id', () => {

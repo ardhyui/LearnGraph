@@ -61,7 +61,7 @@ describe('/admin/psychometrics: the success banner is a live status', () => {
     assert.equal(count(page, /role="status"/g), 2, 'the sr-only line and the success banner');
     assert.equal(countLiteral(block, 'role="status"'), 1, 'one role in the banner');
     assert.equal(count(page, /<motion\.div/g), 12, 'the twelve motion.div nodes stay');
-    assert.equal(count(page, /role=/g), 3, 'the success status, the error alert and the sr-only status');
+    assert.equal(count(page, /role=/g), 4, 'the success status, the error alert, the sr-only status and the score progressbar');
   });
 
   it('the banner adds no other live-region wiring', () => {

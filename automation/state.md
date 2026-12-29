@@ -1,48 +1,53 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-29 (`aria-invalid` pada kedua input form
-konfirmasi panel **Your account** selesai lewat PR #503; berikutnya:
-`aria-invalid` pada input **Key name** panel **Connect an AI assistant**)
+Terakhir diperbarui: 2026-12-29 (PR #502 — umumkan hasil pemuatan rencana
+belajar saat selesai di panel Today; berikutnya: umumkan hasil muat ulang
+kartu **My learning** saat selesai di `/profile`.)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input **Key name**
-panel "Connect an AI assistant"** `src/components/ApiAccess.tsx` (dipakai di
-`/profile`). Audit 2026-12-29 (setelah PR #503): input **Key name**
-`id={ids.name}` sudah mengaitkan hint dan pesan galat lewat
-`aria-describedby={error ? 'api-access-hint api-access-error' :
-'api-access-hint'}` (PR #386/#406) — tetapi tidak ada `aria-invalid`, jadi
-pembaca layar yang kembali ke field hanya mendengar hint dan pesan galat
-tanpa penanda bahwa field sedang galat (WCAG 3.3.1); tiga halaman auth
-(PR #461), input nama Onboarding, dan kedua input panel **Your account**
-(PR #503) sudah memakai pola ini.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil muat ulang kartu "My
+learning" saat selesai di `/profile`**. `src/components/LearningOverview.tsx`
+(dipakai di `/profile`) memuat ulang data progres lewat `load()` saat tombol
+**Try again** ditekan (handler `retry()` yang memanggil `load()`, lalu
+memindahkan fokus ke `headingRef` bila sukses atau `errorRef` bila gagal).
+Region status `sr-only` `role="status"` `aria-live="polite"` di akhir
+komponen (~272) saat ini hanya berisi `{retrying ? 'Retrying…' : ''}`,
+sehingga pembaca layar mendengar fase "Retrying…" lalu senyap — tidak
+pernah diumumkan bahwa muat ulang selesai maupun ringkasan progresnya
+(WCAG 4.1.3); hitungan itu hanya terlihat di kartu (mastered/total, review
+jatuh tempo). Kini ekspresinya menjadi tiga cabang:
+`{retrying ? 'Retrying…' : data && !error ? `${data.progress.mastered} of
+${data.progress.total} concepts mastered, ${data.reviewsDue} reviews due` :
+''}` (copy bahasa Inggris, D2; cabang `retrying` mengambil alih saat proses
+berjalan sehingga data basi tidak diumumkan; tetap kosong saat `!data` atau
+`error`). `load`, `retry`, `headingRef`/`errorRef`, tombol **Try again**
+(`disabled`/`aria-busy`), kartu progres, dan copy tidak berubah; tidak ada
+state/handler/live region/pemindahan fokus baru, migrasi, atau dependensi;
+kontrak Michi (`src/components/michi/`) tidak disentuh. Hitungan berkas:
+`role="status"` tetap 1 di komponen ini; `aria-live="polite"` tetap 1;
+`Retrying…` tetap 1.
 
 Langkah:
-
-1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada input **Key name** (tanpa mengubah
-   urutan atribut lain, `id`, `value`, `maxLength`, `onChange`,
-   `placeholder`, kelas, label, atau handler).
-2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="api-access-error"`
-   tetap, begitu pula hint `api-access-hint`, tombol **Create a read-only
-   key** `disabled`/`aria-busy`, dan `aria-labelledby={ids.heading}`.
-3. **Test** — buat `tests/api-access-input-invalid.test.ts` (penjaga
-   statis: input memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"`
-   + id tetap, label `htmlFor` tetap, hitungan `aria-invalid=` 1 serta
-   `aria-errormessage` 0, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/api-access-key-name-description.test.ts` dan
-   `tests/api-access-error-description.test.ts` bila mengunci literal tag
-   input, hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain
-   (termasuk penjaga `aria-invalid` yang kini menjadi 1).
-4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
+1. Ubah ekspresi region status menjadi tiga cabang di atas (satu baris).
+2. Jangan menambah state, handler, live region, atau pemindahan fokus baru;
+   `load`/`retry`/`headingRef`/`errorRef` tetap.
+3. **Test** — buat
+   `tests/learning-overview-result-announcement.test.ts` (penjaga statis
+   mengikuti pola `tests/study-today-result-announcement.test.ts` PR #502 dan
+   `tests/graph-result-announcement.test.ts`: ekspresi lengkap cabang
+   busy/result/kosong, hitungan dari `data.progress.mastered`/`data.progress.total`/
+   `data.reviewsDue` dengan bentuk tunggal/jamak bila perlu, `role="status"` +
+   `aria-live="polite"` + `sr-only` tetap, hitungan `role="status"` berkas
+   tetap 1 dan `aria-live` 1, tanpa state/handler/fokus/live region baru —
+   `useState` 5, `useRef` 3, `.focus(` 3 — serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); serta sesuaikan
+   literal di `tests/learning-overview-retry-status.test.ts` dan
+   `tests/learning-overview-retry-focus.test.ts` bila mengunci ekspresi lama.
+4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke);
+   penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
-
-Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0. Kontrak
-Michi (`src/components/michi/`) tetap jangan disentuh.
 
 Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
@@ -86,6 +91,17 @@ warning); commit bahasa Indonesia `feat:`.
   → hijau utuh. Bila smoke gagal dengan pola race serupa, cek dulu
   `ps aux | grep vite` / `uptime` sebelum menyimpulkan kode; jangan menunggu
   di tengah smoke — tunggu sesi paralel reda lalu ulangi gerbang utuh.
+- PR #487 (2026-12-26): race smoke kedua yang terdokumentasi — cek
+  `returning-learner dashboard has no page errors` gagal karena hydration
+  mismatch `<details open>` dashboard saat mesin load 7+ (suite test repo
+  Michi paralel, 4 core): klik Playwright pada `summary` kartu About mendarat
+  sebelum hidrasi React selesai, jadi React menganggap atribut `open` berasal
+  dari SSR. Bukan kode (perubahan hanya di `/recommendations`); setelah beban
+  reda gerbang utuh hijau. Pola yang sama: tunggu load turun lalu ulangi.
+- Jangan menjalankan `npm run ci` latar belakang dengan timeout eksplisit
+  (percobaan 2026-12-26 ter-SIGTERM di menit 10 oleh batas 600 dtk alat shell
+  — gerbang wajib ±25 menit); biarkan tanpa timeout dan tunggu notifikasi
+  selesainya.
 
 ## Kandidat fitur (untuk siklus-siklus berikutnya, pilih satu per sesi)
 
@@ -401,36 +417,397 @@ otomatis; baca kodenya dulu lalu tulis spek konkret seperti tugas di atas.
    pertanyaan `/admin/questions` lewat PR #459, lalu fokus setelah menilai
    jawaban panel **Ask an AI tutor** `TutorContext.tsx` lewat PR #460 —
    antrean fokus-setelah-simpan form admin CRUD tertutup; kandidat
-   berikutnya (`aria-invalid` keenam input tiga halaman auth, galatnya
-   sudah dikaitkan lewat `aria-describedby` PR #345) ada di Tugas
-   berikutnya.
+   berikutnya (umumkan hasil pemuatan di region status halaman pelajar —
+   `/recommendations` selesai lewat PR #487, `/progress` PR #488, `/gaps`
+   PR #489, `/graph` PR #490, dan `/domains` PR #491; `/combined-graph`
+   menyusul) ada di Tugas berikutnya.
 
 Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
 
-- 2026-12-29: PR #503 — **`aria-invalid` pada kedua input form konfirmasi
-  panel "Your account"** — input **Your password** (`id={ids.password}`,
-  dengan `ref={passwordRef}`) dan **Type DELETE to confirm**
-  (`id={ids.confirm}`) di `src/components/DeleteAccount.tsx` (dipakai
-  `/profile`) kini memasang `aria-invalid={error ? true : undefined}`
-  sebagai baris tepat sesudah `aria-describedby` kondisionalnya
-  (PR #394/#395), jadi penanda galat hanya aktif saat pesan galat tampil
-  dan pembaca layar yang kembali ke field mendengar status fieldnya (WCAG
-  3.3.1) — bukan hanya pesannya. Tanpa `aria-errormessage`/live
-  region/state/handler/pemindahan fokus baru; paragraf galat
-  `role="alert"` + id, label `htmlFor`, `type`, `autoComplete`, kelas,
-  tombol submit `disabled`/`aria-busy`, status `sr-only`, dan copy tetap.
-  Hitungan per berkas: `aria-invalid=` 2, `aria-errormessage` 0. Test baru
-  `tests/delete-account-input-invalid.test.ts` (penjaga statis);
-  `tests/delete-account-error-description.test.ts` dan
-  `tests/delete-account-hint-description.test.ts` hanya menyesuaikan literal
-  tag input dan penjaga `aria-invalid`/`undefined`; `tests/delete-account-pending-status.test.ts`
-  dan `tests/delete-account-keep-focus.test.ts` tidak mengunci literal tag
-  input yang berubah sehingga tidak diubah. Tanpa cek smoke baru; penjaga
+- 2026-12-29: PR #502 — **Umumkan hasil pemuatan rencana belajar saat
+  selesai di panel Today** — region status `sr-only` `role="status"`
+  `aria-live="polite"` di baris pemilih learner `src/components/StudyToday.tsx`
+  kini mengumumkan `{loading ? 'Refreshing your study plan…' : data && !error ?
+  `${data.reviewsDue} ${data.reviewsDue === 1 ? 'review due' : 'reviews due'},
+  ${data.next.length} to learn next` : ''}` (jumlah review jatuh tempo +
+  konsep siap dipelajari) saat pemuatan selesai; cabang `loading` mengambil
+  alih saat muat berjalan sehingga data basi tidak diumumkan dan tetap kosong
+  saat `!data` atau `error`. `load`, `requestSeq`, `setData`/`setLoading`/
+  `setError`, tombol **Refresh study plan** (`disabled`/`aria-busy`), pemilih
+  learner, kartu progres, daftar review/Learn next, dan copy tidak berubah;
+  tanpa state/handler/live region/pemindahan fokus baru, migrasi, atau
+  dependensi; kontrak Michi `src/components/michi/` tidak disentuh. Hitungan
+  berkas: `role="status"` tetap 5; `aria-live="polite"` tetap 4;
+  `Refreshing your study plan…` tetap 1. Test baru
+  `tests/study-today-result-announcement.test.ts` (penjaga statis);
+  `tests/study-today-refresh-status.test.ts` hanya menyesuaikan literal
+  ekspresi status menjadi ekspresi baru tanpa melonggarkan penjaga lain.
+  Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+  Berikutnya: umumkan hasil muat ulang kartu **My learning** saat selesai di
+  `/profile` (lihat Tugas berikutnya).
+
+- 2026-12-29: PR #500 — **Umumkan hasil simpan profil saat selesai di
+  `/profile`** — region status `sr-only` `role="status"` `aria-live="polite"`
+  di kartu **My learning** `src/routes/profile.tsx` (bawah tombol **Save
+  Profile**) kini mengumumkan `{saving ? 'Saving your profile…' : success ?
+  'Profile saved.' : ''}` dengan penanda `success` (string dari
+  `persistScores`/`savedMessage`) saat penyimpanan selesai; cabang `saving`
+  mengambil alih saat proses berjalan sehingga hasil basi tidak diumumkan dan
+  tetap kosong saat `!success`. `saveProfile`, `persistScores`, tombol
+  **Save Profile** (`disabled`/`aria-busy`), **Surprise Me!**, banner
+  `data-testid="profile-success"`, dan copy tidak berubah; tanpa
+  state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan
+  berkas: `role="status"` tetap 4; `aria-live` tetap 3; `Saving your
+  profile…` 1; `Profile saved.` 1. Test baru
+  `tests/profile-save-result-announcement.test.ts` (penjaga statis);
+  `tests/profile-save-status.test.ts`,
+  `tests/profile-motion-button-focus.test.ts`, dan
+  `tests/profile-assessment-status-sr-only.test.ts` menyesuaikan literal
+  status menjadi ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada
+  cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau
+  sebelum merge. Berikutnya: `aria-invalid` pada input **Anthropic API key**
+  panel **Draft questions with Claude** (lihat Tugas berikutnya).
+
+- 2026-12-28: PR #499 — **Umumkan hasil simpan jawaban kuis tunggal saat
+  selesai di `/profile`** — region status `sr-only` `role="status"`
+  `aria-live="polite"` di dialog kuis tunggal `src/routes/profile.tsx`
+  (~1170, mode assessment) kini mengumumkan
+  `{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}`
+  dengan penanda `success` (string dari `persistScores`/`savedMessage`) saat
+  penyimpanan selesai; cabang `saving` mengambil alih saat proses berjalan
+  sehingga hasil basi tidak diumumkan dan tetap kosong saat `!success`.
+  `submitAssessment`, `persistScores`, tombol **Save my answers**/**Save quiz
+  result** (`disabled`/`aria-busy`), dialog kuis, dan copy tidak berubah;
+  tanpa state/handler/live region/fokus baru, migrasi, atau dependensi.
+  Hitungan berkas: `role="status"` tetap 4; `aria-live` tetap 3;
+  `Saving your quiz result…` 1; `Quiz result saved.` 1. Test baru
+  `tests/profile-quiz-result-result-announcement.test.ts` (penjaga statis);
+  `tests/profile-assessment-save-status.test.ts`,
+  `tests/profile-assessment-status-sr-only.test.ts`,
+  `tests/profile-batch-save-status.test.ts`, dan
+  `tests/profile-save-status.test.ts` menyesuaikan literal status menjadi
+  ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge.
+  Berikutnya: umumkan hasil simpan profil saat selesai di `/profile` (lihat
+  Tugas berikutnya).
+
+- 2026-12-28: PR (sesi ini) — **Umumkan hasil simpan jawaban kuis saat
+  selesai di `/profile` (batch)** — region status `sr-only` `role="status"`
+  `aria-live="polite"` di kartu batch **All questions on one page**
+  `src/routes/profile.tsx` kini mengumumkan `{saving ? 'Saving your quiz
+  results…' : success ? 'Quiz results saved.' : ''}` dengan penanda
+  `success` (string dari `persistScores`/`savedQuizzesLine`) saat
+  penyimpanan selesai; cabang `saving` mengambil alih saat proses berjalan
+  sehingga hasil basi tidak diumumkan dan tetap kosong saat `!success`.
+  `submitBatchAssessments`, `persistScores`, tombol **Save answers**
+  (`disabled`/`aria-busy`), progres batch, dan copy tidak berubah; tanpa
+  state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan
+  berkas: `role="status"` tetap 4; `aria-live` tetap 3; `Saving your quiz
+  results…` 1; `Quiz results saved.` 1. Test baru
+  `tests/profile-quiz-results-result-announcement.test.ts` (penjaga statis);
+  `tests/profile-batch-save-status.test.ts` menyesuaikan literal status
+  menjadi ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada cek
+  smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau
+  sebelum merge. Berikutnya: umumkan hasil simpan jawaban kuis tunggal saat
+  selesai di `/profile` (lihat Tugas berikutnya).
+
+
+- 2026-12-28: PR (sesi ini) — **Umumkan hasil simpan skor saat selesai di
+  `/admin/psychometrics`** — region status `sr-only` `role="status"`
+  `aria-live="polite"` kartu **Score Progress**
+  `src/routes/admin/psychometrics.tsx` kini mengumumkan
+  `{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}`
+  dengan hitungan `psychometricData.scoreCount`/`psychometricData.totalDomains`
+  saat penyimpanan selesai; cabang `computing`/`savingScores` mengambil alih
+  saat proses berjalan dan `!error` mencegah pengumuman hitungan basi saat
+  banner galat tampil; tetap kosong saat `!psychometricData`. `computeProfiles`,
+  `saveScores`, tombol **Compute Profiles**/**Save Scores**
+  (`disabled`/`aria-busy`), kartu "Scores", banner galat/sukses, dan copy
+  tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau
+  dependensi. Hitungan berkas: `role="status"` tetap 2; `aria-live` tetap 1;
+  `useState` 10; `useCallback` 1; `useRef` 1; `.focus(` 1; `Computing
+  profiles…` 1; `Saving scores…` 1. Test baru
+  `tests/psychometrics-result-announcement.test.ts` (penjaga statis);
+  `tests/psychometrics-save-status.test.ts` dan
+  `tests/admin-psychometrics-button-focus.test.ts` menyesuaikan literal status
+  menjadi ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada cek smoke
+  baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge.
+  Berikutnya: umumkan hasil simpan jawaban kuis saat selesai di `/profile`
+  (lihat Tugas berikutnya).
+
+- 2026-12-28: PR (sesi ini) — **Umumkan hasil System Status saat refresh
+  selesai di `/status`** — region status `sr-only` `role="status"`
+  `aria-live="polite"` di pembungkus judul + tombol **Refresh**
+  `src/routes/status.tsx` kini mengumumkan
+  `{loading ? 'Refreshing the system status…' : statusData && !error ? `System status: ${statusData.status}` : ''}`
+  dengan status keseluruhan dari `statusData.status` (`healthy`/`degraded`/
+  `error`) saat refresh selesai; tetap kosong saat `!statusData` karena state
+  awal `null` dan jalur awal `useEffect` ~331 yang memanggil
+  `buildStatusData()` tanpa mengubah region sebelum selesai, cabang `loading`
+  mengambil alih saat refresh berjalan sehingga data basi tidak diumumkan,
+  dan penanda `!error` mencegah pengumuman status basi saat banner galat
+  tampil (karena `statusData` tidak di-reset di jalur `catch`
+  `buildStatusData`). `fetchStatus`, `buildStatusData` (guard
+  `!db || !isReady || !stats`, `setLoading`, `setError`, `setStatusData`,
+  `setLastRefresh`, `finally` `setLoading`), tombol **Refresh**
+  (`disabled={loading}`/`aria-busy={loading}`, label **Refresh**), loader,
+  blok galat, banner **Overall Status**, kartu data/algoritma/fase,
+  auto-refresh 30 detik, dan copy tidak berubah; tanpa state, handler, live
+  region baru, atau pemindahan fokus; kontrak Michi
+  `src/components/michi/` tidak disentuh. Hitungan berkas: `role="status"`
+  tetap 1; `aria-live` tetap 1; `useState` 4; `useCallback` 2; `useRef` 0;
+  `.focus(` 0; `Refreshing the system status…` tetap 1. Test baru
+  `tests/status-result-announcement.test.ts` (penjaga statis); `tests/
+  status-refresh-status.test.ts` menyesuaikan literal status lama menjadi
+  ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. `README.md` dan `Roadmap.md` tidak
+  diubah (tidak ada klaim/milestone berubah). `npm run ci` utuh hijau
+  sebelum merge. Berikutnya: umumkan hasil simpan skor saat selesai di
+  `/admin/psychometrics` (lihat Tugas berikutnya).
+
+- 2026-12-28: PR #494 — **Umumkan hasil Run All Tests saat selesai di `/tests`** — region status `sr-only` `role="status"` `aria-live="polite"` di pembungkus tombol **Run All Tests** `src/routes/tests.tsx` kini mengumumkan `{isRunning ? 'Running your tests…' : summary.total ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}` : ''}` dengan hitungan `summary.passed`/`summary.total` (gagal bila ada) saat run selesai; tetap kosong saat `summary.total === 0` karena state awal dan reset awal `runAllTests` `setSummary({ total: 0, passed: 0, failed: 0 })`, cabang `isRunning` mengambil alih saat run berjalan sehingga hasil basi tidak diumumkan, dan `setSummary({ total, passed, failed }); setIsRunning(false);` di akhir `runAllTests` satu batch React. `runAllTests`, tombol **Run All Tests**, kartu ringkasan, grup/toggle coverage, dan alur per-baris tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `useState` 4; `useCallback` 0; `useRef` 0; `.focus(` 0; `Running your tests…` 1. Test baru `tests/tests-run-result-announcement.test.ts` (penjaga statis); `tests/tests-run-status.test.ts` dan `tests/tests-page-button-focus.test.ts` menyesuaikan literal status menjadi ekspresi baru (elemen status diratakan whitespace) tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil System Status saat refresh selesai di `/status` (lihat Tugas berikutnya).
+
+- 2026-12-26: PR #492 — **Umumkan hasil Combined Graph saat pemuatan selesai di `/combined-graph`** — region status `sr-only` `role="status"` `aria-live="polite"` (~534, kini satu baris mengikuti gaya PR #490/#491) `src/routes/combined-graph.tsx` kini mengumumkan `{loading ? 'Refreshing the combined graph…' : nodes.length ? `${nodes.length} ${nodes.length === 1 ? 'node' : 'nodes'} in the graph` : ''}` dengan hitungan `nodes.length` (node learner/domain/konsep/bridge, tunggal/jamak) saat pemuatan selesai; tetap kosong saat `!selectedLearnerData` karena cabang awal `buildGraph` me-reset `nodes` ke `[]` (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan; `setNodes(newNodes)`/`setEdges(newEdges)`/`setLoading(false)` di akhir `buildGraph` satu batch React). `buildGraph`, `fetchLearnerData`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, tiga toggle tampilan, `loading`, `setNodes`/`setEdges`, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the combined graph…` tetap 1. Test baru `tests/combined-graph-result-announcement.test.ts` (penjaga statis; elemen status diperiksa dengan whitespace diratakan, plus guard `setNodes([]);` untuk cabang kosong); `tests/combined-graph-refresh-status.test.ts` hanya menyesuaikan literal ekspresi lama → baru (elemen status kini diratakan; penjaga hitungan copy 1 dan penjaga lain tetap) dan `tests/combined-graph-icon-aria-hidden.test.ts` (ternyata juga mengunci literal ekspresi lama di penjaga "keeps the learner selector and its status announcement") hanya menyesuaikan literalnya tanpa melonggarkan penjaga lain. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil **Run All Tests** saat selesai di `/tests` (lihat Tugas berikutnya).
+
+- 2026-12-26: PR #491 — **Umumkan hasil Domain Graph saat pemuatan selesai di `/domains`** — region status `sr-only` `role="status"` `aria-live="polite"` (~630, satu baris di baris kontrol `<div className="flex flex-wrap items-center gap-4">` ~612) `src/routes/domains.tsx` kini mengumumkan `{loading ? 'Refreshing the domain graph…' : stats.domains ? `${stats.domains} ${stats.domains === 1 ? 'domain' : 'domains'} in the graph` : ''}` dengan hitungan `stats.domains` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada domain (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan; `loading` mulai `true` sehingga pengumuman hanya muncul setelah build pertama selesai). `buildGraph`, tombol **Refresh** (`disabled`/`aria-busy`), toggle Correlations/Subscales, pemilih learner, `loading`, `setNodes`/`setEdges`, kartu statistik, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the domain graph…` tetap 1. Test baru `tests/domains-result-announcement.test.ts` (penjaga statis; ekspresi tetap satu baris gaya PR #490 sehingga elemen status diperiksa langsung); `tests/domains-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru (penjaga hitungan copy 1 dan penjaga lain tetap). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1226-domains`, port 19901/19903). Berikutnya: umumkan hasil Combined Graph saat pemuatan selesai di `/combined-graph` (lihat Tugas berikutnya).
+
+- 2026-12-26: PR #490 — **Umumkan hasil Knowledge Graph saat pemuatan selesai di `/graph`** — region status `sr-only` `role="status"` `aria-live="polite"` (~564, satu baris di baris kontrol `<div className="flex flex-wrap items-center gap-4">` ~540) kini mengumumkan `{loading ? 'Refreshing the knowledge graph…' : concepts.length ? `${concepts.length} ${concepts.length === 1 ? 'concept' : 'concepts'} in the graph` : ''}` dengan hitungan `concepts.length` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada konsep (cabang `loading` mengambil alih saat muat berjalan, sehingga data basi tidak diumumkan). `buildGraph`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, `loading`, `buildSeq`, `nodes`/`edges`, kartu statistik, panel detail, dan baris muat tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 1; `aria-live` tetap 1; `Refreshing the knowledge graph…` tetap 1. Test baru `tests/graph-result-announcement.test.ts`; `tests/graph-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru (elemen status diperiksa dengan whitespace diratakan karena ekspresi multi-baris; penjaga hitungan copy 1 dan penjaga lain tetap). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil Domains saat pemuatan selesai di `/domains` (lihat Tugas berikutnya).
+
+
+- 2026-12-26: PR #489 — **Mengumumkan hasil Gap Analysis saat pemuatan selesai di `/gaps`** — region status `sr-only` `role="status"` `aria-live="polite"` kartu pemilih learner kini mengumumkan `{loading ? 'Refreshing gaps…' : gaps ? `${gaps.summary.total} ${gaps.summary.total === 1 ? 'gap' : 'gaps'} to review` : ''}` dengan hitungan `gaps.summary.total` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada `gaps` (cabang `loading` mengambil alih saat muat berjalan); `fetchGapData`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, `loading`, `requestSeq`, `loadedFor`, seksi ringkasan gap, dan baris muat `Checking what needs attention…` tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 3; `aria-live` tetap 2; `Refreshing gaps…` tetap 1. Test baru `tests/gaps-result-announcement.test.ts`; `tests/gaps-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru (elemen status diperiksa dengan whitespace diratakan karena ekspresi multi-baris; penjaga hitungan copy 1 dan penjaga lain tetap). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil Knowledge Graph saat pemuatan selesai di `/graph` (lihat Tugas berikutnya).
+
+
+- 2026-12-26: PR #488 — **Mengumumkan hasil progres saat pemuatan selesai di `/progress`** — region status `sr-only` `role="status"` `aria-live="polite"` kartu pemilih learner kini mengumumkan `{loading ? 'Refreshing your progress…' : data && !error ? ... : ''}` dengan hitungan `data.totalEvents` (tunggal/jamak) saat pemuatan selesai; tetap kosong saat belum ada `data` atau terjadi `error`; `getLearnerProgress`, tombol **Refresh**, pemilih learner, `busy`, `refreshKey`, seksi "This week"/"Streaks", dan baris muat `Loading your progress…` tidak berubah; tanpa state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan berkas: `role="status"` tetap 2; `aria-live` tetap 1; `Refreshing your progress…` tetap 1. Test baru `tests/progress-result-announcement.test.ts`; `tests/progress-refresh-status.test.ts` hanya menyesuaikan literal status menjadi ekspresi baru. Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: umumkan hasil Gap Analysis saat pemuatan selesai di `/gaps` (lihat Tugas berikutnya).
+
+- 2026-12-26: PR #487 — **Umumkan hasil rekomendasi saat pemuatan selesai di `/recommendations`** — region status `sr-only` `role="status"` `aria-live="polite"` (~352) kartu pemilih learner `src/routes/recommendations.tsx` kini memakai ekspresi tiga cabang `{loading ? 'Refreshing your recommendations…' : zpd && !error ? `${zpd.recommendations.length} ${zpd.recommendations.length === 1 ? 'recommendation' : 'recommendations'} ready to learn` : ''}`, jadi setelah fase "Refreshing your recommendations…" pembaca layar mendengar berapa rekomendasi siap dipelajari (WCAG 4.1.3) — jumlah itu sebelumnya hanya terlihat di label tab `Recommendations ({zpd.recommendations.length})`. Penanda `!error` penting karena `zpd` tidak di-reset di jalur `catch` `computeZPD`, jadi tanpa itu region bisa mengumumkan hitungan basi saat kartu galat tampil. Tanpa state/handler/live region/pemindahan fokus baru; `computeZPD`, tombol **Refresh** (`disabled`/`aria-busy`), pemilih learner, `AnimatePresence`, tab, dan kartu tetap. Hitungan berkas sesudah: `role="status"` 2, `aria-live` 1. Test baru `tests/recommendations-result-announcement.test.ts` (penjaga statis); `tests/recommendations-refresh-status.test.ts` hanya menyesuaikan literal ekspresi lama → baru (elemen status diperiksa dengan whitespace diratakan karena ekspresi multi-baris; penjaga hitungan copy 1 dan penjaga lain tetap). Catatan lingkungan: gerbang utuh pertama terhenti di menit 10 karena timeout eksplisit background shell (SIGTERM saat smoke, bukan kode) — jalankan CI latar belakang TANPA timeout; run kedua gagal hanya di satu cek smoke `returning-learner dashboard has no page errors` (hydration mismatch `<details open>` di dashboard) — race klik summary sebelum hidrasi selesai karena sesi paralel menjalankan suite test Michi (load 7+ di 4 core), bukan kode (perubahan hanya di `/recommendations`); setelah beban reda, run ketiga utuh hijau. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1226`, port 20301/20303). Berikutnya: umumkan hasil progres saat pemuatan selesai di `/progress` (lihat Tugas berikutnya).
+
+- 2026-12-26: PR #486 — **`role="progressbar"` + nilai ARIA pada bar skor `/admin/psychometrics`** — track `w-48 h-2 bg-muted rounded-full mt-2` pada kartu "Scores: X / Y domains" kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={(psychometricData.scoreCount / psychometricData.totalDomains) * 100}`, `aria-label="Scores"`, dan `aria-valuetext={`${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains`}`; div isi (kelas, gradien, `style`), teks "Scores:", dan logika tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1. Test baru `tests/admin-psychometrics-score-progressbar.test.ts`; 18 guard lama `admin/psychometrics` menyesuaikan hitungan file-wide `aria-label=` 3 → 4 dan `role=` 3 → 4 tanpa melonggarkan penjaga lain. **Perbaikan suite:** gerbang CI pertama sesi ini gagal di tahap tests karena PR #483/#484 ternyata ter-merge meninggalkan 21 penjaga usang — `/profile` `aria-label=` 7 → 11 dan `role=` 10 → 14, `/admin/states` `aria-label=` 4 → 5 dan `role=`/spec `roles` 20 → 21 (13+8 berkas test) — semuanya hanya angka hitungan ke nilai aktual kode, tanpa perubahan produk tambahan; suite 4052/4052 hijau setelahnya. Pelajaran: sebelum merge, pastikan `npm run ci` UTUH benar-benar dijalankan setelah perubahan terakhir (klaim "hijau" PR #483/#484 tidak sesuai kenyataan). Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge (TMPDIR `$HOME/.cache/learngraph-ci-tmp-cfe24f-1225`, port 20901/20903). Berikutnya: umumkan hasil rekomendasi saat pemuatan selesai `/recommendations` (lihat Tugas berikutnya).
+
+- 2026-12-25: PR #485 — **`role="progressbar"` + nilai ARIA pada bar mastery panel Knowledge Graph** — track `bg-secondary rounded-full h-3 overflow-hidden` pada panel detail konsep terpilih kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={selectedConcept.mastery}`, `aria-label="Learner progress"`, dan `aria-valuetext={`${selectedConcept.mastery} out of 100`}`; `motion.div` isi, animasi, `className`, teks `{mastery}%`, dan logika tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1, `aria-label` 3 (dua label daftar + bar). Test baru `tests/graph-mastery-progressbar.test.ts`; `tests/graph-refresh-status.test.ts` menyesuaikan hitungan `aria-label` 2 → 3. Test yang sudah usang akibat progressbar sebelumnya turut disesuaikan: `tests/profile-batch-save-status.test.ts` (7 → 11) dan `tests/admin-states-icon-aria-hidden.test.ts` (aria-label 4 → 5, `role=` 20 → 21). Tidak ada cek smoke baru. `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada bar skor `src/routes/admin/psychometrics.tsx` (lihat Tugas berikutnya).
+
+- 2026-12-25: PR #484 — **`role="progressbar"` + nilai ARIA pada bar mastery `/admin/states`** — track `w-24 h-2 bg-muted rounded-full overflow-hidden` pada tabel knowledge states kini memasang `role="progressbar"`, `aria-valuemin={0}`, `aria-valuemax={100}`, `aria-valuenow={state.mastery}`, `aria-label="Mastery"`, dan `aria-valuetext={`${state.mastery} out of 100`}`; div isi (`className`, `style={{ width: ... }}`), teks `{state.mastery}%`, dan logika tabel tidak berubah; tidak ada state/handler/live region/pemindahan fokus baru. Hitungan berkas: `role="progressbar"` 1, `aria-valuenow` 1, `aria-valuetext` 1. Test baru `tests/admin-states-mastery-progressbar.test.ts` (penjaga statis: track memuat `role="progressbar"` + `aria-valuenow` + `aria-label`, div isi tetap tanpa role, hitungan `role="progressbar"` 1, serta tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); `tests/admin-states-button-focus.test.ts` dan `tests/knowledge-state-save-status.test.ts` tidak mengunci bar sehingga tidak diubah. Tidak ada cek smoke baru (smoke tidak membuka `/admin/states`); penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau sebelum merge. Berikutnya: `aria-invalid` pada input **Key name** panel **Connect an AI assistant** (lihat Tugas berikutnya).
+
+- 2026-12-25: PR #483 — **`role="progressbar"` + nilai ARIA pada empat bar progres visual `/profile`** — empat track bar progres di `src/routes/profile.tsx` (asesmen aktif ~1097, ringkasan topik batch ~1292, batch ~1434, skor read-only ~1918) kini memasang `role="progressbar"` + `aria-valuemin={0}` + `aria-valuemax={100}` + `aria-valuenow` (persentase yang sama dengan lebarnya) + `aria-label` deskriptif ("Assessment progress", "Topics completed", "Batch progress", "Domain score") + `aria-valuetext` manusiawi. `motion.div` isi, animasi, `className`, teks di sekitar, dan logika tidak berubah; slider mode sunting (~1900) dan teks skor tetap. Hitungan berkas: `role="progressbar"` 4, `aria-valuenow` 4, `aria-valuetext` 4. Test baru `tests/profile-progressbar-semantics.test.ts`; `tests/profile-slider-focus.test.ts` menyesuaikan hitungan `aria-label` 7 → 11 dan literal bar read-only (kelas tetap sama). `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada bar mastery `src/routes/admin/states.tsx` (lihat Tugas berikutnya).
+
+- 2026-12-25: PR (edu-psychology svg) — **`role="img"` + `aria-label` pada tiga svg grafik `/edu-psychology`** — tag `<svg>` diagram ZPD (~28), kurva forgetting (~136), dan contoh graf konsep (~816) di `src/routes/edu-psychology.tsx` kini memuat `role="img"` dan `aria-label` deskriptif mengikuti pola `gaps.tsx`, tanpa mengubah `viewBox`, `className`, `defs`, marker, atau isi grafik; tidak ada `aria-hidden`/state/handler baru. Hitungan berkas: `<svg` 3 dengan `role="img"` 3 dan `aria-label=` 3. Test baru `tests/edu-psychology-chart-svg-accessible.test.ts` (penjaga statis, termasuk tag pembuka persis); `tests/edu-psychology-a11y.test.ts`, `tests/edu-psychology-icon-aria-hidden.test.ts`, `tests/edu-psychology-button-focus.test.ts`, dan `tests/edu-psychology-gaps-link-focus.test.ts` hanya menyesuaikan penjaga `role=`/`aria-label=` 0 → 3 tanpa melonggarkan penjaga lain. `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="progressbar"` pada empat bar progres visual `/profile` (lihat Tugas berikutnya).
+
+- 2026-12-25: PR (ethereal-shadow) — **`aria-hidden="true"` pada `<svg>` dekoratif `EtherealShadow`** — `src/components/ui/ethereal-shadow.tsx` kini memasang `aria-hidden="true"` tepat sesudah `style={{ position: 'absolute' }}` pada satu-satunya `<svg>` filter backdrop, tanpa mengubah `style`, `id` filter, `defs`, animasi, `children`, atau perilaku komponen; tidak ada `role`/`tabIndex`/state/handler baru. Test baru `tests/ethereal-shadow-svg-aria-hidden.test.ts` (penjaga statis). `npm run ci` utuh hijau sebelum merge. Berikutnya: `role="img"` + `aria-label` pada tiga svg grafik `src/routes/edu-psychology.tsx`.
+
+- 2026-12-24: PR #478 — **Audit `aria-hidden` pada ikon dekoratif di
+  `src/components/`** — penjaga statis baru
+  `tests/component-decorative-icon-aria-hidden.test.ts` mengunci inventaris 18
+  berkas / 71 ikon lucide (semuanya sudah `aria-hidden="true"`), tanpa perubahan
+  kode produk. Sekalian memperbaiki lint: menghapus `const count` tak terpakai
+  pada `tests/route-decorative-icon-aria-hidden.test.ts`. `npm run ci` utuh hijau
+  sebelum merge. Berikutnya: `aria-hidden` pada `<svg>` dekoratif
+  `EtherealShadow`.
+
+
+- 2026-12-24: PR #477 — **Audit `aria-hidden` pada ikon dekoratif di `src/routes/`**
+  (poles aksesibilitas terlihat pelajar; tanpa migrasi skema/dependensi/server
+  function/RPC/state/handler baru). Skrip pencari ikon lucide tanpa `aria-hidden`
+  pada level tag menemukan satu kandidat — `BarChart3` di
+  `src/routes/progress.tsx` (~135) — tetapi ikon itu sudah berada di dalam
+  `<div aria-hidden="true">`, sehingga tidak perlu menambah atribut. Seluruh 354
+  ikon lucide lain di `src/routes/` (25 berkas) sudah membawa
+  `aria-hidden="true"` pada tag-nya. Penjaga baru
+  `tests/route-decorative-icon-aria-hidden.test.ts` mengunci inventaris itu:
+  tepat satu ikon tanpa `aria-hidden` tag-level (BarChart3 di progress.tsx,
+  tetap di dalam kontainer aria-hidden), hitungan per berkas (progress 8 tag / 7
+  aria-hidden; 24 berkas lain semuanya hidden), serta tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
+- 2026-12-23: PR #476 — **Audit `aria-label` pada tombol ikon-only yang
+  tersisa di `src/routes/`** (poles aksesibilitas terlihat pelajar, lanjutan
+  audit komponen PR #475 dan per-halaman `admin/concepts`/`learners`/
+  `prerequisites`/`states`, tugas dari `automation/state.md`; tanpa migrasi
+  skema/dependensi/server function/RPC/state/handler baru). Audit 2026-12-23
+  (skrip pencari `<button>`/`<motion.button>` tanpa teks terlihat dan tanpa
+  `aria-label`/`aria-labelledby` pada `src/routes/**/*.tsx` di luar kontrak
+  Michi) menemukan tujuh berkas dengan tombol ikon-only — `admin/content`,
+  `admin/psychometrics`, `admin/questions`, serta `admin/concepts`,
+  `admin/learners`, `admin/prerequisites`, `admin/states` yang sudah terkunci
+  per-halaman — dan seluruhnya sudah membawa `aria-label`/`aria-labelledby`
+  (di antaranya **Edit**/`Delete` per baris `admin/content`
+  (`aria-label={`Edit ${c.title}`}`/`{`Delete ${c.title}`}`), **Dismiss error/
+  success message** `admin/psychometrics`, serta **Remove option**/**Edit
+  question**/**Delete question** `admin/questions`), sehingga tidak ada
+  perubahan perilaku/kode produk. Penjaga statis baru
+  `tests/route-icon-button-aria-label.test.ts` mengunci inventaris ketiga
+  berkas yang belum terkunci beserta labelnya, hitungan `aria-label=` per
+  berkas (`content` 3, `psychometrics` 3, `questions` 6), dan tanpa
+  `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke baru;
+  penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
+- 2026-12-23: PR #475 — **Audit `aria-label` pada tombol ikon-only di
+  `src/components/`** — audit 2026-12-23 (setelah PR #474): seluruh
+  `<button>` di `src/components/**/*.tsx` (di luar kontrak Michi) yang hanya
+  berisi ikon dekoratif tanpa teks terlihat sudah membawa `aria-label`/
+  `aria-labelledby` (tombol **Close details** `GraphDetailPanel.tsx`,
+  **Open menu**/**Close menu** `Sidebar.tsx`, **Refresh study plan**
+  `StudyToday.tsx`, serta kedua state `ThemeToggle`). Tidak ada tombol
+  ikon-only tanpa nama yang ditemukan, jadi tidak ada perubahan perilaku/kode
+  produk; penjaga statis baru
+  `tests/component-icon-button-aria-label.test.ts` mengunci inventaris (keempat
+  berkas + labelnya), hitungan `aria-label=` per berkas
+  (`GraphDetailPanel` 1, `Sidebar` 5, `StudyToday` 10, `ThemeToggle` 2), dan
+  tanpa `createServerFn`/`graphCall`/`rpc-schemas`/migrasi. Tidak ada cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
+- 2026-12-23: PR #474 — **`aria-label` pada tombol placeholder pre-mount
+  `ThemeToggle`** — `src/components/ui/theme-toggle.tsx` (dipakai di seluruh
+  aplikasi) kini memasang `aria-label="Toggle theme"` tepat sesudah
+  `type="button"` dan sebelum `className={cn(...)}` pada tombol placeholder
+  sebelum mount, sehingga pembaca layar tidak mendengar tombol tanpa nama
+  (WCAG 4.1.2); ikon `Sun` tetap `aria-hidden="true"`, mount guard, kelas,
+  handler, dan tombol nyata tidak berubah. Hitungan berkas sesudah:
+  `aria-label="Toggle theme"` 2. Test `tests/theme-toggle-button.test.ts`
+  menyesuaikan hitungan 1 → 2 dan penjaga placeholder (type lalu aria-label);
+  penjaga lain tetap. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap.
+  Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau
+  sebelum merge.
+
+
+- 2026-12-23: PR #473 — **`aria-invalid` pada tombol "Download workspace
+  (JSON)"** — `src/components/DownloadWorkspace.tsx` (dipakai di Admin →
+  Learners) kini memasang `aria-invalid={error ? true : undefined}` sebagai
+  atribut tepat sesudah `aria-describedby={error ? 'download-workspace-error' :
+  undefined}` (PR #412), sehingga pembaca layar yang kembali ke tombol
+  setelah unduhan gagal mendengar penanda bahwa tombol sedang galat (WCAG
+  3.3.1). Paragraf galat `role="alert"` + `id="download-workspace-error"`,
+  status `sr-only`, tombol, handler `download`, `aria-busy`, `disabled`,
+  `data-testid`, dan `className` tidak berubah; tidak ada
+  `aria-errormessage`, live region, state, handler, atau pemindahan fokus
+  baru; kontrak Michi tetap. Hitungan per berkas: `aria-invalid=` 1,
+  `aria-errormessage` 0. Test baru
+  `tests/download-workspace-input-invalid.test.ts` (penjaga statis);
+  `tests/workspace-download-error-description.test.ts` menyesuaikan penjaga
+  "no invalid state is introduced" menjadi mengunci satu baris `aria-invalid`
+  serta penjaga `undefined` agar memeriksa ekspresi `aria-describedby` saja.
+  Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
+
+- 2026-12-23: PR #471 — **`aria-invalid` pada `<fieldset>` panel
+  **FocusEditor**** — fieldset subjek `src/components/FocusEditor.tsx`
+  (dipakai kartu **My learning** `LearningOverview.tsx` dan kartu **Today**
+  `StudyToday.tsx`) kini memasang `aria-invalid={error ? true : undefined}`
+  sebagai atribut tepat sesudah `aria-describedby` kondisionalnya (PR #402),
+  jadi penanda galat hanya aktif saat pesan galat tampil (WCAG 3.3.1). Tanpa
+  `aria-errormessage`/live region/state/handler/pemindahan fokus baru;
+  paragraf galat `role="alert"` + id, petunjuk, legend `sr-only`, tombol
+  **Save subjects**, `SubjectChoices`, dan handler `submit` tetap. Hitungan
+  per berkas: `aria-invalid=` 1, `aria-errormessage` 0. Test baru
+  `tests/focus-editor-input-invalid.test.ts`; penyesuaian penjaga hanya di
+  `tests/focus-editor-error-description.test.ts` (penjaga "no invalid state
+  is introduced" menjadi mengunci satu baris `aria-invalid`, dan penjaga
+  `undefined` kini memeriksa ekspresi `aria-describedby` saja). Tanpa cek
+  smoke baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+- 2026-12-22: PR #470 — **`aria-invalid` pada form kuis `ConceptQuiz`** —
+  form jawaban `src/components/ConceptQuiz.tsx` (dipakai `/learn/$conceptId`)
+  kini memasang `aria-invalid={error ? true : undefined}` sebagai atribut
+  tepat sesudah `aria-describedby` kondisionalnya, jadi penanda galat hanya
+  aktif saat pesan galat tampil (WCAG 3.3.1). Tanpa
+  `aria-errormessage`/live region/state/handler/pemindahan fokus baru;
+  paragraf galat `role="alert"` + id, petunjuk, judul `<h4>`,
+  fieldset/legend/opsi, tombol, dan handler tidak berubah. Hitungan per
+  berkas: `aria-invalid=` 1, `aria-errormessage` 0. Test baru
+  `tests/concept-quiz-input-invalid.test.ts`; penyesuaian penjaga hanya di
+  `tests/concept-quiz-error-description.test.ts`,
+  `tests/concept-quiz-hint-description.test.ts`, dan
+  `tests/concept-quiz-pending-status.test.ts` (literal tag form +
+  penjaga `aria-invalid`). Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
+
+- 2026-12-22: PR #468 — **`aria-invalid` pada input Anthropic API key
+  panel "Draft questions with Claude"** — input **Anthropic API key**
+  `src/components/AiQuestionDrafts.tsx` kini memasang
+  `aria-invalid={error ? true : undefined}` tepat sesudah `aria-describedby`
+  kondisionalnya (WCAG 3.3.1). Tanpa `aria-errormessage`/live region/state/
+  handler/pemindahan fokus baru; paragraf galat `role="alert"` + id, hint
+  `id="ai-drafts-key-hint"`, label `htmlFor`, `type`, `autoComplete`,
+  `value`/`onChange`, `placeholder`, kelas, tombol **Draft 4 questions**
+  `disabled`/`aria-busy`, tombol per-draf, wadah draf `aria-live="polite"`,
+  kedua status `role="status"`, select **Kind**, dan section
+  `aria-label` tetap. Hitungan per berkas: `aria-invalid=` 1,
+  `aria-errormessage` 0. Test baru
+  `tests/ai-question-drafts-input-invalid.test.ts` (penjaga statis);
+  `tests/ai-question-drafts-error-description.test.ts` dan
+  `tests/ai-question-drafts-key-hint-description.test.ts` hanya menyesuaikan
+  penjaga "no aria-invalid" dan `undefined`. Tanpa cek smoke baru; penjaga
   baris smoke 2758 tetap. Satu entri log bertanggal di `docs/ROADMAP.md`.
   `npm run ci` utuh hijau sebelum merge.
+
+
+- 2026-12-22: PR #466 — **`aria-invalid` pada kedua input panel "Ask an AI
+  tutor"** — `src/components/TutorContext.tsx` (dipakai `/learn/$conceptId`)
+  kini memasang `aria-invalid={error ? true : undefined}` (input **Your
+  question**) dan `aria-invalid={chatError ? true : undefined}` (input
+  **Anthropic API key**) sebagai baris tepat sesudah `aria-describedby`
+  kondisionalnya (PR #379/#385), jadi penanda galat hanya aktif saat pesan
+  galat tampil (WCAG 3.3.1). Tanpa `aria-errormessage`/live region/state/
+  handler/pemindahan fokus baru; paragraf galat `role="alert"` +
+  `id="tutor-prepare-error"`/`id="tutor-chat-error"`, hint `id={ids.hint}` dan
+  `id="tutor-api-key-hint"`, label `htmlFor`, `type`, `autoComplete`,
+  `placeholder`, `maxLength`, kelas, `value`/`onChange`, kedua tombol
+  `disabled`/`aria-busy`, status `sr-only`, dan kontrak Michi tetap. Hitungan
+  per berkas: `aria-invalid=` 2, `aria-errormessage` 0. Test baru
+  `tests/tutor-context-input-invalid.test.ts` (penjaga statis); penyesuaian
+  penjaga di `tests/tutor-context-error-description.test.ts`,
+  `tests/tutor-context-key-hint-description.test.ts`, dan
+  `tests/tutor-context-hint-description.test.ts` (penjaga "no aria-invalid"
+  menjadi mengunci baris `aria-invalid` baru; penjaga `undefined` kini
+  memeriksa ekspresi `aria-describedby` saja) tanpa melonggarkan penjaga
+  lain. Tanpa cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
+
+- 2026-12-22: PR #464 — **`aria-invalid` pada input Key name panel "Connect
+  an AI assistant"** — `src/components/ApiAccess.tsx` (dipakai `/profile`)
+  kini memasang `aria-invalid={error ? true : undefined}` sebagai baris tepat
+  sesudah `aria-describedby` kondisionalnya (PR #386/#406), jadi penanda galat
+  hanya aktif saat pesan galat tampil (WCAG 3.3.1). Tanpa
+  `aria-errormessage`/live region/state/handler/pemindahan fokus baru;
+  paragraf galat `role="alert"` + `id="api-access-error"`, hint
+  `id="api-access-hint"`, `value`/`maxLength`/`onChange`/`placeholder`/kelas
+  input, label `htmlFor={ids.name}`, tombol **Create a read-only key**
+  `disabled`/`aria-busy`, status `sr-only`, tautan **How your data is
+  handled**, blok secret, daftar kunci, dan kontrak Michi tetap. Hitungan
+  berkas: `aria-invalid=` 1, `aria-errormessage` 0. Test baru
+  `tests/api-access-input-invalid.test.ts`; `tests/api-access-key-name-description.test.ts`
+  menyesuaikan penjaga "no invalid state" → satu baris `aria-invalid`, dan
+  `tests/api-access-error-description.test.ts` menyesuaikan penjaga
+  `undefined` ke ekspresi `aria-describedby`; `tests/api-access-create-status.test.ts`
+  dan `tests/api-access-button-focus.test.ts` tidak diubah. Tanpa cek smoke
+  baru; penjaga baris smoke 2758 tetap. Satu entri log bertanggal di
+  `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+
+- 2026-12-22: PR #462 — **`aria-invalid` pada kedua input form konfirmasi
+  panel "Your account"** — input **Your password**
+  (`id={ids.password}`, `ref={passwordRef}`) dan **Type DELETE to confirm**
+  (`id={ids.confirm}`) di `src/components/DeleteAccount.tsx` (dipakai
+  `/profile`) kini memasang `aria-invalid={error ? true : undefined}` sebagai
+  baris tepat sesudah `aria-describedby` kondisionalnya (PR #394/#395), jadi
+  penanda galat hanya aktif saat pesan galat tampil (WCAG 3.3.1). Tanpa
+  `aria-errormessage`/live region/state/handler/pemindahan fokus baru;
+  paragraf galat `role="alert"` + id, label, tombol, busy wiring, hint,
+  `aria-labelledby`, dan kontrak Michi tetap. Hitungan berkas: `aria-invalid=` 2,
+  `aria-errormessage` 0. Test baru `tests/delete-account-input-invalid.test.ts`;
+  `tests/delete-account-error-description.test.ts` dan
+  `tests/delete-account-hint-description.test.ts` hanya menyesuaikan literal
+  tag input + penjaga hitungan. Tanpa cek smoke baru; penjaga baris smoke 2758
+  tetap. Satu entri log bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh
+  hijau sebelum merge.
 
 - 2026-12-19: PR #461 — **`aria-invalid` pada keenam input form tiga
   halaman auth** — input **Name** (`id="name"`), **Email**

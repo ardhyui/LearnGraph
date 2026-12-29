@@ -585,7 +585,7 @@ export function StudyToday() {
             <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} aria-hidden="true" />
           </button>
           <p role="status" aria-live="polite" className="sr-only">
-            {loading ? 'Refreshing your study plan…' : ''}
+            {loading ? 'Refreshing your study plan…' : data && !error ? `${data.reviewsDue} ${data.reviewsDue === 1 ? 'review due' : 'reviews due'}, ${data.next.length} to learn next` : ''}
           </p>
         </div>
       </div>

@@ -42,6 +42,7 @@ assert.ok(statusStart > cardStart, 'the refresh status line is present');
 const statusEnd = page.indexOf('</p>', statusStart) + '</p>'.length;
 const cardEnd = page.indexOf('</div>', statusEnd) + '</div>'.length;
 const CARD = page.slice(cardStart, cardEnd);
+const statusFlat = page.slice(statusStart, statusEnd).replace(/\s*\n\s*/g, ' ');
 
 /** The Refresh button inside the card. */
 const buttonStart = page.indexOf('<button', cardStart);
@@ -142,8 +143,10 @@ describe('/progress: one polite status line announces the reload', () => {
 
   it('says progress is refreshing and clears when idle', () => {
     assert.ok(
-      CARD.includes("{loading ? 'Refreshing your progress…' : ''}"),
-      'the status text follows loading before clearing',
+      statusFlat.includes(
+        "{loading ? 'Refreshing your progress…' : data && !error ? `${data.totalEvents} ${data.totalEvents === 1 ? 'learning event' : 'learning events'} in the last eight weeks` : ''}",
+      ),
+      'the status text follows loading, announces the count when finished, and clears otherwise',
     );
     assert.equal(count(page, /Refreshing your progress…/g), 1, 'the refresh copy appears once');
   });

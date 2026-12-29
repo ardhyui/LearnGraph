@@ -1327,7 +1327,11 @@ function TestsPage() {
               {isRunning ? 'Running Tests...' : 'Run All Tests'}
             </motion.button>
             <p role="status" aria-live="polite" className="sr-only">
-              {isRunning ? 'Running your tests…' : ''}
+              {isRunning
+                ? 'Running your tests…'
+                : summary.total
+                  ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}`
+                  : ''}
             </p>
           </motion.div>
 

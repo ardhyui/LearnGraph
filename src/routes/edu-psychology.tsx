@@ -25,7 +25,12 @@ export const Route = createFileRoute('/edu-psychology')({
 function ZPDDiagram() {
   return (
     <div className="relative w-full max-w-lg mx-auto">
-      <svg viewBox="0 0 400 400" className="w-full h-auto">
+      <svg
+        viewBox="0 0 400 400"
+        className="w-full h-auto"
+        role="img"
+        aria-label="Three nested circles: Mastered (too easy) at the center, the Zone of Proximal Development (optimal learning) around it, and the Too Hard zone (frustration) on the outside; an arrow points into the middle zone labeled Learn here."
+      >
         {/* Outer circle - Too Hard Zone */}
         <circle cx="200" cy="200" r="180" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
         <text x="200" y="40" textAnchor="middle" className="fill-red-600 text-sm font-medium">
@@ -133,7 +138,12 @@ function ScaffoldingVisual() {
 function ForgettingCurve() {
   return (
     <div className="relative">
-      <svg viewBox="0 0 500 250" className="w-full h-auto">
+      <svg
+        viewBox="0 0 500 250"
+        className="w-full h-auto"
+        role="img"
+        aria-label="Chart of retention over time: without review the retention curve drops fast, but review sessions from spaced repetition lift it back up so it stays high."
+      >
         {/* Grid */}
         <defs>
           <pattern id="grid" width="50" height="25" patternUnits="userSpaceOnUse">
@@ -813,7 +823,12 @@ function EduPsychologyPage() {
             </div>
             <div className="flex items-center justify-center">
               {/* Simple graph visualization */}
-              <svg viewBox="0 0 300 250" className="w-full max-w-sm">
+              <svg
+                viewBox="0 0 300 250"
+                className="w-full max-w-sm"
+                role="img"
+                aria-label="Concept graph example: Numbers is a prerequisite for Arithmetic and Variables, which are both prerequisites for Algebra."
+              >
                 <defs>
                   <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
                     <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />

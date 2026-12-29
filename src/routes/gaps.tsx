@@ -443,7 +443,9 @@ function GapsDashboard() {
               </motion.button>
             )}
           </div>
-          <p role="status" aria-live="polite" className="sr-only">{loading ? 'Refreshing gaps…' : ''}</p>
+          <p role="status" aria-live="polite" className="sr-only">
+            {loading ? 'Refreshing gaps…' : gaps ? `${gaps.summary.total} ${gaps.summary.total === 1 ? 'gap' : 'gaps'} to review` : ''}
+          </p>
         </motion.div>
 
         {/* Find a concept: jump straight to a lesson by name instead of scrolling the lists. */}

@@ -148,7 +148,12 @@ describe('/tests: the page structure and counts stay locked', () => {
       page.includes('<p role="status" aria-live="polite" className="sr-only">'),
       'the run status line stays the one live region',
     );
-    assert.ok(page.includes("{isRunning ? 'Running your tests…' : ''}"), 'the status copy stays');
+    assert.ok(
+      page.replace(/\s*\n\s*/g, " ").includes(
+        "{isRunning ? 'Running your tests…' : summary.total ? `${summary.passed} of ${summary.total} tests passed${summary.failed ? `, ${summary.failed} failed` : ''}` : ''}",
+      ),
+      'the status copy stays',
+    );
     assert.doesNotMatch(page, /tabIndex|tabindex/);
     assert.doesNotMatch(page, /\.focus\(/);
   });

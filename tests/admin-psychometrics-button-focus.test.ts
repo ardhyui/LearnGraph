@@ -180,7 +180,7 @@ describe('/admin/psychometrics: the buttons keep their behaviour', () => {
 describe('/admin/psychometrics: the page structure stays', () => {
   it('keeps the status line, score progress and handlers', () => {
     assert.ok(
-      page.includes("{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : ''}"),
+      page.includes("{computing ? 'Computing profiles…' : savingScores ? 'Saving scores…' : psychometricData && !error ? `${psychometricData.scoreCount} of ${psychometricData.totalDomains} domains scored` : ''}"),
       'the computing/saving status line stays',
     );
     assert.ok(page.includes('Scores: {psychometricData.scoreCount} / {psychometricData.totalDomains} domains'), 'the Score Progress copy stays');
@@ -202,10 +202,10 @@ describe('/admin/psychometrics: the file counts stay locked', () => {
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-expanded/g), 1, 'the category header keeps its single aria-expanded');
     assert.equal(count(page, /aria-live/g), 1, 'the single polite status line stays');
-    assert.equal(count(page, /role=/g), 3, 'the status, error-alert and success-status roles stay');
+    assert.equal(count(page, /role=/g), 4, 'the status, error-alert, success-status and progressbar roles stay');
     assert.equal(count(page, /className="sr-only"/g), 1, 'the single sr-only node stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
-    assert.equal(count(page, /aria-label=/g), 3, 'the two banner-close buttons and the score slider are named');
+    assert.equal(count(page, /aria-label=/g), 4, 'the two banner-close buttons, the score slider and the score progressbar are named');
     assert.equal(count(page, /aria-controls/g), 1, 'the category header controls its panel');
   });
 

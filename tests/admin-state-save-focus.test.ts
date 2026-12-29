@@ -188,7 +188,7 @@ describe('admin states save: buttons, fields and surrounding markup stay', () =>
     assert.equal(count(page, /type="button"/g), 6, 'six plain buttons stay');
     assert.equal(count(page, /type="submit"/g), 1, 'one submit button stays');
     assert.equal(count(page, /aria-busy/g), 2, 'the busy markers stay');
-    assert.equal(count(page, /role=/g), 20, 'no roles are added');
+    assert.equal(count(page, /role=/g), 21, 'no roles are added beyond the mastery progressbar');
     assert.equal(count(page, /aria-live/g), 2, 'two live regions stay');
     assert.equal(count(page, /aria-pressed/g), 0, 'no pressed toggle is introduced');
     assert.equal(count(page, /useRef/g), 4, 'import plus three refs');

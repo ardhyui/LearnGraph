@@ -206,11 +206,11 @@ describe('/admin/states: the save status and page counts stay locked', () => {
     assert.equal(count(page, /aria-live/g), 2, 'saving line and deleting line');
     assert.equal(count(page, /role="status"/g), 2, 'saving line and deleting line');
     assert.equal(count(page, /role="alert"/g), 1, 'the save/delete banner is the only alert');
-    assert.equal(count(page, /aria-label=/g), 4, 'the three icon-only buttons plus the slider are named');
+    assert.equal(count(page, /aria-label=/g), 5, 'the three icon-only buttons, the slider and the mastery progressbar are named');
     assert.equal(count(page, /aria-labelledby/g), 0, 'no aria-labelledby is added');
     assert.equal(count(page, /aria-atomic/g), 0, 'no aria-atomic is added');
     assert.equal(count(page, /className="sr-only"/g), 3, 'caption, saving line and deleting line');
-    assert.equal(count(page, /role="/g), 20, 'the table semantics plus the two status lines and the error alert');
+    assert.equal(count(page, /role="/g), 21, 'the table semantics plus the two status lines, the error alert and the mastery progressbar');
   });
 
   it('adds no server function, RPC schema or migration', () => {

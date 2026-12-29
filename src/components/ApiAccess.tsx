@@ -110,6 +110,7 @@ export function ApiAccess() {
           <input
             id={ids.name}
             aria-describedby={error ? 'api-access-hint api-access-error' : 'api-access-hint'}
+            aria-invalid={error ? true : undefined}
             value={name}
             maxLength={100}
             onChange={(e) => setName(e.target.value)}

@@ -83,7 +83,7 @@ export function DownloadMyData({ learnerId }: { learnerId: string }) {
       <p id="your-data-hint" className="mt-1 text-sm text-muted-foreground">
         Keep a copy of your progress. The file is made on this device and only includes this learner.
       </p>
-      <div role="group" aria-labelledby="your-data-heading" aria-describedby={error ? 'your-data-hint your-data-error' : 'your-data-hint'} className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <div role="group" aria-labelledby="your-data-heading" aria-describedby={error ? 'your-data-hint your-data-error' : 'your-data-hint'} aria-invalid={error ? true : undefined} className="mt-3 flex flex-col gap-2 sm:flex-row">
         {(
           [
             ['csv', 'Download progress (CSV)'],

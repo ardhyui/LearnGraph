@@ -40,7 +40,7 @@ const HINT_PARAGRAPH = '<p id={ids.hint} className="text-xs text-muted-foregroun
 const ERROR_OPEN =
   '<p id="focus-editor-error" role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">';
 const FIELDSET_OPEN =
-  '<fieldset aria-describedby={error ? `${ids.hint} focus-editor-error` : ids.hint} className="mt-1">';
+  '<fieldset aria-describedby={error ? `${ids.hint} focus-editor-error` : ids.hint} aria-invalid={error ? true : undefined} className="mt-1">';
 
 /** The whole editor form, from `<form>` to its closing `</form>`. */
 const formStart = editor.indexOf('<form');
@@ -100,11 +100,13 @@ describe('FocusEditor: the fieldset is described by the hint and the error', () 
       'the error follows the hint when present',
     );
     assert.ok(FIELDSET_OPEN.includes(': ids.hint}'), 'the hint alone is used when idle');
-    assert.equal(count(FIELDSET_OPEN, /undefined/), 0, 'the expression never emits an undefined id');
+    const expressionStart = FIELDSET_OPEN.indexOf('aria-describedby=');
+    const expression = FIELDSET_OPEN.slice(expressionStart, FIELDSET_OPEN.indexOf(' aria-invalid'));
+    assert.equal(expression.includes('undefined'), false, 'the hint is always announced, error or not');
   });
 
-  it('does not add invalid/error-message state on the fieldset', () => {
-    assert.equal(FIELDSET_OPEN.includes('aria-invalid'), false, 'no invalid state is introduced');
+  it('adds one invalid line but no error-message channel on the fieldset', () => {
+    assert.equal(count(FIELDSET_OPEN, /aria-invalid=\{error \? true : undefined\}/g), 1, 'the fieldset is marked invalid while the error is shown');
     assert.equal(FIELDSET_OPEN.includes('aria-errormessage'), false, 'no separate error-message channel is added');
     assert.equal(FIELDSET_OPEN.includes('aria-labelledby'), false, 'no extra heading is referenced');
     assert.equal(FIELDSET_OPEN.includes('role='), false, 'no role is added to the fieldset');

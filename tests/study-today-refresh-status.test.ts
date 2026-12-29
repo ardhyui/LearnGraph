@@ -107,7 +107,7 @@ describe('StudyToday: one polite status line announces the refresh', () => {
 
   it('says the study plan is refreshing and clears when idle', () => {
     assert.ok(
-      row.includes("{loading ? 'Refreshing your study plan…' : ''}"),
+      row.includes("{loading ? 'Refreshing your study plan…' : data && !error ? `${data.reviewsDue} ${data.reviewsDue === 1 ? 'review due' : 'reviews due'}, ${data.next.length} to learn next` : ''}"),
       'the status text follows loading before clearing',
     );
     assert.equal(count(today, /Refreshing your study plan…/g), 1, 'the refresh copy appears once');

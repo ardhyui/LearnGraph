@@ -350,7 +350,11 @@ function RecommendationsPage() {
             </button>
           </div>
           <p role="status" aria-live="polite" className="sr-only">
-            {loading ? 'Refreshing your recommendations…' : ''}
+            {loading
+              ? 'Refreshing your recommendations…'
+              : zpd && !error
+                ? `${zpd.recommendations.length} ${zpd.recommendations.length === 1 ? 'recommendation' : 'recommendations'} ready to learn`
+                : ''}
           </p>
         </motion.div>
 

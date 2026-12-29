@@ -60,7 +60,7 @@ describe('/admin/psychometrics: the error banner is a live alert', () => {
     assert.equal(count(page, /role="alert"/g), 1, 'one alert');
     assert.equal(countLiteral(block, 'role="alert"'), 1, 'one role in the banner');
     assert.equal(count(page, /<motion\.div/g), 12, 'the twelve motion.div nodes stay');
-    assert.equal(count(page, /role=/g), 3, 'the status line, the error alert and the success status');
+    assert.equal(count(page, /role=/g), 4, 'the status line, the error alert, the success status and the score progressbar');
   });
 
   it('the banner adds no other live-region wiring', () => {

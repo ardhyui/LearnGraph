@@ -113,7 +113,7 @@ describe('/profile: one polite status line announces the profile save', () => {
 
   it('says the profile is saving and clears when idle', () => {
     assert.ok(
-      block.includes("{saving ? 'Saving your profile…' : ''}"),
+      block.includes("{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}"),
       'the status text follows saving before clearing',
     );
     assert.equal(count(page, /Saving your profile…/g), 1, 'the copy appears once');
@@ -136,12 +136,12 @@ describe('/profile: one polite status line announces the profile save', () => {
 describe('/profile: existing notices and save flows stay intact', () => {
   it('keeps the assessment and batch status lines and the error alert', () => {
     assert.ok(
-      page.includes("{saving ? 'Saving your quiz result…' : ''}"),
+      page.includes("{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}"),
       'the assessment quiz status from PR #180 stays',
     );
     assert.equal(count(page, /Saving your quiz result…/g), 1, 'the old copy appears once');
     assert.ok(
-      page.includes("{saving ? 'Saving your quiz results…' : ''}"),
+      page.includes("{saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}"),
       'the batch assessment status from PR #181 stays',
     );
     assert.equal(count(page, /Saving your quiz results…/g), 1, 'the batch copy appears once');
@@ -188,7 +188,7 @@ describe('/profile: existing notices and save flows stay intact', () => {
   });
 
   it('adds no extra aria-label, aria-labelledby or aria-atomic', () => {
-    assert.equal(count(page, /aria-label=/g), 7, 'the four existing labels plus the three slider names stay');
+    assert.equal(count(page, /aria-label=/g), 11, 'the four existing labels, the three slider names and the four progressbar names stay');
     assert.equal(count(page, /aria-labelledby=/g), 3, 'the three existing labelledby usages stay');
     assert.equal(count(page, /aria-atomic=/g), 0);
   });

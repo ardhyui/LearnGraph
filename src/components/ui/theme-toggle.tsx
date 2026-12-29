@@ -15,6 +15,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     return (
       <button
         type="button"
+        aria-label="Toggle theme"
         className={cn(
           'relative h-9 w-9 rounded-full bg-white/10 backdrop-blur-sm border border-white/20',
           'flex items-center justify-center transition-all duration-300',

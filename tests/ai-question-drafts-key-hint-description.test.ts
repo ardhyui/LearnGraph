@@ -77,7 +77,8 @@ describe('AiQuestionDrafts: the API key input is described by the panel explanat
 
   it('adds no label, invalid state, role or extra wiring to the input', () => {
     assert.equal(keyInput.includes('aria-labelledby'), false, 'the label already names the input');
-    assert.equal(keyInput.includes('aria-invalid'), false, 'no invalid state is introduced');
+    assert.equal(count(keyInput, /aria-invalid=/g), 1, 'one invalid marker is added');
+    assert.ok(keyInput.includes('aria-invalid={error ? true : undefined}'), 'the invalid marker matches the locked line');
     assert.equal(keyInput.includes('role='), false, 'no role is added');
   });
 });

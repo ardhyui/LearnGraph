@@ -123,7 +123,7 @@ describe('/domains: one polite status line announces the rebuild', () => {
 
   it('says the domain graph is refreshing and clears when idle', () => {
     assert.ok(
-      row.includes("{loading ? 'Refreshing the domain graph…' : ''}"),
+      row.includes("{loading ? 'Refreshing the domain graph…' : stats.domains ? `${stats.domains} ${stats.domains === 1 ? 'domain' : 'domains'} in the graph` : ''}"),
       'the status text follows loading before clearing',
     );
     assert.equal(count(page, /Refreshing the domain graph…/g), 1, 'the refresh copy appears once');

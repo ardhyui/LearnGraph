@@ -129,9 +129,9 @@ describe('/profile assessment status: existing contract unchanged', () => {
       3,
       'the three saving announcements stay',
     );
-    assert.ok(page.includes("{saving ? 'Saving your quiz result…' : ''}"), 'the quiz-result saving text stays');
-    assert.ok(page.includes("{saving ? 'Saving your quiz results…' : ''}"), 'the batch saving text stays');
-    assert.ok(page.includes("{saving ? 'Saving your profile…' : ''}"), 'the profile saving text stays');
+    assert.ok(page.includes("{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}"), 'the quiz-result saving text stays');
+    assert.ok(page.includes("{saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}"), 'the batch saving text stays');
+    assert.ok(page.includes("{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}"), 'the profile saving text stays');
   });
 
   it('hides the five status icons with aria-hidden', () => {
@@ -160,8 +160,8 @@ describe('/profile assessment status: existing contract unchanged', () => {
     assert.equal(count(page, /type="button"/g), 23, 'no button type is touched');
     assert.equal(count(page, /aria-live/g), 3, 'no live region is added');
     assert.equal(count(page, /<button/g), 20, 'no button is added');
-    assert.equal(count(page, /role=/g), 10, 'no role is added');
-    assert.equal(count(page, /aria-label=/g), 7, 'no label beyond the three slider names is added');
+    assert.equal(count(page, /role=/g), 14, 'no role is added beyond the four progressbars');
+    assert.equal(count(page, /aria-label=/g), 11, 'no label beyond the three slider names and the four progressbars is added');
     assert.equal(count(page, /aria-pressed/g), 7, 'no toggle state is added');
     assert.equal(count(page, /aria-expanded/g), 1, 'no expansion is added');
     assert.equal(count(page, /disabled=/g), 9, 'no disabled gate is added');

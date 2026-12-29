@@ -83,7 +83,7 @@ describe('DeleteAccount: opening and closing the form manages focus', () => {
   it('the password input carries ref right after its id', () => {
     assert.ok(
       account.includes(
-        '<input\n              id={ids.password}\n              ref={passwordRef}\n              aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}',
+        '<input\n              id={ids.password}\n              ref={passwordRef}\n              aria-describedby={error ? `${ids.hint} delete-account-error` : ids.hint}\n              aria-invalid={error ? true : undefined}',
       ),
       'passwordRef sits between id and aria-describedby',
     );

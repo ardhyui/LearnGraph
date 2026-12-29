@@ -109,7 +109,7 @@ describe('/admin/psychometrics banner dismiss: the banners stay live regions', (
   it('keeps both roles and the single polite status line', () => {
     assert.equal(count(page, /role="alert"/g), 1, 'the error banner stays an alert');
     assert.equal(count(page, /role="status"/g), 2, 'the success banner and the sr-only line stay statuses');
-    assert.equal(count(page, /role=/g), 3, 'no extra role is added');
+    assert.equal(count(page, /role=/g), 4, 'only the banner roles and the score progressbar carry a role');
     assert.equal(count(page, /aria-live/g), 1, 'no extra live region is added');
   });
 

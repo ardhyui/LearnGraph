@@ -101,7 +101,7 @@ describe('/graph: one polite status line announces the rebuild', () => {
 
   it('says the graph is refreshing and clears when idle', () => {
     assert.ok(
-      row.includes("{loading ? 'Refreshing the knowledge graph…' : ''}"),
+      row.includes("{loading ? 'Refreshing the knowledge graph…' : concepts.length ? `${concepts.length} ${concepts.length === 1 ? 'concept' : 'concepts'} in the graph` : ''}"),
       'the status text follows loading before clearing',
     );
     assert.equal(count(page, /Refreshing the knowledge graph…/g), 1, 'the refresh copy appears once');
@@ -140,7 +140,7 @@ describe('/graph: the build flow and learner picker stay intact', () => {
   });
 
   it('adds no extra aria-label, aria-labelledby or aria-atomic', () => {
-    assert.equal(count(page, /aria-label=/g), 2, 'the two list labels stay');
+    assert.equal(count(page, /aria-label=/g), 3, 'the two list labels plus the mastery progress bar stay');
     assert.equal(count(page, /aria-labelledby=/g), 0);
     assert.equal(count(page, /aria-atomic=/g), 0);
   });

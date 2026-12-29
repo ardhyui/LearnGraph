@@ -154,7 +154,7 @@ describe('/profile motion buttons: behaviour and copy stay locked', () => {
 
   it('keeps the save block and its status line untouched', () => {
     assert.ok(
-      page.includes("{saving ? 'Saving your profile…' : ''}"),
+      page.includes("{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}"),
       'the Saves status line stays',
     );
     assert.ok(

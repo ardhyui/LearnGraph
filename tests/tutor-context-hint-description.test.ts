@@ -80,9 +80,9 @@ describe('TutorContext: the question input is described by the panel hint', () =
     );
   });
 
-  it('adds no label, invalid state, role or extra wiring to the input', () => {
+  it('marks the input invalid and adds no label, role or extra wiring', () => {
+    assert.ok(queryInput.includes('aria-invalid={error ? true : undefined}'), 'the question input is marked invalid');
     assert.equal(queryInput.includes('aria-labelledby'), false, 'the label already names the input');
-    assert.equal(queryInput.includes('aria-invalid'), false, 'no invalid state is introduced');
     assert.equal(queryInput.includes('role='), false, 'no role is added');
   });
 });

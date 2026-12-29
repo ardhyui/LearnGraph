@@ -627,7 +627,7 @@ function DomainsPage() {
                   ))}
                 </select>
               </div>
-              <p role="status" aria-live="polite" className="sr-only">{loading ? 'Refreshing the domain graph…' : ''}</p>
+              <p role="status" aria-live="polite" className="sr-only">{loading ? 'Refreshing the domain graph…' : stats.domains ? `${stats.domains} ${stats.domains === 1 ? 'domain' : 'domains'} in the graph` : ''}</p>
             </div>
           </motion.div>
 

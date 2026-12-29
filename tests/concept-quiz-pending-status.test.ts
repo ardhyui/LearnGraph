@@ -32,7 +32,7 @@ const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).len
 
 /** The whole answer form, from `<form>` to its closing `</form>`. */
 const FORM_OPEN =
-  "<form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'}>";
+  "<form onSubmit={submit} noValidate aria-describedby={error ? 'concept-quiz-hint concept-quiz-error' : 'concept-quiz-hint'} aria-invalid={error ? true : undefined}>";
 const formStart = quiz.indexOf(FORM_OPEN);
 assert.ok(formStart > 0, 'the quiz answer form is rendered');
 const formEnd = quiz.indexOf('</form>', formStart) + '</form>'.length;
@@ -154,7 +154,7 @@ describe('ConceptQuiz: the error line and the untouched surroundings', () => {
   it('keeps the rest of the quiz markup untouched', () => {
     assert.ok(
       quiz.includes(
-        '<form onSubmit={submit} noValidate aria-describedby={error ? \'concept-quiz-hint concept-quiz-error\' : \'concept-quiz-hint\'}>',
+        '<form onSubmit={submit} noValidate aria-describedby={error ? \'concept-quiz-hint concept-quiz-error\' : \'concept-quiz-hint\'} aria-invalid={error ? true : undefined}>',
       ),
       'the form stays',
     );

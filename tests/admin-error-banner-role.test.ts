@@ -30,7 +30,7 @@ const countLiteral = (text: string, needle: string) => text.split(needle).length
 const PAGES = [
   { name: 'concepts', roles: 3, ariaLive: 2, motionDivs: 8 },
   { name: 'learners', roles: 19, ariaLive: 3, motionDivs: 7 },
-  { name: 'states', roles: 20, ariaLive: 2, motionDivs: 8 },
+  { name: 'states', roles: 21, ariaLive: 2, motionDivs: 8 },
   { name: 'prerequisites', roles: 18, ariaLive: 2, motionDivs: 8 },
 ] as const;
 

@@ -152,7 +152,7 @@ describe('/admin/psychometrics: file-wide counts and no new data path', () => {
     assert.equal(count(page, /aria-busy/g), 2, 'the compute and save busy markers stay');
     assert.equal(count(page, /aria-live/g), 1, 'the single polite status line stays');
     assert.equal(count(page, /disabled=/g), 2, 'both score buttons keep their guards');
-    assert.equal(count(page, /aria-label=/g), 3, 'the two banner closes and the slider stay named');
+    assert.equal(count(page, /aria-label=/g), 4, 'the two banner closes, the slider and the score progressbar stay named');
   });
 
   it('adds no server function, RPC schema or migration', () => {
