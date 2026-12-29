@@ -1,54 +1,52 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-28 (umumkan hasil simpan jawaban kuis tunggal
-saat selesai di `/profile` selesai lewat PR #499; berikutnya: umumkan hasil
-simpan profil saat selesai di `/profile`)
+Terakhir diperbarui: 2026-12-29 (umumkan hasil simpan profil saat selesai
+di `/profile` selesai lewat PR #500; berikutnya: `aria-invalid` pada input
+**Anthropic API key** panel **Draft questions with Claude**)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **umumkan hasil simpan profil saat
-selesai di `/profile`** `src/routes/profile.tsx` (kartu **My learning**,
-tombol **Save Profile**). Region status `sr-only` `role="status"`
-`aria-live="polite"` (~1681, satu baris di bawah tombol **Save Profile**)
-hanya berisi `{saving ? 'Saving your profile…' : ''}`, jadi pengguna
-pembaca layar mendengar fase "Saving your profile…" lalu senyap — tidak
-pernah diumumkan bahwa penyimpanan selesai (WCAG 4.1.3 Status Messages);
-hasilnya hanya terlihat di banner sukses `data-testid="profile-success"`
-("Saved. Your suggestions on Recommendations now use this profile.").
+Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input Anthropic
+API key panel "Draft questions with Claude"** `src/components/AiQuestionDrafts.tsx`
+(dipakai `/admin/questions`). Audit 2026-12-29 (setelah PR #500): input
+**Anthropic API key** `id={ids.key}` (~97) sudah mengaitkan hint dan pesan
+galat lewat `aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' :
+'ai-drafts-key-hint'}` (PR #389/#410) — hint selalu diumumkan, galat
+menyusul saat ada — tetapi tidak ada `aria-invalid`, jadi pembaca layar
+yang kembali ke field hanya mendengar hint dan pesan galat tanpa penanda
+bahwa field sedang galat (WCAG 3.3.1); pola ini sudah dipakai pada tiga
+halaman auth (PR #461) dan panel "Your account" (PR #462).
 
 Langkah:
 
-1. Ganti ekspresi region status itu menjadi mengumumkan hasil saat selesai,
-   mis. `{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}`
-   (copy bahasa Inggris, D2; cabang `saving` mengambil alih saat proses
-   berjalan sehingga hasil basi tidak diumumkan; tetap kosong saat `!success`).
-   Ekspresi boleh satu baris (sudah satu baris) — penjaga test lama menyusul.
-2. Jangan menambah state, handler, live region baru, atau pemindahan fokus;
-   `saveProfile` (= `persistScores(editedScores, ...)`), `persistScores`,
-   tombol **Save Profile** (`disabled`/`aria-busy`), **Surprise Me!**, dan
-   copy tidak berubah; `success` yang sudah ada dipakai sebagai penanda
-   selesai.
-3. **Test** — buat `tests/profile-save-result-announcement.test.ts`
-   (penjaga statis mengikuti pola
-   `tests/profile-quiz-results-result-announcement.test.ts`: ekspresi lengkap
-   cabang busy/result/kosong, `role="status"` + `aria-live="polite"` +
-   `sr-only` tetap, hitungan `aria-live` berkas tetap 3, `role="status"`
-   tetap 4, tanpa state/handler/fokus/live region baru, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi). Penjaga status lama
-   yang mengunci literal ekspresi menyesuaikan literalnya tanpa melonggarkan
-   penjaga lain:
-   - `tests/profile-save-status.test.ts` (baris `{saving ? 'Saving your
-     profile…' : ''}` di blok Save Profile),
-   - `tests/profile-motion-button-focus.test.ts` (penjaga yang sama),
-   - `tests/profile-assessment-status-sr-only.test.ts` (penjaga yang sama).
-4. **Smoke** — tidak ada cek baru; penjaga baris smoke 2758 tetap.
+1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
+   sesudah `aria-describedby` pada input (tanpa mengubah urutan atribut
+   lain, `id`, `type`, `autoComplete`, `value`/`onChange`, `placeholder`,
+   kelas, label, atau handler).
+2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
+   pemindahan fokus; paragraf galat `role="alert"` + `id="ai-drafts-error"`
+   tetap, begitu pula hint `ai-drafts-key-hint`, select **Kind**, tombol
+   **Draft 4 questions** (`disabled`/`aria-busy`), dan kedua status
+   `sr-only`.
+3. **Test** — buat `tests/ai-question-drafts-input-invalid.test.ts`
+   (penjaga statis: input memuat `aria-describedby` lamanya diikuti baris
+   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"`
+   + id tetap, label `htmlFor={ids.key}` tetap, hitungan `aria-invalid=` 1
+   serta `aria-errormessage` 0, serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
+   `tests/ai-question-drafts-error-description.test.ts` dan
+   `tests/ai-question-drafts-key-hint-description.test.ts`, bila mengunci
+   literal tag input atau guard `aria-invalid`, hanya menyesuaikan
+   literalnya/angkanya tanpa melonggarkan penjaga lain.
+4. **Smoke** — tidak ada cek baru (smoke tidak membuka panel draf);
+   penjaga baris smoke 2758 tetap.
 5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
    menandai milestone.
 
-Setelah (hitungan berkas): `role="status"` tetap 4; `aria-live` tetap 3.
+Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0.
 Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
 
-Gerbang: `npm run ci` utuh hijau sebelum PR (TMPDIR ke subdirektori
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
 tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
 warning); commit bahasa Indonesia `feat:`.
 
@@ -425,6 +423,28 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-29: PR #500 — **Umumkan hasil simpan profil saat selesai di
+  `/profile`** — region status `sr-only` `role="status"` `aria-live="polite"`
+  di kartu **My learning** `src/routes/profile.tsx` (bawah tombol **Save
+  Profile**) kini mengumumkan `{saving ? 'Saving your profile…' : success ?
+  'Profile saved.' : ''}` dengan penanda `success` (string dari
+  `persistScores`/`savedMessage`) saat penyimpanan selesai; cabang `saving`
+  mengambil alih saat proses berjalan sehingga hasil basi tidak diumumkan dan
+  tetap kosong saat `!success`. `saveProfile`, `persistScores`, tombol
+  **Save Profile** (`disabled`/`aria-busy`), **Surprise Me!**, banner
+  `data-testid="profile-success"`, dan copy tidak berubah; tanpa
+  state/handler/live region/fokus baru, migrasi, atau dependensi. Hitungan
+  berkas: `role="status"` tetap 4; `aria-live` tetap 3; `Saving your
+  profile…` 1; `Profile saved.` 1. Test baru
+  `tests/profile-save-result-announcement.test.ts` (penjaga statis);
+  `tests/profile-save-status.test.ts`,
+  `tests/profile-motion-button-focus.test.ts`, dan
+  `tests/profile-assessment-status-sr-only.test.ts` menyesuaikan literal
+  status menjadi ekspresi baru tanpa melonggarkan penjaga lain. Tidak ada
+  cek smoke baru; penjaga baris smoke 2758 tetap. `npm run ci` utuh hijau
+  sebelum merge. Berikutnya: `aria-invalid` pada input **Anthropic API key**
+  panel **Draft questions with Claude** (lihat Tugas berikutnya).
 
 - 2026-12-28: PR #499 — **Umumkan hasil simpan jawaban kuis tunggal saat
   selesai di `/profile`** — region status `sr-only` `role="status"`
