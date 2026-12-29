@@ -1678,10 +1678,9 @@ function ProfilePage() {
               <Save className="w-5 h-5" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save Profile'}
             </motion.button>
-            <p role="status" aria-live="polite" className="sr-only">{saving ? 'Saving your profile…' : ''}</p>
+            <p role="status" aria-live="polite" className="sr-only">{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}</p>
           </motion.div>
         )}
-
         {/* Loading State */}
         {loading && (
           <div className="glass-card text-center py-16">
