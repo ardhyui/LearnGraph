@@ -1,26 +1,57 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-29 (audit ulang: tugas `aria-invalid` pada input
-**Anthropic API key** panel **Draft questions with Claude** ternyata sudah
-selesai lewat PR #468, sehingga "Tugas berikutnya" sebelumnya usang; tidak
-ada item kecil yang aman tersisa untuk siklus ini — pilih poles produk
-terlihat pelajar bila muncul (copy/aksesibilitas/performa), bukan test.)
+Terakhir diperbarui: 2026-12-29 (PR #502 — umumkan hasil pemuatan rencana
+belajar saat selesai di panel Today; berikutnya: umumkan hasil muat ulang
+kartu **My learning** saat selesai di `/profile`.)
 
 ## Tugas berikutnya
 
-State otomasi usang: tugas sebelumnya (`aria-invalid` input Anthropic API
-key panel **Draft questions with Claude**) ternyata sudah selesai lewat
-PR #468 dan tercatat di Riwayat. Audit 2026-12-29 ulang pada
-`src/components/**/*.tsx` dan `src/routes/**/*.tsx` tidak menemukan input
-dengan asosiasi galat yang masih kehilangan `aria-invalid` (semua
-`aria-describedby` kondisional kini berpasangan dengan `aria-invalid`), dan
-semua bar progres visual utama sudah memakai `role="progressbar"`. Karena
-itu siklus ini tidak mengubah kode produk; hanya menyelaraskan `state.md`
-dengan kondisi repo. Tugas sesi berikutnya: pilih satu poles produk yang
-terlihat pelajar dari `docs/ROADMAP.md` (copy/aksesibilitas/performa) yang
-belum dicoret, baca kodenya dulu, lalu tulis spek konkret seperti tugas di
-atas (lokasi kode, perilaku yang dikunci, gerbang) sebelum mulai. Bukan
-tugas test-only.
+Poles aksesibilitas terlihat pelajar: **umumkan hasil muat ulang kartu "My
+learning" saat selesai di `/profile`**. `src/components/LearningOverview.tsx`
+(dipakai di `/profile`) memuat ulang data progres lewat `load()` saat tombol
+**Try again** ditekan (handler `retry()` yang memanggil `load()`, lalu
+memindahkan fokus ke `headingRef` bila sukses atau `errorRef` bila gagal).
+Region status `sr-only` `role="status"` `aria-live="polite"` di akhir
+komponen (~272) saat ini hanya berisi `{retrying ? 'Retrying…' : ''}`,
+sehingga pembaca layar mendengar fase "Retrying…" lalu senyap — tidak
+pernah diumumkan bahwa muat ulang selesai maupun ringkasan progresnya
+(WCAG 4.1.3); hitungan itu hanya terlihat di kartu (mastered/total, review
+jatuh tempo). Kini ekspresinya menjadi tiga cabang:
+`{retrying ? 'Retrying…' : data && !error ? `${data.progress.mastered} of
+${data.progress.total} concepts mastered, ${data.reviewsDue} reviews due` :
+''}` (copy bahasa Inggris, D2; cabang `retrying` mengambil alih saat proses
+berjalan sehingga data basi tidak diumumkan; tetap kosong saat `!data` atau
+`error`). `load`, `retry`, `headingRef`/`errorRef`, tombol **Try again**
+(`disabled`/`aria-busy`), kartu progres, dan copy tidak berubah; tidak ada
+state/handler/live region/pemindahan fokus baru, migrasi, atau dependensi;
+kontrak Michi (`src/components/michi/`) tidak disentuh. Hitungan berkas:
+`role="status"` tetap 1 di komponen ini; `aria-live="polite"` tetap 1;
+`Retrying…` tetap 1.
+
+Langkah:
+1. Ubah ekspresi region status menjadi tiga cabang di atas (satu baris).
+2. Jangan menambah state, handler, live region, atau pemindahan fokus baru;
+   `load`/`retry`/`headingRef`/`errorRef` tetap.
+3. **Test** — buat
+   `tests/learning-overview-result-announcement.test.ts` (penjaga statis
+   mengikuti pola `tests/study-today-result-announcement.test.ts` PR #502 dan
+   `tests/graph-result-announcement.test.ts`: ekspresi lengkap cabang
+   busy/result/kosong, hitungan dari `data.progress.mastered`/`data.progress.total`/
+   `data.reviewsDue` dengan bentuk tunggal/jamak bila perlu, `role="status"` +
+   `aria-live="polite"` + `sr-only` tetap, hitungan `role="status"` berkas
+   tetap 1 dan `aria-live` 1, tanpa state/handler/fokus/live region baru —
+   `useState` 5, `useRef` 3, `.focus(` 3 — serta tanpa
+   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi); serta sesuaikan
+   literal di `tests/learning-overview-retry-status.test.ts` dan
+   `tests/learning-overview-retry-focus.test.ts` bila mengunci ekspresi lama.
+4. **Smoke** — tidak ada cek baru (region sr-only tidak terlihat smoke);
+   penjaga baris smoke 2758 tetap.
+5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
+   menandai milestone.
+
+Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
+tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
+warning); commit bahasa Indonesia `feat:`.
 
 ## Catatan lingkungan
 
@@ -395,6 +426,29 @@ Jangan mengulang pekerjaan yang sudah dicoret di `docs/ROADMAP.md`, dan
 jangan membuat PR test-only (lihat `TASK_PROMPT.md`).
 
 ## Riwayat
+
+- 2026-12-29: PR #502 — **Umumkan hasil pemuatan rencana belajar saat
+  selesai di panel Today** — region status `sr-only` `role="status"`
+  `aria-live="polite"` di baris pemilih learner `src/components/StudyToday.tsx`
+  kini mengumumkan `{loading ? 'Refreshing your study plan…' : data && !error ?
+  `${data.reviewsDue} ${data.reviewsDue === 1 ? 'review due' : 'reviews due'},
+  ${data.next.length} to learn next` : ''}` (jumlah review jatuh tempo +
+  konsep siap dipelajari) saat pemuatan selesai; cabang `loading` mengambil
+  alih saat muat berjalan sehingga data basi tidak diumumkan dan tetap kosong
+  saat `!data` atau `error`. `load`, `requestSeq`, `setData`/`setLoading`/
+  `setError`, tombol **Refresh study plan** (`disabled`/`aria-busy`), pemilih
+  learner, kartu progres, daftar review/Learn next, dan copy tidak berubah;
+  tanpa state/handler/live region/pemindahan fokus baru, migrasi, atau
+  dependensi; kontrak Michi `src/components/michi/` tidak disentuh. Hitungan
+  berkas: `role="status"` tetap 5; `aria-live="polite"` tetap 4;
+  `Refreshing your study plan…` tetap 1. Test baru
+  `tests/study-today-result-announcement.test.ts` (penjaga statis);
+  `tests/study-today-refresh-status.test.ts` hanya menyesuaikan literal
+  ekspresi status menjadi ekspresi baru tanpa melonggarkan penjaga lain.
+  Tidak ada cek smoke baru; penjaga baris smoke 2758 tetap. Satu entri log
+  bertanggal di `docs/ROADMAP.md`. `npm run ci` utuh hijau sebelum merge.
+  Berikutnya: umumkan hasil muat ulang kartu **My learning** saat selesai di
+  `/profile` (lihat Tugas berikutnya).
 
 - 2026-12-29: PR #500 — **Umumkan hasil simpan profil saat selesai di
   `/profile`** — region status `sr-only` `role="status"` `aria-live="polite"`
