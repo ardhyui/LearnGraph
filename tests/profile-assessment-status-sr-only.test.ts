@@ -131,7 +131,7 @@ describe('/profile assessment status: existing contract unchanged', () => {
     );
     assert.ok(page.includes("{saving ? 'Saving your quiz result…' : success ? 'Quiz result saved.' : ''}"), 'the quiz-result saving text stays');
     assert.ok(page.includes("{saving ? 'Saving your quiz results…' : success ? 'Quiz results saved.' : ''}"), 'the batch saving text stays');
-    assert.ok(page.includes("{saving ? 'Saving your profile…' : ''}"), 'the profile saving text stays');
+    assert.ok(page.includes("{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}"), 'the profile saving text stays');
   });
 
   it('hides the five status icons with aria-hidden', () => {

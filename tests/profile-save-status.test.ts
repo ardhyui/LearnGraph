@@ -113,7 +113,7 @@ describe('/profile: one polite status line announces the profile save', () => {
 
   it('says the profile is saving and clears when idle', () => {
     assert.ok(
-      block.includes("{saving ? 'Saving your profile…' : ''}"),
+      block.includes("{saving ? 'Saving your profile…' : success ? 'Profile saved.' : ''}"),
       'the status text follows saving before clearing',
     );
     assert.equal(count(page, /Saving your profile…/g), 1, 'the copy appears once');
