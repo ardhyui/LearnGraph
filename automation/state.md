@@ -1,54 +1,26 @@
 # State otomasi LearnGraph — dibaca & diperbarui setiap sesi
 
-Terakhir diperbarui: 2026-12-29 (umumkan hasil simpan profil saat selesai
-di `/profile` selesai lewat PR #500; berikutnya: `aria-invalid` pada input
-**Anthropic API key** panel **Draft questions with Claude**)
+Terakhir diperbarui: 2026-12-29 (audit ulang: tugas `aria-invalid` pada input
+**Anthropic API key** panel **Draft questions with Claude** ternyata sudah
+selesai lewat PR #468, sehingga "Tugas berikutnya" sebelumnya usang; tidak
+ada item kecil yang aman tersisa untuk siklus ini — pilih poles produk
+terlihat pelajar bila muncul (copy/aksesibilitas/performa), bukan test.)
 
 ## Tugas berikutnya
 
-Poles aksesibilitas terlihat pelajar: **`aria-invalid` pada input Anthropic
-API key panel "Draft questions with Claude"** `src/components/AiQuestionDrafts.tsx`
-(dipakai `/admin/questions`). Audit 2026-12-29 (setelah PR #500): input
-**Anthropic API key** `id={ids.key}` (~97) sudah mengaitkan hint dan pesan
-galat lewat `aria-describedby={error ? 'ai-drafts-key-hint ai-drafts-error' :
-'ai-drafts-key-hint'}` (PR #389/#410) — hint selalu diumumkan, galat
-menyusul saat ada — tetapi tidak ada `aria-invalid`, jadi pembaca layar
-yang kembali ke field hanya mendengar hint dan pesan galat tanpa penanda
-bahwa field sedang galat (WCAG 3.3.1); pola ini sudah dipakai pada tiga
-halaman auth (PR #461) dan panel "Your account" (PR #462).
-
-Langkah:
-
-1. Tambahkan `aria-invalid={error ? true : undefined}` sebagai baris tepat
-   sesudah `aria-describedby` pada input (tanpa mengubah urutan atribut
-   lain, `id`, `type`, `autoComplete`, `value`/`onChange`, `placeholder`,
-   kelas, label, atau handler).
-2. Jangan menambah `aria-errormessage`, live region, state, handler, atau
-   pemindahan fokus; paragraf galat `role="alert"` + `id="ai-drafts-error"`
-   tetap, begitu pula hint `ai-drafts-key-hint`, select **Kind**, tombol
-   **Draft 4 questions** (`disabled`/`aria-busy`), dan kedua status
-   `sr-only`.
-3. **Test** — buat `tests/ai-question-drafts-input-invalid.test.ts`
-   (penjaga statis: input memuat `aria-describedby` lamanya diikuti baris
-   `aria-invalid={error ? true : undefined}`, paragraf galat `role="alert"`
-   + id tetap, label `htmlFor={ids.key}` tetap, hitungan `aria-invalid=` 1
-   serta `aria-errormessage` 0, serta tanpa
-   `createServerFn`/`graphCall`/`rpc-schemas`/migrasi).
-   `tests/ai-question-drafts-error-description.test.ts` dan
-   `tests/ai-question-drafts-key-hint-description.test.ts`, bila mengunci
-   literal tag input atau guard `aria-invalid`, hanya menyesuaikan
-   literalnya/angkanya tanpa melonggarkan penjaga lain.
-4. **Smoke** — tidak ada cek baru (smoke tidak membuka panel draf);
-   penjaga baris smoke 2758 tetap.
-5. **Dokumentasi** — satu entri log bertanggal di `docs/ROADMAP.md`; tidak
-   menandai milestone.
-
-Setelah (hitungan berkas): `aria-invalid=` 1, `aria-errormessage` 0.
-Kontrak Michi (`src/components/michi/`) tetap jangan disentuh.
-
-Gerbang: `npm run ci` utuh hijau sebelum PR (`TMPDIR` ke subdirektori
-tulis-able di `$HOME`, port bebas — jangan pakai port sesi paralel; lint 0
-warning); commit bahasa Indonesia `feat:`.
+State otomasi usang: tugas sebelumnya (`aria-invalid` input Anthropic API
+key panel **Draft questions with Claude**) ternyata sudah selesai lewat
+PR #468 dan tercatat di Riwayat. Audit 2026-12-29 ulang pada
+`src/components/**/*.tsx` dan `src/routes/**/*.tsx` tidak menemukan input
+dengan asosiasi galat yang masih kehilangan `aria-invalid` (semua
+`aria-describedby` kondisional kini berpasangan dengan `aria-invalid`), dan
+semua bar progres visual utama sudah memakai `role="progressbar"`. Karena
+itu siklus ini tidak mengubah kode produk; hanya menyelaraskan `state.md`
+dengan kondisi repo. Tugas sesi berikutnya: pilih satu poles produk yang
+terlihat pelajar dari `docs/ROADMAP.md` (copy/aksesibilitas/performa) yang
+belum dicoret, baca kodenya dulu, lalu tulis spek konkret seperti tugas di
+atas (lokasi kode, perilaku yang dikunci, gerbang) sebelum mulai. Bukan
+tugas test-only.
 
 ## Catatan lingkungan
 
